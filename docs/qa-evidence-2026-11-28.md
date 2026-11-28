@@ -71,10 +71,36 @@ which is why the diagnostic also executes the assertions with `--runxfail`.
 
 ## Outstanding execution areas
 
+### Added recovery checks
+
+`backend/tests/test_qa_failure_recovery.py`: **5 passed**, no failures or skips, in 4.03 seconds.
+The run used SQLite, fake time and in-memory/failing mail and telemetry transports; no external
+provider was called. JUnit: `data/qa-2026-11-28/failure-recovery-final.xml`.
+
+| Check | Observed result | Limit |
+|---|---|---|
+| Note insert database fault | API returned controlled 503; no row persisted; healthy retry created one row | SQLite transaction, not a PostgreSQL race |
+| Due check-in after failed worker pass | No early delivery; persisted deadline survived worker recreation; one send event and two recipient marks after recovery, with no duplicates on repeat | Controlled worker recreation and clock; not an OS restart or a measured live tick delay |
+| Mail fails before acceptance | In-app alert and marks persisted; immediate repeat did not blindly resend | Fake provider |
+| Mail accepted before timeout | Same truthful in-app state; unknown mail outcome did not cause an immediate resend | Fake accepted-but-unknown outcome, not a provider reconciliation guarantee |
+| Telemetry transport throws | API control response stayed successful while the transport was exercised | Error transport integration; fault removed before SDK cleanup |
+
+The first new-test run passed four checks and failed during telemetry test cleanup, after its
+API assertions passed. The harness now removes its injected transport fault before closing the
+SDK. The corrected run above is reported separately; no application fix was made.
+
+Reproduce from `backend/`:
+
+```bash
+../.venv/bin/python -m pytest tests/test_qa_failure_recovery.py -q
+```
+
+### Remaining areas
+
 | Area | This run | Still required |
 |---|---|---|
 | Fresh installation | New dependencies installed; README container stack built and started | Sign-in, actual frontend-to-backend request, schema head and restart evidence |
-| Fault scenarios | Known privacy regressions reproduced separately above | Per-case results for the ten planned faults, including recovery |
+| Fault scenarios | Five additional recovery checks above; privacy regressions reproduced separately | Per-case reconciliation of all ten planned fault scenarios |
 | Contracts | Not yet executed | Actual responses compared with mobile types and mocks, including the new explorer |
 | Load | Not run; threshold explanation and agreement pending | Freeze targets before measuring; execute the five stages with percentiles, errors and recovery |
 
