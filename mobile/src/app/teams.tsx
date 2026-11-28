@@ -111,7 +111,9 @@ function TeamSection({ membership }: { membership: Membership }) {
         detail={
           membership.checkinAlerts
             ? "If your data shows a sustained, extreme change, you are told first; then your supervisor and the team's HR contact are asked to check in. No values are shared"
-            : 'Off: nobody is ever asked to check in with you'
+            : membership.checkinRuleChanged
+              ? 'Paused: the rule changed. Read the new wording and turn it on again if you agree'
+              : 'Off: nobody is ever asked to check in with you'
         }
         accessory={
           <Switch

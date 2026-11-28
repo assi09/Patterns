@@ -875,6 +875,7 @@ What the tracker recorded during the workout. Only the server fills this in.
 | `levelsConsent` | string | yes |  |
 | `levelsConsentVersion` | string | yes |  |
 | `checkinAlerts` | boolean |  | default `False` |
+| `checkinRuleChanged` | boolean |  | default `False` |
 | `checkinConsent` | string |  | default `` |
 | `checkinConsentVersion` | string |  | default `` |
 

@@ -1009,8 +1009,8 @@ const MOCK_CONSENT = {
     "Your supervisor will also see your name with your own weekly recovery, sleep, strain and stress, each as below, within or above your own usual range and as the week's average. Nothing else: no days, no other metrics, no chats. You can turn this off at any time; your row then disappears, including from past weeks.",
   levelsConsentVersion: 'team-levels-v1',
   checkinConsent:
-    "If your own data shows a sustained, extreme change, for example several signals far outside your usual range on most days of a week, your supervisor and the team's HR contact will get a message asking them to check in with you. The message has your name and nothing else: no values, no metrics, no reason. You are told first, at once, and see what raised it. It goes out one hour later unless you stop it; you can also send it straight away. You can turn check-in alerts off at any time. These are roles: if someone else takes one on, they receive alerts from then on, and whoever leaves it loses access at once.",
-  checkinConsentVersion: 'checkin-v1',
+    "If your own data shows a sustained, extreme change, at least two signals (such as sleep and resting heart rate) far outside your usual range on at least 4 days of a week, your supervisor and the team's HR contact will get a message asking them to check in with you. A few bad days in a row, such as a cold, can occasionally be enough. The message has your name and nothing else: no values, no metrics, no reason. You are told first, at once, and see what raised it. It goes out one hour later unless you stop it; you can also send it straight away. You can turn check-in alerts off at any time. These are roles: if someone else takes one on, they receive alerts from then on, and whoever leaves it loses access at once.",
+  checkinConsentVersion: 'checkin-v2',
 };
 let myTeams: Membership[] = [];
 
@@ -2140,6 +2140,7 @@ export const mockClient: ApiClient = {
         levelsConsent: MOCK_CONSENT.levelsConsent,
         levelsConsentVersion: MOCK_CONSENT.levelsConsentVersion,
         checkinAlerts: false,
+        checkinRuleChanged: false,
         checkinConsent: MOCK_CONSENT.checkinConsent,
         checkinConsentVersion: MOCK_CONSENT.checkinConsentVersion,
       };
@@ -2173,6 +2174,7 @@ export const mockClient: ApiClient = {
         throw new ApiError('Read what check-in alerts mean first.', 'consent_changed', 409);
       }
       membership.checkinAlerts = share;
+      membership.checkinRuleChanged = false; // on agrees to the current rule; off is plainly off
       if (share && !myCheckins.some((c) => c.teamId === teamId)) {
         myCheckins = [sampleCheckin(membership), ...myCheckins];
       }

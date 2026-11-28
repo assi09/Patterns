@@ -342,7 +342,8 @@ class Membership(ApiModel):
     share_levels: bool
     levels_consent: str  # the text for the second, separate consent
     levels_consent_version: str
-    checkin_alerts: bool = False  # the third consent (docs/escalation.md)
+    checkin_alerts: bool = False  # the third consent (docs/escalation.md), to the current rule
+    checkin_rule_changed: bool = False  # agreed to an earlier rule: paused until agreed again
     checkin_consent: str = ""
     checkin_consent_version: str = ""
 
