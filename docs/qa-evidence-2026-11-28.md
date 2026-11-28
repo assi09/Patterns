@@ -232,6 +232,17 @@ provider rehearsals are different evidence levels; do not substitute one for ano
 
 ## Release decision
 
+Separate privacy proposal `667cfdc` on `fix/jad-pre-final-regressions` makes the six original
+cases ordinary passing regressions, adds wording/benign/held-approval cases and documents the
+phrase filter's limits. Its full backend run over the selected base passed **3,242 tests** with
+**94.51% coverage**, no failures or skips. Previously saved notes/chat are unchanged and no
+production records were inspected or deleted; #246 remains open for review and verification.
+
+For compatibility only, a disposable checkout of new main `667536d` with both proposed repairs
+and the QA recovery test passed **196 selected backend tests**, mobile typechecking and
+**26 affected mobile tests**. This preserves #269 and its consent changes. It is not the full
+four-area QA run on the new rule, nor a new capture of the 44 baseline API bodies.
+
 No final QA sign-off. Issue #246 remains an unresolved privacy risk, the load targets are not yet
 agreed, and the execution areas above remain open. App QA results belong in a follow-up PR;
 preparation PR #265 remains separately reviewable. Merge and deployment require their own
