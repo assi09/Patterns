@@ -216,13 +216,17 @@ every week, 320 team-weeks. There are two arms:
 The figures are made the way production makes them. The weekly job makes them from the middle
 week on. Earlier weeks are first opened through the app (even weeks) or MCP (odd weeks). All
 24 metrics are read through both interfaces, 16,000 reads per arm. The days enter the database
-through `save_daily`, not through Google-shaped responses. Every check passed in both arms:
+through `save_daily`, not through Google-shaped responses, so these runs do not verify a real
+live Google connection. Every check passed in both arms:
 
 - The app and MCP agree on every list (320/320) and every metric's evidence (7,680/7,680).
 - Figures recomputed from the dataset files with the standard library agree on all 5,440
-  metric-weeks each arm can recompute: 849 figures as recorded and 538 staggered, the rest
-  withheld or without data. They match on contributors, median, and counts higher, lower and
-  unchanged.
+  checks in each arm. A check is one metric-week (320 weeks × 17 of the 24 metrics) and covers
+  whatever the explorer showed: a figure, a withheld result (fewer than 5 people) or no data.
+  849 are figures as recorded and 538 staggered. Contributors and whether a figure is shown
+  must match; for a figure, so must the median and the counts higher, lower and unchanged. The
+  other 7 metrics are not recomputed: the 3 scores are checked for consistency only and the 4
+  zone metrics are checked to be empty.
 - The roster is the team at the report, including after a leave (320/320). No figure comes from
   fewer than 5 people. No email appears in any output. The evidence holds only counts and the
   median.
