@@ -23,6 +23,26 @@ explorer, so its API and bounded evidence also belong in this run. Keep `checkin
 The [candidate-rule evaluation](current.md) does not establish a real false-positive rate from
 unlabelled ordinary weeks.
 
+## Work before the final candidate and doctors' review
+
+This revision is an engineering baseline, not the final app. The agreed scope is work that can
+usefully be completed before the final version and the planned AUBMC doctors' feedback. Keep
+existing measurements as revision-specific evidence; do not present them as final acceptance.
+
+| Work | Do now | What remains later |
+|---|---|---|
+| Threat model, Failure Matrix and checklists | Refine expected outcomes, ownership and reproduction steps | Reconcile against the final feature set |
+| Privacy and access controls | Reproduce known defects with synthetic examples; prepare focused fixes and regression tests | Verify fixes and affected paths again on the final candidate; no risk acceptance is implied |
+| QA tools and fixtures | Prepare isolated installation, contract, fault and load runners with fake users and data | Execute and review the complete four-part QA run on one named final candidate |
+| Current technical checks | Retain bounded regression and setup results, including failures, as baseline evidence | Repeat affected checks after changes; complete the final README and end-to-end walkthrough |
+| Performance | Draft workloads, measurements and proposed targets | Agree targets before measurement; defer the load stages until the candidate is stable |
+| Doctors' review | Prepare synthetic examples, review questions and an evidence record | Obtain and record the doctors' actual feedback; assess changes and repeat affected tests afterward |
+
+Technical checks do not establish medical validity, clinical usefulness or doctors' approval.
+Do not claim a real-world false-positive rate from synthetic examples or unlabelled weeks. Do
+not change the production check-in rule based only on this preparation. Final release QA and
+the doctors' review answer different questions; neither substitutes for the other.
+
 ## Environment and isolation
 
 - Fresh HTTPS clone with a clean application tree at the selected revision.
@@ -102,7 +122,7 @@ Reproduce from `backend/`:
 | Fresh installation | New dependencies installed; README container stack built and started | Sign-in, actual frontend-to-backend request, schema head and restart evidence |
 | Fault scenarios | Five additional recovery checks above; privacy regressions reproduced separately | Per-case reconciliation of all ten planned fault scenarios |
 | Contracts | Not yet executed | Actual responses compared with mobile types and mocks, including the new explorer |
-| Load | Not run; threshold explanation and agreement pending | Freeze targets before measuring; execute the five stages with percentiles, errors and recovery |
+| Load | Not run; proposed targets remain unagreed; deferred until a stable candidate | Agree targets before measuring; execute the five stages with percentiles, errors and recovery |
 
 Use explicit `pass`, `fail`, `blocked`, `not run` or `not applicable` outcomes. Preserve original
 failures beside retests. Unit tests, simulated workers, real HTTP, browser interaction and real
