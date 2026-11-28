@@ -110,8 +110,11 @@ found 56 of 111; it was not chosen.
 **Consent follows the rule.** The consent text names the rule (`CONSENT_VERSION` =
 `checkin-v2`), and only someone who agreed to the current wording is checked. Everyone who turned
 alerts on under v1 is paused: the app shows "Paused: the rule changed" until they read the new
-wording and turn it on again. An alert raised under v1 before the change still goes out as
-agreed, and can be stopped as always.
+wording and turn it on again. Only new alerts are paused: one raised under v1 before the change
+keeps the time the person was told and still goes to the supervisor and HR unless they stop it,
+so the screen says "New alerts paused" and, while one waits, when it goes and that it can be
+stopped (`tests/test_checkin.py`, both ways). The consent also says what recipients get: a
+notice with no name, and the name only when they open Check-ins.
 
 Measured on the synthetic people of `tests/test_checkin.py` under v2 (observed, with the bound
 each test enforces): 0 of 11,400 overlapping 7-day windows of 100 calm people raised one (bound:

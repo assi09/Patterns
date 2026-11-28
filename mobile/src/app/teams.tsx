@@ -17,6 +17,7 @@ import { Row, Section } from '@/components/list';
 import { QueryState, Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { Button } from '@/components/ui';
+import { checkinSwitchDetail, waitingDetail } from '@/lib/checkin';
 import { shortDate } from '@/lib/format';
 import { fonts, radius, spacing, useColors } from '@/theme';
 
@@ -108,13 +109,7 @@ function TeamSection({ membership }: { membership: Membership }) {
       <Row
         icon="hand-left-outline"
         title="Check-in alerts"
-        detail={
-          membership.checkinAlerts
-            ? "If your data shows a sustained, extreme change, you are told first; then your supervisor and the team's HR contact are asked to check in. No values are shared"
-            : membership.checkinRuleChanged
-              ? 'Paused: the rule changed. Read the new wording and turn it on again if you agree'
-              : 'Off: nobody is ever asked to check in with you'
-        }
+        detail={checkinSwitchDetail(membership, waiting?.sendAfter)}
         accessory={
           <Switch
             accessibilityLabel="Check-in alerts to my supervisor and the team's HR contact"
@@ -153,7 +148,7 @@ function TeamSection({ membership }: { membership: Membership }) {
         <Row
           icon="alert-circle-outline"
           title="A check-in alert is waiting"
-          detail="Nothing is sent yet. Open it to see why, or stop it"
+          detail={waitingDetail(waiting.sendAfter)}
           onPress={() => router.push({ pathname: '/checkin/[id]', params: { id: waiting.id } })}
         />
       ) : null}
