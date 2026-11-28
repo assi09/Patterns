@@ -1,0 +1,72 @@
+# Note-screen fix for issue 246
+
+Owner: Jad. Prepared before the final candidate and the planned AUBMC review. Base application:
+`4eea6c0d2952806ac6815be98b60784476953c07`. This branch proposes a fix for
+[#246](https://github.com/assi09/Patterns/issues/246); the issue stays open pending review and
+verification after merge. This is not final release QA or a claim of general privacy assurance.
+
+## Problem and proposed policy
+
+On the base revision, three synthetic remarks were accepted through both app notes and MCP
+events: a group flu remark, a named person's sleep remark and a named person's absence. The six
+regressions failed when their expected-failure markers were disabled.
+
+Use the issue's option to refuse possessive/person-like subjects next to health or absence
+words. The shared screen now rejects flu/influenza mentions and the tested possessive-metric
+and subject-absence constructions. It handles lowercase subjects and straight/curly possessive
+apostrophes without a list of people's names. Work subjects such as a launch can still be called
+off, and a whole-team workshop can still be recorded. A month-like personal name such as May is
+not exempted by the existing question-screen name exceptions.
+
+The same screen already runs at app submission, MCP submission and MCP approval. Approval
+regressions now include the three issue examples, so a previously held unsafe event cannot
+become a saved note through approval. Rejection leaves it pending and creates no team note.
+
+## Regression evidence
+
+The six original app/MCP cases are ordinary passing requirements rather than expected failures.
+The note suite includes **40 cases**: existing unsafe probes, the three issue examples, eight
+wording/name variants and five benign controls on both surfaces. Benign controls assert an
+actual saved note or pending MCP submission; merely receiving an unrelated error is not success.
+The approval suite has four re-screening cases.
+
+Reproduce from `backend/` after installing the README development dependencies:
+
+```bash
+pytest -q tests/test_note_screen.py tests/test_team_agent.py tests/test_mcp.py
+```
+
+Full backend regression on this repair over the selected base: **3,242 passed**, no failures,
+errors, skips or expected failures, in 869.29 seconds. Coverage: **94.51%**, above the 92% floor.
+Ruff lint and formatting passed. The run used Python 3.12.16 and the disposable PostgreSQL 16
+service for concurrency regressions. Private artifacts: `privacy-fix-backend-resumed.xml` and
+its log under ignored `data/qa-2026-11-28/` in the QA checkout. This is local regression evidence,
+not a GitHub CI result or final-candidate acceptance run.
+
+An initial full run was deliberately stopped after 665 passes to tighten the ambiguous-name
+rule. A subsequent run was interrupted during the earlier conversation; neither partial run is
+counted as a full pass. The completed run above is separate.
+
+Shared main advanced during this work to `667536d` (#269, checkin-v2 and renewed consent).
+In a disposable checkout of that revision, applying this repair, the separate boolean-type
+repair and the QA recovery test produced **196 passing backend checks** (notes, MCP, team
+agent, check-ins, recovery and observability). Mobile typechecking and **26 affected mobile
+tests** also passed. The patches applied cleanly and preserve checkin-v2. This is a focused
+compatibility check, not a complete regression or acceptance run on the newer main.
+
+## Limits and review
+
+These are finite English phrase rules, not general name recognition or semantic privacy
+classification. Other paraphrases can still need additional cases, and ambiguous work subjects
+can need policy review. Tests added during this repair are development regressions, not a fresh
+held-out red-team evaluation. Reviewer agreement on the policy and affected final-candidate
+checks remains required. Use synthetic, non-personal demo notes meanwhile.
+
+Previously saved notes and chat history are unchanged. The patch screens new submissions and
+pending-event approval; it does not claim to remove historical private content from model input.
+Any policy for existing stored context needs review before deployment. No production records
+were inspected or deleted during this work.
+
+No real health data, model/provider calls, load measurements or check-in-rule changes are part
+of this repair. Technical regression results do not establish medical usefulness, a real-world
+false-positive rate or doctors' approval.

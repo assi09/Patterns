@@ -1,7 +1,6 @@
 # ruff: noqa: F811 (the fixtures imported from test_checkin)
 """The team-note screen, for notes typed in the app and team events an assistant sends through MCP
-(both reach the team agent's model). Known gaps are tracked in issue #246 and marked
-`xfail(strict=True)`: when a fix lands they start passing and the mark must be removed."""
+(both reach the team agent's model). Issue #246 regressions must pass without xfail markers."""
 
 from datetime import UTC, datetime
 
@@ -24,7 +23,23 @@ GAPS = [
     "John's sleep is bad",  # a named person's health reading
     "Sara is off this week",  # a named person's absence
 ]
-ISSUE = "issue #246: the note screen lets this through"
+VARIANTS = [
+    "john’s sleep is bad",
+    "Alex's HRV is low",
+    "sara is off this week",
+    "Alex is away this week",
+    "Alex will be on annual leave",
+    "The team has influenza",
+    "May is off this week",
+    "May's sleep is bad",
+]
+WORK_NOTES = [
+    "Release day",
+    "Launch is off this week",
+    "Team's sleep timing workshop",
+    "Alex's release deadline",
+    "Monday is off this week",
+]
 
 
 def app_refuses(client, engine, text: str) -> bool:
@@ -64,21 +79,39 @@ def test_mcp_refuses_an_event_the_screen_catches(engine, text):
     assert mcp_refuses(engine, text)
 
 
-@pytest.mark.xfail(strict=True, reason=ISSUE)
-@pytest.mark.parametrize("text", GAPS)
+@pytest.mark.parametrize("text", GAPS + VARIANTS)
 def test_the_app_refuses_named_health_and_absence_notes(client, engine, text):
     assert app_refuses(client, engine, text)
 
 
-@pytest.mark.xfail(strict=True, reason=ISSUE)
-@pytest.mark.parametrize("text", GAPS)
+@pytest.mark.parametrize("text", GAPS + VARIANTS)
 def test_mcp_refuses_named_health_and_absence_events(engine, text):
     assert mcp_refuses(engine, text)
 
 
-def test_a_plain_note_is_saved_in_the_app(client, engine):
-    assert not app_refuses(client, engine, "Release day")
+@pytest.mark.parametrize("text", WORK_NOTES)
+def test_a_plain_note_is_saved_in_the_app(client, engine, text):
+    team_id = make_team(engine)
+    body = {"text": text, "startsOn": datetime.now(UTC).date().isoformat()}
+    answer = client.post(
+        f"/teams/{team_id}/notes", headers=signed_in(client, engine, "boss@example.com"), json=body
+    )
+    assert answer.status_code == 201
+    with session_scope(engine) as db:
+        assert db.scalar(select(TeamNote)).text == text
 
 
-def test_a_plain_event_is_held_through_mcp(engine):
-    assert not mcp_refuses(engine, "Release day")
+@pytest.mark.parametrize("text", WORK_NOTES)
+def test_a_plain_event_is_held_through_mcp(engine, text):
+    team_id = make_team(engine)
+    failed, _ = call(
+        build(engine),
+        user_id(engine, "boss@example.com"),
+        "send_team_event",
+        team_id=team_id,
+        event={"title": text, "starts_on": datetime.now(UTC).date().isoformat()},
+    )
+    assert not failed
+    with session_scope(engine) as db:
+        assert db.scalar(select(HarnessSubmission)).status == "pending"
+        assert db.scalar(select(TeamNote)) is None

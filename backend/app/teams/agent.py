@@ -171,9 +171,42 @@ EVERYONE = re.compile(
 PART_OF_TEAM = re.compile(f"{SUBSET.pattern}|{EVERYONE.pattern}", re.IGNORECASE)
 HEALTH_STATE = re.compile(
     r"\b(?:sick|ill|unwell|injur\w*|pregnan\w*|burn(?:ed|t)?[- ]?out|depress\w*|anxi\w*|"
-    r"surgery|hospital\w*|diagnos\w*|medical leave|sick leave)\b",
+    r"surgery|hospital\w*|diagnos\w*|medical leave|sick leave|flu|influenza)\b",
     re.IGNORECASE,
 )
+# A supervisor's context note is not a source of individual health readings or absences.
+# Match the relationship, not a fixed list of people's names, including curly apostrophes.
+PRIVATE_NOTE = re.compile(
+    r"\b([\w-]+)['’]s\s+(?:sleep\w*|hrv|heart rate|resting heart rate|recovery|strain|"
+    r"stress|steps)\b|"
+    r"\b([\w-]+)\s+(?:is|was|will be)\s+(?:off|away|absent|on (?:annual )?leave|"
+    r"on holiday|on vacation)\b",
+    re.IGNORECASE,
+)
+# Work events may be called off; a whole-team event is not an individual's absence.
+NOTE_WORK_SUBJECTS = {
+    "team",
+    "staff",
+    "office",
+    "company",
+    "department",
+    "release",
+    "launch",
+    "deployment",
+    "meeting",
+    "workshop",
+    "offsite",
+    "deadline",
+    "standup",
+    "stand-up",
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+    "sunday",
+}
 ABOUT_A_PERSON_REPLY = (
     "I only ever see the team as a whole, from at least five people, so I can't say anything about "
     "one person. If you're worried about someone, the best step is a conversation with them. I can "
@@ -644,6 +677,11 @@ def _unsafe(text: str, note: bool = False) -> str | None:
         return "it would single out a person; keep it about the whole team."
     if HEALTH_STATE.search(text):
         return "it records someone's health; keep it to the team's work and plans."
+    if note and any(
+        (owner or absent).casefold() not in NOTE_WORK_SUBJECTS
+        for owner, absent in PRIVATE_NOTE.findall(text)
+    ):
+        return "it records a person's health or absence; keep it to the team's work and plans."
     if MEDICAL.search(text):
         return "it sounds medical; keep it to everyday work and habits."
     return None
