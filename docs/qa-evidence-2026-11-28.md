@@ -89,7 +89,7 @@ xfails. It is retained in `note-screen.xml` and excluded from application/privac
 The corrected run has no setup errors. Expected-failure markers can conceal setup failures,
 which is why the diagnostic also executes the assertions with `--runxfail`.
 
-## Outstanding execution areas
+## Baseline checks and remaining execution
 
 ### Added recovery checks
 
@@ -108,6 +108,9 @@ provider was called. JUnit: `data/qa-2026-11-28/failure-recovery-final.xml`.
 The first new-test run passed four checks and failed during telemetry test cleanup, after its
 API assertions passed. The harness now removes its injected transport fault before closing the
 SDK. The corrected run above is reported separately; no application fix was made.
+Combining this test with existing observability tests then exposed a leaked global SDK client.
+Restoring the original client after the test fixed that harness isolation issue. The combined
+runner below passed after that correction; neither harness failure is counted as an app defect.
 
 Reproduce from `backend/`:
 
@@ -115,13 +118,74 @@ Reproduce from `backend/`:
 ../.venv/bin/python -m pytest tests/test_qa_failure_recovery.py -q
 ```
 
+### Fault runner baseline
+
+`scripts/qa_failure_scenarios.py` runs the selections in `scripts/qa_failure_cases.json` from
+`backend/`, writes a separate JUnit/log for each group and fails a group on any failed, errored,
+skipped or expected-failure test. It refuses backend application/migration changes relative to
+the recorded revision. It does not inject faults into the running Docker service.
+
+Latest complete baseline: **10 groups, 55 tests passed, zero failures, errors or skips**, 24.823
+seconds in total. Private run ID: `20261128T173024416627Z`. These are selected fixture tests,
+including reused regressions, not 55 newly written tests or ten completed release scenarios.
+
+| Group | Tests passed | Baseline observation | Remaining limit for the planned scenario |
+|---|---|---|---|
+| CHAOS-01 | 19 | Health retry/error and failed-sync state regressions | Fake transports, not a live provider outage |
+| CHAOS-02 | 4 | Calendar failure state and containment | Not the full final UI stale-state walkthrough |
+| CHAOS-03 | 3 | Independent Health/Calendar connection lifecycles | No real OAuth/provider rehearsal |
+| CHAOS-04 | 1 | Note insert rollback, controlled 503 and safe retry | Not every mutation boundary or a PostgreSQL failure |
+| CHAOS-05 | 3 | Persisted due time and repeat-send protections | Worker recreation/fake clock; no measured process-restart or live queue delay |
+| CHAOS-06 | 6 | Consent, membership and recipient role rechecks | Selected backend regressions, not every final UI transition |
+| CHAOS-07 | 6 | Mail failure containment and no immediate blind resend | Unknown acceptance does not prove eventual provider delivery/reconciliation |
+| CHAOS-08 | 1 | Daily team failure isolation | Weekly isolation is not established by this selection |
+| CHAOS-09 | 5 | Fake model failures and budget controls | No paid model run; no complete final briefing rehearsal |
+| CHAOS-10 | 7 | Telemetry failure containment and scrubbing | Fake transport, not a live collector outage |
+
+Run from the repository root with `.venv/bin/python scripts/qa_failure_scenarios.py`. Earlier
+runner attempts are retained separately. They exposed the SDK-client isolation issue and an
+empty-DSN environment setting in the runner; the latter now removes that setting. Their failed
+outcomes were not overwritten or counted as passes.
+
+### Contract runner baseline
+
+`scripts/qa_local_setup.py` populated only the isolated synthetic installation. It captured
+**44 real HTTP response bodies**, across the ten planned surface groups plus CONTRACT-11 for
+the new metric explorer. Setup used API signup/login and documented approval/role CLI commands;
+this is not a browser README walkthrough. The schema reached **0042 (head)** and the API and
+web entry point responded successfully. Frontend login and restart remain unexecuted.
+
+The fixture script now checks Docker project labels and loopback ports, absence of provider
+credentials, outbox email, disabled Google writes and synthetic-only accounts before mutation.
+Its read-only `--check` mode passed against the existing fixture. It refuses reseeding a recorded
+instance. Raw sessions, MCP tokens and captures stay in ignored files with restricted access.
+
+`scripts/qa_contracts.cjs` compiles the actual JSON literals against the checked-in mobile types:
+**43 payloads passed; 1 failed**. All eleven surface groups have a sample, which does not mean
+every state in those groups was covered. Private run ID: `2026-11-28T17-39-16-216Z`.
+
+| Response | Expected | Actual | Outcome |
+|---|---|---|---|
+| Ready team report | Evidence statistics assignable to mobile `Evidence.stats` | Three boolean values rejected by TypeScript 2322; the mobile union omits boolean | fail; fix the contract and retest |
+| Other 43 captured responses | Required fields and declared union values agree | No compiler errors in these samples | pass within sampled scope |
+
+The checker permits additive fields but separately rejects unexpected recipient check-in fields.
+It does not establish ISO-date semantics, units, all permission transitions or all null/empty/
+withheld variants. MCP submitted an actual synthetic event through the SDK, but the three MCP
+read tools were not compared against the app view. Do not mark the full contract checklist done.
+
+Existing mobile API tests ran in the Node 22 build image: **3 suites, 74 tests passed** (mock,
+HTTP client and check-ins), in 678.897 seconds. Mobile `npm run typecheck` also passed. This
+checks existing mock/client behavior, not complete runtime equivalence with all backend states.
+The successful typecheck did not detect the boolean mismatch until actual JSON was checked.
+
 ### Remaining areas
 
 | Area | This run | Still required |
 |---|---|---|
 | Fresh installation | New dependencies installed; README container stack built and started | Sign-in, actual frontend-to-backend request, schema head and restart evidence |
-| Fault scenarios | Five additional recovery checks above; privacy regressions reproduced separately | Per-case reconciliation of all ten planned fault scenarios |
-| Contracts | Not yet executed | Actual responses compared with mobile types and mocks, including the new explorer |
+| Fault scenarios | Ten baseline fixture selections passed; limits listed above | Complete scenario variants and controls on the final candidate |
+| Contracts | Real payload baseline: 43 passed, 1 failed; 74 existing mobile API tests passed | Fix boolean mismatch; cover missing state/semantic/MCP comparisons on the final candidate |
 | Load | Not run; proposed targets remain unagreed; deferred until a stable candidate | Agree targets before measuring; execute the five stages with percentiles, errors and recovery |
 
 Use explicit `pass`, `fail`, `blocked`, `not run` or `not applicable` outcomes. Preserve original

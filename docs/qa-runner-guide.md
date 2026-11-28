@@ -1,0 +1,87 @@
+# QA preparation runners
+
+Owner: Jad. These scripts prepare repeatable technical checks before the final app and the
+planned AUBMC review. They use synthetic data and target application baseline
+`4eea6c0d2952806ac6815be98b60784476953c07`. They do not complete release QA, measure clinical
+validity or record doctors' approval. See the [dated evidence](qa-evidence-2026-11-28.md) for
+actual results, failures and coverage limits.
+
+## Fault regressions
+
+Install the backend development dependencies in a Python 3.12+ virtual environment, as in the
+[README](../README.md), then run from the repository root:
+
+```bash
+.venv/bin/python scripts/qa_failure_scenarios.py
+.venv/bin/python scripts/qa_failure_scenarios.py --only CHAOS-05
+```
+
+The [manifest](../scripts/qa_failure_cases.json) names each group and its selected pytest tests.
+The runner uses pytest fixtures with fake providers, not the running app or production service.
+Any skipped test, including an expected failure, prevents a group from passing. Logs, JUnit and
+the summary are retained per run under ignored `data/qa-2026-11-28/faults/`. No load is generated.
+
+The baseline checks do not cover every variant in the preparation plan. In particular, a
+recreated worker and a simulated clock are not a live process restart or a queue-delay
+measurement; a fake email timeout is not proof of eventual delivery.
+
+## Synthetic installation and response captures
+
+Use a fresh, disposable README installation and the named Compose project
+`patterns-qa-20261128`. Its API and database must bind only to loopback on ports 8000 and 5433;
+do not reuse a teammate's database. Use a generated local token key, synthetic admin
+`qa-supervisor@example.com`, no external-provider credentials, outbox email and Google writes
+disabled. Personal features and background work were disabled for the baseline capture.
+
+```bash
+docker compose -p patterns-qa-20261128 --profile app up -d --build
+.venv/bin/python scripts/qa_local_setup.py --check
+.venv/bin/python scripts/qa_local_setup.py
+```
+
+`--check` is read-only. Setup refuses changes to the pinned application, unexpected project or
+port bindings, provider credentials, non-fixture account addresses and a previously recorded
+instance. It creates fake pending/member/supervisor/HR accounts, ready/withheld/empty teams,
+computed reports, a sent synthetic check-in and an MCP submission. It uses actual local HTTP,
+documented operator commands and direct synthetic database seeding; it is not a browser
+walkthrough or a real-provider rehearsal. A partial setup failure needs inspection before reuse.
+
+Session tokens and raw captures remain in ignored `data/qa-2026-11-28/` with restricted file
+permissions. Never attach those files to a PR. Publish only sanitized counts, failure details
+and revision information.
+
+## Checking captured response shapes
+
+The mobile build stage supplies the same Node/TypeScript dependencies without adding a runtime
+dependency or changing CI. From the repository root:
+
+```bash
+docker build --target build -t patterns-qa-mobile-tools mobile
+docker run --rm -e NODE_PATH=/app/node_modules -v "$PWD:/qa" -w /app \
+  patterns-qa-mobile-tools node /qa/scripts/qa_contracts.cjs
+```
+
+The checker compiles captured JSON literals against the actual mobile types; it does not cast
+`JSON.parse` output to a type and call that validation. It allows additive fields, checks declared
+required fields and union values, and separately rejects unexpected recipient check-in fields.
+Diagnostics can repeat literal values, so they stay private in timestamped output directories.
+The baseline intentionally exits nonzero for the boolean evidence-statistics mismatch.
+
+This is a sampled shape check. Date semantics, units, all empty/withheld/null variants, all
+permission transitions and comparisons with the MCP read tools still need explicit cases.
+Passing existing mock/HTTP-client tests is useful separate evidence, not complete parity.
+
+## Work intentionally left for later
+
+- Review these scripts against the final candidate before changing the pinned revision. Confirm
+  that the app/container pair, migrations, types, fixtures and named tests still agree.
+- Complete the four acceptance areas on one named final candidate, preserving failures and
+  retests. Run the frontend login and restart walkthrough independently of API setup.
+- Agree workload and pass thresholds with Karim before any load measurement. The proposed
+  10-user ceiling, read p95 under two seconds and under 1% unexpected errors remain proposals;
+  the five load stages have not run and no executable load runner is claimed here.
+- Give Karim synthetic examples, technical limitations and open defects for the doctors'
+  review. Record their actual feedback later. Technical results cannot supply that feedback or
+  establish a real-world false-positive rate.
+- Review any resulting changes and rerun affected checks. Obtain the required CI and teammate
+  review before merging; this preparation does not authorize release or deployment.
