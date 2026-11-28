@@ -19,9 +19,16 @@ Karim's `docs/qa-evidence-reconciliation` branch was local to a different machin
 available in this checkout; its linked file has not been read here.
 
 The earlier `552e01a` and the selected revision are different. Main now includes the team metric
-explorer, so its API and bounded evidence also belong in this run. Keep `checkin-v1` unchanged.
+explorer, so its API and bounded evidence also belong in this run. This baseline uses `checkin-v1`;
+this preparation does not change the rule.
 The [candidate-rule evaluation](current.md) does not establish a real false-positive rate from
 unlabelled ordinary weeks.
+
+During verification, shared main advanced to **`667536d`**, merging #269: `checkin-v2`, revised
+consent behavior and a required `Membership.checkinRuleChanged` field. Preserve that teammate's
+work. Results in this record remain pinned to `4eea6c0`; they do not validate the newer rule or
+API contract. The earlier handoff's request to keep v1 is historical context, not an instruction
+to revert #269. Review the final feature set and update the pinned tools before release QA.
 
 ## Work before the final candidate and doctors' review
 
@@ -90,6 +97,17 @@ The corrected run has no setup errors. Expected-failure markers can conceal setu
 which is why the diagnostic also executes the assertions with `--runxfail`.
 
 ## Baseline checks and remaining execution
+
+### Full regression checks for the preparation branch
+
+From `backend/`, with the disposable PostgreSQL test URL set, `pytest -q` completed with
+**3,214 passed and 6 expected failures**, zero errors or unexpected failures, in 539.26 seconds.
+The six expected failures are the known note-screen gaps on this frozen baseline; they remain
+failures of the privacy requirement. JUnit represents those six as skipped cases. No other
+skips were recorded. Private artifacts: `preparation-backend-full.xml` and its log.
+Backend lint and formatting passed, and the recovery/observability selection also passed
+11/11 after the harness isolation correction. This regression run verifies preparation changes;
+it does not complete the final installation, contract, fault or load acceptance checklist.
 
 ### Added recovery checks
 
