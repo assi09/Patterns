@@ -72,7 +72,8 @@ def _membership(membership: TeamMembership, team: Team, supervisor: User) -> sch
         share_levels=membership.share_levels,
         levels_consent=teams.LEVELS_CONSENT_TEXT,
         levels_consent_version=teams.LEVELS_CONSENT_VERSION,
-        checkin_alerts=membership.checkin_alerts,
+        checkin_alerts=checkin.agreed(membership),
+        checkin_rule_changed=checkin.rule_changed(membership),
         checkin_consent=checkin.consent_text(),
         checkin_consent_version=checkin.CONSENT_VERSION,
     )

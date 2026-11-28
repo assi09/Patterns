@@ -1,0 +1,76 @@
+{
+ "ran": "2026-11-28",
+ "held_out_lifesnaps_21": {
+  "checkin-v1": {
+   "fired": "0/150",
+   "30min_3bpm": "0/111",
+   "60min_5bpm": "0/111",
+   "90min_8bpm": "14/111",
+   "120min_10bpm": "41/111",
+   "sleep_only_120min": "0/111"
+  },
+  "safe": {
+   "fired": "0/150",
+   "30min_3bpm": "0/111",
+   "60min_5bpm": "1/111",
+   "90min_8bpm": "23/111",
+   "120min_10bpm": "56/111",
+   "sleep_only_120min": "0/111"
+  },
+  "full v2": {
+   "fired": "0/150",
+   "30min_3bpm": "1/111",
+   "60min_5bpm": "5/111",
+   "90min_8bpm": "45/111",
+   "120min_10bpm": "79/111",
+   "sleep_only_120min": "1/111"
+  }
+ },
+ "three_bad_days_200_made_up_people": {
+  "checkin-v1": "0/200",
+  "safe": "0/200",
+  "full v2": "9/200"
+ },
+ "why_planted_2h_10bpm_is_missed": {
+  "checkin-v1": {
+   "weeks": 552,
+   "observable": 445,
+   "found": 182,
+   "missed": 263,
+   "sleep short: bar for a typical night within 2 h": 98,
+   "missed: sleep short only": 211,
+   "missed: resting HR short only": 12,
+   "missed: both short": 40,
+   "sleep short: bar for a typical night beyond 2 h": 153,
+   "not observable (missing readings)": 107,
+   "resting HR short": 52
+  },
+  "safe": {
+   "weeks": 552,
+   "observable": 445,
+   "found": 225,
+   "missed": 220,
+   "sleep short: bar for a typical night within 2 h": 147,
+   "missed: sleep short only": 168,
+   "missed: resting HR short only": 27,
+   "missed: both short": 25,
+   "not observable (missing readings)": 107,
+   "resting HR short": 52,
+   "sleep short: bar for a typical night beyond 2 h": 46
+  },
+  "full v2": {
+   "weeks": 551,
+   "observable": 444,
+   "found": 307,
+   "missed": 137,
+   "sleep short: bar for a typical night within 2 h": 79,
+   "missed: sleep short only": 102,
+   "missed: resting HR short only": 22,
+   "missed: both short": 13,
+   "not observable (missing readings)": 107,
+   "resting HR short": 35,
+   "sleep short: bar for a typical night beyond 2 h": 36,
+   "already fired": 1
+  }
+ }
+}

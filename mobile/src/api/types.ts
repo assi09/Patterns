@@ -512,7 +512,8 @@ export interface Membership {
   shareLevels: boolean;
   levelsConsent: string;
   levelsConsentVersion: string;
-  checkinAlerts: boolean; // the third consent: check-in alerts (docs/escalation.md)
+  checkinAlerts: boolean; // the third consent: check-in alerts (docs/escalation.md), current rule
+  checkinRuleChanged: boolean; // agreed to an earlier rule: paused until they agree again
   checkinConsent: string;
   checkinConsentVersion: string;
 }

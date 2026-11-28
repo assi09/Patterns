@@ -1,4 +1,4 @@
-import { goesOut } from '../checkin';
+import { checkinSwitchDetail, goesOut, waitingDetail } from '../checkin';
 
 describe('when a check-in alert goes out', () => {
   const now = new Date(2026, 10, 25, 11, 17, 0);
@@ -18,6 +18,40 @@ describe('when a check-in alert goes out', () => {
   it('says it is due once the time has passed', () => {
     expect(goesOut(new Date(2026, 10, 25, 11, 0, 0).toISOString(), now)).toBe(
       'any moment now (it was due at 11:00)',
+    );
+  });
+});
+
+describe('the check-in switch after a rule change', () => {
+  const now = new Date(2026, 10, 25, 11, 17, 0);
+  const due = new Date(2026, 10, 25, 12, 0, 0).toISOString();
+  const paused = { checkinAlerts: false, checkinRuleChanged: true };
+
+  it('says only new alerts are paused', () => {
+    expect(checkinSwitchDetail(paused, undefined, now)).toBe(
+      'New alerts paused: the rule changed. Read the new wording and turn it on again if you agree',
+    );
+  });
+
+  it('says when an alert raised before the change still goes, and that it can be stopped', () => {
+    const text = checkinSwitchDetail(paused, due, now);
+    expect(text).toContain('New alerts paused');
+    expect(text).toContain("still goes to your supervisor and the team's HR contact at 12:00");
+    expect(text).toContain('unless you stop it');
+  });
+
+  it('is plainly off or on otherwise', () => {
+    expect(checkinSwitchDetail({ checkinAlerts: false, checkinRuleChanged: false }, due, now)).toBe(
+      'Off: nobody is ever asked to check in with you',
+    );
+    expect(
+      checkinSwitchDetail({ checkinAlerts: true, checkinRuleChanged: false }, due, now),
+    ).toContain('you are told first');
+  });
+
+  it('gives a waiting alert its time', () => {
+    expect(waitingDetail(due, now)).toBe(
+      "Goes to your supervisor and the team's HR contact at 12:00 (in 43 min) unless you stop it. Open it to see why, or stop it",
     );
   });
 });

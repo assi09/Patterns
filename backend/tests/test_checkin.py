@@ -80,13 +80,31 @@ def test_the_evidence_names_each_signal_and_its_usual_range():
     [
         (Step("sleep_minutes", WEEK_START, -180.0),),  # one signal only
         (Step("sleep_minutes", TODAY, -300.0), Step("hrv_ms", TODAY, -40.0)),  # one bad night
-        (Step("sleep_minutes", TODAY - timedelta(days=2), -180.0),)
-        + (Step("hrv_ms", TODAY - timedelta(days=2), -30.0),),  # three days, not five
     ],
 )
-def test_one_signal_or_a_short_spell_is_not_enough(effects):
+def test_one_signal_or_one_bad_night_is_not_enough(effects):
     found = sum(bool(checkin.detect(frame(effects, seed), TODAY)) for seed in range(30))
     assert found <= 1, found
+
+
+def test_three_bad_days_only_occasionally_raise_one():
+    """checkin-v2 needs 4 far days, so 3 bad days plus one ordinary bad night can meet it. The
+    consent says a few bad days "can occasionally be enough"; measured 9 of 200 when the rule was
+    chosen (2026-11-28). The bound, fixed then, keeps it occasional: at most 7.5%."""
+    start = TODAY - timedelta(days=2)
+    effects = (Step("sleep_minutes", start, -180.0), Step("hrv_ms", start, -30.0))
+    found = sum(bool(checkin.detect(frame(effects, seed), TODAY)) for seed in range(200))
+    assert found <= 15, found
+
+
+def test_the_rule_and_its_consent_change_together():
+    assert checkin.RULE == checkin.CONSENT_VERSION == "checkin-v2"
+    assert checkin.DAYS_FAR == 4 and checkin.FAR == 0.5
+    assert "recovery_score" not in checkin.SIGNALS
+    assert "at least 4 days" in checkin.CONSENT_TEXT and "occasionally" in checkin.CONSENT_TEXT
+    # The notification itself is nameless (RECIPIENT_BODY); the name is shown in Check-ins only.
+    assert "message has your name" not in checkin.CONSENT_TEXT
+    assert "when they open Check-ins" in checkin.CONSENT_TEXT
 
 
 def test_a_barely_worn_week_raises_nothing():
@@ -459,6 +477,68 @@ def test_consent_needs_the_current_text(engine, client):
         json={"share": True, "consentVersion": membership["checkinConsentVersion"]},
     )
     assert on.json()["checkinAlerts"] is True
+
+
+def agreed_to_the_old_rule(engine, email: str) -> None:
+    """As a pilot member who turned alerts on before checkin-v2."""
+    with session_scope(engine) as db:
+        user = db.scalar(select(User).where(User.email == email))
+        membership = db.scalar(select(TeamMembership).where(TeamMembership.user_id == user.id))
+        membership.checkin_alerts, membership.checkin_consent_version = True, "checkin-v1"
+
+
+def test_a_rule_change_pauses_whoever_agreed_to_the_old_one_until_they_agree_again(engine, client):
+    team_id = make_team(engine, consenting=())
+    agreed_to_the_old_rule(engine, "member00@example.com")  # had the extreme week
+    assert raise_now(engine, team_id) == 0  # paused: never checked under a rule not agreed to
+    me = signed_in(client, engine, "member00@example.com")
+    [membership] = client.get("/me/teams", headers=me).json()
+    assert membership["checkinAlerts"] is False and membership["checkinRuleChanged"] is True
+    assert membership["checkinConsentVersion"] == "checkin-v2"
+
+    on = client.post(
+        f"/me/teams/{team_id}/checkin",
+        headers=me,
+        json={"share": True, "consentVersion": "checkin-v2"},
+    ).json()
+    assert on["checkinAlerts"] is True and on["checkinRuleChanged"] is False
+    assert raise_now(engine, team_id) == 1  # agreed again: checked under the new rule
+
+
+@pytest.mark.parametrize("stopped", [False, True])
+def test_an_alert_waiting_when_the_rule_changed_still_goes_out_unless_stopped(
+    engine, client, stopped
+):
+    """Raised under v1, then the rule changed while its hour ran: new alerts are paused, but this
+    one keeps the time the person was told and can still be stopped, as the screen says."""
+    team_id = make_team(engine, consenting=(0,))
+    assert raise_now(engine, team_id) == 1
+    agreed_to_the_old_rule(engine, "member00@example.com")
+    me = signed_in(client, engine, "member00@example.com")
+    [membership] = client.get("/me/teams", headers=me).json()
+    assert membership["checkinAlerts"] is False and membership["checkinRuleChanged"] is True
+    [alert] = client.get("/me/checkins", headers=me).json()
+    assert alert["status"] == "waiting"
+    assert alert["sendAfter"].startswith((NOW + checkin.WAIT).isoformat()[:16])
+    assert raise_now(engine, team_id, NOW + timedelta(minutes=5)) == 0  # nothing new
+    if stopped:
+        assert client.post(f"/me/checkins/{alert['id']}/stop", headers=me).status_code == 200
+    delivered = send(engine, NOW + checkin.WAIT + timedelta(minutes=1))
+    assert delivered == (0 if stopped else 1)
+    expected = [] if stopped else [checkin.RECIPIENT_TITLE]
+    assert [n.title for n in inbox(engine, "hr@example.com")] == expected
+    assert [n.title for n in inbox(engine, "boss@example.com")] == expected
+
+
+def test_turning_a_paused_consent_off_turns_it_off(engine, client):
+    team_id = make_team(engine, consenting=())
+    agreed_to_the_old_rule(engine, "member00@example.com")
+    me = signed_in(client, engine, "member00@example.com")
+    off = client.post(f"/me/teams/{team_id}/checkin", headers=me, json={"share": False}).json()
+    assert off["checkinAlerts"] is False and off["checkinRuleChanged"] is False
+    with session_scope(engine) as db:
+        assert not db.scalar(select(TeamMembership.checkin_alerts))
+    assert raise_now(engine, team_id) == 0
 
 
 def test_the_supervisor_names_an_hr_account_and_nothing_else(engine, client):
