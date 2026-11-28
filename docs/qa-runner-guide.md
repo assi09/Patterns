@@ -76,6 +76,24 @@ This is a sampled shape check. Date semantics, units, all empty/withheld/null va
 permission transitions and comparisons with the MCP read tools still need explicit cases.
 Passing existing mock/HTTP-client tests is useful separate evidence, not complete parity.
 
+## Preparing the AUBMC feedback handoff
+
+Use the fixtures below to prepare review material with Karim; these are proposed discussion
+questions, not an agreed doctors' rubric or recorded feedback. Keep all examples synthetic.
+Record the exact screen/output revision when the final review packet is assembled.
+
+| Example to prepare | Question for the review |
+|---|---|
+| Ready report with its dated aggregate evidence | Can the reader distinguish the observed change, comparison period and uncertainty from a medical conclusion? |
+| Three-member withheld team and an empty team | Is the reason for missing figures understandable, without implying that no signal means everyone is well? |
+| Member consent, waiting alert and generic recipient notice | Is what gets shared, with whom and when clear, without implying a diagnosis or a clinically validated alert? |
+| A synthetic planted change beside an ordinary unlabelled week | Are the limits explicit: planted-effect detection is not a measured real-world false-positive rate? |
+| A report, an error and a withheld result | What wording or workflow could mislead the reader, and what change should be reviewed before use? |
+
+Keep a feedback record with reviewer, date, input revision, example, actual interpretation,
+concern and proposed action. Leave those fields unfilled until the review happens. Doctors'
+feedback, engineering regressions and final release acceptance remain separate evidence.
+
 ## Work intentionally left for later
 
 - Review these scripts against the final candidate before changing the pinned revision. Confirm
