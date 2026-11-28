@@ -1,5 +1,5 @@
 # ruff: noqa: F811 (shared fixtures imported from test_checkin)
-"""Final-candidate fault checks with synthetic data and no external providers.
+"""Recovery regression checks with synthetic data and no external providers.
 
 Recreating a Background object tests recovery from persisted state; it is not a real process
 restart or a measurement of production scheduling delay.
@@ -139,6 +139,7 @@ def test_mail_failure_preserves_checkin_state_without_blind_resend(engine, accep
 
 def test_failing_telemetry_transport_does_not_break_the_api_response(client):
     attempts = []
+    original_client = sentry_sdk.get_global_scope().client
 
     class OfflineTransport(Transport):
         offline = True
@@ -164,4 +165,4 @@ def test_failing_telemetry_transport_does_not_break_the_api_response(client):
     finally:
         transport.offline = False  # remove the fault before the SDK's own shutdown flush
         sentry_sdk.get_client().close()
-        sentry_sdk.init()
+        sentry_sdk.get_global_scope().set_client(original_client)
