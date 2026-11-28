@@ -67,6 +67,11 @@ required fields and union values, and separately rejects unexpected recipient ch
 Diagnostics can repeat literal values, so they stay private in timestamped output directories.
 The baseline intentionally exits nonzero for the boolean evidence-statistics mismatch.
 
+To check a proposed mobile contract against these same frozen bodies, bind-mount that types
+file into the container and pass `--types /path/in/container/types.ts`. The summary records
+`captureCandidate` for the API bodies and a separate SHA-256 for the types actually checked.
+Changing the types does not create a new API capture or establish a pass on a new app revision.
+
 This is a sampled shape check. Date semantics, units, all empty/withheld/null variants, all
 permission transitions and comparisons with the MCP read tools still need explicit cases.
 Passing existing mock/HTTP-client tests is useful separate evidence, not complete parity.

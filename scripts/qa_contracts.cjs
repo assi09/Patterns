@@ -3,20 +3,22 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { parseArgs } = require('node:util');
 const ts = require('typescript');
 const root = path.resolve(__dirname, '..');
+const { values } = parseArgs({ options: { types: { type: 'string' } } });
 const rows = JSON.parse(fs.readFileSync(path.join(root, 'data/qa-2026-11-28/contracts-input.json')));
 const folder = path.join(root, 'data/qa-2026-11-28/contracts', new Date().toISOString().replace(/[:.]/g, '-'));
 fs.mkdirSync(folder, { recursive: true });
 fs.chmodSync(folder, 0o700);
-const types = path.join(root, 'mobile/src/api/types.ts');
+const types = values.types ? path.resolve(values.types) : path.join(root, 'mobile/src/api/types.ts');
 const files = rows.map((row, index) => {
   if (!/^[A-Za-z][A-Za-z0-9]*(\[\])?$/.test(row.type)) throw new Error('Invalid contract type');
   const file = path.join(folder, `case_${index}.ts`);
   const relative = path.relative(folder, types).replace(/\\/g, '/').replace(/\.ts$/, '');
   const local = ['ApiErrorBody', 'TeamHrResponse'].includes(row.type);
   const source = [
-    `import type * as Api from '${relative}';`,
+    `import type * as Api from ${JSON.stringify(relative)};`,
     'type ApiErrorBody = { error: { code: string; message: string } };',
     "type TeamHrResponse = Awaited<ReturnType<Api.ApiClient['setTeamHr']>>;",
     // Required fields and enum values are checked; harmless additive fields remain compatible.
@@ -52,7 +54,7 @@ const cases = rows.map((row, index) => {
 const groups = [...new Set(cases.map(row => row.group))].sort();
 const required = Array.from({ length: 11 }, (_, i) => `CONTRACT-${String(i + 1).padStart(2, '0')}`);
 const missing = required.filter(group => !groups.includes(group));
-const result = { candidate: '4eea6c0d2952806ac6815be98b60784476953c07', date: new Date().toISOString(),
+const result = { captureCandidate: '4eea6c0d2952806ac6815be98b60784476953c07', date: new Date().toISOString(),
   typescript: ts.version, typesSha256: crypto.createHash('sha256').update(fs.readFileSync(types)).digest('hex'),
   payloads: rows.length, groups, missing, globalDiagnosticCodes: globalErrors.map(error => error.code), cases,
   pass: !missing.length && !globalErrors.length && cases.every(row => row.status === 'pass') };

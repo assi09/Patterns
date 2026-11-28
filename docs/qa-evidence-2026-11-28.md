@@ -179,6 +179,26 @@ HTTP client and check-ins), in 678.897 seconds. Mobile `npm run typecheck` also 
 checks existing mock/client behavior, not complete runtime equivalence with all backend states.
 The successful typecheck did not detect the boolean mismatch until actual JSON was checked.
 
+### Proposed mobile contract repair
+
+The separate `fix/jad-pre-final-regressions` branch contains mobile repair `dc9ba85`: add
+boolean to `Evidence.stats` and make the HTTP regression fixture explicitly typed, with both
+true and false statistics. Checking the **same 44 frozen bodies** against that type passed
+44/44; rechecking the original type still failed the same ready-report sample (43/44 passed).
+These are type-repair checks against baseline captures, not new API execution on a new release.
+
+Passing proposed-type run: `2026-11-28T19-03-57-346Z`; original-type control:
+`2026-11-28T19-04-31-052Z`. The proposed types SHA-256 is
+`32a5660f873ce16135a601fc3d9e62ae92918f1048f621d0d985fe803d101971`.
+The checker now accepts an explicit `--types` file and distinguishes `captureCandidate` from
+the hash of the types actually checked, so a repair cannot relabel old captures as a new run.
+
+On the repair tree, mobile lint and typecheck passed, the full Jest run passed **244/244 tests
+in 26 suites**, Expo Doctor passed **20/20 checks**, and the web export completed. Tests used
+the existing Node 22 build image with the repair's source mounted in; no dependency or UI
+runtime behavior was changed. Review and CI on the published fix remain separate requirements.
+
+
 ### Remaining areas
 
 | Area | This run | Still required |
