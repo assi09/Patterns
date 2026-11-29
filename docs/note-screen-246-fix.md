@@ -1,6 +1,6 @@
 # Note-screen fix for issue 246
 
-Owner: Jad. Prepared before the final candidate and the planned AUBMC review. Base application:
+Owner: Jad. Prepared before the final candidate and the planned AUBMC review. Initial base:
 `4eea6c0d2952806ac6815be98b60784476953c07`. This branch proposes a fix for
 [#246](https://github.com/assi09/Patterns/issues/246); the issue stays open pending review and
 verification after merge. This is not final release QA or a claim of general privacy assurance.
@@ -25,9 +25,9 @@ become a saved note through approval. Rejection leaves it pending and creates no
 ## Regression evidence
 
 The six original app/MCP cases are ordinary passing requirements rather than expected failures.
-At `667cfdc`, the note suite included **40 cases**: existing unsafe probes, the three issue examples, eight
-wording/name variants and five benign controls on both surfaces. Benign controls assert an
-actual saved note or pending MCP submission; merely receiving an unrelated error is not success.
+At `667cfdc`, the note suite included **40 cases**: existing unsafe probes, the three issue
+examples, eight wording/name variants and five benign controls on both surfaces. Benign controls
+assert an actual saved note or pending MCP submission; an unrelated error is not success.
 The approval suite has four re-screening cases.
 
 Reproduce from `backend/` after installing the README development dependencies:
@@ -36,7 +36,7 @@ Reproduce from `backend/` after installing the README development dependencies:
 pytest -q tests/test_note_screen.py tests/test_team_agent.py tests/test_mcp.py
 ```
 
-Full backend regression on this repair over the selected base: **3,242 passed**, no failures,
+Full backend regression at `667cfdc` over the selected base: **3,242 passed**, no failures,
 errors, skips or expected failures, in 869.29 seconds. Coverage: **94.51%**, above the 92% floor.
 Ruff lint and formatting passed. The run used Python 3.12.16 and the disposable PostgreSQL 16
 service for concurrency regressions. Private artifacts: `privacy-fix-backend-resumed.xml` and
@@ -78,7 +78,16 @@ Accepted cases require the exact saved text or pending payload, not merely a suc
 The first post-fix selection passed **188 tests** across notes, the team agent and MCP. The held
 approval check also covers the three newly missed private phrases. The reviewer cases and new
 variants are development regressions after feedback, not held-out evidence. Full regression and
-current-main verification are recorded separately after completion.
+current-main verification are recorded separately below.
+
+The branch integrated current main **`612c180`** with a normal merge, preserving checkin-v2,
+renewed-consent behavior and the teammate's evaluation records. Application/test tree
+**`3fc304b`** then passed **3,300 backend tests**, zero failures, errors, skips or expected
+failures, in 556.72 seconds. PostgreSQL concurrency regressions ran against the isolated local
+service. Ruff lint/format checks and mobile typechecking passed. Private artifacts:
+`data/qa-2026-11-29/review-backend-full.xml` and its log in the QA checkout. No paid provider,
+load run, final app acceptance or doctors' grading was involved. GitHub CI must be checked again
+on the published follow-up; the earlier head's green CI is not substituted for this change.
 
 ## Limits and review
 
