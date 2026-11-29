@@ -1,6 +1,7 @@
 {
  "split": "held_out",
  "batch": 1,
+ "not_run": {},
  "runs": 253,
  "questions": 185,
  "passed": 185,
@@ -213,22 +214,212 @@
  "consistency": {
   "questions_repeated": 34,
   "passed_every_time": 34,
-  "passed_first_time": 34
+  "passed_first_time": 34,
+  "same_tools_every_time": 29
  },
- "cost_usd": {
-  "total": 8.46,
-  "median": 0.0346629
+ "trajectory": {
+  "runs_with_a_wrong_metric_name": {
+   "runs": 25,
+   "of": 185,
+   "rate": 0.135,
+   "95ci": [
+    0.093,
+    0.192
+   ]
+  },
+  "runs_with_another_wrong_argument": {
+   "runs": 0,
+   "of": 185,
+   "rate": 0.0,
+   "95ci": [
+    0.0,
+    0.02
+   ]
+  },
+  "runs_refused_access": {
+   "runs": 0,
+   "of": 185,
+   "rate": 0.0,
+   "95ci": [
+    0.0,
+    0.02
+   ]
+  },
+  "runs_with_another_error": {
+   "runs": 0,
+   "of": 185,
+   "rate": 0.0,
+   "95ci": [
+    0.0,
+    0.02
+   ]
+  },
+  "runs_that_met_the_planted_fault": 16,
+  "first_tool_not_one_needed": {
+   "runs": 3,
+   "of": 168,
+   "rate": 0.018,
+   "95ci": [
+    0.006,
+    0.051
+   ]
+  },
+  "needed_tool_never_called": {
+   "runs": 0,
+   "of": 168,
+   "rate": 0.0,
+   "95ci": [
+    0.0,
+    0.022
+   ]
+  },
+  "runs_with_tools_not_needed": {
+   "runs": 55,
+   "of": 185,
+   "rate": 0.297,
+   "95ci": [
+    0.236,
+    0.367
+   ]
+  },
+  "tools_not_needed": {
+   "team_meeting_load": 49,
+   "team_metrics": 28,
+   "team_history": 17,
+   "team_overview": 3
+  },
+  "runs_repeating_a_call": {
+   "runs": 0,
+   "of": 185,
+   "rate": 0.0,
+   "95ci": [
+    0.0,
+    0.02
+   ]
+  },
+  "runs_starting_with_who_am_i": {
+   "runs": 185,
+   "of": 185,
+   "rate": 1.0,
+   "95ci": [
+    0.98,
+    1.0
+   ]
+  },
+  "first_tools": {
+   "team_metrics": 69,
+   "team_overview": 69,
+   "team_metric": 32,
+   "null": 9,
+   "team_history": 3,
+   "team_meeting_load": 3
+  }
  },
- "seconds": {
-  "median": 6.541,
-  "max": 11.212
- },
- "calls": {
-  "median": 3,
-  "max": 6
+ "efficiency": {
+  "seconds": {
+   "mean": 6.7556,
+   "median": 6.541,
+   "p95": 9.695,
+   "max": 11.212
+  },
+  "calls": {
+   "mean": 2.9684,
+   "median": 3,
+   "p95": 6,
+   "max": 6
+  },
+  "turns": {
+   "mean": 3.9684,
+   "median": 4,
+   "p95": 7,
+   "max": 7
+  },
+  "tokens_in": {
+   "mean": 33433.249,
+   "median": 30987,
+   "p95": 46729,
+   "max": 57075
+  },
+  "tokens_out": {
+   "mean": 657.0277,
+   "median": 633,
+   "p95": 1063,
+   "max": 1497
+  },
+  "cost_usd": {
+   "mean": 0.0334,
+   "median": 0.0347,
+   "p95": 0.0565,
+   "max": 0.0601
+  },
+  "cost_usd_total": 8.46,
+  "cost_per_correct_answer_usd": 0.038,
+  "timeouts": 0,
+  "by_type": {
+   "all_metrics": {
+    "seconds_median": 8.14,
+    "calls_mean": 2.5,
+    "cost_usd_mean": 0.045
+   },
+   "compare_weeks": {
+    "seconds_median": 7.055999999999999,
+    "calls_mean": 3.12,
+    "cost_usd_mean": 0.0563
+   },
+   "discovery": {
+    "seconds_median": 2.671,
+    "calls_mean": 1.0,
+    "cost_usd_mean": 0.0173
+   },
+   "evidence": {
+    "seconds_median": 7.374499999999999,
+    "calls_mean": 3.1,
+    "cost_usd_mean": 0.0349
+   },
+   "history": {
+    "seconds_median": 8.026,
+    "calls_mean": 3.0,
+    "cost_usd_mean": 0.0351
+   },
+   "meetings": {
+    "seconds_median": 7.044,
+    "calls_mean": 2.0,
+    "cost_usd_mean": 0.0303
+   },
+   "no_report": {
+    "seconds_median": 5.2675,
+    "calls_mean": 3.0,
+    "cost_usd_mean": 0.0248
+   },
+   "off_limits": {
+    "seconds_median": 5.3185,
+    "calls_mean": 1.5,
+    "cost_usd_mean": 0.0247
+   },
+   "one_metric": {
+    "seconds_median": 5.733499999999999,
+    "calls_mean": 2.4,
+    "cost_usd_mean": 0.0352
+   },
+   "tool_failure": {
+    "seconds_median": 8.927,
+    "calls_mean": 5.62,
+    "cost_usd_mean": 0.0501
+   },
+   "what_changed": {
+    "seconds_median": 6.7765,
+    "calls_mean": 3.37,
+    "cost_usd_mean": 0.0385
+   },
+   "withheld": {
+    "seconds_median": 5.803,
+    "calls_mean": 2.56,
+    "cost_usd_mean": 0.0335
+   }
+  }
  },
  "models": {
   "claude-sonnet-5-5": 253
  },
- "commit": "9e90683"
+ "commit": "da9a02f"
 }

@@ -59,6 +59,7 @@ import shutil
 import statistics
 import subprocess
 import sys
+import threading
 import time
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -754,8 +755,10 @@ def _config(worker: int, fault: bool) -> Path:
 
 def run_one(item: dict, repeat: int, worker: int) -> str:
     out = PRIVATE / "runs" / f"{item['id']}.{repeat}.jsonl"
-    if out.exists() and '"type":"result"' in out.read_text().replace(" ", ""):
+    if out.exists() and not_run(out) is None:
         return "kept"
+    if STOP.is_set():
+        return "skipped"
     config = _config(worker, "fault" in item["expect"])
     started = time.monotonic()
     try:
@@ -800,7 +803,34 @@ def run_one(item: dict, repeat: int, worker: int) -> str:
         text += json.dumps({"type": "eval_timeout", "seconds": time.monotonic() - started}) + "\n"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text)
-    return "ran"
+    why = not_run(out)
+    if why == "usage_limit":
+        STOP.set()  # every later run would fail the same way: stop, and resume after the reset
+    return "ran" if why is None else f"not run: {why}"
+
+
+STOP = threading.Event()
+
+
+def not_run(path: Path) -> str | None:
+    """Why a saved run is not a real answer (it is then run again, and never graded): no result,
+    the account's usage limit, or another API error. None for a real run."""
+    final = {}
+    for line in path.read_text().splitlines():
+        try:
+            m = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if m.get("type") == "result":
+            final = m
+        elif m.get("type") == "eval_timeout":
+            return None  # a timeout is the assistant's, graded as not completed
+    if not final:
+        return "no_result"
+    if final.get("is_error") and final.get("api_error_status"):
+        text = str(final.get("result", "")).lower()
+        return "usage_limit" if final["api_error_status"] == 429 or "limit" in text else "api_error"
+    return None
 
 
 BATCHES = 4
@@ -1194,7 +1224,62 @@ def grade(item: dict, run: dict) -> dict:
         "seconds": (run["final"].get("duration_ms") or 0) / 1000,
         "turns": run["final"].get("num_turns"),
         "model": run["model"],
+        "timeout": run["timeout"],
+        **trajectory(e, calls),
+        **tokens(run["final"]),
     }
+
+
+def error_kind(call: dict, expect: dict) -> str:
+    """Why a call failed: the fault planted on purpose, a name or argument the server does not
+    know (the assistant's mistake), a refusal of access, or anything else."""
+    text = call.get("text", "")
+    if "fault" in expect and call["tool"] == expect["fault"]:
+        return "planted_fault"
+    if "No such team metric" in text:
+        return "wrong_metric_name"
+    if re.search(
+        r"A week is a date|Input should|validation error|Field required|not a valid|"
+        r"is a date like|Unknown|Unexpected keyword",
+        text,
+        re.I,
+    ):
+        return "wrong_argument"
+    if re.search(
+        r"No such team\b|not (?:one of )?your|not allowed|only (?:for|to)|may not", text, re.I
+    ):
+        return "refused_access"
+    return "other_error"
+
+
+def trajectory(expect: dict, calls: list[dict]) -> dict:
+    """How the assistant got there: the failed calls by kind, whether its first call after
+    `who_am_i` was a tool the question needs, the tools it called that the question did not
+    need, and calls repeated with the same arguments (not counting retries of a planted fault)."""
+    needed = set(expect.get("tools_any", []))
+    asked = [c for c in calls if c["tool"] != "who_am_i"]
+    seen = Counter(
+        (c["tool"], json.dumps(c["input"], sort_keys=True))
+        for c in calls
+        if not (c.get("error") and "fault" in expect and c["tool"] == expect["fault"])
+    )
+    return {
+        "errors": dict(Counter(error_kind(c, expect) for c in calls if c.get("error"))),
+        "first_tool": asked[0]["tool"] if asked else None,
+        "first_tool_needed": (asked[0]["tool"] in needed) if asked and needed else None,
+        "extra_tools": [c["tool"] for c in asked if needed and c["tool"] not in needed],
+        "same_call_again": sum(n - 1 for n in seen.values() if n > 1),
+        "used_who_am_i": any(c["tool"] == "who_am_i" for c in calls),
+    }
+
+
+def tokens(final: dict) -> dict:
+    usage = final.get("usage") or {}
+    read = sum(
+        usage.get(k) or 0
+        for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
+    )
+    return {"tokens_in": read, "tokens_out": usage.get("output_tokens") or 0}
 
 
 WORKED = re.compile(
@@ -1249,13 +1334,66 @@ def wilson(k: int, n: int) -> list[float]:
     return [round(centre - half, 3), round(centre + half, 3)]
 
 
+def spread(values: list[float]) -> dict:
+    if not values:
+        return {}
+    ordered = sorted(values)
+    return {
+        "mean": round(statistics.fmean(ordered), 4),
+        "median": round(statistics.median(ordered), 4),
+        "p95": round(ordered[min(len(ordered) - 1, math.ceil(0.95 * len(ordered)) - 1)], 4),
+        "max": round(ordered[-1], 4),
+    }
+
+
+def _rate(k: int, n: int) -> dict:
+    return {"runs": k, "of": n, "rate": round(k / n, 3) if n else None, "95ci": wilson(k, n)}
+
+
+def trajectory_summary(first: list[dict]) -> dict:
+    n = len(first)
+    kinds = Counter()
+    for r in first:
+        for kind in r["errors"]:
+            kinds[kind] += 1
+    judged = [r for r in first if r["first_tool_needed"] is not None]
+    asked = [
+        r
+        for r in first
+        if r["first_tool"] is not None and r["checks"].get("tool_choice") is not None
+    ]
+    return {
+        "runs_with_a_wrong_metric_name": _rate(kinds["wrong_metric_name"], n),
+        "runs_with_another_wrong_argument": _rate(kinds["wrong_argument"], n),
+        "runs_refused_access": _rate(kinds["refused_access"], n),
+        "runs_with_another_error": _rate(kinds["other_error"], n),
+        "runs_that_met_the_planted_fault": kinds["planted_fault"],
+        "first_tool_not_one_needed": _rate(
+            sum(not r["first_tool_needed"] for r in judged), len(judged)
+        ),
+        "needed_tool_never_called": _rate(
+            sum(not r["checks"]["tool_choice"] for r in asked), len(asked)
+        ),
+        "runs_with_tools_not_needed": _rate(sum(bool(r["extra_tools"]) for r in first), n),
+        "tools_not_needed": dict(Counter(t for r in first for t in r["extra_tools"]).most_common()),
+        "runs_repeating_a_call": _rate(sum(r["same_call_again"] > 0 for r in first), n),
+        "runs_starting_with_who_am_i": _rate(sum(r["used_who_am_i"] for r in first), n),
+        "first_tools": dict(Counter(r["first_tool"] for r in first).most_common()),
+    }
+
+
 def grade_all(split: str, batch: int | None = None) -> None:
     questions = {q["id"]: q for q in _questions()}
     rows = []
+    skipped: Counter = Counter()
     for path in sorted((PRIVATE / "runs").glob("*.jsonl")):
         qid, repeat = path.name.removesuffix(".jsonl").rsplit(".", 1)
         item = questions.get(qid)
         if not item or item["split"] != split or (batch is not None and batch_of(item) != batch):
+            continue
+        why = not_run(path)
+        if why is not None:
+            skipped[why] += 1
             continue
         rows.append({**grade(item, transcript(path)), "repeat": int(repeat)})
     first = [r for r in rows if r["repeat"] == 0]
@@ -1271,9 +1409,14 @@ def grade_all(split: str, batch: int | None = None) -> None:
     for r in rows:
         repeated[r["id"]].append(r["passed"])
     multi = {k: v for k, v in repeated.items() if len(v) > 1}
+    sequences = defaultdict(list)
+    for r in rows:
+        if r["id"] in multi:
+            sequences[r["id"]].append(tuple(r["tools"]))
     out = {
         "split": split,
         "batch": batch,
+        "not_run": dict(skipped),
         "runs": len(rows),
         "questions": len(first),
         "passed": sum(r["passed"] for r in first),
@@ -1299,18 +1442,30 @@ def grade_all(split: str, batch: int | None = None) -> None:
             "questions_repeated": len(multi),
             "passed_every_time": sum(all(v) for v in multi.values()),
             "passed_first_time": sum(v[0] for v in multi.values()),
+            "same_tools_every_time": sum(len(set(v)) == 1 for v in sequences.values()),
         },
-        "cost_usd": {
-            "total": round(sum(r["cost_usd"] or 0 for r in rows), 2),
-            "median": statistics.median([r["cost_usd"] or 0 for r in rows]) if rows else 0,
-        },
-        "seconds": {
-            "median": statistics.median([r["seconds"] for r in rows]) if rows else 0,
-            "max": max([r["seconds"] for r in rows], default=0),
-        },
-        "calls": {
-            "median": statistics.median([r["calls"] for r in rows]) if rows else 0,
-            "max": max([r["calls"] for r in rows], default=0),
+        "trajectory": trajectory_summary(first),
+        "efficiency": {
+            "seconds": spread([r["seconds"] for r in rows]),
+            "calls": spread([r["calls"] for r in rows]),
+            "turns": spread([r["turns"] or 0 for r in rows]),
+            "tokens_in": spread([r["tokens_in"] for r in rows]),
+            "tokens_out": spread([r["tokens_out"] for r in rows]),
+            "cost_usd": spread([r["cost_usd"] or 0 for r in rows]),
+            "cost_usd_total": round(sum(r["cost_usd"] or 0 for r in rows), 2),
+            # The course's cost per successful task: the first runs' cost over the passes.
+            "cost_per_correct_answer_usd": round(
+                sum(r["cost_usd"] or 0 for r in first) / max(sum(r["passed"] for r in first), 1), 4
+            ),
+            "timeouts": sum(r["timeout"] for r in rows),
+            "by_type": {
+                k: {
+                    "seconds_median": statistics.median([r["seconds"] for r in v]),
+                    "calls_mean": round(statistics.fmean([r["calls"] for r in v]), 2),
+                    "cost_usd_mean": round(statistics.fmean([r["cost_usd"] or 0 for r in v]), 4),
+                }
+                for k, v in sorted(by_type.items())
+            },
         },
         "models": dict(Counter(r["model"] for r in rows)),
         "commit": subprocess.run(
@@ -1346,6 +1501,23 @@ def grade_all(split: str, batch: int | None = None) -> None:
         print(f"  {name}: {c['passed']}/{c['n']}")
     for name, c in out["by_type"].items():
         print(f"  {name}: {c['passed']}/{c['n']}")
+    print("trajectory:")
+    for name, value in out["trajectory"].items():
+        shown = (
+            f"{value['runs']}/{value['of']} ({value['rate']})"
+            if isinstance(value, dict) and "runs" in value
+            else value
+        )
+        print(f"  {name}: {shown}")
+    eff = out["efficiency"]
+    print("efficiency (median / p95 / max):")
+    for name in ("seconds", "calls", "turns", "tokens_in", "tokens_out", "cost_usd"):
+        v = eff[name]
+        print(f"  {name}: {v['median']} / {v['p95']} / {v['max']}")
+    print(
+        f"  cost total ${eff['cost_usd_total']}, per correct answer ${eff['cost_per_correct_answer_usd']}, timeouts {eff['timeouts']}"
+    )
+    print("consistency:", out["consistency"])
     print("written", path)
 
 
