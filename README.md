@@ -3,20 +3,25 @@
 EECE 503P/798S course project (Fall 2026) — Karim Assi, Jad Harakeh.
 
 **Patterns** gives a supervisor a weekly picture of how their team is doing, from the team's
-Fitbit data, without showing anyone's own data. Members connect Google Health (and, if they want,
-Google Calendar) and join a team. From at least 5 people, the supervisor sees:
+Fitbit data. Members connect Google Health (and, if they want, Google Calendar) and join a team.
+The supervisor sees:
 
 - **the weekly report and Monday briefing:** what changed for the team, each claim backed by a
   computed statistic the supervisor can open, the team's meeting load beside it, and a playbook of
   team-level changes to try;
-- **the team metric explorer:** any of 24 metrics for any finished week, with its evidence;
-- **check-in alerts:** when a member who opted in shows a sustained, extreme change in their own
-  data, the supervisor and the team's HR contact are asked to check in. The member is told first and
-  can stop it; the recipients see a name, never a value ([docs/escalation.md](docs/escalation.md)).
+- **the team metric explorer:** any of 24 metrics for any finished week, with its evidence.
+
+Team figures come only from at least 5 people and never show one person's values. Two things
+name a person, each under its own rule: **named weekly levels**, only for members who turn that
+on themselves, and **check-in alerts**: when a member who opted in shows a sustained, extreme
+change in their own data, the supervisor and the team's HR contact are asked to check in. The
+member is told first and can stop it; the recipients see a name, never a value
+([docs/escalation.md](docs/escalation.md)).
 
 An **MCP server** lets Claude, Codex and other assistants read the same team figures and record
-team decisions ([docs/mcp.md](docs/mcp.md)). The numbers come from deterministic code; a language
-model only writes text around them, and only where a week has more than one finding.
+team decisions ([docs/mcp.md](docs/mcp.md)). The numbers and the text come from deterministic
+code; a language model only chooses which findings the Monday briefing highlights, when a week has
+more than one.
 
 The product became team-first on 2026-11-25 ([docs/pivot.md](docs/pivot.md)). The earlier
 individual app (a chat about one's own data) is kept behind `FA_PERSONAL_FEATURES` (off) and
@@ -57,18 +62,20 @@ cd mobile && npm ci && EXPO_PUBLIC_API_URL=http://127.0.0.1:8000 npm run web
 Sign up in the browser with the email from `FA_ADMIN_EMAILS`, then approve it:
 `python -m app.auth approve you@example.com`. Data comes from Google Health (Settings → Connect,
 after the [Google sign-in setup](#google-health-sign-in-live-data)) or a Takeout export in
-`FA_EXPORT_DIR`. Everything works without an OpenAI key; the Monday briefing then uses its
-templated text.
+`FA_EXPORT_DIR`. Everything but the Monday briefing works without an OpenAI key.
 
 **A team to look at**, locally, with made-up members:
 
 ```bash
 python -m app.auth set-role you@example.com supervisor
 python -m app.teams demo-team --supervisor you@example.com --name "Demo team (synthetic data)" --lasting
-python -m app.teams weekly --no-email          # the last full week's reports
+python -m app.teams weekly --no-email          # the last full week's reports and metric figures
 ```
 
-Sign in again and open the Team tab. Connecting an assistant through MCP is in
+Sign in again and open the Team tab: the weekly report and "View all team metrics" are there. This
+makes **no Monday briefing**: that needs `weekly --agent`, which needs `FA_OPENAI_API_KEY` (and
+calls the model only when a week has more than one priority finding). Connecting an assistant
+through MCP is in
 [docs/mcp.md](docs/mcp.md#connecting).
 
 **Or the whole stack in containers**, with nothing installed but Docker:
