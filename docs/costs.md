@@ -20,10 +20,11 @@ every paid request as spending real money that cannot be topped up casually.
 ## Estimated cost per request
 
 **The team product (since 2026-11-25)** is almost entirely free to run: team figures, change
-calls, the explorer, check-in alerts, the coach and MCP reads are code. The only model call is the
-Monday briefing's choice of highlights when a week has more than one priority finding
-(`weekly --agent`), capped by `FA_LLM_SPEND_CAP_USD`; no such week has been measured on real data
-yet. The table below is the individual chat's.
+calls, the explorer, check-in alerts, the coach and MCP reads are code. The model is called only
+by the Monday briefing (`weekly --agent`): to select highlights when there are several priority
+findings, and to judge whether two team events are similar (an upcoming note and a past one that
+was followed by a measured change). Both are capped (`FA_LLM_SPEND_CAP_USD`, and per briefing);
+their cost on real teams has not been measured yet. The table below is the individual chat's.
 
 Measured on 2026-10-21 where noted; otherwise from published prices.
 

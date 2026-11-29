@@ -19,9 +19,9 @@ member is told first and can stop it; the recipients see a name, never a value
 ([docs/escalation.md](docs/escalation.md)).
 
 An **MCP server** lets Claude, Codex and other assistants read the same team figures and record
-team decisions ([docs/mcp.md](docs/mcp.md)). The numbers and the text come from deterministic
-code; a language model only chooses which findings the Monday briefing highlights, when a week has
-more than one.
+team decisions ([docs/mcp.md](docs/mcp.md)). Code computes the figures and writes the briefing.
+The model can select highlights when there are several priority findings and judge whether two
+team events are similar.
 
 The product became team-first on 2026-11-25 ([docs/pivot.md](docs/pivot.md)). The earlier
 individual app (a chat about one's own data) is kept behind `FA_PERSONAL_FEATURES` (off) and
@@ -73,8 +73,7 @@ python -m app.teams weekly --no-email          # the last full week's reports an
 ```
 
 Sign in again and open the Team tab: the weekly report and "View all team metrics" are there. This
-makes **no Monday briefing**: that needs `weekly --agent`, which needs `FA_OPENAI_API_KEY` (and
-calls the model only when a week has more than one priority finding). Connecting an assistant
+makes **no Monday briefing**: that needs `weekly --agent`, which needs `FA_OPENAI_API_KEY`. Connecting an assistant
 through MCP is in
 [docs/mcp.md](docs/mcp.md#connecting).
 

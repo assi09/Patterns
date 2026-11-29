@@ -11,10 +11,11 @@ worked when it was on.
 The agent decides **what to investigate**; deterministic code does **all the computing and checking**.
 Every statement in a report or chat answer must cite an `Evidence` record produced by a tool, and a
 verifier rejects statements it cannot match to one. In the team product the rule is stricter:
-every team figure, change call, check-in alert and coach check is computed, and its text written,
-by code; a model only chooses which of the Monday briefing's priority findings to highlight when
-a week has more than one, and an outside assistant (through MCP) reads computed results and can only propose records a
-person then confirms in the app.
+every team figure, change call, check-in alert and coach check is computed by code. Code computes
+the figures and writes the briefing. The model can select highlights when there are several
+priority findings and judge whether two team events are similar (an upcoming note and a past one
+that was followed by a measured change). An outside assistant (through MCP) reads computed
+results and can only propose records a person then confirms in the app.
 
 ## Components
 
@@ -80,9 +81,9 @@ check-in rule runs for that member if they agreed to the current rule's wording.
 each team's report for the last full week: per metric, the members with enough data in the week
 and its 28-day baseline; a figure only from at least 5; "changed" from a one-sample t-test on
 standardized changes with Benjamini-Hochberg across the report's 9 metrics. The briefing picks
-priorities in code and adds the calendar and the coach's checks; with `--agent`, a model chooses
-which to highlight only when there is more than one priority (without `--agent` no briefing is
-made). The report is stored and emailed (Resend).
+priorities in code and adds the calendar and the coach's checks. With `--agent`, the model can
+select highlights when there are several priority findings and judge whether two team events are
+similar; without `--agent` no briefing is made. The report is stored and emailed (Resend).
 
 **Reading.** The Team tab shows the report, briefing, meeting load and the metric explorer; every
 figure opens its evidence (counts and the median, never one person's value). The explorer's
@@ -99,7 +100,7 @@ notice to the current role holders, the name shown on the Check-ins screen only
 
 | Agentic | Deterministic | Human-controlled |
 |---|---|---|
-| which priority findings the briefing highlights, when there are several; an outside assistant choosing what to ask through MCP | sync, team statistics and the k = 5 floor, change calls, the explorer's figures, the check-in rule, the coach's checks, note screening, authorization | a member's consents and sending or stopping a check-in; the supervisor starting a team change and confirming a recorded decision; approving send-ins |
+| selecting the briefing's highlights when there are several priority findings; judging whether two team events are similar; an outside assistant choosing what to ask through MCP | sync, team statistics and the k = 5 floor, change calls, the explorer's figures, the check-in rule, the coach's checks, note screening, authorization | a member's consents and sending or stopping a check-in; the supervisor starting a team change and confirming a recorded decision; approving send-ins |
 
 ### Ingestion
 

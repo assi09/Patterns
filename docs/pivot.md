@@ -17,7 +17,7 @@ and they cannot see that one person is in serious trouble unless that person say
 
 | Gateway | Who sees it | What | Decided by |
 |---|---|---|---|
-| **1. Team** | the supervisor | weekly aggregates with at least 5 people, daily team alerts, the Monday briefing written by the coach, with the team's calendar load beside its sleep and recovery | code computes and writes the briefing; a model only picks highlights when a week has several priorities ([teams.md](teams.md)) |
+| **1. Team** | the supervisor | weekly aggregates with at least 5 people, daily team alerts, the Monday briefing written by the coach, with the team's calendar load beside its sleep and recovery | code computes the figures and writes the briefing; the model can select highlights when there are several priority findings and judge whether two team events are similar ([teams.md](teams.md)) |
 | **2. One person** | HR and the supervisor | "please check in with X" when the person's own data shows a sustained, extreme change; only for people who opted in, who are told first | code only, no model ([escalation.md](escalation.md)) |
 
 ## The coach
