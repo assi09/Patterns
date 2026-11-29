@@ -5,6 +5,10 @@ Owner: Jad. Prepared before the final candidate and the planned AUBMC review. In
 [#246](https://github.com/assi09/Patterns/issues/246); the issue stays open pending review and
 verification after merge. This is not final release QA or a claim of general privacy assurance.
 
+**Roster follow-up: draft; do not merge under the current consent policy.** The proposal below
+is reviewable and tested, but it exposes a membership-inference channel described below. A
+passing regression suite does not establish that this policy is safe to ship.
+
 ## Problem and proposed policy
 
 On the base revision, three synthetic remarks were accepted through both app notes and MCP
@@ -163,6 +167,25 @@ the scoped retry; this is not represented as one uninterrupted full-suite pass. 
 The note suite contains 186 cases, including 14 new reviewer-probe executions and 28 work-note
 controls through app and MCP. No new expected-failure markers were added. Fresh published
 backend/mobile/CodeQL CI remains required for this follow-up.
+
+### Unresolved consent conflict: membership inference
+
+The current team consent in `backend/app/teams/memberships.py` promises that the supervisor
+will not see whether someone joined (named weekly levels require a separate opt-in). A
+roster-dependent refusal can undermine that promise: an authenticated supervisor can try a
+neutral note such as "Neruva updated the plan" and observe whether it saves. Without that
+identity in the team's roster it is accepted; after the member joins it is refused. The
+team-scoping/roster-refresh regression demonstrates this distinction. A generic error message
+does not remove it: successful versus refused is enough. Historical membership lookup extends
+that exposure to retained membership records.
+
+This tradeoff blocks merging the roster proposal as a general privacy fix. Do not silently
+weaken consent or call the inference an accepted risk. Karim and Jad need to agree the policy
+before proceeding: for example, a roster-independent structured note format, or limiting
+identity-aware behavior to identities already explicitly shared with that supervisor (which
+would leave hidden identities unresolved). A real verified name/alias source is a separate
+coverage requirement; adding one alone does not remove this membership-inference channel.
+The branch is a draft for that review, not a deployment recommendation. #246 stays open.
 
 ## Limits and review
 
