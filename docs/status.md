@@ -1,6 +1,6 @@
 # Project status
 
-The working log of the project, with [plan.md](plan.md) for what is left. Updated 2026-11-26.
+The working log of the project, with [plan.md](plan.md) for what is left (the team product only). Updated 2026-11-29.
 **For what is true now, with the revision behind every result, read [current.md](current.md)
 first**; the sections below are dated and kept as they were written.
 
@@ -153,7 +153,7 @@ left.
 
 **Presentations are on 2026-12-05.** Our own finish target stays 2026-11-23, with the time after it
 as buffer. What is left, what still has to be tested and the order of work are in
-[plan.md](plan.md#where-we-are-and-what-is-left-2026-11-11).
+[the old plan](plan-individual-history.md#where-we-are-and-what-is-left-2026-11-11).
 
 **Done since the plan of 2026-10-27** (PRs #100-#149):
 
@@ -359,7 +359,9 @@ To let someone else sign in, add their Google account as a test user in the cons
 
 ## Next
 
-What is left to the presentations on 2026-12-05, in order ([plan.md](plan.md#where-we-are-2026-11-22)):
+> **Retired on 2026-11-29.** This list is from 2026-11-22, before the team product. The blind grading, the fresh conversation set and the rest of the individual chat's work are no longer planned; what is left is in [plan.md](plan.md).
+
+What is left to the presentations on 2026-12-05, in order ([the old plan](plan-individual-history.md#where-we-are-2026-11-22)):
 
 1. **Jad's reliability and security deliverables** (15% of the grade, none in the repository yet):
    the Failure Matrix, the threat model, the red-team set, chaos, load and contract tests.
@@ -462,6 +464,8 @@ Spent on real runs: about $0.67 up to 2026-10-25, and about $21 in all by 2026-1
 OpenAI ([costs.md](costs.md) has every run).
 
 ## Open issues
+
+> **The issues below are about the individual chat**, retired on 2026-11-25 behind `FA_PERSONAL_FEATURES`; none is planned. The open team issue is #246 (the note screen), in [plan.md](plan.md).
 
 ### Agent reliability after PR #195 · November 22
 

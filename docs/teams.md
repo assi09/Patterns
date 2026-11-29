@@ -239,7 +239,7 @@ challenges or messages that wait for approval (sections below). Left, as of 2026
 
 - **An evaluation of the team agent**: planted team changes, privacy attacks (singling out,
   differencing, names, medical questions, instructions in notes), and alerts on PMData as one team.
-  The rules are in [plan.md](plan.md#what-still-has-to-be-tested).
+  The rules are in [plan.md](plan-individual-history.md#what-still-has-to-be-tested).
 - **The team screens against the real backend** (so far only on the mock).
 - **The weekly report written by the agent with its tools**, with the template as fallback.
 - **The consent wording**: "stress" or "physical stress signs" (see below). Undecided.

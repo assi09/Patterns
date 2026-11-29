@@ -142,12 +142,12 @@ the result. "Changed since" means it has, and the result has not been re-measure
 - **Not re-measured:** a fresh multi-turn conversation set; a claim of better follow-ups
   overall needs one. PHIA and memory were re-run on 2026-11-23 (above).
 - Open items from the #195 backlog: [pr-195-followup-issues.md](pr-195-followup-issues.md), each
-  marked fixed, partly fixed or open.
+  marked fixed, partly fixed or open. The individual chat is retired, so none of them is planned.
 
 ## Where the history is
 
 Living documents, kept current: this page, [status.md](status.md) (the working log),
-[plan.md](plan.md), [architecture.md](architecture.md), [typed-requests.md](typed-requests.md),
+[plan.md](plan.md) (what is left, team product only), [architecture.md](architecture.md), [typed-requests.md](typed-requests.md),
 [test-results.md](test-results.md), [evaluation.md](evaluation.md), [costs.md](costs.md) and
 [experiments.md](experiments.md) (both append-only logs), and the feature pages ([teams.md](teams.md),
 [agent-actions.md](agent-actions.md), [metrics.md](metrics.md), [workouts.md](workouts.md),
@@ -159,4 +159,4 @@ reviews of PR #195 (`independent-audit-*.md`, `audit-v3-*.md`, `pr-195-*.md`,
 (`reader-replay-2026-11-19.md`, `reader-smoke-2026-11-19.md`), the Fitbit replay
 (`fitbit-replay-results.md`, `evaluation-practice-scenarios.md`), dated plans and logs
 (`roadmap.md`, `next-session.md`, `progress-2026-11-17.md`, `testing-plan.md`,
-`evaluation-plan.md`), and `eval/results/`.
+`evaluation-plan.md`, `plan-individual-history.md`: the individual app's plan, retired), and `eval/results/`.

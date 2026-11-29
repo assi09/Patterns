@@ -463,7 +463,7 @@ answers (by person 76.7-87.4), and 84.7% against the chatbot's 62.2% on 111 shar
 
 ## The check-in rule on real people (2026-11-26)
 
-The test defined in [plan.md](plan.md) ("What the real-data run can and cannot measure"), on
+The test defined in [the plan of 2026-11-25](plan-individual-history.md) ("What the real-data run can and cannot measure"), on
 `checkin-v1`, unchanged. Run at `6c2b235` with `PYTHONPATH=backend:eval python
 eval/checkin_real.py` from the repository root; counts in
 `eval/results/checkin_real_2026-11-26.json`. The counting rules are in the script: a check every 7

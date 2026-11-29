@@ -1039,7 +1039,7 @@ on 47 failed or partial turns and 11 passing controls. The replay exposed placeh
 on action/memory requests and period fields that the resolver ignores. Those are development
 observations from newly generated readings. They help locate defects; a final user answer and
 database state were outside that replay. See the [audit](test-results.md#later-pr-195-checks-and-outstanding-results),
-[implementation plan](plan.md#agent-reliability-priorities-as-of-november-19) and [spend record](costs.md).
+[implementation plan](plan-individual-history.md#agent-reliability-priorities-as-of-november-19) and [spend record](costs.md).
 
 
 ## Picking an earlier week by order (2026-11-23)
