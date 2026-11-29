@@ -41,11 +41,42 @@ else
 fi
 
 status=$(curl -s -o "$tmp/openapi" -w '%{http_code}' --max-time 10 "$API/openapi.json")
-if [ "$status" = 200 ] && grep -q '"/chat"' "$tmp/openapi"; then
-  pass "the API schema lists the chat route"
+if [ "$status" = 200 ] && grep -q '"/teams/{team_id}/reports/{week}"' "$tmp/openapi" \
+  && grep -q '"/teams/{team_id}/metrics"' "$tmp/openapi" && grep -q '"/checkins"' "$tmp/openapi"; then
+  pass "the API schema lists the team report, metric and check-in routes"
 else
-  fail "GET /openapi.json: $status"
+  fail "GET /openapi.json: $status, or a team route is missing from it"
 fi
+
+status=$(curl -s -o "$tmp/teams" -w '%{http_code}' --max-time 10 "$API/teams")
+if [ "$status" = 401 ] && grep -q '"code":"signed_out"' "$tmp/teams"; then
+  pass "the team routes are served and need a sign-in"
+else
+  fail "GET /teams without a token: $status $(head -c 200 "$tmp/teams")"
+fi
+
+# The individual side is off since 2026-11-25 (FA_PERSONAL_FEATURES): its routes stay in the
+# schema but answer like a missing endpoint, before any sign-in is asked for.
+status=$(curl -s -o "$tmp/latest" -w '%{http_code}' --max-time 10 "$API/reports/latest")
+if [ "$status" = 404 ] && grep -q '"code":"not_found"' "$tmp/latest"; then
+  pass "the individual side is turned off"
+else
+  fail "GET /reports/latest answered $status: is FA_PERSONAL_FEATURES on?"
+fi
+
+# The MCP server for Codex and Claude (docs/mcp.md): its OAuth discovery must name this API,
+# or assistants are sent to the wrong address; the server itself refuses a call without a token.
+status=$(curl -s -o "$tmp/resource" -w '%{http_code}' --max-time 10 \
+  "$API/.well-known/oauth-protected-resource/mcp")
+if [ "$status" = 200 ] && grep -qF "\"resource\":\"$API/mcp\"" "$tmp/resource"; then
+  pass "MCP OAuth discovery names $API/mcp"
+else
+  fail "GET /.well-known/oauth-protected-resource/mcp: $status $(head -c 200 "$tmp/resource")"
+fi
+status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -X POST "$API/mcp/" \
+  -H 'content-type: application/json' -d '{}')
+[ "$status" = 401 ] && pass "the MCP server refuses a call without a token" \
+  || fail "POST /mcp/ without a token answered $status"
 
 status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$API/metrics")
 case "$status" in
