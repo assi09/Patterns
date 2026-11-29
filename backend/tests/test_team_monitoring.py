@@ -14,21 +14,25 @@ from prometheus_client.registry import Collector
 from sqlalchemy import create_engine, select
 
 from app import observability
-from app.agent.llm import ScriptedLLM
+from app.agent.llm import LLMError, ScriptedLLM
 from app.api import prometheus
 from app.config import Settings
 from app.db.daily import save_daily
-from app.db.models import CheckinAlert, Team, TeamMembership, TeamReport, User
+from app.db.models import CheckinAlert, Team, TeamMembership, TeamReport, User, WeeklyRun
 from app.db.session import session_scope
 from app.synthetic import Step, generate
 from app.teams import checkin, memberships, reports
 from app.teams.briefing import brief
+from app.teams.email import MailError
 
 NOW = datetime(2026, 10, 26, 9, tzinfo=UTC)  # a Monday, three hours after the 06:00 run
 TODAY = NOW.date()
 WEEK = reports.last_full_week(TODAY)  # 2026-10-19 to 25
 CREATED = NOW - timedelta(days=60)
 LATE = (Step("sleep_minutes", TODAY - timedelta(days=22), -75.0),)
+# Kept far from any raise, so a stack's source lines can never show them by accident.
+SECRET_TEAM = "Confidential Squad"
+SECRET_ERROR = "made-up failure for Confidential Squad at boss@example.com"
 
 
 @pytest.fixture
@@ -80,6 +84,32 @@ def exposition(engine, now=NOW) -> str:
     return generate_latest(registry).decode()
 
 
+def job(engine, monkeypatch, tmp_path, *argv, at=NOW, mail=True) -> int:
+    """Run the real weekly command against the test database at `at`, emails to the outbox."""
+    import app.teams.__main__ as cli
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return at
+
+    monkeypatch.setattr(cli, "datetime", Clock)
+    monkeypatch.setattr(cli, "init_sentry", lambda settings: False)
+    monkeypatch.setattr(cli, "session_scope", lambda: session_scope(engine))
+    monkeypatch.setattr(cli.settings, "data_dir", tmp_path)
+    monkeypatch.setattr(cli.settings, "email_backend", "outbox")
+    return cli.main(["weekly", *argv] + ([] if mail else ["--no-email"]))
+
+
+def run_state(text: str) -> str:
+    (state,) = [
+        line.split('"')[1]
+        for line in text.splitlines()
+        if line.startswith("patterns_weekly_scheduled_run{") and line.endswith(" 1.0")
+    ]
+    return state
+
+
 def value(text: str, name: str) -> float:
     (line,) = [line for line in text.splitlines() if line.startswith(name + " ")]
     return float(line.split()[1])
@@ -122,29 +152,143 @@ def test_a_failed_run_is_told_apart_from_one_that_withheld_reports(engine):
         assert secret not in text
 
 
-def test_a_successful_run_that_withheld_every_report_is_not_missing(engine):
+def test_a_scheduled_run_that_withheld_every_report_finished_and_nothing_is_missing(
+    engine, monkeypatch, tmp_path
+):
     for name in ("Alpha", "Beta"):
-        assert make_report(engine, make_team(engine, name, 2)) == "withheld"
+        make_team(engine, name, 2)
+    assert job(engine, monkeypatch, tmp_path, "--scheduled", at=NOW.replace(hour=6, minute=1)) == 0
     text = exposition(engine)
+    assert run_state(text) == "finished"
+    assert value(text, "patterns_weekly_scheduled_run_finished_timestamp_seconds") > 0
     assert 'patterns_weekly_reports{status="withheld"} 2.0' in text
     assert 'patterns_weekly_reports{status="missing"} 0.0' in text
     assert "patterns_weekly_reports_not_emailed 0.0" in text
+    with session_scope(engine) as db:
+        (run,) = db.scalars(select(WeeklyRun))
+        assert (run.scheduled, run.every_team, run.week_start) == (True, True, WEEK.start)
+        assert (run.withheld, run.ready, run.emailed, run.paused) == (2, 0, 2, [])
 
 
-def test_a_paused_team_has_no_report_by_design_and_is_not_missing(engine, monkeypatch):
-    paused = make_team(engine, "Squad", 7)
-    monkeypatch.setattr(
-        prometheus, "overlap_problem", lambda db, team: "too alike" if team.id == paused else None
-    )
+def test_reports_made_by_hand_do_not_stand_in_for_the_scheduled_run(engine, monkeypatch, tmp_path):
+    make_team(engine, "Design", 7)
+    # Before the 06:00 run, by hand: every report exists, but the cron has not run.
+    assert job(engine, monkeypatch, tmp_path, at=NOW.replace(hour=1)) == 0
+    text = exposition(engine)
+    assert 'patterns_weekly_reports{status="ready"} 1.0' in text
+    assert 'patterns_weekly_reports{status="missing"} 0.0' in text
+    assert run_state(text) == "none"
+    assert value(text, "patterns_weekly_scheduled_run_finished_timestamp_seconds") == 0
+    assert value(text, "patterns_weekly_scheduled_runs_recorded") == 0  # the alert is not armed
+    # The cron then runs: its reports already exist, and now the run counts.
+    assert job(engine, monkeypatch, tmp_path, "--scheduled", at=NOW.replace(hour=6)) == 0
+    text = exposition(engine)
+    assert run_state(text) == "finished"
+    assert value(text, "patterns_weekly_scheduled_runs_recorded") == 1
+
+
+def test_a_scheduled_flag_before_the_run_time_is_not_the_scheduled_run(
+    engine, monkeypatch, tmp_path
+):
+    make_team(engine, "Design", 7)
+    assert job(engine, monkeypatch, tmp_path, "--scheduled", at=NOW.replace(hour=5)) == 0
+    assert run_state(exposition(engine)) == "none"
+
+
+def test_a_team_the_run_paused_stays_paused_after_the_overlap_clears(engine, monkeypatch, tmp_path):
+    from app.teams import memberships as live_memberships
+    from app.teams import reports as live_reports
+
+    squad = make_team(engine, "Squad", 7)
+    make_team(engine, "Other", 7)
+    real = live_memberships.overlap_problem
+
+    def overlapping(db, team):
+        return "too alike" if team.id == squad else real(db, team)
+
+    with monkeypatch.context() as during_the_run:
+        during_the_run.setattr(live_memberships, "overlap_problem", overlapping)
+        during_the_run.setattr(live_reports, "overlap_problem", overlapping)
+        assert job(engine, monkeypatch, tmp_path, "--scheduled", at=NOW.replace(hour=6)) == 0
+    # The overlap has cleared since (the patch is gone); the run's record still excuses the team.
     text = exposition(engine)
     assert 'patterns_weekly_reports{status="paused"} 1.0' in text
+    assert 'patterns_weekly_reports{status="ready"} 1.0' in text
     assert 'patterns_weekly_reports{status="missing"} 0.0' in text
+    with session_scope(engine) as db:
+        (run,) = db.scalars(select(WeeklyRun))
+        assert run.paused == [str(squad)] and run.withheld == 0
+
+
+def test_a_crashed_run_is_recorded_by_type_and_every_report_is_missing(
+    engine, monkeypatch, tmp_path, capsys
+):
+    from app.teams import reports as live_reports
+
+    make_team(engine, "Confidential Squad", 7)
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("made-up outage naming Confidential Squad")
+
+    monkeypatch.setattr(live_reports, "build_report", broken)
+    assert job(engine, monkeypatch, tmp_path, "--scheduled", at=NOW.replace(hour=6)) == 1
+    err = capsys.readouterr().err
+    assert "Weekly job crashed (RuntimeError)." in err
+    assert "Confidential" not in err and "made-up outage" not in err and "Traceback" not in err
+    text = exposition(engine)
+    assert run_state(text) == "crashed"
+    assert 'patterns_weekly_reports{status="missing"} 1.0' in text
+    with session_scope(engine) as db:
+        (run,) = db.scalars(select(WeeklyRun))
+        assert run.error_type == "RuntimeError" and run.finished_at is not None
+
+
+def test_a_run_without_its_settings_is_recorded_as_crashed(engine, monkeypatch, tmp_path):
+    from app.agent.llm import OpenAILLM
+
+    make_team(engine, "Design", 7)
+    monkeypatch.setattr(
+        OpenAILLM,
+        "from_settings",
+        lambda *a, **k: (_ for _ in ()).throw(
+            LLMError("No OpenAI key: set FA_OPENAI_API_KEY in .env.")
+        ),
+    )
+    code = job(engine, monkeypatch, tmp_path, "--scheduled", "--agent", at=NOW.replace(hour=6))
+    assert code == 1
+    text = exposition(engine)
+    assert run_state(text) == "crashed"
+    assert 'patterns_weekly_reports{status="missing"} 1.0' in text
+
+
+def test_a_killed_run_stays_running_and_is_not_finished(engine):
+    make_team(engine, "Design", 7)
+    with session_scope(engine) as db:
+        db.add(
+            WeeklyRun(
+                week_start=WEEK.start,
+                scheduled=True,
+                every_team=True,
+                started_at=NOW.replace(hour=6),
+            )
+        )
+    text = exposition(engine)
+    assert run_state(text) == "running"
+    assert value(text, "patterns_weekly_scheduled_run_finished_timestamp_seconds") == 0
+
+
+def test_scheduled_is_only_the_whole_last_week(engine, monkeypatch, tmp_path):
+    with pytest.raises(SystemExit):
+        job(engine, monkeypatch, tmp_path, "--scheduled", "--week", WEEK.start.isoformat())
+    with session_scope(engine) as db:
+        assert db.scalars(select(WeeklyRun)).first() is None
 
 
 def test_before_any_run_nothing_is_missing_and_nothing_was_made(engine):
     text = exposition(engine)
     assert 'patterns_weekly_reports{status="missing"} 0.0' in text
     assert value(text, "patterns_weekly_report_last_made_timestamp_seconds") == 0
+    assert run_state(text) == "none"
 
 
 def test_checkin_alerts_by_status_overdue_and_consents_by_rule(engine):
@@ -202,6 +346,9 @@ def test_the_new_numbers_reach_the_metrics_endpoint(engine, monkeypatch):
     prometheus._collector._last = None
     text = TestClient(app).get("/metrics", headers={"Authorization": "Bearer made-up-token"}).text
     for name in (
+        "patterns_weekly_scheduled_run",
+        "patterns_weekly_scheduled_run_finished_timestamp_seconds",
+        "patterns_weekly_scheduled_runs_recorded",
         "patterns_weekly_reports",
         "patterns_weekly_reports_not_emailed",
         "patterns_weekly_briefings",
@@ -224,12 +371,13 @@ class Kept(sentry_sdk.transport.Transport):
         self.events += [item.payload.json for item in envelope.items if item.type == "event"]
 
 
-def test_the_weekly_job_reports_a_failed_briefing_to_sentry_without_the_team(
-    engine, monkeypatch, tmp_path, caplog, capsys
+@pytest.mark.parametrize("stage", ["briefing", "email"])
+def test_a_failed_team_stage_names_neither_the_team_nor_the_error_anywhere(
+    engine, monkeypatch, tmp_path, caplog, capsys, stage
 ):
     import app.teams.__main__ as cli
 
-    make_team(engine, "Confidential Squad", 7)
+    make_team(engine, SECRET_TEAM, 7)
     kept = Kept()
     started = []
 
@@ -240,33 +388,38 @@ def test_the_weekly_job_reports_a_failed_briefing_to_sentry_without_the_team(
             transport=kept,
         )
 
+    kind = RuntimeError if stage == "briefing" else MailError
+
     def broken(*args, **kwargs):
-        raise RuntimeError("made-up briefing outage")
+        raise kind(SECRET_ERROR)
 
     monkeypatch.setattr(cli.logger, "disabled", False)  # Alembic's fileConfig turns it off
     monkeypatch.setattr(cli, "init_sentry", start)
-    monkeypatch.setattr(cli, "brief", broken)
+    monkeypatch.setattr(cli, "brief" if stage == "briefing" else "deliver", broken)
     monkeypatch.setattr(cli, "session_scope", lambda: session_scope(engine))
     monkeypatch.setattr(cli.settings, "data_dir", tmp_path)
     monkeypatch.setattr(cli.settings, "email_backend", "outbox")
     monkeypatch.setattr(cli.OpenAILLM, "from_settings", lambda *a, **k: ScriptedLLM([]))
     try:
         with caplog.at_level(logging.ERROR, logger="app.teams.weekly"):
-            assert cli.main(["weekly", "--week", WEEK.start.isoformat(), "--agent"]) == 0
+            code = cli.main(["weekly", "--week", WEEK.start.isoformat(), "--agent"])
         sentry_sdk.flush()
     finally:
         sentry_sdk.get_client().close()
         sentry_sdk.get_global_scope().set_client(None)  # off again: init() stays active
+    assert code == (0 if stage == "briefing" else 1)  # a failed email fails the run's exit
     assert started == [True]
+    message = f"Weekly job: a team's {stage} failed ({kind.__name__})"
     (record,) = [r for r in caplog.records if r.name == "app.teams.weekly"]
-    assert record.getMessage() == "Weekly job: a team's briefing failed (RuntimeError)"
-    (event,) = kept.events
-    assert "Confidential Squad" not in str(event)
-    (raised,) = event["exception"]["values"]
-    assert raised["type"] == "RuntimeError" and "made-up" not in raised.get("value", "")
+    assert record.getMessage() == message
     err = capsys.readouterr().err
-    assert "Confidential Squad: no briefing (RuntimeError)" in err  # as the job printed before
-    assert "Traceback" not in err and "made-up briefing outage" not in err
-    with session_scope(engine) as db:  # the report and its email still went out
+    assert f"{message}." in err
+    (event,) = kept.events
+    (raised,) = event["exception"]["values"]
+    assert raised["type"] == kind.__name__
+    for where in (err, str(event)):
+        assert "Confidential" not in where and "made-up" not in where and "Traceback" not in where
+    with session_scope(engine) as db:  # the report is kept either way
         (report,) = db.scalars(select(TeamReport))
-        assert report.status == "ready" and report.emailed_at is not None
+        assert report.status == "ready"
+        assert (report.emailed_at is not None) == (stage == "briefing")

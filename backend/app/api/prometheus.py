@@ -4,10 +4,10 @@ Two kinds of numbers. Requests are counted as they happen, by route pattern (`/d
 a real date or id) and status, with their durations. Everything about the agent and the pilot is
 read from the database at scrape time, so it survives redeploys: answers by outcome and question
 type, answer latency, verifier rejections, tool errors, thumbs, every dollar spent against the
-caps, Google syncs, accounts and the daily questions; and, for the team product, the Monday job's
-reports for the week now due, check-in alerts by status (with any overdue) and check-in consents
-by whether they match the current rule. No label ever holds a person, a team, an email or anything
-they wrote.
+caps, Google syncs, accounts and the daily questions; and, for the team product, whether the
+Monday job's scheduled run for the week now due finished, that week's reports, check-in alerts
+by status (with any overdue) and check-in consents by whether they match the current rule. No
+label ever holds a person, a team, an email or anything they wrote.
 
 The endpoint exists only when `FA_METRICS_TOKEN` is set, and answers only with that token as a
 bearer token, so the numbers are not public.
@@ -42,10 +42,10 @@ from app.db.models import (
     TeamMembership,
     TeamReport,
     User,
+    WeeklyRun,
 )
 from app.db.session import session_scope
 from app.teams import checkin
-from app.teams.memberships import overlap_problem
 
 CONTENT_TYPE = "text/plain; version=0.0.4; charset=utf-8"
 WINDOW = timedelta(hours=24)  # the period the latency quantiles describe
@@ -77,6 +77,10 @@ def _quantile(values: list[float], q: float) -> float:
     return ordered[min(len(ordered) - 1, round(q * (len(ordered) - 1)))] if ordered else 0.0
 
 
+def _utc(moment: datetime) -> datetime:
+    return moment if moment.tzinfo else moment.replace(tzinfo=UTC)  # SQLite drops the zone
+
+
 def due_week(now: datetime):
     """The latest finished week whose Monday run, plus its grace, has passed; and that run."""
     week = week_of(now.date() - timedelta(days=7))
@@ -88,11 +92,46 @@ def due_week(now: datetime):
 
 
 def _weekly(db, now: datetime) -> list:
-    """The due week's reports: whether the Monday job made one for every team that existed when it
-    ran. A team whose figures are paused (two teams too alike) gets none by design and is counted
-    as such, so "missing" means only that the job failed, never finished or never ran; "withheld"
-    is a successful run for a team with too few people."""
+    """The due week, two ways. Whether the cron's scheduled run for it finished, from the run's own
+    record (`WeeklyRun`): a report made by hand cannot stand in for it. And each team's report:
+    ready, withheld (too few people: a successful run), paused (no report by design, as the run
+    recorded it, so an overlap that clears later does not turn it into missing) or missing (the
+    team existed at the run time and nothing made or excused its report)."""
     week, run_at = due_week(now)
+    runs = list(
+        db.scalars(
+            select(WeeklyRun)
+            .where(WeeklyRun.week_start == week.start)
+            .order_by(WeeklyRun.started_at.desc())
+        )
+    )
+    scheduled = next((r for r in runs if r.scheduled and _utc(r.started_at) >= run_at), None)
+    state = GaugeMetricFamily(
+        "patterns_weekly_scheduled_run",
+        "The due week's scheduled Monday run, by state (none: it never started).",
+        labels=["state"],
+    )
+    for name in ("finished", "crashed", "running", "none"):
+        state.add_metric([name], int((scheduled.status if scheduled else "none") == name))
+    finished = GaugeMetricFamily(
+        "patterns_weekly_scheduled_run_finished_timestamp_seconds",
+        "When the due week's scheduled run finished (0: it has not).",
+    )
+    done = scheduled is not None and scheduled.status == "finished"
+    finished.add_metric([], _utc(scheduled.finished_at).timestamp() if done else 0)
+    recorded = GaugeMetricFamily(
+        "patterns_weekly_scheduled_runs_recorded",
+        "Scheduled runs ever recorded: 0 until the cron runs with --scheduled.",
+    )
+    recorded.add_metric(
+        [], db.scalar(select(func.count()).where(WeeklyRun.scheduled.is_(True))) or 0
+    )
+    excused = {
+        team_id
+        for r in runs
+        if r.status == "finished" and r.every_team
+        for team_id in (r.paused or [])
+    }
     stored = {
         r.team_id: r
         for r in db.scalars(select(TeamReport).where(TeamReport.week_start == week.start))
@@ -102,7 +141,7 @@ def _weekly(db, now: datetime) -> list:
         report = stored.get(team.id)
         if report is not None:
             counts[report.status] += 1
-        elif overlap_problem(db, team):
+        elif str(team.id) in excused:
             counts["paused"] += 1
         else:
             counts["missing"] += 1
@@ -126,18 +165,12 @@ def _weekly(db, now: datetime) -> list:
         "patterns_weekly_report_last_made_timestamp_seconds",
         "When the due week's last report was made (0: none).",
     )
-    last.add_metric(
-        [],
-        max(
-            (r.created_at.replace(tzinfo=r.created_at.tzinfo or UTC).timestamp() for r in made),
-            default=0,
-        ),
-    )
+    last.add_metric([], max((_utc(r.created_at).timestamp() for r in made), default=0))
     due = GaugeMetricFamily(
         "patterns_weekly_week_start_timestamp_seconds", "The Monday that starts the week now due."
     )
     due.add_metric([], datetime.combine(week.start, clock(0), tzinfo=UTC).timestamp())
-    return [reports, unsent, briefed, last, due]
+    return [state, finished, recorded, reports, unsent, briefed, last, due]
 
 
 def _checkins(db, now: datetime) -> list:

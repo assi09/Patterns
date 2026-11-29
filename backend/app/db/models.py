@@ -66,6 +66,7 @@ DELIVERY_STATUSES = (
 )
 ALARM_STATUSES = ("pending", "sent", "suppressed", "expired")
 TEAM_REPORT_STATUSES = ("ready", "withheld")  # withheld: fewer active members than the minimum
+WEEKLY_RUN_STATUSES = ("running", "finished", "crashed")  # running and never finished: killed
 
 
 def _now() -> datetime:
@@ -931,6 +932,36 @@ class TeamReport(Base):
     cost_usd: Mapped[float] = mapped_column(Float, default=0.0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     emailed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+
+
+class WeeklyRun(Base):
+    """One run of the Monday job (`python -m app.teams weekly`), written apart from its reports,
+    so a crash that rolls them back still leaves a record. Monitoring reads whether the scheduled
+    run for a week finished, and which teams it paused, from here (docs/monitoring.md)."""
+
+    __tablename__ = "weekly_runs"
+    __table_args__ = (
+        CheckConstraint(
+            f"status IN ({', '.join(repr(s) for s in WEEKLY_RUN_STATUSES)})",
+            name="ck_weekly_runs_status",
+        ),
+        Index("ix_weekly_runs_week", "week_start", "started_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    week_start: Mapped[date] = mapped_column(Date)  # the Monday of the week it reported on
+    scheduled: Mapped[bool] = mapped_column(Boolean)  # started by the cron (`--scheduled`)
+    every_team: Mapped[bool] = mapped_column(Boolean)  # not limited by `--team`
+    status: Mapped[str] = mapped_column(String(16), default="running")
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    ready: Mapped[int] = mapped_column(default=0)
+    withheld: Mapped[int] = mapped_column(default=0)
+    paused: Mapped[list] = mapped_column(JSON, default=list)  # team ids, never names
+    emailed: Mapped[int] = mapped_column(default=0)
+    email_failures: Mapped[int] = mapped_column(default=0)
+    briefed: Mapped[int] = mapped_column(default=0)
+    error_type: Mapped[str | None] = mapped_column(String(80), default=None)  # never the message
 
 
 class TeamMetricWeek(Base):

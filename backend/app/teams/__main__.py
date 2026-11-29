@@ -2,9 +2,13 @@
 
 Run from the repository root with the virtual environment active; the deployed platform's
 scheduler runs `weekly` on Mondays. A team's week is made once, so running it again is safe.
-Prints counts only, never anyone's data. `weekly` also reports to Sentry when `FA_SENTRY_DSN`
-is set: a crash, and each team whose figures, briefing or email failed (by stage and error type,
-never the team's name), so a failed Monday run is seen even while the API is healthy.
+Prints counts only, never anyone's data: a team whose figures, briefing or email failed is
+printed by stage and error type, never by name or with the error's message. `weekly` records each
+run apart from its reports (`WeeklyRun`: its week, whether it was the cron's `--scheduled` run,
+finished or crashed, its counts and the teams it paused), so monitoring can tell a Monday run that
+never finished from one that withheld every report. It also reports to Sentry when
+`FA_SENTRY_DSN` is set, the same failures and any crash, scrubbed, so a failed Monday run is seen
+even while the API is healthy.
 `demo-members` fills a team with made-up members on a local database, to try reports before
 real people join (`demo.py`). `demo-team` makes a new, labelled team of made-up members for a
 presentation and records the ids it made; `--remove` deletes exactly those again, one named team
@@ -21,10 +25,10 @@ from datetime import UTC, date, datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.engine import make_url
 
-from app.agent.llm import OpenAILLM
+from app.agent.llm import LLMError, OpenAILLM
 from app.analysis.team import week_of
 from app.config import settings
-from app.db.models import Team
+from app.db.models import Team, WeeklyRun
 from app.db.session import session_scope
 from app.observability import init_sentry
 from app.teams import explorer, memberships, reports
@@ -59,6 +63,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="select weekly highlights and match upcoming events to past changes (paid)",
     )
+    weekly.add_argument(
+        "--scheduled",
+        action="store_true",
+        help="the cron's Monday run, which monitoring checks (not with --week or --team)",
+    )
     team_demo = commands.add_parser(
         "demo-team", help="a new, labelled team of made-up members for a presentation"
     )
@@ -84,19 +93,37 @@ def main(argv: list[str] | None = None) -> int:
         return _demo_team(args, now)
     if args.command == "demo-members":
         return _demo_members(args.code, args.count, args.sharing, now)
+    if args.scheduled and (args.week or args.team):
+        parser.error("--scheduled is the cron's run of every team for the last full week")
     init_sentry(settings)  # the cron job is its own process: the API's Sentry does not see it
     week = week_of(args.week) if args.week else reports.last_full_week(now.date())
     if week.start > reports.last_full_week(now.date()).start:
         print("That week is not over yet.", file=sys.stderr)
         return 1
-    writer = OpenAILLM.from_settings(settings) if args.narrate else None
-    agent = OpenAILLM.from_settings(settings) if args.agent else None
+    run_id = _start_run(week.start, args.scheduled, args.team is None, now)
     try:
-        mailer = None if args.no_email else mailer_from_settings(settings)
-    except MailError as error:
-        print(error, file=sys.stderr)
+        code, counts = _weekly(args, week, now)
+    except Exception as error:  # noqa: BLE001 recorded, reported and printed by type only
+        logger.error("Weekly job crashed (%s)", type(error).__name__, exc_info=error)
+        print(f"Weekly job crashed ({type(error).__name__}).", file=sys.stderr)
+        _end_run(run_id, status="crashed", error_type=type(error).__name__)
         return 1
+    _end_run(run_id, status="crashed" if code == 2 else "finished", **counts)
+    return min(code, 1)
+
+
+def _weekly(args, week, now: datetime) -> tuple[int, dict]:
+    """The run itself: 0 done, 1 done with an email that failed, 2 not started (a setting is
+    missing, said in our own words). Returns the counts the run record keeps."""
+    try:
+        writer = OpenAILLM.from_settings(settings) if args.narrate else None
+        agent = OpenAILLM.from_settings(settings) if args.agent else None
+        mailer = None if args.no_email else mailer_from_settings(settings)
+    except (LLMError, MailError) as error:
+        print(error, file=sys.stderr)
+        return 2, {"error_type": type(error).__name__}
     made = withheld = written = emailed = failed = briefed = 0
+    paused: list[str] = []
     cost = 0.0
     with session_scope() as session:
         query = select(Team).order_by(Team.created_at)
@@ -106,19 +133,21 @@ def main(argv: list[str] | None = None) -> int:
             report = reports.build_report(
                 session, team, week, now, writer, settings.team_report_cap_usd
             )
+            # Two teams too alike: no report by design, and the run says so, so monitoring does
+            # not count the team as missing later if the overlap clears (docs/monitoring.md).
+            overlap = memberships.overlap_problem(session, team) is not None
+            if overlap:
+                paused.append(str(team.id))
             made += report.status == "ready"
-            withheld += report.status == "withheld"
+            withheld += report.status == "withheld" and not overlap
             written += report.generated_by == "model"
-            if not memberships.overlap_problem(session, team):
+            if not overlap:
                 # The explorer's figures, made with the report so they carry its date; a
                 # failure here never stops the report, its briefing or its email.
                 try:
                     with session.begin_nested():
                         explorer.week_figures(session, team, week, now)
                 except Exception as error:  # noqa: BLE001
-                    print(
-                        f"{team.name}: no metric figures ({type(error).__name__})", file=sys.stderr
-                    )
                     _failed("metric figures", error)
             if agent is not None and report.status == "ready":
                 try:
@@ -135,7 +164,6 @@ def main(argv: list[str] | None = None) -> int:
                         is not None
                     )
                 except Exception as error:  # noqa: BLE001 the report and its email still go out
-                    print(f"{team.name}: no briefing ({type(error).__name__})", file=sys.stderr)
                     _failed("briefing", error)
             cost += report.cost_usd
             if mailer is not None:
@@ -143,9 +171,11 @@ def main(argv: list[str] | None = None) -> int:
                     emailed += deliver(session, team, report, mailer, settings.app_url, now)
                 except MailError as error:
                     failed += 1  # the report is kept; the next run tries the email again
-                    print(f"{team.name}: {error}", file=sys.stderr)
                     _failed("email", error)
-    print(f"Week of {week.start}: {made} reports ready, {withheld} withheld (too few people).")
+    print(
+        f"Week of {week.start}: {made} reports ready, {withheld} withheld (too few people)"
+        + (f", {len(paused)} paused (teams too alike)." if paused else ".")
+    )
     if writer:
         print(f"{written} written by the model, the rest templated; ${cost:.4f}.")
     if agent:
@@ -153,13 +183,46 @@ def main(argv: list[str] | None = None) -> int:
     if mailer is not None:
         where = "sent" if settings.email_backend == "resend" else "written to data/outbox/"
         print(f"{emailed} emails {where}" + (f", {failed} failed." if failed else "."))
-    return 1 if failed else 0
+    counts = {
+        "ready": made,
+        "withheld": withheld,
+        "paused": paused,
+        "emailed": emailed,
+        "email_failures": failed,
+        "briefed": briefed,
+    }
+    return (1 if failed else 0), counts
+
+
+def _start_run(week_start: date, scheduled: bool, every_team: bool, now: datetime) -> uuid.UUID:
+    """The run's record, committed before any work, so even a killed run leaves one (running)."""
+    with session_scope() as db:
+        run = WeeklyRun(
+            week_start=week_start, scheduled=scheduled, every_team=every_team, started_at=now
+        )
+        db.add(run)
+        db.flush()
+        return run.id
+
+
+def _end_run(run_id: uuid.UUID, **fields) -> None:
+    """Close the record in its own transaction: a crash has already rolled back the reports'."""
+    try:
+        with session_scope() as db:
+            run = db.get(WeeklyRun, run_id)
+            for name, value in fields.items():
+                setattr(run, name, value)
+            run.finished_at = datetime.now(UTC)
+    except Exception as error:  # noqa: BLE001 the run stays "running", which monitoring flags
+        logger.error("Weekly job: its run record failed (%s)", type(error).__name__, exc_info=error)
 
 
 def _failed(stage: str, error: Exception) -> None:
-    """One team's part of the run failed; the run goes on. Logged at error level, which Sentry
-    records when it is on; the message names the stage and error type, never the team."""
-    logger.error("Weekly job: a team's %s failed (%s)", stage, type(error).__name__, exc_info=error)
+    """One team's part of the run failed; the run goes on. Printed and logged (for Sentry, when
+    it is on) by stage and error type only: never the team, never the error's message."""
+    kind = type(error).__name__
+    print(f"Weekly job: a team's {stage} failed ({kind}).", file=sys.stderr)
+    logger.error("Weekly job: a team's %s failed (%s)", stage, kind, exc_info=error)
 
 
 def _demo_team(args, now: datetime) -> int:
