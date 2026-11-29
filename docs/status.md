@@ -4,6 +4,30 @@ The working log of the project, with [plan.md](plan.md) for what is left (the te
 **For what is true now, with the revision behind every result, read [current.md](current.md)
 first**; the sections below are dated and kept as they were written.
 
+## 2026-11-27 to 29: supervisor workflow, team memory, metric explorer, checkin-v2
+
+All merged and deployed (the last app change, #269, on 2026-11-28 as `667536d`); results with their
+revisions are in [current.md](current.md).
+
+| PR | Change |
+|---|---|
+| #253–#258 | The state after #252 recorded; the coach never says "no clear change" beside its own finding; the C9 evaluation audit on varied real teams ([evaluation-audit.md](evaluation-audit.md)); the baseline of a priority named; the supervisor and MCP rehearsal; the supervisor tasks frozen with their MCP baseline |
+| #259, #260 | Supervisor workflow: dated findings with their evidence, the calendar aligned to the week, **no automatic proposals** (the supervisor starts a change); scripted 11/11 against 2/11; Codex live on production ([supervisor-workflow.md](supervisor-workflow.md)) |
+| #261–#264 | Team memory for assistants: the plan, the outcome read as what followed rather than "better", a decision recorded from a chat (`record_team_change`), past cases through MCP (`team_history`, `team_case`); scripted 11/11, red-team 84/84 (migration 0041) ([change-memory.md](change-memory.md)) |
+| #266 | Expo packages current for SDK 58.1 |
+| #267 | The weekly team metric explorer: 24 metrics for any finished week, each with its evidence, in the app and through MCP (migration 0042) ([team-metrics.md](team-metrics.md)) |
+| #268 | The explorer and the weekly report checked on real people: every explorer check passed; the report's change call flags 1.5% of shuffled runs and misses many real changes in small teams |
+| #269 | Check-in rule **checkin-v2** (half the margin, 4 of 7 days, recovery not a signal) with a new consent; earlier consents paused until agreed again ([escalation.md](escalation.md#4-what-counts-as-extreme)) |
+| #272 | The plan is the team product only; the individual app's old plan kept as history; every living document brought up to this state |
+
+**Jad's work, open for review:** #265 (threat model, failure matrix, security, reliability and QA
+plans), #270 (QA runners and his first QA run, on `4eea6c0`), #271 (a fix for #246; changes
+requested on 2026-11-29: it refuses ordinary whole-team notes and still lets some private remarks
+through). Old branches of the individual chat were deleted on 2026-11-29, and #215 (team ideas)
+was closed, its unbuilt ideas kept in [teams.md](teams.md#ideas-for-after-the-course-not-planned).
+
+**Still open:** see [plan.md](plan.md).
+
 ## 2026-11-26: calendar, HR invitation, MCP server, coach, weekend tests
 
 All merged and deployed the same day; results with their revisions are in
