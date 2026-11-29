@@ -163,7 +163,7 @@ phone.
 
 Added 2026-10-24 at the user's request: workout and food logging are core agent capabilities,
 with human confirmation and undo, not optional demo polish. See the
-[product flow](product.md#agent-assisted-logging-core-planned-capability) and
+[product flow](product.md#agent-assisted-logging) and
 [execution design](architecture.md#confirmed-action-execution).
 
 Local-first sequence (confirmed 2026-10-24; tool research and details in

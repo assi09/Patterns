@@ -268,7 +268,7 @@ Workout drafts accept every Google exercise type and carry what the tracker reco
 interval, the metrics Fitbit records for that kind of workout (calories, heart rate and zones,
 Active Zone Minutes, and steps, distance or swim lengths where they apply), and warn about an
 exercise the tracker already recorded then; see
-[agent-actions.md](agent-actions.md#what-the-tracker-recorded-is-added-to-a-workout).
+[agent-actions.md](agent-actions.md).
 
 Food lookup and gram-based serving arithmetic are built. Remaining work includes nutrition sync and
 provider deduplication, photo estimates (kept for the demo), and hydration. The optional

@@ -141,7 +141,7 @@ medical questions. Results describe the person's own data and are never advice. 
 runs at a time, so two cannot blur each other. The person can stop at any time; a stopped
 experiment is reported with what it had, or not at all if too short.
 
-See [architecture.md](architecture.md#experiment-runner-planned) for how it is built and
+See [architecture.md](architecture.md#experiment-runner-never-built-retired-with-the-individual-side) for how it is built and
 [roadmap.md](roadmap.md#personal-experiments-workstream-planned) for the plan and its evaluation.
 
 ## Morning check-in

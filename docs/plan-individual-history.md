@@ -342,7 +342,7 @@ What changes:
 ### B. Personal experiments (the headline feature)
 
 As designed in [product.md](product.md#personal-experiments-never-built-retired-with-the-individual-app) and
-[architecture.md](architecture.md#experiment-runner-planned), in the order of
+[architecture.md](architecture.md#experiment-runner-never-built-retired-with-the-individual-side), in the order of
 [roadmap.md](roadmap.md#personal-experiments-workstream-planned). **The owner's real experiment must
 start by Wednesday Nov 5** to have three weeks of data before Nov 23, so the statistics tools, state,
 approval and daily recording come first and the report screen last.

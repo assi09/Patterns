@@ -161,7 +161,7 @@ time; both are still to be measured.
   coverage and rule. No efficiency comparison is meaningful while the baseline fails 9 of 11.
 - **What this measures and what it does not.** Facts reachable through the tools, in a fixed plan
   of calls. It does not measure what a real assistant writes. That needs a real Claude or Codex
-  run, reported apart (still to do). The before/after usefulness review with the doctor and timed
+  run, reported apart (one Codex run since, [below](#real-client-runs-reported-apart-from-the-scripted-tasks); Claude not yet). The before/after usefulness review with the doctor and timed
   supervisor runs also remain to do; the reserved cases are untouched.
 
 ## Real client runs (reported apart from the scripted tasks)

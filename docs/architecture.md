@@ -303,7 +303,7 @@ never treated as a test of a change.
 The following requirements also cover the remaining capabilities:
 
 Workout and nutrition logging are implemented. The original executor design follows; see
-[product.md](product.md#agent-assisted-logging-core-planned-capability). Reuse accounts, expert
+[product.md](product.md#agent-assisted-logging). Reuse accounts, expert
 routing, chat and encrypted Google connections. The current analysis toolbox remains read-only;
 add proposal tools and a separate deterministic executor, never unrestricted model write access.
 
