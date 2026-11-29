@@ -119,13 +119,15 @@ def _weekly(db, now: datetime) -> list:
     )
     done = scheduled is not None and scheduled.status == "finished"
     finished.add_metric([], _utc(scheduled.finished_at).timestamp() if done else 0)
-    recorded = GaugeMetricFamily(
-        "patterns_weekly_scheduled_runs_recorded",
-        "Scheduled runs ever recorded: 0 until the cron runs with --scheduled.",
+    # Armed from the first week a scheduled run was recorded for, never before it: the first
+    # --scheduled run (06:00) records next week's due week while the previous week is still due
+    # until 07:00, and that week, run without the flag, must not then count as a missed run.
+    first = db.scalar(select(func.min(WeeklyRun.week_start)).where(WeeklyRun.scheduled.is_(True)))
+    armed = GaugeMetricFamily(
+        "patterns_weekly_scheduled_run_armed",
+        "1 when the due week is the first week with a scheduled run recorded, or later.",
     )
-    recorded.add_metric(
-        [], db.scalar(select(func.count()).where(WeeklyRun.scheduled.is_(True))) or 0
-    )
+    armed.add_metric([], int(first is not None and first <= week.start))
     excused = {
         team_id
         for r in runs
@@ -170,7 +172,7 @@ def _weekly(db, now: datetime) -> list:
         "patterns_weekly_week_start_timestamp_seconds", "The Monday that starts the week now due."
     )
     due.add_metric([], datetime.combine(week.start, clock(0), tzinfo=UTC).timestamp())
-    return [state, finished, recorded, reports, unsent, briefed, last, due]
+    return [state, finished, armed, reports, unsent, briefed, last, due]
 
 
 def _checkins(db, now: datetime) -> list:

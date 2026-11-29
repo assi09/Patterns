@@ -179,12 +179,38 @@ def test_reports_made_by_hand_do_not_stand_in_for_the_scheduled_run(engine, monk
     assert 'patterns_weekly_reports{status="missing"} 0.0' in text
     assert run_state(text) == "none"
     assert value(text, "patterns_weekly_scheduled_run_finished_timestamp_seconds") == 0
-    assert value(text, "patterns_weekly_scheduled_runs_recorded") == 0  # the alert is not armed
+    assert value(text, "patterns_weekly_scheduled_run_armed") == 0  # no scheduled run yet
     # The cron then runs: its reports already exist, and now the run counts.
     assert job(engine, monkeypatch, tmp_path, "--scheduled", at=NOW.replace(hour=6)) == 0
     text = exposition(engine)
     assert run_state(text) == "finished"
-    assert value(text, "patterns_weekly_scheduled_runs_recorded") == 1
+    assert value(text, "patterns_weekly_scheduled_run_armed") == 1
+
+
+def run_alert(engine, at: datetime) -> bool:
+    """The "Weekly run not finished" rule's condition at `at`: armed, and the run not finished."""
+    text = exposition(engine, now=at)
+    return value(text, "patterns_weekly_scheduled_run_armed") == 1 and run_state(text) != "finished"
+
+
+def test_the_first_scheduled_run_arms_only_its_own_week_and_a_missed_run_then_alerts(
+    engine, monkeypatch, tmp_path
+):
+    make_team(engine, "Design", 7)
+    first = NOW.replace(hour=6, minute=5)  # Monday 2026-10-26: the first run with --scheduled
+    assert job(engine, monkeypatch, tmp_path, "--scheduled", at=first) == 0
+    # Until 07:00 the previous week is still due, and it had no scheduled run: not a missed one.
+    for at in (first, NOW.replace(hour=6, minute=20), NOW.replace(hour=6, minute=59)):
+        assert not run_alert(engine, at), at
+    # From 07:00 the first run's own week is due: armed, and the run finished.
+    for at in (NOW.replace(hour=7), NOW.replace(hour=7, minute=15), NOW + timedelta(days=6)):
+        assert not run_alert(engine, at), at
+    # The following Monday's run never starts: quiet in its grace hour, then the condition
+    # holds from 07:00, so Grafana's 15 minutes pending fire it at 07:15.
+    monday = NOW + timedelta(days=7)
+    assert not run_alert(engine, monday.replace(hour=6, minute=30))
+    for at in (monday.replace(hour=7), monday.replace(hour=7, minute=15)):
+        assert run_alert(engine, at), at
 
 
 def test_a_scheduled_flag_before_the_run_time_is_not_the_scheduled_run(
@@ -348,7 +374,7 @@ def test_the_new_numbers_reach_the_metrics_endpoint(engine, monkeypatch):
     for name in (
         "patterns_weekly_scheduled_run",
         "patterns_weekly_scheduled_run_finished_timestamp_seconds",
-        "patterns_weekly_scheduled_runs_recorded",
+        "patterns_weekly_scheduled_run_armed",
         "patterns_weekly_reports",
         "patterns_weekly_reports_not_emailed",
         "patterns_weekly_briefings",

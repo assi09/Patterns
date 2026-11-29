@@ -378,7 +378,7 @@ groups:
     noDataState: OK
     execErrState: Error
     annotations:
-      summary: 'The scheduled Monday run for the due week never started, crashed or is still running an hour after 06:00 UTC; reports made by hand do not count. Armed once a run with --scheduled is recorded.'
+      summary: 'The scheduled Monday run for the due week never started, crashed or is still running an hour after 06:00 UTC; reports made by hand do not count. Armed from the first week a run with --scheduled was recorded for.'
     labels:
       project: patterns
     data:
@@ -389,7 +389,7 @@ groups:
       datasourceUid: prometheus
       model:
         refId: A
-        expr: patterns_weekly_scheduled_run{state="finished"} < 1 and on() patterns_weekly_scheduled_runs_recorded > 0
+        expr: patterns_weekly_scheduled_run{state="finished"} < 1 and on() patterns_weekly_scheduled_run_armed > 0
         instant: true
         intervalMs: 60000
         maxDataPoints: 43200

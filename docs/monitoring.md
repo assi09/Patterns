@@ -65,7 +65,7 @@ or after, never stand in for it.
 |---|---|
 | `patterns_weekly_scheduled_run{state}` | 1 for the due week's latest scheduled run's state: `finished`, `crashed`, `running` (never finished: killed or still going) or `none` (it never started) |
 | `patterns_weekly_scheduled_run_finished_timestamp_seconds` | when it finished; 0 if it has not |
-| `patterns_weekly_scheduled_runs_recorded` | scheduled runs ever recorded: 0 until the cron runs with `--scheduled`, which arms the alert below |
+| `patterns_weekly_scheduled_run_armed` | 1 when the due week is the first week a `--scheduled` run was recorded for, or a later one; 0 before. The first such run, at 06:00, records a week that is not due until 07:00, so the week still due then, run without the flag, never counts as missed |
 
 *Does every team have its report?* Per team, from the stored reports:
 
@@ -169,7 +169,7 @@ Two services in the `patterns` project, both from this repository, each with a v
    | Google syncs failing | more than 3 failed syncs in an hour | data stops arriving |
    | Reconnect needed | a Google sign-in expired, for 1 h | a tester's data has stopped |
    | Waiting for approval | an account waiting over 2 h | someone is stuck at the door |
-   | Weekly run not finished | the due week's scheduled run never started, crashed or is still running, for 15 min (armed once a `--scheduled` run is recorded) | the Monday job did not do its work, whatever reports exist |
+   | Weekly run not finished | the due week's scheduled run never started, crashed or is still running, for 15 min, from the first week a `--scheduled` run was recorded for | the Monday job did not do its work, whatever reports exist |
    | Weekly reports missing | a team that existed at the due run has no report and no finished run recorded it as paused, for 15 min | a team got no report; withheld and paused teams do not count |
    | Weekly emails not sent | a due report is still not emailed after 1 h | a supervisor did not get the Monday email |
    | Check-in alerts overdue | an alert waits 10 min past its hour, for 5 min | an alert that should have reached the supervisor and HR has not |

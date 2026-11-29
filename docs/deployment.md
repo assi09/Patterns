@@ -67,7 +67,9 @@ Google Health and Calendar sign-ins ──> https://<api>/google/callback
 6. **The weekly email:** **+ New → GitHub Repo** → the same repository, then on the service:
    start command `python -m app.teams weekly --agent --scheduled`, cron schedule `0 6 * * 1`,
    restart policy never. `--scheduled` marks the run as the Monday one, which monitoring checks
-   finished; a run by hand leaves it out (`--scheduled` refuses `--week` and `--team`).
+   finished; a run by hand leaves it out (`--scheduled` refuses `--week` and `--team`). Change it
+   on the service after migration 0043 is live: the next Monday's 06:00 run then records itself,
+   and the run alert watches that week and every one after.
    Variables: besides the database and email ones, `FA_OPENAI_API_KEY` and `FA_LLM_SPEND_CAP_USD` as
    references to the `api` service's (`${{api.FA_OPENAI_API_KEY}}`), for the team agent's Monday
    briefing. Without the key, `--agent` stops before making any report, and the run is recorded
