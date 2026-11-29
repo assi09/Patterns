@@ -55,7 +55,9 @@ role, as in the app; each token is limited to 60 tool calls a minute, and anyone
 assistant but at most 200 an hour.
 
 **What is recorded.** Each tool call that reaches the server's handler: which tool, whether it
-worked, when, and by which connection. Never its inputs or results.
+worked, if not whether it was refused on purpose (since 2026-11-29; counted in `/metrics` as
+blocked actions, [monitoring.md](monitoring.md)), when, and by which connection. Never its inputs,
+results or the reason for a refusal.
 
 A call the input schema refuses never reaches the handler, so it is not in this log. Examples are
 a value of the wrong type, one too long, or a `play` that is not one of the playbook's choices.

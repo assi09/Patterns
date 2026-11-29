@@ -39,9 +39,13 @@ person's data stay in the app. Neither view names a person or shows anything the
   cap, Google syncs by status and their time, accounts and Google connections by status, check-ins
   and evening answers, and `patterns_database_up`.
 
-The dashboard is `monitoring/grafana/dashboards/patterns.json` (24 panels in four rows: at a glance,
-the agent, cost and caps, data, people and the API); `monitoring/patterns-dashboard-import.json` is
-the same dashboard for importing into another Grafana.
+The dashboard is `monitoring/grafana/dashboards/patterns.json`, team product first (since
+2026-11-29): at a glance (the API, the database, the Monday run, missing reports, overdue check-in
+alerts, accounts to approve), the team agent, the team's week and check-ins, cost and caps, and
+data, people and the API. The individual chat's panels (answers, answer time, verifier rejections,
+what people asked) are kept in a last row, collapsed, for that side's history; the chat has been
+off since 2026-11-25. `monitoring/patterns-dashboard-import.json` is the same dashboard for
+importing into another Grafana.
 
 ## The team product's numbers
 
@@ -99,6 +103,28 @@ counts the individual side's morning questionnaires.
 | `patterns_checkin_alerts{status}` | alerts `waiting` (in the hour the person can withdraw), `sent` and `withdrawn`, all time |
 | `patterns_checkin_alerts_overdue` | alerts still waiting 10 minutes after their hour was up: the minute pass is not sending |
 | `patterns_checkin_consents{state}` | active members with check-in alerts on: `current` (their consent matches the rule that runs, so it can raise an alert for them) or `paused` (agreed to an earlier rule and not yet re-agreed) |
+
+**The team agent's work and safety** (added 2026-11-29, after the course's lecture on
+monitoring agents, C9: cost per *successful* task, blocked actions, human approval), in the
+dashboard's "The team agent" row.
+
+| Metric | What it says |
+|---|---|
+| `patterns_team_briefings{result}` | Monday briefings made in the last 28 days, by how their highlights were chosen: `model_chose` (the model picked from several priority findings), `code_only` (one finding or none, so no model call) or `fell_back` (the model failed or answered out of bounds, and code's order was used) |
+| `patterns_team_briefings_successful` | those made with no fallback and no failed model step (an event match that errored leaves a heads-up out) |
+| `patterns_team_briefing_cost_usd` | what those briefings cost in model calls, every one counted |
+| `patterns_team_briefing_cost_per_success_usd` | that cost divided by the successful ones; absent, not 0, when none succeeded |
+| `patterns_team_briefing_seconds_p95` | how long making one took, the slowest 5% excluded; absent with no briefing |
+| `patterns_mcp_calls_total{tool, result}` | MCP tool calls: `ok`, `refused` (a blocked action: another team's id, a screened note, bad input), `failed` (a crash, also in Sentry), or `unknown` for calls recorded before 2026-11-29, when a refusal was not told from a failure |
+| `patterns_held_submissions{kind, status}` | what assistants sent for approval in the app: `pending`, `approved` or `declined` |
+| `patterns_held_submissions_stale` | those still waiting after 7 days |
+| `patterns_held_submission_oldest_seconds` | how long the oldest still waiting has waited; 0 when none waits |
+
+Refusals in the app need no metric of their own: `patterns_http_requests_total` counts them by
+route, a 403 for another team's or role's data and a 422 on `POST /teams/{team_id}/notes` for a
+note the screen refused (or one that was not valid). The team agent's chat answers it refused are
+`patterns_answers{outcome="refused"}`. Briefings come from each one's stored trace
+(`answer_traces`), so a redeploy loses none; the briefings run on Mondays, hence four weeks.
 
 ## How it is protected
 

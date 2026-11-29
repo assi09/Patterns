@@ -1399,4 +1399,7 @@ class HarnessCall(Base):
     )
     tool: Mapped[str] = mapped_column(String(40))
     ok: Mapped[bool] = mapped_column(Boolean)
+    # Refused on purpose (no access, a screened note, bad input), not failed. Null on calls
+    # recorded before 2026-11-29, when the two were not told apart.
+    refused: Mapped[bool | None] = mapped_column(Boolean, default=None)
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

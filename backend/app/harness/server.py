@@ -99,12 +99,19 @@ def _caller(db: Session) -> tuple[User, uuid.UUID | None]:
     return user, uuid.UUID(token_id) if token_id else None
 
 
-def _record(sessions: Sessions, user_id, token_id, tool: str, ok: bool) -> None:
+def _record(
+    sessions: Sessions, user_id, token_id, tool: str, ok: bool, refused: bool = False
+) -> None:
     try:
         with sessions() as db:
             db.add(
                 HarnessCall(
-                    user_id=user_id, token_id=token_id, tool=tool, ok=ok, at=datetime.now(UTC)
+                    user_id=user_id,
+                    token_id=token_id,
+                    tool=tool,
+                    ok=ok,
+                    refused=refused,
+                    at=datetime.now(UTC),
                 )
             )
     except Exception:  # recording must never break the call it records
@@ -138,7 +145,7 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         """Runs one tool call as its caller and records it (tool, outcome, time; never inputs or
         results) in its own transaction, so a refused call is recorded too."""
         token_id = user_id = None
-        ok = False
+        ok = refused = False
         try:
             with sessions() as db:
                 user, token_id = _caller(db)
@@ -146,13 +153,14 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
                 result = work(db, user, token_id)
             ok = True
             return result
-        except HarnessError as refused:
+        except HarnessError as error:
             # The SDK's own "expected failure": the assistant reads why, and the server does not
             # log a refusal as a crash. Any other exception still shows only "Error executing tool".
-            raise ToolError(str(refused)) from None
+            refused = True
+            raise ToolError(str(error)) from None
         finally:
             if user_id is not None:
-                _record(sessions, user_id, token_id, tool, ok)
+                _record(sessions, user_id, token_id, tool, ok, refused)
 
     @server.tool(description="Who the token belongs to, their role and what they may do.")
     def who_am_i() -> dict:
