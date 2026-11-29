@@ -642,3 +642,24 @@ def test_someone_who_left_and_rejoined_since_the_report_is_not_a_contributor(eng
     assert from_app["state"] == from_mcp["state"] == "below_minimum"
     assert from_app["change"] is None and from_mcp["change"] is None
     assert from_app["evidenceId"] == from_mcp["evidence_id"]
+
+
+def test_the_tool_offers_every_metric_name_with_its_label(engine):
+    """An assistant reads the names before calling, so it need not guess ("hrv"); a name outside
+    them still reaches the tool and is refused with the list, as a recorded refusal."""
+    import asyncio
+
+    from app.db.models import HarnessCall
+
+    [tool] = [t for t in asyncio.run(build_mcp(engine).list_tools()) if t.name == "team_metric"]
+    metric = tool.input_schema["properties"]["metric"]
+    assert metric["enum"] == [m.key for m in explorer.CATALOG]
+    for m in explorer.CATALOG:
+        assert f"{m.key} ({m.label})" in metric["description"]
+    team_id = reported_team(engine, "n", 5)
+    boss = user_id(engine, "boss@example.com")
+    error, text = call_mcp(build_mcp(engine), boss, "team_metric", team_id=team_id, metric="hrv")
+    assert error and "No such team metric" in text and "hrv_ms" in text
+    with session_scope(engine) as db:
+        refused = db.scalars(select(HarnessCall).where(HarnessCall.tool == "team_metric")).all()
+        assert [(c.ok, c.refused) for c in refused] == [(False, True)]

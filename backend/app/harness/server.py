@@ -12,6 +12,7 @@ from collections import defaultdict, deque
 from collections.abc import Callable
 from contextlib import AbstractContextManager
 from datetime import UTC, date, datetime
+from typing import Annotated
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
@@ -20,11 +21,28 @@ from mcp.server.auth.provider import AccessToken
 from mcp.server.auth.settings import AuthSettings
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
+from pydantic import Field
 from sqlalchemy.orm import Session
 
 from app.db.models import HarnessCall, User
 from app.harness import tokens, tools
 from app.harness.tools import CalendarDayIn, HarnessError, TeamChangeIn, TeamEventIn
+from app.teams import explorer
+
+# The explorer's metric names, offered as the input schema's choices with the label each stands
+# for, so an assistant names one on its first try: in a run of 185 questions, 13% of runs first
+# guessed a name that is not one ("hrv", "time_asleep_minutes") and needed a second call
+# (eval/mcp_model_eval.py). Only offered, not enforced here: another name still reaches the tool,
+# which refuses it with the list, and the refusal is recorded like any other.
+MetricName = Annotated[
+    str,
+    Field(
+        description="The metric's name, one of: "
+        + "; ".join(f"{m.key} ({m.label})" for m in explorer.CATALOG)
+        + ".",
+        json_schema_extra={"enum": [m.key for m in explorer.CATALOG]},
+    ),
+]
 
 Sessions = Callable[[], AbstractContextManager[Session]]
 logger = logging.getLogger(__name__)
@@ -225,7 +243,7 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "treated, and limits. The same evidence id the app shows."
     )
     def team_metric(
-        team_id: str, metric: str, week: str | None = None, as_of: str | None = None
+        team_id: str, metric: MetricName, week: str | None = None, as_of: str | None = None
     ) -> dict:
         return use(
             "team_metric",
