@@ -6,8 +6,10 @@ read from the database at scrape time, so it survives redeploys: answers by outc
 type, answer latency, verifier rejections, tool errors, thumbs, every dollar spent against the
 caps, Google syncs, accounts and the daily questions; and, for the team product, whether the
 Monday job's scheduled run for the week now due finished, that week's reports, check-in alerts
-by status (with any overdue) and check-in consents by whether they match the current rule. No
-label ever holds a person, a team, an email or anything they wrote.
+by status (with any overdue) and check-in consents by whether they match the current rule; and
+the team agent's operations: Monday briefings, their cost per successful one, MCP calls refused
+(blocked) or failed, and what waits for approval. No label ever holds a person, a team, an email
+or anything they wrote.
 
 The endpoint exists only when `FA_METRICS_TOKEN` is set, and answers only with that token as a
 bearer token, so the numbers are not public.
@@ -30,15 +32,20 @@ from app import email as mail
 from app.analysis.team import week_of
 from app.config import settings
 from app.db.models import (
+    HARNESS_KINDS,
+    HARNESS_STATUSES,
     AnswerTrace,
     ChatMessage,
     CheckIn,
     CheckinAlert,
     GoogleConnection,
+    HarnessCall,
+    HarnessSubmission,
     Pulse,
     Spend,
     SyncRun,
     Team,
+    TeamChatMessage,
     TeamMembership,
     TeamReport,
     User,
@@ -55,6 +62,14 @@ CACHE_SECONDS = 30  # one database read serves scrapes this close together
 WEEKLY_RUN = clock(6, 0)
 WEEKLY_GRACE = timedelta(hours=1)
 CHECKIN_OVERDUE = timedelta(minutes=10)  # the send pass runs every minute
+BRIEFING_WINDOW = timedelta(days=28)  # four Monday runs
+# How each Monday briefing chose its highlights (`app.teams.briefing.brief`'s stop reason).
+BRIEFING_RESULTS = {
+    "selected": "model_chose",  # the model picked from several priority findings
+    "ranked": "code_only",  # one finding or none: no model call was needed
+    "ranked_fallback": "fell_back",  # the model failed or answered out of bounds: code's order
+}
+HELD_STALE = timedelta(days=7)
 
 registry = CollectorRegistry()
 REQUESTS = Counter(
@@ -215,6 +230,125 @@ def _checkins(db, now: datetime) -> list:
     return [alerts, overdue, consents]
 
 
+def _agentops(db, now: datetime) -> list:
+    """The team agent's work and its safety, as the course's monitoring lecture (C9) lists them:
+    Monday briefings over the last four weeks by how they chose their highlights, their cost per
+    successful briefing and how long one took; MCP calls by tool and result, so a refused call
+    (a blocked action) is told from a failure; and what assistants sent for approval, by status,
+    with how long the oldest has waited. Counts only: no team, person or text."""
+    rows = db.execute(
+        select(
+            AnswerTrace.stop_reason,
+            AnswerTrace.cost_usd,
+            AnswerTrace.latency_ms,
+            AnswerTrace.steps,
+        )
+        .join(TeamChatMessage, TeamChatMessage.id == AnswerTrace.team_message_id)
+        .where(
+            AnswerTrace.stop_reason.in_(BRIEFING_RESULTS),
+            AnswerTrace.created_at >= now - BRIEFING_WINDOW,
+        )
+    ).all()
+    briefings = GaugeMetricFamily(
+        "patterns_team_briefings",
+        "Monday briefings made in the last 28 days, by how their highlights were chosen.",
+        labels=["result"],
+    )
+    by_result = dict.fromkeys(BRIEFING_RESULTS.values(), 0)
+    for stop, *_ in rows:
+        by_result[BRIEFING_RESULTS[stop]] += 1
+    for result, count in by_result.items():
+        briefings.add_metric([result], count)
+    # Successful: made with no fallback and no failed model step (an event match that errored
+    # leaves the briefing out a heads-up). Its cost counts every briefing's, failed ones too.
+    succeeded = sum(
+        1
+        for stop, _, _, steps in rows
+        if stop != "ranked_fallback" and not any(step.get("error") for step in steps or ())
+    )
+    cost = sum(row[1] or 0.0 for row in rows)
+    successes = GaugeMetricFamily(
+        "patterns_team_briefings_successful",
+        "Monday briefings in the last 28 days made with no fallback and no failed model step.",
+    )
+    successes.add_metric([], succeeded)
+    spent = GaugeMetricFamily(
+        "patterns_team_briefing_cost_usd",
+        "What the Monday briefings of the last 28 days cost in model calls, in dollars.",
+    )
+    spent.add_metric([], round(cost, 6))
+    families = [briefings, successes, spent]
+    if succeeded:  # no successful briefing: no figure, rather than a misleading zero
+        per = GaugeMetricFamily(
+            "patterns_team_briefing_cost_per_success_usd",
+            "Model cost of the last 28 days' briefings divided by the successful ones.",
+        )
+        per.add_metric([], round(cost / succeeded, 6))
+        families.append(per)
+    if rows:
+        slowest = GaugeMetricFamily(
+            "patterns_team_briefing_seconds_p95",
+            "How long making a Monday briefing took, slowest 5% excluded (last 28 days).",
+        )
+        slowest.add_metric([], _quantile([row[2] / 1000 for row in rows], 0.95))
+        families.append(slowest)
+
+    calls = CounterMetricFamily(
+        "patterns_mcp_calls",
+        "MCP tool calls by tool and result: ok, refused (a blocked action) or failed; unknown "
+        "for calls recorded before refusals were told apart.",
+        labels=["tool", "result"],
+    )
+    for tool, ok, refused, count in db.execute(
+        select(HarnessCall.tool, HarnessCall.ok, HarnessCall.refused, func.count()).group_by(
+            HarnessCall.tool, HarnessCall.ok, HarnessCall.refused
+        )
+    ):
+        if ok:
+            result = "ok"
+        else:
+            result = "unknown" if refused is None else "refused" if refused else "failed"
+        calls.add_metric([tool, result], count)
+
+    held = GaugeMetricFamily(
+        "patterns_held_submissions",
+        "What assistants sent through MCP for approval in the app, by kind and status.",
+        labels=["kind", "status"],
+    )
+    counts = {(kind, status): 0 for kind in HARNESS_KINDS for status in HARNESS_STATUSES}
+    counts.update(
+        {
+            (kind, status): count
+            for kind, status, count in db.execute(
+                select(HarnessSubmission.kind, HarnessSubmission.status, func.count()).group_by(
+                    HarnessSubmission.kind, HarnessSubmission.status
+                )
+            )
+        }
+    )
+    for (kind, status), count in counts.items():
+        held.add_metric([kind, status], count)
+    waiting = HarnessSubmission.status == "pending"
+    stale = GaugeMetricFamily(
+        "patterns_held_submissions_stale",
+        "Submissions still waiting for approval after 7 days.",
+    )
+    stale.add_metric(
+        [],
+        db.scalar(
+            select(func.count()).where(waiting, HarnessSubmission.created_at < now - HELD_STALE)
+        )
+        or 0,
+    )
+    oldest = db.scalar(select(func.min(HarnessSubmission.created_at)).where(waiting))
+    age = GaugeMetricFamily(
+        "patterns_held_submission_oldest_seconds",
+        "How long the oldest submission still waiting for approval has waited (0: none waits).",
+    )
+    age.add_metric([], max(0.0, (now - _utc(oldest)).total_seconds()) if oldest else 0.0)
+    return [*families, calls, held, stale, age]
+
+
 def _families(db, now: datetime) -> list:
     """Every database-backed metric, from aggregate queries only."""
     answers = CounterMetricFamily(
@@ -342,7 +476,7 @@ def _families(db, now: datetime) -> list:
         family = CounterMetricFamily(name, text)
         family.add_metric([], db.scalar(select(func.count()).select_from(model)) or 0)
         families.append(family)
-    return families + _weekly(db, now) + _checkins(db, now)
+    return families + _weekly(db, now) + _checkins(db, now) + _agentops(db, now)
 
 
 class DatabaseCollector(Collector):
