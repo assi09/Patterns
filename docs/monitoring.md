@@ -39,9 +39,13 @@ person's data stay in the app. Neither view names a person or shows anything the
   cap, Google syncs by status and their time, accounts and Google connections by status, check-ins
   and evening answers, and `patterns_database_up`.
 
-The dashboard is `monitoring/grafana/dashboards/patterns.json` (24 panels in four rows: at a glance,
-the agent, cost and caps, data, people and the API); `monitoring/patterns-dashboard-import.json` is
-the same dashboard for importing into another Grafana.
+The dashboard is `monitoring/grafana/dashboards/patterns.json`, team product first (since
+2026-11-29): at a glance (the API, the database, the Monday run, missing reports, overdue check-in
+alerts, accounts to approve), the team agent, the team's week and check-ins, cost and caps, and
+data, people and the API. The individual chat's panels (answers, answer time, verifier rejections,
+what people asked) are kept in a last row, collapsed, for that side's history; the chat has been
+off since 2026-11-25. `monitoring/patterns-dashboard-import.json` is the same dashboard for
+importing into another Grafana.
 
 ## The team product's numbers
 
@@ -101,8 +105,8 @@ counts the individual side's morning questionnaires.
 | `patterns_checkin_consents{state}` | active members with check-in alerts on: `current` (their consent matches the rule that runs, so it can raise an alert for them) or `paused` (agreed to an earlier rule and not yet re-agreed) |
 
 **The team agent's work and safety** (added 2026-11-29, after the course's lecture on
-monitoring agents, C9: cost per *successful* task, blocked actions, human approval). A dashboard
-row, "The team agent", shows them with the Monday run and overdue check-in alerts.
+monitoring agents, C9: cost per *successful* task, blocked actions, human approval), in the
+dashboard's "The team agent" row.
 
 | Metric | What it says |
 |---|---|
