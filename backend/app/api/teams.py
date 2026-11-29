@@ -425,7 +425,7 @@ def add_note(
     team_id: str, body: schemas.TeamNoteIn, db: Db, clock: Now, user: Supervisor
 ) -> schemas.TeamNote:
     team = teams.supervised_team(db, user, team_id)
-    if problem := team_agent._unsafe(body.text, note=True):
+    if problem := team_agent.note_problem(db, team, body.text):
         raise ApiError(422, "unsafe_note", f"Not saved: {problem}")
     note = TeamNoteRow(
         team_id=team.id,

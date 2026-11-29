@@ -11,12 +11,16 @@ On the base revision, three synthetic remarks were accepted through both app not
 events: a group flu remark, a named person's sleep remark and a named person's absence. The six
 regressions failed when their expected-failure markers were disabled.
 
-Use the issue's option to refuse possessive/person-like subjects next to health or absence
-words. The shared screen now rejects flu/influenza mentions and the tested possessive-metric
+The initial repair used the issue's option to refuse possessive/person-like subjects next to
+health or absence words. That screen rejects flu/influenza mentions and the tested possessive-metric
 and subject-absence constructions. It handles lowercase subjects and straight/curly possessive
 apostrophes without a list of people's names. Work subjects such as a launch can still be called
 off, and a whole-team workshop can still be recorded. A month-like personal name such as May is
 not exempted by the existing question-screen name exceptions.
+
+The current proposal adds a roster identity check before that content screen. The checks below
+retain the measured revisions of the earlier phrase-based repairs; they are not general
+privacy assurance. The roster policy and its remaining identification limits are described below.
 
 The same screen already runs at app submission, MCP submission and MCP approval. Approval
 regressions now include the three issue examples, so a previously held unsafe event cannot
@@ -113,13 +117,53 @@ ran on the isolated service; Ruff lint and formatting passed. Private artifacts:
 exercise the token parser through app and MCP. This is regression verification on the review
 branch; new GitHub CI and the alert state still need checking after publication.
 
+## Roster-based follow-up, November 29
+
+Further reviewer probes found seven private sentences still accepted by the phrase screen.
+Reproducing all seven with synthetic Sara/John email identities in the roster produced
+**14 failures** through app notes and MCP (`roster-before.xml`). These failures are retained.
+No additional health/absence phrase lists were added to handle them.
+
+`note_problem` now checks a team's known identities independently of sentence meaning, then
+runs the existing instruction, medical and health-content checks. It is shared by app submission,
+MCP submission, approval of an already-held event, and the retained model note-writing path.
+It reads the roster again at approval time, including historical memberships and the current
+supervisor/HR holders. It does not inspect other teams' members or send identities to a model.
+Refusal messages do not echo the matched identifier or input text.
+
+**The account model stores emails, not a separate member-name field.** Therefore this policy
+matches complete email addresses and their local-part tokens of at least two characters,
+excluding numeric-only tokens and plus-address routing tags. Matching uses whole tokens,
+case folding and Unicode normalization, removing format marks. It does not infer a real name
+from an opaque account address. A known token such as May has no weekday/month exemption;
+privacy takes precedence over that ambiguous work note. One-letter identities require the
+full address rather than matching ordinary single-letter prose.
+
+Development regressions cover the seven probes through both entry points, names in unrelated
+work sentences, emails, surnames, two-letter and Unicode identifiers, ordinary work notes,
+former members, other-team isolation, a newly joined member before approval, and the model
+note tool. These cases informed this change and are not held-out evaluation. Current main
+`5a3ec91` (#273 monitoring) was integrated before these changes; earlier measurements above
+have not been relabelled as results on that application version.
+
+The first focused selection produced **286 passes and one failure**: its invisible-format-mark
+MCP fixture expected a content-screen refusal, but MCP correctly refused it earlier as invalid
+plain text. The corrected tests distinguish the API identity check from MCP schema validation;
+both boundary cases passed (`roster-schema-boundary.xml`). The initial log is preserved as
+`roster-targeted.xml`, not counted as a fully passing run. Backend lint/format and document
+checks passed. Full regression and fresh published CI remain required for this follow-up.
+
 ## Limits and review
 
-These are finite English phrase rules, not general name recognition or semantic privacy
-classification. Other paraphrases can still need additional cases, and ambiguous work subjects
-can need policy review. Tests added during this repair are development regressions, not a fresh
-held-out red-team evaluation. Reviewer agreement on the policy and affected final-candidate
-checks remains required. Use synthetic, non-personal demo notes meanwhile.
+Known roster identifiers are refused regardless of phrasing, but this does not recognize every
+person. Nicknames, names absent from the account address, initials alone, spelling changes and
+other obfuscation can remain unidentified. Unknown/non-roster people and unnamed health content
+still depend on finite content guards; their semantic privacy is not established. Broadening
+name coverage needs an explicit source of verified names/aliases and policy review, not another
+list of illness sentences. Alias collisions can conservatively refuse an ordinary work note.
+Tests added during this repair are development regressions, not a fresh held-out red-team
+evaluation. Reviewer agreement and affected final-candidate checks remain required. Use
+synthetic, non-personal demo notes meanwhile; #246 stays open.
 
 Previously saved notes and chat history are unchanged. The patch screens new submissions and
 pending-event approval; it does not claim to remove historical private content from model input.

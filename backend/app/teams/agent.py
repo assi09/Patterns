@@ -11,12 +11,13 @@ model call, and a claim or proposal that singles anyone out, or sounds medical, 
 import json
 import re
 import time
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Literal
 
 from pydantic import BaseModel, Field, ValidationError, field_validator
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.agent.llm import LLM, Budget, BudgetExceeded, LLMError
@@ -477,7 +478,7 @@ class TeamTools:
             return {"notes": self._keep([_note_evidence(n) for n in notes_of(self.db, self.team)])}
         if name == "save_team_note":
             text = str(arguments.get("text", "")).strip()[:300]
-            if problem := _unsafe(text, note=True):
+            if problem := note_problem(self.db, self.team, text):
                 return {"error": f"Not saved: {problem}"}
             note = TeamNote(
                 team_id=self.team.id,
@@ -692,6 +693,52 @@ def _day(value) -> date | None:
         return date.fromisoformat(str(value)) if value else None
     except ValueError:
         return None
+
+
+def _identity_text(text: str) -> str:
+    """Compare identifiers case-insensitively, including compatibility forms and format marks."""
+    normalized = unicodedata.normalize("NFKC", text).casefold()
+    return "".join(char for char in normalized if unicodedata.category(char) != "Cf")
+
+
+def _has_address(text: str, address: str) -> bool:
+    start = text.find(address)
+    while start >= 0:
+        end = start + len(address)
+        before, after = text[start - 1 : start] if start else "", text[end : end + 1]
+        if not any(char.isalnum() or char in "_@" for char in before + after):
+            return True
+        start = text.find(address, start + 1)
+    return False
+
+
+def note_problem(db: Session, team: Team, text: str) -> str | None:
+    """Refuse known team identities regardless of phrasing, then apply content guards.
+
+    Users have emails, not a separate name field. Only addresses and their local-part tokens
+    are known here; this is not recognition of arbitrary names. Historical members are included
+    so leaving does not make their identity safe to place in a note. Nothing is sent to a model.
+    """
+    member_ids = select(TeamMembership.user_id).where(TeamMembership.team_id == team.id)
+    holders = [team.supervisor_id, *([team.hr_id] if team.hr_id else [])]
+    emails = db.scalars(
+        select(User.email).where(or_(User.id.in_(member_ids), User.id.in_(holders)))
+    )
+    normalized = _identity_text(text)
+    words = set(re.findall(r"[^\W_]+", normalized))
+    for email in emails:
+        address = _identity_text(email)
+        # Plus-address tags are routing labels, not names. One-letter initials alone are too
+        # ambiguous; the full address is still checked, even for one-letter/numeric accounts.
+        local = address.split("@", 1)[0].split("+", 1)[0]
+        aliases = {
+            part
+            for part in re.findall(r"[^\W_]+", local)
+            if len(part) >= 2 and not part.isdecimal()
+        }
+        if _has_address(normalized, address) or aliases & words:
+            return "it names someone connected to the team; keep it to the team's work and plans."
+    return _unsafe(text, note=True)
 
 
 def _note_work_topic(text: str) -> bool:
@@ -974,7 +1021,7 @@ def _answer(
     box = TeamTools(db, team, today, now)
     if not ASKS.search(question):
         # About a person, someone's health or an instruction: nothing to save, and no model call.
-        if problem := _unsafe(question, note=True):
+        if problem := note_problem(db, team, question):
             return TeamReply(f"I won't keep that as a note: {problem}", stop="not_saved")
         return _note(llm, box, question, today)
     budget = Budget(max_calls=MAX_CALLS + 2, max_tool_calls=12, max_cost_usd=0.03)

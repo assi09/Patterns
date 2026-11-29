@@ -368,7 +368,7 @@ def send_team_event(
     team = _supervised(db, user, team_id)
     # Screened like a note written in the app (the team agent's model reads notes), so an
     # instruction, a person singled out or someone's health is refused before it is even held.
-    if problem := team_agent._unsafe(event.title, note=True):
+    if problem := team_agent.note_problem(db, team, event.title):
         raise HarnessError(f"Not sent: {problem}")
     _in_range(event.starts_on, now.date())
     if event.ends_on is not None:

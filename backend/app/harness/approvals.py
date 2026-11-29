@@ -60,7 +60,7 @@ def approve(db: Session, user: User, submission_id: str, now: datetime) -> Harne
             raise ApiError(409, "not_supervisor", "You no longer supervise this team.")
         event = row.payload
         # The same screen as a note written in the app: the team agent's model reads notes.
-        if problem := team_agent._unsafe(event["title"], note=True):
+        if problem := team_agent.note_problem(db, team, event["title"]):
             raise ApiError(422, "unsafe_note", f"Not saved: {problem}")
         db.add(
             TeamNote(
