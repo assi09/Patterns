@@ -45,7 +45,9 @@ alerts, accounts to approve), the team agent, the team's week and check-ins, cos
 data, people and the API. The individual chat's panels (answers, answer time, verifier rejections,
 what people asked) are kept in a last row, collapsed, for that side's history; the chat has been
 off since 2026-11-25. `monitoring/patterns-dashboard-import.json` is the same dashboard for
-importing into another Grafana.
+importing into another Grafana. The Monday run's panel says "Not monitored yet" until the first
+week a `--scheduled` run recorded is due, as its alert does; a stat panel takes one value
+(`max(...) or vector(0)`, since `metric or vector(0)` would add a spare zero beside it).
 
 ## The team product's numbers
 
