@@ -42,7 +42,7 @@ def kept():
     assert observability.init_sentry(settings, transport=transport)
     yield transport
     sentry_sdk.get_client().close()
-    sentry_sdk.init()  # an inactive client again, for the other tests
+    sentry_sdk.get_global_scope().set_client(None)  # off again: init() stays active
 
 
 def test_nothing_starts_without_a_dsn():

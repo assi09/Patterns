@@ -371,6 +371,138 @@ groups:
             type: gt
             params:
             - 0
+  - uid: weekly-run-not-finished
+    title: Weekly run not finished
+    condition: C
+    for: 15m
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: 'The scheduled Monday run for the due week never started, crashed or is still running an hour after 06:00 UTC; reports made by hand do not count. Armed from the first week a run with --scheduled was recorded for.'
+    labels:
+      project: patterns
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: patterns_weekly_scheduled_run{state="finished"} < 1 and on() patterns_weekly_scheduled_run_armed > 0
+        instant: true
+        intervalMs: 60000
+        maxDataPoints: 43200
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: lt
+            params:
+            - 1
+  - uid: weekly-reports-missing
+    title: Weekly reports missing
+    condition: C
+    for: 15m
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: 'A team that existed at the due Monday run has no report, and the run did not record it as paused. Withheld reports are not missing.'
+    labels:
+      project: patterns
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: patterns_weekly_reports{status="missing"}
+        instant: true
+        intervalMs: 60000
+        maxDataPoints: 43200
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+  - uid: weekly-emails-unsent
+    title: Weekly emails not sent
+    condition: C
+    for: 1h
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: 'Some of the due week''s team reports were made but not emailed.'
+    labels:
+      project: patterns
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: patterns_weekly_reports_not_emailed
+        instant: true
+        intervalMs: 60000
+        maxDataPoints: 43200
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+  - uid: checkin-alerts-overdue
+    title: Check-in alerts overdue
+    condition: C
+    for: 5m
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: 'A check-in alert is still waiting 10 minutes after its hour was up: the send pass is not running.'
+    labels:
+      project: patterns
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: patterns_checkin_alerts_overdue
+        instant: true
+        intervalMs: 60000
+        maxDataPoints: 43200
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
 contactPoints:
 - orgId: 1
   name: owner-email
