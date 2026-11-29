@@ -371,6 +371,105 @@ groups:
             type: gt
             params:
             - 0
+  - uid: weekly-reports-missing
+    title: Weekly reports missing
+    condition: C
+    for: 15m
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: 'The Monday job made no report for a team that existed when it was due (the run failed, never finished or never ran). A withheld report is not missing.'
+    labels:
+      project: patterns
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: patterns_weekly_reports{status="missing"}
+        instant: true
+        intervalMs: 60000
+        maxDataPoints: 43200
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+  - uid: weekly-emails-unsent
+    title: Weekly emails not sent
+    condition: C
+    for: 1h
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: 'Some of the due week''s team reports were made but not emailed.'
+    labels:
+      project: patterns
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: patterns_weekly_reports_not_emailed
+        instant: true
+        intervalMs: 60000
+        maxDataPoints: 43200
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+  - uid: checkin-alerts-overdue
+    title: Check-in alerts overdue
+    condition: C
+    for: 5m
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: 'A check-in alert is still waiting 10 minutes after its hour was up: the send pass is not running.'
+    labels:
+      project: patterns
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: patterns_checkin_alerts_overdue
+        instant: true
+        intervalMs: 60000
+        maxDataPoints: 43200
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
 contactPoints:
 - orgId: 1
   name: owner-email
