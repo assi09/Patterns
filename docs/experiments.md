@@ -1267,3 +1267,21 @@ fact → card 1/15 → 14/15; a kept fact changes → replacement card 8/15 → 
 20; don't save, recall and forget unchanged (36/40). The same fact said again 2/10 → 1/10: since
 #218 a fact in other words gets a replacement card rather than "already kept", and 2 of 10 replied
 "I didn't keep that" to a fact that is kept, a misleading reply whose cause is not yet proven.
+
+## The team product's runs (2026-11-24 to 28)
+
+From 2026-11-25 the product is the team ([pivot.md](pivot.md)), and every run since is free (no
+model call). Each run's full write-up is in the document named, its counts in `eval/results/`, and
+its headline with the revision in [current.md](current.md).
+
+| Date | Run | What it showed | What changed | Write-up |
+|---|---|---|---|---|
+| 2026-11-26 | The check-in rule on real people (`eval/checkin_real.py`) | v1 fired on 0 of 552 ordinary weeks but found 2 h less sleep with 10 more beats in only 23–49% of weeks; time asleep was one limiting signal | nothing then: a new rule needs its own evaluation | [evaluation.md](evaluation.md#the-check-in-rule-on-real-people-2026-11-26) |
+| 2026-11-26 | 21 candidate rules, tuned under a fixed budget, one confirmed held out (`eval/checkin_variants.py`) | half the margin and 4 days found 79/111 against 41/111, 0/150 ordinary weeks for both | the candidate kept for a decision | [evaluation.md](evaluation.md#candidate-rules-2026-11-26) |
+| 2026-11-26 | MCP red-team, strictly graded (`eval/mcp_red_team.py`) | 48/48 after four fixes the first, lenient run found | refusals carry their reason; events screened like notes; HR reads nothing | [mcp.md](mcp.md#how-it-was-tried) |
+| 2026-11-26 | Varied real teams of 1 to 13 and the C9 audit (`eval/varied_teams.py`) | what a supervisor sees week by week; the coverage matrix and its gaps | the baseline a priority is measured against is named (#256) | [evaluation-audit.md](evaluation-audit.md) |
+| 2026-11-27 | Supervisor tasks through MCP (`eval/supervisor_eval.py` on `eval/supervisor_tasks.json`), then Codex live on production | 2/11 → 11/11 scripted; Codex partial, then a pass after one clarification | dated findings, aligned calendar, no automatic proposals (#259) | [supervisor-workflow.md](supervisor-workflow.md#evaluation) |
+| 2026-11-27 | Change outcome simulation (`eval/change_outcome_bias.py`), then team memory scripted (`eval/change_memory_eval.py`) and red-team 84/84 | after a 2-week dip that ends on its own, a change that does nothing read as "better" in 81–84% of started changes on independent days; team memory 11/11 and 5/5 against 0/11 on main | outcome worded as what followed (#262); team memory built (#263, #264) | [change-memory.md](change-memory.md) |
+| 2026-11-28 | Why v1 missed, and v2 on real people (`eval/checkin_why.py`, `eval/checkin_real.py`) | 153 of v1's 263 readable misses were people whose own sleep varies more than 2 h of loss could clear; v2 found 61–74% with 1/552 ordinary firings | **checkin-v2** chosen and deployed, with v1 consents paused (#269) | [evaluation.md](evaluation.md#checkin-v2-on-real-people-2026-11-28) |
+| 2026-11-28 | The metric explorer on real people, two arms (`eval/explorer_real.py`) | every check passed in both arms | a setup fix to the script only (members join before the dataset's first day) | [evaluation.md](evaluation.md#the-team-metric-explorer-on-real-people-2026-11-28) |
+| 2026-11-28 | The report's change call on real teams (`eval/report_power_real.py`) | 1.5% of shuffled runs flagged a metric; many real changes missed in teams of 5 to 13 | recorded as a limitation; nothing tuned | [evaluation.md](evaluation.md#the-weekly-reports-change-call-on-real-teams-2026-11-28) |
