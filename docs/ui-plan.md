@@ -1,4 +1,10 @@
-# App and UI plan
+# App and UI plan (individual app, history)
+
+> **Historical record**, kept as written. This was the UI plan for the individual app (Today,
+> Journal, Ask, Reminders), agreed on 2026-10-25 and last updated 2026-11-19. Since 2026-11-25
+> the app is the team product: its screens, by role, are in
+> [product.md](product.md#screens-now-since-2026-11-25), and the team screens' design in
+> [teams.md](teams.md). Nothing below is planned any more.
 
 Agreed with the user on 2026-10-25. The goal: an app that feels complete and better than Fitbit's
 (now Google Health) or Bevel's, everything free, with the AI still its strongest point. Simple and

@@ -1,5 +1,7 @@
 # Fitbit scenario bank
 
+> **Individual side, off since 2026-11-25** (`FA_PERSONAL_FEATURES`; [pivot.md](pivot.md)). Scenarios for evaluating the chat. Kept as built; nothing here is planned.
+
 Generate the dated scenarios and answer keys from the local copies of [PMData](https://datasets.simula.no/pmdata/) and [LifeSnaps](https://zenodo.org/records/7229547). Both contain public Fitbit histories. Each team is an evaluation roster assembled within one dataset. All conversations, memberships, consent decisions and outages are scripted. The existing [six practice cases](evaluation-practice-scenarios.md) give small examples with hand-checkable answers.
 
 Run from the repository root with the project environment and both datasets installed:

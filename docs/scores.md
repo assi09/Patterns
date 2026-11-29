@@ -1,9 +1,11 @@
-# Strain and stress scores (proposed)
+# Strain and stress scores
 
 Two new daily scores, our own and deterministic like the [recovery score](product.md#recovery-score):
 **strain** (how much load the heart carried today) and **stress** (how many physical signs of
 stress the body showed). Every person sees them on Today. A supervisor sees their weekly levels
-only for people who opted in ([teams.md](teams.md)). Status: the scores and their inputs are built
+only for people who opted in ([teams.md](teams.md)). Both are also team metrics (the weekly
+report, the metric explorer), and the stress score is one of the check-in rule's four signals
+([escalation.md](escalation.md)). Status: the scores and their inputs are built
 (`backend/app/analysis/day.py`, `backend/app/sync/daily.py`), served by `/days` and shown on
 Today with a page each. The constants were calibrated on 60 days of the owner's data (below). They are
 versioned and may move once more people use the app.

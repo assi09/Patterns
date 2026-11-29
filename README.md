@@ -2,18 +2,30 @@
 
 EECE 503P/798S course project (Fall 2026) — Karim Assi, Jad Harakeh.
 
-Fitbit shows daily scores, but answering questions like *"why was my sleep worse this month?"* or
-*"did my new training routine change my recovery?"* still means scrolling through screens and comparing
-numbers by hand. This project builds an agent that analyzes months of a user's Fitbit data, decides
-which metrics and time windows are worth investigating, and reports trends, changes and relationships —
-with every insight backed by a computed statistic the user can inspect.
+**Patterns** gives a supervisor a weekly picture of how their team is doing, from the team's
+Fitbit data. Members connect Google Health (and, if they want, Google Calendar) and join a team.
+The supervisor sees:
 
-**Since 2026-11-25 the product is built around teams** ([docs/pivot.md](docs/pivot.md)): a
-supervisor sees the team's weekly figures, never anyone's own data, and the supervisor and the
-team's HR contact get a check-in alert when someone who opted in shows a sustained, extreme change
-([docs/escalation.md](docs/escalation.md)). The individual app described above is kept behind
-`FA_PERSONAL_FEATURES` (off), and tagged `v0.9-personal`. What is true now, with every result:
-[docs/current.md](docs/current.md).
+- **the weekly report and Monday briefing:** what changed for the team, each claim backed by a
+  computed statistic the supervisor can open, the team's meeting load beside it, and a playbook of
+  team-level changes to try;
+- **the team metric explorer:** any of 24 metrics for any finished week, with its evidence.
+
+Team figures come only from at least 5 people and never show one person's values. Two things
+name a person, each under its own rule: **named weekly levels**, only for members who turn that
+on themselves, and **check-in alerts**: when a member who opted in shows a sustained, extreme
+change in their own data, the supervisor and the team's HR contact are asked to check in. The
+member is told first and can stop it; the recipients see a name, never a value
+([docs/escalation.md](docs/escalation.md)).
+
+An **MCP server** lets Claude, Codex and other assistants read the same team figures and record
+team decisions ([docs/mcp.md](docs/mcp.md)). Code computes the figures and writes the briefing.
+The model can select highlights when there are several priority findings and judge whether two
+team events are similar.
+
+The product became team-first on 2026-11-25 ([docs/pivot.md](docs/pivot.md)). The earlier
+individual app (a chat about one's own data) is kept behind `FA_PERSONAL_FEATURES` (off) and
+tagged `v0.9-personal`. What is true now, with every result: [docs/current.md](docs/current.md).
 
 ## Quickstart
 
@@ -32,7 +44,8 @@ Sign in as `demo@patterns.app` / `demo-password`. Every screen works on the in-m
 ```bash
 cp .env.example .env
 # In .env: set FA_TOKEN_KEY (the command that makes one is in the file) and
-# FA_ADMIN_EMAILS=["you@example.com"]. FA_OPENAI_API_KEY is needed only for chat answers.
+# FA_ADMIN_EMAILS=["you@example.com"]. FA_OPENAI_API_KEY is needed only for the briefing's
+# model text (weekly --agent) and the individual side.
 docker compose up -d db                       # Postgres on localhost:5433
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e "backend[dev]"
@@ -49,8 +62,20 @@ cd mobile && npm ci && EXPO_PUBLIC_API_URL=http://127.0.0.1:8000 npm run web
 Sign up in the browser with the email from `FA_ADMIN_EMAILS`, then approve it:
 `python -m app.auth approve you@example.com`. Data comes from Google Health (Settings → Connect,
 after the [Google sign-in setup](#google-health-sign-in-live-data)) or a Takeout export in
-`FA_EXPORT_DIR`. Without an OpenAI key, Ask answers `503 agent_unavailable`; everything else
-works.
+`FA_EXPORT_DIR`. Everything but the Monday briefing works without an OpenAI key.
+
+**A team to look at**, locally, with made-up members:
+
+```bash
+python -m app.auth set-role you@example.com supervisor
+python -m app.teams demo-team --supervisor you@example.com --name "Demo team (synthetic data)" --lasting
+python -m app.teams weekly --no-email          # the last full week's reports and metric figures
+```
+
+Sign in again and open the Team tab: the weekly report and "View all team metrics" are there. This
+makes **no Monday briefing**: that needs `weekly --agent`, which needs `FA_OPENAI_API_KEY`. Connecting an assistant
+through MCP is in
+[docs/mcp.md](docs/mcp.md#connecting).
 
 **Or the whole stack in containers**, with nothing installed but Docker:
 
@@ -74,7 +99,8 @@ with `docker compose exec api python -m app.auth approve you@example.com`. Stop 
 **4. The evaluation.** The current results, each with the revision it was measured on, are in
 [docs/current.md](docs/current.md). Methods and the command behind each result are in
 [docs/evaluation.md](docs/evaluation.md) and [docs/test-results.md](docs/test-results.md).
-Most scripts in `eval/` call paid models on purpose: read [docs/costs.md](docs/costs.md) first.
+The team's evaluation scripts are free; the older chat scripts in `eval/` call paid models on
+purpose: read [docs/costs.md](docs/costs.md) first.
 The deployed setup (Railway and Vercel) is in [docs/deployment.md](docs/deployment.md), the API
 in [docs/api.md](docs/api.md).
 
@@ -84,8 +110,8 @@ in [docs/api.md](docs/api.md).
 |---|---|
 | `backend/` | FastAPI service: data ingestion, analysis tools, agent, API |
 | `mobile/` | Expo (React Native) app for iOS, Android and web |
-| `eval/` | Benchmark and evaluation scripts for PHIA, baselines, routing, retrieval, verifier checks, logging and team privacy. See [evaluation results](docs/evaluation.md) before running paid scripts |
-| `docs/` | [Status](docs/status.md) (start here), [plan](docs/plan.md), [API reference](docs/api.md), [architecture](docs/architecture.md), [evaluation](docs/evaluation.md), [deployment](docs/deployment.md), product, metrics |
+| `eval/` | Evaluation scripts. The team's (check-in alerts, the weekly report and explorer on real people, MCP red-team, supervisor tasks) are free; most older ones, for the individual chat (PHIA, routing, retrieval, logging), call paid models: read [docs/costs.md](docs/costs.md) first |
+| `docs/` | [Current state](docs/current.md) (start here), [what is left](docs/plan.md), [status log](docs/status.md), [teams](docs/teams.md), [check-in alerts](docs/escalation.md), [MCP](docs/mcp.md), [API reference](docs/api.md), [architecture](docs/architecture.md), [evaluation](docs/evaluation.md), [deployment](docs/deployment.md) |
 
 ## Contributing
 
@@ -118,7 +144,7 @@ source .venv/bin/activate
 FA_EXPORT_DIR=Takeout FA_TIMEZONE=Asia/Beirut uvicorn app.api.main:app --app-dir backend --reload
 ```
 
-It listens on `http://127.0.0.1:8000`. Interactive API docs are at `/docs`. Data, chat and
+It listens on `http://127.0.0.1:8000`. Interactive API docs are at `/docs`. Team, data and
 Google endpoints need a signed-in, approved account (see *Accounts* below).
 
 ### Accounts
@@ -182,7 +208,7 @@ expires the sign-in after 7 days, after which `connect` has to be run again.
 Google sends the browser back to `FA_PUBLIC_URL/google/callback` (`http://127.0.0.1:8000` by
 default), which phones can only reach once the backend is deployed.
 
-**Logging food and workouts** (from the Ask screen): the agent prepares a draft, and nothing is
+**Logging food and workouts** (individual side only, off unless `FA_PERSONAL_FEATURES=true`; from the Ask screen): the agent prepares a draft, and nothing is
 written to Google until the person confirms it in the app. Writes also need
 `FA_GOOGLE_WRITES_ENABLED=true` in `.env` (off by default) and the write-only scope
 (`googlehealth.nutrition.writeonly` or `googlehealth.activity_and_fitness.writeonly`), which the
@@ -195,7 +221,7 @@ See [docs/workouts.md](docs/workouts.md).
 
 Requires Node 22. The app runs on mock data by default (sign in as `demo@patterns.app` /
 `demo-password`, a made-up owner). Set `EXPO_PUBLIC_API_URL` (e.g. `http://127.0.0.1:8000`) to use
-a running backend: accounts, data, chat and Google come from it; reminders stay on mock data.
+a running backend: accounts, teams, data and Google come from it.
 
 ```bash
 cd mobile
