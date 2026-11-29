@@ -1,8 +1,9 @@
 # QA evidence for November 28 2026
 
 Owner: Jad. Application revision: **`4eea6c0d2952806ac6815be98b60784476953c07`**, selected for
-this run. The fresh checkout is on `test/jad-qa-evidence`. Application code is unchanged;
-follow-up commits contain tests, runners and this record. **QA is in progress, not signed off.**
+this run. The fresh checkout is on `test/jad-qa-evidence`. This PR's own changes contain tests,
+runners and documentation. Current main was later integrated for compatibility; measurements
+below retain their original revisions. **QA is in progress, not signed off.**
 
 ## Scope and prior evidence
 
@@ -30,6 +31,13 @@ work. Results in this record remain pinned to `4eea6c0`; they do not validate th
 API contract. The earlier handoff's request to keep v1 is historical context, not an instruction
 to revert #269. Review the final feature set and update the pinned tools before release QA.
 
+On November 29, merge `fe1365e` integrated main **`ada719c`**, including the team-only plan in
+#272. The added recovery and existing observability selection passed **11/11 tests** on that
+tree (`qa-main-integration.xml`, ignored November 29 artifacts). This compatibility check does
+not rerun the baseline capture or final acceptance. The runners still refuse changed application
+code rather than silently relabelling old measurements. Use **`ab807ac`** to reproduce the
+recorded baseline application with these runners; adapt and review them before a new capture.
+
 ## Work before the final candidate and doctors' review
 
 This revision is an engineering baseline, not the final app. The agreed scope is work that can
@@ -43,7 +51,7 @@ existing measurements as revision-specific evidence; do not present them as fina
 | QA tools and fixtures | Prepare isolated installation, contract, fault and load runners with fake users and data | Execute and review the complete four-part QA run on one named final candidate |
 | Current technical checks | Retain bounded regression and setup results, including failures, as baseline evidence | Repeat affected checks after changes; complete the final README and end-to-end walkthrough |
 | Performance | Draft workloads, measurements and proposed targets | Agree targets before measurement; defer the load stages until the candidate is stable |
-| Doctors' review | Prepare synthetic examples, review questions and an evidence record | Obtain and record the doctors' actual feedback; assess changes and repeat affected tests afterward |
+| Doctors' review | Help prepare the independent rubric-design review; keep app answers separate and design cases apart from later scored cases | Obtain and record actual feedback; agree the rubric before scoring the app, then repeat affected checks |
 
 Technical checks do not establish medical validity, clinical usefulness or doctors' approval.
 Do not claim a real-world false-positive rate from synthetic examples or unlabelled weeks. Do

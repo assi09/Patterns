@@ -6,6 +6,12 @@ planned AUBMC review. They use synthetic data and target application baseline
 validity or record doctors' approval. See the [dated evidence](qa-evidence-2026-11-28.md) for
 actual results, failures and coverage limits.
 
+Main `ada719c` was integrated on November 29 for compatibility and the current team-only
+scope. It does not replace the baseline revision above. To replay these pinned tools with the
+recorded application code, use a separate checkout at **`ab807ac`**. On newer application code,
+the setup and fault runners intentionally refuse the mismatch; review and adapt them before
+capturing a new candidate. No personal-app evaluation is scheduled by this guide.
+
 ## Fault regressions
 
 Install the backend development dependencies in a Python 3.12+ virtual environment, as in the
@@ -78,9 +84,15 @@ Passing existing mock/HTTP-client tests is useful separate evidence, not complet
 
 ## Preparing the AUBMC feedback handoff
 
-Use the fixtures below to prepare review material with Karim; these are proposed discussion
-questions, not an agreed doctors' rubric or recorded feedback. Keep all examples synthetic.
-Record the exact screen/output revision when the final review packet is assembled.
+Follow Karim's [doctor review packet](doctor-review.md): the first review designs the rubric;
+it does not rate the app. Keep the app's answers separate until the doctors have submitted their
+independent answers, and keep these design cases apart from later cases scored with that rubric.
+Do not show app reports or suggested answers first. No actual doctor feedback is recorded here.
+
+The fixtures below are proposed **later app-review** material to discuss with Karim, after the
+independent rubric step. They are not the first-review packet, an agreed rubric or scored cases.
+Keep these additional examples synthetic and record the exact screen/output revision when
+assembling them. Public-data cases already in Karim's packet retain their stated provenance.
 
 | Example to prepare | Question for the review |
 |---|---|
