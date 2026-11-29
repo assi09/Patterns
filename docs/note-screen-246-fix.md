@@ -70,7 +70,7 @@ wording, with environmental cold and non-health exhaustion controls.
 
 The 11 requested cases run on both surfaces, plus nearby variants and paired controls such as
 allowing "Everyone is off on Friday" while refusing "Everyone has the flu". The note suite now
-has **90 cases**. API refusals require 422 with `unsafe_note` and no saved note. MCP's existing
+had **90 cases** at `910d5c9`. API refusals require 422 with `unsafe_note` and no saved note. MCP's existing
 wire contract exposes an error flag and "Not sent:" text, not a separate `unsafe_note` field;
 its tests require that specific refusal and neither a pending submission nor a saved note.
 Accepted cases require the exact saved text or pending payload, not merely a successful return.
@@ -88,6 +88,22 @@ service. Ruff lint/format checks and mobile typechecking passed. Private artifac
 `data/qa-2026-11-29/review-backend-full.xml` and its log in the QA checkout. No paid provider,
 load run, final app acceptance or doctors' grading was involved. GitHub CI must be checked again
 on the published follow-up; the earlier head's green CI is not substituted for this change.
+
+## CodeQL work-topic follow-up
+
+The CI workflows on `910d5c9` passed, but CodeQL separately opened
+[alert 7](https://github.com/assi09/Patterns/security/code-scanning/7) on the work-topic regex
+for possible polynomial behavior on whitespace-heavy input. Workflow success alone did not
+clear that finding. The flagged regex is replaced with bounded token splitting and explicit
+word-boundary checks, preserving challenge/workshop recognition without regex backtracking.
+
+The note suite now has **106 cases**, including whitespace runs, an optional timing modifier,
+punctuation and word/underscore suffix controls through both entry points. App notes preserve
+their text; MCP retains its existing one-line title normalization. The first extra fixture run
+reported four failures because the new whitespace titles exceeded MCP's 120-character limit;
+those schema rejections were not counted as privacy refusals. The fixtures now fit the limit
+and assert explicit canonical MCP titles. The corrected note selection passed 106/106.
+New CodeQL analysis must verify the published follow-up; no alert has been dismissed or accepted.
 
 ## Limits and review
 

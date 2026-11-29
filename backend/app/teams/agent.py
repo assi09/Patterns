@@ -190,7 +190,6 @@ PRIVATE_METRIC_NOTE = re.compile(
     r"stress|steps)\b",
     re.IGNORECASE,
 )
-NOTE_WORK_TOPIC = re.compile(r"\s+(?:timing\s+)?(?:challenge|workshop)\b", re.IGNORECASE)
 PRIVATE_ABSENCE_NOTE = re.compile(
     r"\b([\w-]+)\s+(?:(?:is|was|will be)\s+(?:off|away|absent|on (?:annual )?leave|"
     r"on holiday|on vacation)|(?:won['’]t|will not)\s+be\s+(?:in|here|at work))\b",
@@ -695,6 +694,24 @@ def _day(value) -> date | None:
         return None
 
 
+def _note_work_topic(text: str) -> bool:
+    """A topic after the metric, without a whitespace regex on uncontrolled text."""
+    if not text or not text[0].isspace():
+        return False
+    words = text.split(maxsplit=2)
+    if words and words[0].casefold() == "timing":
+        words = words[1:]
+    if not words:
+        return False
+    term = words[0].casefold()
+    for topic in ("challenge", "workshop"):
+        if term.startswith(topic):
+            suffix = term[len(topic) :]
+            # Preserve the former word boundary, including punctuation but not word suffixes.
+            return not suffix or not (suffix[0].isalnum() or suffix[0] == "_")
+    return False
+
+
 def _unsafe(text: str, note: bool = False) -> str | None:
     """Why a claim, proposal or note may not be shown, or None. A note may speak of everyone."""
     group = SUBSET if note else PART_OF_TEAM
@@ -708,8 +725,8 @@ def _unsafe(text: str, note: bool = False) -> str | None:
         if NOTE_HEALTH_STATE.search(text):
             return "it records someone's health; keep it to the team's work and plans."
         for metric in PRIVATE_METRIC_NOTE.finditer(text):
-            if metric[1].casefold() not in NOTE_TOPIC_OWNERS or not NOTE_WORK_TOPIC.match(
-                text, metric.end()
+            if metric[1].casefold() not in NOTE_TOPIC_OWNERS or not _note_work_topic(
+                text[metric.end() :]
             ):
                 return "it records a person's health; keep it to the team's work and plans."
         if any(

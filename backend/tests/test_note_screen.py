@@ -47,7 +47,17 @@ REVIEW_PRIVATE = [
     "Today's stress workshop; Sara has a cold",
     "Everyone is off on Friday; John feels exhausted",
     "John's stress workshop",  # a topic alone never exempts a named health subject
+    "Today's stress" + " " * 64 + "readings",
+    "Today's stress workshophistory",
+    "Today's stress workshop_ledger",
+    "John's stress" + " " * 64 + "workshop",
 ]
+SPACED_WORKSHOP = "Today's stress" + " " * 64 + "workshop"
+SPACED_TIMING_WORKSHOP = "Team's sleep" + " " * 40 + "timing" + " " * 40 + "workshop"
+MCP_TITLES = {
+    SPACED_WORKSHOP: "Today's stress workshop",
+    SPACED_TIMING_WORKSHOP: "Team's sleep timing workshop",
+}
 REVIEW_WORK = [
     "Everyone is off on Friday",
     "Everybody is away for the offsite",
@@ -61,6 +71,10 @@ REVIEW_WORK = [
     "A cold front delayed the offsite",
     "The build exhausted its retry budget",
     "Everyone won't be in on Friday",
+    SPACED_WORKSHOP,
+    SPACED_TIMING_WORKSHOP,
+    "Today's stress workshop;",
+    "Today's stress workshop-info",
 ]
 WORK_NOTES = [
     "Release day",
@@ -144,5 +158,6 @@ def test_a_plain_event_is_held_through_mcp(engine, text):
     assert not failed
     with session_scope(engine) as db:
         pending = db.scalar(select(HarnessSubmission))
-        assert pending.status == "pending" and pending.payload["title"] == text
+        assert pending.status == "pending"
+        assert pending.payload["title"] == MCP_TITLES.get(text, text)
         assert db.scalar(select(TeamNote)) is None
