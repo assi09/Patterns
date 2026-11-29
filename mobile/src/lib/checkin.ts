@@ -14,3 +14,30 @@ export function goesOut(iso: string, now: Date = new Date()): string {
   if (minutes <= 0) return `any moment now (it was due at ${hh}:${mm}${day})`;
   return `at ${hh}:${mm}${day} (in ${minutes} min)`;
 }
+
+const RECIPIENTS = "your supervisor and the team's HR contact";
+
+/**
+ * The line under "Check-in alerts" on the Teams screen. After a rule change only new alerts are
+ * paused: one already waiting keeps the time the person was told, so the line says when it goes
+ * and that it can still be stopped.
+ */
+export function checkinSwitchDetail(
+  membership: { checkinAlerts: boolean; checkinRuleChanged: boolean },
+  waitingSendAfter: string | undefined,
+  now: Date = new Date(),
+): string {
+  if (membership.checkinAlerts) {
+    return `If your data shows a sustained, extreme change, you are told first; then ${RECIPIENTS} are asked to check in. No values are shared`;
+  }
+  if (!membership.checkinRuleChanged) return 'Off: nobody is ever asked to check in with you';
+  const paused =
+    'New alerts paused: the rule changed. Read the new wording and turn it on again if you agree';
+  if (!waitingSendAfter) return paused;
+  return `${paused}. One raised before the change still goes to ${RECIPIENTS} ${goesOut(waitingSendAfter, now)} unless you stop it below`;
+}
+
+/** The row for a waiting alert: when it goes out, and that it can be stopped until then. */
+export function waitingDetail(sendAfter: string, now: Date = new Date()): string {
+  return `Goes to ${RECIPIENTS} ${goesOut(sendAfter, now)} unless you stop it. Open it to see why, or stop it`;
+}

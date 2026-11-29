@@ -1,5 +1,9 @@
 # Team memory for assistants: events, decisions and evidence (plan, 2026-11-27)
 
+> **Status 2026-11-29: milestone 1 is built, merged (#263, #264) and on production** (migration
+> 0041, deployed 2026-11-28). Milestones 2 and 3 are not planned: they are built only if asked
+> for. The plan and its record below are kept as written.
+
 **Goal.** A supervisor opens a fresh assistant (Claude or Codex, through MCP) and asks: **"Have we
 seen something like this before? What did we try? What evidence do we have?"**
 - **The assistant** investigates and decides what is relevant to the question.
@@ -27,7 +31,7 @@ nothing stored specifically for Thursday night."*
     the app and MCP).
 - **Revised 2026-11-27 (this version):** events and decisions first; measurement optional.
 - **Acceptance cases frozen** (#261, tightened after review).
-- **Milestone 1, in progress:**
+- **Milestone 1, done** (merged as #263 and #264, 2026-11-27; on production 2026-11-28):
   - **Done:** the decision record. That covers the schema, `record_team_change`, the event
     category, the app's "Suggested in chat — awaiting your confirmation" and "Did the team try
     it?".
@@ -296,12 +300,12 @@ evidence that exists, including "nothing was measured for that day".
 4. `team_history` and `team_case`, with weekly context and the day-specific gap.
 5. The scripted cases, a red-team pass on MCP, full checks, then the local live rehearsal.
 
-**Milestone 2.**
+**Milestone 2** (not planned; only if asked).
 - Tracking with the before-the-first-flagged-week comparison, for a sustained action linked to a
   sustained finding.
 - Retrospective inquiry, labelled so.
 
-**Milestone 3 (only if verified).** Day-level descriptive team readings.
+**Milestone 3 (not planned; only if asked, and only if verified).** Day-level descriptive team readings.
 
 Each step is a focused PR. Nothing ships unless its cases pass. Production deployment and any
 production write need separate approval.

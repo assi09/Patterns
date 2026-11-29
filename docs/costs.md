@@ -19,6 +19,13 @@ every paid request as spending real money that cannot be topped up casually.
 
 ## Estimated cost per request
 
+**The team product (since 2026-11-25)** is almost entirely free to run: team figures, change
+calls, the explorer, check-in alerts, the coach and MCP reads are code. The model is called only
+by the Monday briefing (`weekly --agent`): to select highlights when there are several priority
+findings, and to judge whether two team events are similar (an upcoming note and a past one that
+was followed by a measured change). Both are capped (`FA_LLM_SPEND_CAP_USD`, and per briefing);
+their cost on real teams has not been measured yet. The table below is the individual chat's.
+
 Measured on 2026-10-21 where noted; otherwise from published prices.
 
 | Request | Model | Estimate |
@@ -143,6 +150,8 @@ Larger evaluation and user-testing runs in the final week need a top-up, decided
 | 2026-11-27 | Supervisor tasks: two local instances (baseline `dc45e4e` and this work) built with a stub in place of the model, scored by the MCP SDK client; browser runs of the Team and Evidence screens | $0 |
 | 2026-11-27 | Live Codex rehearsal on production (the supervisor's own Codex sign-in, the synthetic demo team): 11 read-only MCP calls; no Patterns model call | $0 |
 | 2026-11-27 | Change-outcome simulation (`eval/change_outcome_bias.py`): synthetic teams only, local; no model call | $0 |
+| 2026-11-28 | Real-data checks of the team product, local, no model call: `eval/checkin_real.py` and `eval/checkin_why.py` (checkin-v2 and why v1 missed), `eval/explorer_real.py` (the metric explorer, two arms), `eval/report_power_real.py` (the report's change call), `eval/varied_teams.py run` (the briefing with a stub in place of the model, which refuses every call) | $0 |
+| 2026-11-29 | Review of #271: the note screen's function called directly on test sentences, local | $0 |
 
 These implementation checks total **$0.254653954** (OpenAI $0.232608700, Jev $0.022045254).
 Including the earlier independently requested audits (about $0.4588 and $1.330020434), the shared

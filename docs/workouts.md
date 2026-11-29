@@ -1,5 +1,7 @@
 # Workout logging: types, metrics and mappings
 
+> **Individual side, off since 2026-11-25** (`FA_PERSONAL_FEATURES`; [pivot.md](pivot.md)). Workout logging belonged to the chat. Kept as built; nothing here is planned.
+
 How a workout the agent logs is built, which Google fields it fills, where each value comes from,
 and how each choice was checked. The code is `backend/app/actions/exercises.py` (types and kinds),
 `measure.py` (reading the tracker) and `schemas.py` (the payload sent to Google). The flow around it

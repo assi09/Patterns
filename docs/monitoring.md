@@ -2,6 +2,16 @@
 
 How the deployed API is watched while the pilot runs. Three views, each for what it is good at:
 
+> **For the team product (since 2026-11-25).** Built while the individual chat was on, so much of
+> what is below measures the chat. Still meaningful now: the API and database being up, requests,
+> 5xx errors, Google syncs and reconnects, accounts waiting for approval, spending (the Monday
+> briefing's model calls), Sentry, and the alerts on those. For the chat only, so quiet now:
+> answers, verifier rejections, tool errors, thumbs, daily chat caps, morning check-ins and
+> evening answers (`patterns_check_ins` counts those, **not** check-in alerts), and the
+> Operations page. There are **no team-specific metrics yet**: the weekly job's log gives reports
+> made and emailed, and the API's log gives counts from each check-in alert pass ("Check-in
+> alerts: …") and team alert pass ("Team alerts: …"), counts only.
+
 | View | Where | What it shows |
 |---|---|---|
 | **Grafana** (this page) | Grafana Cloud, or Prometheus and Grafana on a laptop | the live service: whether the API and database are up, requests and their speed by route, answers by outcome, answer time, verifier rejections, tool errors, spending against the caps, Google syncs, accounts, the daily questions, with alerts |

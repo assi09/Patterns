@@ -10,7 +10,8 @@ designing the rubric and are kept apart from the cases we will score with it.
   median.
 - No figure is shown from fewer than 5 people.
 - No one person is ever named.
-- The app may suggest one team-wide change (for example, no meetings after 5 pm). It waits for
+- *(As of 2026-11-26; since 2026-11-27 the app suggests nothing itself and the supervisor picks a
+  change from the same playbook.)* The app may suggest one team-wide change (for example, no meetings after 5 pm). It waits for
   the supervisor's approval.
 
 ## Three questions per case

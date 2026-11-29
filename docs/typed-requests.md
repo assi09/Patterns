@@ -1,5 +1,7 @@
 # Structured requests and validation (2026-11-18)
 
+> **Individual side, off since 2026-11-25** (`FA_PERSONAL_FEATURES`; [pivot.md](pivot.md)). The chat's request format. Kept as built; nothing here is planned.
+
 > **Current (2026-11-23).** Merged on 2026-11-22 as `2ce08b5` (PR #195); the sections below are
 > its design and the record of each review round, kept as written ("now implemented locally" was
 > true when written). The small-model read-back is off (`read_back_enabled` defaults to False).

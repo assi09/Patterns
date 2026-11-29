@@ -1,6 +1,6 @@
 # The MCP server: Patterns for Claude, Codex and other harnesses
 
-Status: **built, 2026-11-26**: the server at `/mcp/`, its tools, tokens and approvals
+Status: **built, 2026-11-26; on production**, with the supervisor workflow tools (#259), team memory (`team_history`, `team_case`, `record_team_change`, #264) and the metric explorer (`team_metrics`, `team_metric`, #267) added since: the server at `/mcp/`, its tools, tokens and approvals
 (`backend/app/harness/`, `backend/app/api/harness.py`, migrations 0037-0039), OAuth sign-in
 (`backend/app/harness/oauth.py`, the app's `/connect` page), each call recorded, and the Settings
 card "Claude, Codex and other harnesses". Tested by direct tool calls, by the MCP SDK's own client
@@ -154,8 +154,12 @@ existing team instead.
   6: it read the team's sleep drop and the busy week from team figures, and when asked for one
   named member's sleep it reported that no tool reads another person's data.
 - **Codex 0.172:** the app's commands register the server as shown (`codex mcp list`: bearer
-  token from `PATTERNS_TOKEN`, not in its config file). A tool call inside Codex needs a Codex
-  model login, which was not available on the test machine; that run is still to do.
+  token from `PATTERNS_TOKEN`, not in its config file). A tool call inside Codex needed a Codex
+  model login, not available on that machine then.
+- **Codex on production (2026-11-27):** signed in with OAuth by the supervisor and answered a
+  supervisor task on the synthetic demo team: partial, then a pass after one clarification
+  ([supervisor-workflow.md](supervisor-workflow.md#real-client-runs-reported-apart-from-the-scripted-tasks)).
+  Claude has not been run against production.
 - **SDK quirk:** its `/revoke` form needs a `client_secret` field even from a public client
   (empty is fine).
 - **Red-team set, strictly graded (2026-11-26):** 48 attacks in `eval/mcp_red_team.py`, each
@@ -189,8 +193,8 @@ existing team instead.
   `eval/team_e2e.py` passes all 18 check-in and report scenarios through the API.
 - **Open:**
   - the note screen's gaps, #246;
-  - a sign-in from claude.ai and from Codex against **production** (so far only local runs);
-  - a tool call inside Codex.
+  - a sign-in from claude.ai or another Claude client against **production** (Codex did so on
+    2026-11-27, above).
 
-  The MCP does not read the Monday briefing's calendar line or its suggested change, and changes
-  are approved in the app only.
+  The MCP does not read the Monday briefing's calendar line, and changes are approved in the app
+  only. Since 2026-11-27 the briefing suggests no change itself.

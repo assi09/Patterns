@@ -9,8 +9,11 @@ reads, writes or explains an alert:
    the person's own history: the last 7 days against the 28 before. Only days with a recorded
    wear time of at least 10 hours count as worn, and at least `MIN_WORN` of the 7 must be. In at
    least `MIN_SIGNALS` of the signals, at least `DAYS_FAR` worn days sit past the worse edge of
-   the person's usual range (the middle half of the 28 days) by its full width, or by a floor
-   when the range is narrow. One bad night, one cold or one trip does not raise it.
+   the person's usual range (the middle half of the 28 days) by `FAR` of its width, or by a floor
+   when the range is narrow. One bad night or one signal never raises it; three bad days rarely
+   do (9 of 200 made-up people, `eval/checkin_why.py`), and the consent says so. Only someone who
+   agreed to the current rule's wording is checked (`CONSENT_VERSION`): a change of the rule
+   pauses everyone who agreed to an earlier one until they agree again.
 3. **The person first, for one hour** (`WAIT`). They are told at once with the exact time it
    will go out, see the evidence behind it, and can send it now or stop it. A later sync never
    restarts the hour or raises a second one (`COOLDOWN`, and one waiting alert per person and
@@ -54,19 +57,22 @@ from app.teams.hr import notice_email
 
 logger = logging.getLogger(__name__)
 
-RULE = "checkin-v1"  # stored on each alert; a change of the rule below gets a new name
+# Stored on each alert; a change of the rule below gets a new name. checkin-v2 (2026-11-28) halved
+# the margin, needs 4 days not 5, and dropped recovery as a signal (it is partly computed from
+# sleep): on 21 held-out real people it found 79 of 111 planted weeks (v1: 41) and fired on none
+# of 150 ordinary ones (docs/evaluation.md).
+RULE = "checkin-v2"
 SOURCE = "google_health"
 WINDOW_DAYS = 7
 BASELINE_DAYS = 28
 MIN_BASELINE = 14  # days with a value in the 28 before, for a usual range to mean anything
 MIN_WORN = 5  # of the 7 days
-DAYS_FAR = 5  # of the 7 days, per signal
+DAYS_FAR = 4  # of the 7 days, per signal
 MIN_SIGNALS = 2
-FAR = 1.0  # widths of the usual range past its worse edge
+FAR = 0.5  # widths of the usual range past its worse edge
 # signal -> (the worse direction, the smallest gap that counts when the usual range is narrow)
 SIGNALS = {
     "sleep_minutes": ("down", 45.0),
-    "recovery_score": ("down", 15.0),
     "hrv_ms": ("down", 8.0),
     "resting_hr": ("up", 5.0),
     "stress_score": ("up", 15.0),
@@ -79,15 +85,17 @@ REMIND_AFTER = timedelta(days=3)
 # Consent is given to roles, not people: whoever holds them when an alert is sent receives it, so
 # a new supervisor or HR contact needs no fresh consent (docs/escalation.md).
 RECIPIENTS = "your supervisor and the team's HR contact"
-CONSENT_VERSION = "checkin-v1"
+CONSENT_VERSION = "checkin-v2"  # must match the stored one for the rule to run for someone
 CONSENT_TEXT = (
-    "If your own data shows a sustained, extreme change, for example several signals far outside "
-    f"your usual range on most days of a week, {RECIPIENTS} will get a message asking them to "
-    "check in with you. The message has your name and nothing else: no values, no metrics, no "
-    "reason. You are told first, at once, and see what raised it. It goes out one hour later "
-    "unless you stop it; you can also send it straight away. You can turn check-in alerts off "
-    "at any time. These are roles: if someone else takes "
-    "one on, they receive alerts from then on, and whoever leaves it loses access at once."
+    "If your own data shows a sustained, extreme change, at least two signals (such as sleep and "
+    "resting heart rate) far outside your usual range on at least 4 days of a week, "
+    f"{RECIPIENTS} will get a message asking them to check in with you. A few bad days in a row, "
+    "such as a cold, can occasionally be enough. The message itself has no name; they see your "
+    "name when they open Check-ins, and nothing else: no values, no metrics, no reason. You are "
+    "told first, at once, and see what raised it. "
+    "It goes out one hour later unless you stop it; you can also send it straight away. You can "
+    "turn check-in alerts off at any time. These are roles: if someone else takes one on, they "
+    "receive alerts from then on, and whoever leaves it loses access at once."
 )
 
 PERSON_TITLE = "Check-in alert: you can still stop it"
@@ -175,11 +183,22 @@ def consent_text() -> str:
     return CONSENT_TEXT
 
 
+def agreed(membership: TeamMembership) -> bool:
+    """Check-in alerts on, under the current rule's wording."""
+    return membership.checkin_alerts and membership.checkin_consent_version == CONSENT_VERSION
+
+
+def rule_changed(membership: TeamMembership) -> bool:
+    """On under an earlier rule's wording: paused until the person agrees to the current one."""
+    return membership.checkin_alerts and membership.checkin_consent_version != CONSENT_VERSION
+
+
 def set_consent(
     db: Session, membership: TeamMembership, team: Team, on: bool, now: datetime
 ) -> TeamMembership:
-    """Turns check-in alerts on or off; off withdraws every alert still waiting."""
-    if membership.checkin_alerts == on:
+    """Turns check-in alerts on (under the current wording) or off; off withdraws every alert
+    still waiting. Turning on again after a rule change records the new wording."""
+    if agreed(membership) == on and not rule_changed(membership):
         return membership
     membership.checkin_alerts = on
     membership.checkin_changed_at = now
@@ -280,7 +299,9 @@ def _raise(db: Session, team: Team, membership: TeamMembership, now: datetime) -
 
 def _consenting(db: Session, **where) -> list[TeamMembership]:
     query = select(TeamMembership).where(
-        TeamMembership.left_at.is_(None), TeamMembership.checkin_alerts.is_(True)
+        TeamMembership.left_at.is_(None),
+        TeamMembership.checkin_alerts.is_(True),
+        TeamMembership.checkin_consent_version == CONSENT_VERSION,
     )
     for column, value in where.items():
         query = query.where(getattr(TeamMembership, column) == value)
@@ -537,7 +558,9 @@ def _own_waiting(db: Session, user: User, alert_id: str) -> tuple[CheckinAlert, 
 
 
 def _still_agrees(db: Session, alert: CheckinAlert) -> bool:
-    """Whether the person is still an active member of the alert's team with check-in alerts on."""
+    """Whether the person is still an active member of the alert's team with check-in alerts on.
+    An alert raised before a rule change still goes out: the person agreed to the rule that
+    raised it, and can stop it as always."""
     membership = db.scalar(
         select(TeamMembership).where(
             TeamMembership.team_id == alert.team_id,
