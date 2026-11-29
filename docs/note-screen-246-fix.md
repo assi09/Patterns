@@ -69,7 +69,7 @@ still run independently. Added checks cover cold/exhaustion remarks and negative
 wording, with environmental cold and non-health exhaustion controls.
 
 The 11 requested cases run on both surfaces, plus nearby variants and paired controls such as
-allowing "Everyone is off on Friday" while refusing "Everyone has the flu". The note suite now
+allowing "Everyone is off on Friday" while refusing "Everyone has the flu". The note suite
 had **90 cases** at `910d5c9`. API refusals require 422 with `unsafe_note` and no saved note. MCP's existing
 wire contract exposes an error flag and "Not sent:" text, not a separate `unsafe_note` field;
 its tests require that specific refusal and neither a pending submission nor a saved note.
@@ -104,6 +104,14 @@ reported four failures because the new whitespace titles exceeded MCP's 120-char
 those schema rejections were not counted as privacy refusals. The fixtures now fit the limit
 and assert explicit canonical MCP titles. The corrected note selection passed 106/106.
 New CodeQL analysis must verify the published follow-up; no alert has been dismissed or accepted.
+
+Main **`ada719c`** (#272, the team-only documentation update) was integrated with a normal merge.
+Application/test tree **`db5b425`** then passed the full backend suite: **3,316 passed**, zero
+failures, errors, skips or expected failures, in 641.32 seconds. PostgreSQL concurrency checks
+ran on the isolated service; Ruff lint and formatting passed. Private artifacts:
+`data/qa-2026-11-29/codeql-backend-full.xml` and its log in the QA checkout. The added 16 cases
+exercise the token parser through app and MCP. This is regression verification on the review
+branch; new GitHub CI and the alert state still need checking after publication.
 
 ## Limits and review
 
