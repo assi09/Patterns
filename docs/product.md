@@ -4,21 +4,30 @@ What the app does for its user and the decisions behind it. [architecture.md](ar
 covers how it is built. Sections marked *open* are not decided yet.
 
 > **2026-11-25: the product is now the team** ([pivot.md](pivot.md)). Its users are a supervisor
-> and the team's HR contact; members connect their data and choose what to share. The sections
-> below describe the individual app as designed and built until then; it is kept in the code
-> behind `FA_PERSONAL_FEATURES` (off) and tagged `v0.9-personal`.
+> and the team's HR contact; members connect their data and choose what to share. The first two
+> sections describe it. From "Screens of the individual app" on, the sections describe the
+> individual app as designed and built until then; it is kept in the code behind
+> `FA_PERSONAL_FEATURES` (off) and tagged `v0.9-personal`, and none of it is planned.
 
 ## Screens now (since 2026-11-25)
 
 | Who | Screens |
 |---|---|
-| **Member** | Today (their own data), Inbox, Settings: Google Health, Your teams (join with a code, the three consents: team figures, named weekly levels, check-in alerts), and their own check-in alert page with Send it now and Stop this alert |
-| **Supervisor** | Today, **Team** (briefing, team board, weekly report, invite, the HR contact), **Check-ins**, Inbox, Settings |
-| **HR contact** | **Check-ins**, Inbox, Settings. Signs up through the supervisor's emailed invitation ([escalation.md](escalation.md)) |
+| **Member** | Today (their own data and the nightly pulse), Inbox, Settings: Google Health, Google Calendar, assistants (MCP), Your teams (join with a code, the three consents: team figures, named weekly levels, check-in alerts; a consent to an earlier check-in rule shows as paused until agreed again), and their own check-in alert page with Send it now and Stop this alert |
+| **Supervisor** | Today, **Team** (the Monday briefing, team board, weekly report, meeting load, alerts, decisions and team changes with "Plan a change", **View all team metrics** for any finished week with each metric's evidence, notes, invite, the HR contact), **Check-ins**, Inbox, Settings (including assistants through MCP) |
+| **HR contact** | **Check-ins**, Inbox, Settings. Signs up through the supervisor's emailed invitation ([escalation.md](escalation.md)); cannot connect an assistant |
 
 ## User and problem
 
-The user wears a Fitbit (Fitbit Air) and has months of data. The Fitbit app shows daily scores and
+**The team product.** A supervisor responsible for a group of employees wants to know how the team
+is doing (sleep, recovery, activity, meeting load) and whether a change to how the team works
+helped, without seeing or asking about anyone's own data. Each member wears a Fitbit and chooses
+what to share. The app gives the supervisor team-level figures from at least 5 people, each with
+its evidence, a Monday briefing and a playbook of team changes. When one member who opted in shows
+a sustained, extreme change, the supervisor and HR are asked to check in, with the member told
+first and able to stop it ([escalation.md](escalation.md)).
+
+**The individual app (until 2026-11-25).** The user wears a Fitbit (Fitbit Air) and has months of data. The Fitbit app shows daily scores and
 simple charts, but answering *"why was my recovery low this week?"* or *"did training more change
 my sleep?"* still means scrolling through screens and comparing numbers by hand. The app never
 connects one metric to another, or the present to the user's own past.
@@ -80,7 +89,7 @@ drafts, and server code alone enforces approval and execution. See the task-base
 [tool plan and provider findings](agent-actions.md) and
 [roadmap.md](roadmap.md#agent-assisted-logging-workstream-planned).
 
-## Personal experiments (headline agentic feature, planned)
+## Personal experiments (never built; retired with the individual app)
 
 **The problem.** People keep wondering whether a habit matters for them: does coffee after 2 pm
 cost them sleep, do two rest days lift their HRV, does a late dinner lower their recovery? The
@@ -252,7 +261,7 @@ which experts it consulted.
   matter fade out. New facts the agent wants to keep are confirmed by the user first.
 - **Propose reminders** and **personal experiments** (for example "no coffee after 2 pm on
   alternate days for three weeks"): the agent designs, tracks and analyses an accepted experiment;
-  see [Personal experiments](#personal-experiments-headline-agentic-feature-planned).
+  see [Personal experiments](#personal-experiments-never-built-retired-with-the-individual-app).
 
 Any user must approve before a reminder is scheduled, an experiment starts, a new fact is saved
 to memory, or data is deleted.
@@ -294,7 +303,7 @@ screen and can leave at any time. Separately, each person may opt in to showing 
 their own weekly recovery, sleep, strain and stress levels, against their own baseline. See
 [teams.md](teams.md) and, for the two new scores, [scores.md](scores.md).
 
-## Open
+## Open (individual app; retired, not planned)
 
 - **Nutrition:** which daily nutrient columns to keep, and how to avoid counting Cronometer's daily
   total and its per-entry Apple Health copies twice (both arrive through the API). Takeout exports
@@ -302,7 +311,7 @@ their own weekly recovery, sleep, strain and stress levels, against their own ba
 - **When the agent runs:** after each upload, on a schedule, or on demand.
 - **History:** whether past reports and findings are browsable, or only the latest.
 
-## Recorded routes and regions (optional, planned)
+## Recorded routes and regions (never built; retired with the individual app)
 
 An extra after the logging flow: show where GPS-recorded walks/runs happened, or coarse map
 regions, using Google Health exercise routes. This is not a reconstruction of every daily step.

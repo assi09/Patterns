@@ -198,7 +198,7 @@ already have. Order: deployment, tracing and the evaluation first (required, mos
 then 1 and 2, the strongest demo story.
 
 1. **Personal experiments: the headline agentic feature** (decided 2026-10-27; see the workstream
-   below and [product.md](product.md#personal-experiments-headline-agentic-feature-planned)). The
+   below and [product.md](product.md#personal-experiments-never-built-retired-with-the-individual-app)). The
    agent proposes, designs a randomised on/off schedule from the person's own variation, tracks
    adherence and data quality daily, adapts, and reports "worked for you", "no clear effect" or
    "too few usable days" with evidence. (Decision 11.)
@@ -264,7 +264,7 @@ Agreed on 2026-10-25: five tabs (Today, Journal, Ask, Reminders, Settings), a fl
 day's numbers and workouts on Today, a journal with habit impact, fitness age and real reminders,
 all free. Steps and decisions in [ui-plan.md](ui-plan.md).
 
-Optional extra, after core logging: [recorded routes/regions](product.md#recorded-routes-and-regions-optional-planned).
+Optional extra, after core logging: [recorded routes/regions](product.md#recorded-routes-and-regions-never-built-retired-with-the-individual-app).
 Research supports GPS-recorded exercise routes with separate location permission, not the location
 of every daily step. No map implementation, new location consent or continuous tracking is in the
 current logging workstream.

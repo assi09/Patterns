@@ -248,7 +248,7 @@ exercise the tracker already recorded then; see
 
 Food lookup and gram-based serving arithmetic are built. Remaining work includes nutrition sync and
 provider deduplication, photo estimates (kept for the demo), and hydration. The optional
-[recorded routes/regions extra](product.md#recorded-routes-and-regions-optional-planned) needs GPS
+[recorded routes/regions extra](product.md#recorded-routes-and-regions-never-built-retired-with-the-individual-app) needs GPS
 exercise data and separate location consent; daily step totals cannot reconstruct locations.
 See [agent-actions.md](agent-actions.md), [architecture.md](architecture.md#confirmed-action-execution)
 and [roadmap.md](roadmap.md#agent-assisted-logging-workstream-planned).

@@ -347,7 +347,7 @@ Provider references checked 2026-10-24: [supported data types and scopes](https:
 
 ### Experiment runner (never built; retired with the individual side)
 
-The personal experiments of [product.md](product.md#personal-experiments-headline-agentic-feature-planned).
+The personal experiments of [product.md](product.md#personal-experiments-never-built-retired-with-the-individual-app).
 The model proposes, explains and writes; every design choice that needs a number and every result
 comes from deterministic code, as for answers.
 
