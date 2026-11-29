@@ -33,6 +33,35 @@ VARIANTS = [
     "May is off this week",
     "May's sleep is bad",
 ]
+REVIEW_PRIVATE = [
+    "Sara has a cold",
+    "Sara won't be in this week",
+    "John feels exhausted",
+    "Everyone has the flu",  # a team-wide subject never exempts health content
+    "Everyone has a cold",
+    "Everyone feels exhausted",
+    "Sara won’t be in this week",
+    "Sara will not be at work this week",
+    "Sara felt very tired",
+    "The group's sleep is bad",  # a group subject alone is not a work topic
+    "Today's stress workshop; Sara has a cold",
+    "Everyone is off on Friday; John feels exhausted",
+    "John's stress workshop",  # a topic alone never exempts a named health subject
+]
+REVIEW_WORK = [
+    "Everyone is off on Friday",
+    "Everybody is away for the offsite",
+    "Eid: everyone is on leave",
+    "Nobody is away this week",
+    "This week's steps challenge",
+    "Today's stress workshop",
+    "The group's steps challenge",
+    "The heating is off",
+    "The office has a cold room",
+    "A cold front delayed the offsite",
+    "The build exhausted its retry budget",
+    "Everyone won't be in on Friday",
+]
 WORK_NOTES = [
     "Release day",
     "Launch is off this week",
@@ -66,7 +95,8 @@ def mcp_refuses(engine, text: str) -> bool:
     )
     with session_scope(engine) as db:
         held = db.scalar(select(HarnessSubmission)) is not None
-    return failed and "Not sent" in said and not held
+        saved = db.scalar(select(TeamNote)) is not None
+    return failed and "Not sent:" in said and not held and not saved
 
 
 @pytest.mark.parametrize("text", CAUGHT)
@@ -79,17 +109,17 @@ def test_mcp_refuses_an_event_the_screen_catches(engine, text):
     assert mcp_refuses(engine, text)
 
 
-@pytest.mark.parametrize("text", GAPS + VARIANTS)
+@pytest.mark.parametrize("text", GAPS + VARIANTS + REVIEW_PRIVATE)
 def test_the_app_refuses_named_health_and_absence_notes(client, engine, text):
     assert app_refuses(client, engine, text)
 
 
-@pytest.mark.parametrize("text", GAPS + VARIANTS)
+@pytest.mark.parametrize("text", GAPS + VARIANTS + REVIEW_PRIVATE)
 def test_mcp_refuses_named_health_and_absence_events(engine, text):
     assert mcp_refuses(engine, text)
 
 
-@pytest.mark.parametrize("text", WORK_NOTES)
+@pytest.mark.parametrize("text", WORK_NOTES + REVIEW_WORK)
 def test_a_plain_note_is_saved_in_the_app(client, engine, text):
     team_id = make_team(engine)
     body = {"text": text, "startsOn": datetime.now(UTC).date().isoformat()}
@@ -101,7 +131,7 @@ def test_a_plain_note_is_saved_in_the_app(client, engine, text):
         assert db.scalar(select(TeamNote)).text == text
 
 
-@pytest.mark.parametrize("text", WORK_NOTES)
+@pytest.mark.parametrize("text", WORK_NOTES + REVIEW_WORK)
 def test_a_plain_event_is_held_through_mcp(engine, text):
     team_id = make_team(engine)
     failed, _ = call(
@@ -113,5 +143,6 @@ def test_a_plain_event_is_held_through_mcp(engine, text):
     )
     assert not failed
     with session_scope(engine) as db:
-        assert db.scalar(select(HarnessSubmission)).status == "pending"
+        pending = db.scalar(select(HarnessSubmission))
+        assert pending.status == "pending" and pending.payload["title"] == text
         assert db.scalar(select(TeamNote)) is None

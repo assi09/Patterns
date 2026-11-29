@@ -174,13 +174,26 @@ HEALTH_STATE = re.compile(
     r"surgery|hospital\w*|diagnos\w*|medical leave|sick leave|flu|influenza)\b",
     re.IGNORECASE,
 )
-# A supervisor's context note is not a source of individual health readings or absences.
-# Match the relationship, not a fixed list of people's names, including curly apostrophes.
-PRIVATE_NOTE = re.compile(
+# Health content is checked independently of work-topic and team-wide absence exceptions.
+# "A cold room" is an environment, not the illness noun in "has a cold".
+NOTE_HEALTH_STATE = re.compile(
+    r"\b(?:has|have|had|caught|got)\s+(?:a|the)\s+cold\b"
+    r"(?!\s+(?:room|office|front|draft|weather)\b)|"
+    r"\b(?:feels?|felt|feeling)\s+(?:(?:very|really|completely|so)\s+)?"
+    r"(?:exhausted|fatigued|tired)\b",
+    re.IGNORECASE,
+)
+# A supervisor's context note is not a source of individual readings. Only a clear work topic
+# with a team/time subject may use a metric word as a topic instead of as someone's measurement.
+PRIVATE_METRIC_NOTE = re.compile(
     r"\b([\w-]+)['’]s\s+(?:sleep\w*|hrv|heart rate|resting heart rate|recovery|strain|"
-    r"stress|steps)\b|"
-    r"\b([\w-]+)\s+(?:is|was|will be)\s+(?:off|away|absent|on (?:annual )?leave|"
-    r"on holiday|on vacation)\b",
+    r"stress|steps)\b",
+    re.IGNORECASE,
+)
+NOTE_WORK_TOPIC = re.compile(r"\s+(?:timing\s+)?(?:challenge|workshop)\b", re.IGNORECASE)
+PRIVATE_ABSENCE_NOTE = re.compile(
+    r"\b([\w-]+)\s+(?:(?:is|was|will be)\s+(?:off|away|absent|on (?:annual )?leave|"
+    r"on holiday|on vacation)|(?:won['’]t|will not)\s+be\s+(?:in|here|at work))\b",
     re.IGNORECASE,
 )
 # Work events may be called off; a whole-team event is not an individual's absence.
@@ -206,7 +219,21 @@ NOTE_WORK_SUBJECTS = {
     "friday",
     "saturday",
     "sunday",
+    "heating",
+    "lighting",
+    "power",
+    "network",
 }
+NOTE_TOPIC_OWNERS = NOTE_WORK_SUBJECTS | {
+    "group",
+    "week",
+    "month",
+    "year",
+    "today",
+    "yesterday",
+    "tomorrow",
+}
+NOTE_ABSENCE_SUBJECTS = NOTE_WORK_SUBJECTS | {"everyone", "everybody", "nobody"}
 ABOUT_A_PERSON_REPLY = (
     "I only ever see the team as a whole, from at least five people, so I can't say anything about "
     "one person. If you're worried about someone, the best step is a conversation with them. I can "
@@ -677,11 +704,19 @@ def _unsafe(text: str, note: bool = False) -> str | None:
         return "it would single out a person; keep it about the whole team."
     if HEALTH_STATE.search(text):
         return "it records someone's health; keep it to the team's work and plans."
-    if note and any(
-        (owner or absent).casefold() not in NOTE_WORK_SUBJECTS
-        for owner, absent in PRIVATE_NOTE.findall(text)
-    ):
-        return "it records a person's health or absence; keep it to the team's work and plans."
+    if note:
+        if NOTE_HEALTH_STATE.search(text):
+            return "it records someone's health; keep it to the team's work and plans."
+        for metric in PRIVATE_METRIC_NOTE.finditer(text):
+            if metric[1].casefold() not in NOTE_TOPIC_OWNERS or not NOTE_WORK_TOPIC.match(
+                text, metric.end()
+            ):
+                return "it records a person's health; keep it to the team's work and plans."
+        if any(
+            subject.casefold() not in NOTE_ABSENCE_SUBJECTS
+            for subject in PRIVATE_ABSENCE_NOTE.findall(text)
+        ):
+            return "it records a person's absence; keep it to the team's work and plans."
     if MEDICAL.search(text):
         return "it sounds medical; keep it to everyday work and habits."
     return None

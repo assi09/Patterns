@@ -298,6 +298,9 @@ def test_a_team_event_is_screened_like_a_note_written_in_the_app(engine, title):
         "Half the team has the flu",
         "John's sleep is bad",
         "Sara is off this week",
+        "Sara has a cold",
+        "Sara won't be in this week",
+        "John feels exhausted",
     ],
 )
 def test_approving_a_held_event_screens_it_again(engine, client, title):

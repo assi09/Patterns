@@ -25,7 +25,7 @@ become a saved note through approval. Rejection leaves it pending and creates no
 ## Regression evidence
 
 The six original app/MCP cases are ordinary passing requirements rather than expected failures.
-The note suite includes **40 cases**: existing unsafe probes, the three issue examples, eight
+At `667cfdc`, the note suite included **40 cases**: existing unsafe probes, the three issue examples, eight
 wording/name variants and five benign controls on both surfaces. Benign controls assert an
 actual saved note or pending MCP submission; merely receiving an unrelated error is not success.
 The approval suite has four re-screening cases.
@@ -53,6 +53,32 @@ repair and the QA recovery test produced **196 passing backend checks** (notes, 
 agent, check-ins, recovery and observability). Mobile typechecking and **26 affected mobile
 tests** also passed. The patches applied cleanly and preserve checkin-v2. This is a focused
 compatibility check, not a complete regression or acceptance run on the newer main.
+
+## Review follow-up, November 29
+
+Karim's changes-requested review of `667cfdc` reported eight ordinary work notes wrongly
+refused and three private remarks wrongly accepted. Reproducing them through the app note
+endpoint and `send_team_event`, alongside the existing controls, produced **22 failures and
+42 passes** before the repair (`review-before.xml`, ignored QA artifacts). His original probes
+called the screening function directly; this reproduction exercised both entry points.
+
+The follow-up separates work topics, absence statements and health content. A team/time
+possessive may introduce a clear challenge or workshop; it cannot exempt an arbitrary health
+reading. Whole-team absence subjects may describe holidays, but the illness/health-state checks
+still run independently. Added checks cover cold/exhaustion remarks and negative-presence
+wording, with environmental cold and non-health exhaustion controls.
+
+The 11 requested cases run on both surfaces, plus nearby variants and paired controls such as
+allowing "Everyone is off on Friday" while refusing "Everyone has the flu". The note suite now
+has **90 cases**. API refusals require 422 with `unsafe_note` and no saved note. MCP's existing
+wire contract exposes an error flag and "Not sent:" text, not a separate `unsafe_note` field;
+its tests require that specific refusal and neither a pending submission nor a saved note.
+Accepted cases require the exact saved text or pending payload, not merely a successful return.
+
+The first post-fix selection passed **188 tests** across notes, the team agent and MCP. The held
+approval check also covers the three newly missed private phrases. The reviewer cases and new
+variants are development regressions after feedback, not held-out evidence. Full regression and
+current-main verification are recorded separately after completion.
 
 ## Limits and review
 
