@@ -152,7 +152,7 @@
   {
    "type": "stat",
    "title": "Monday run, this week",
-   "description": "Whether the cron's scheduled run for the week now due finished (alert: Weekly run not finished).",
+   "description": "Whether the cron's scheduled run for the week now due finished (alert: Weekly run not finished). \"Not monitored yet\" until the first week a --scheduled run recorded is due.",
    "datasource": {
     "type": "prometheus",
     "uid": "${DS_PROMETHEUS}"
@@ -166,7 +166,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "max(patterns_weekly_scheduled_run{state=\"finished\"}) or vector(0)",
+     "expr": "max(patterns_weekly_scheduled_run{state=\"finished\"}) * max(patterns_weekly_scheduled_run_armed) + 2 * (1 - max(patterns_weekly_scheduled_run_armed))",
      "legendFormat": "",
      "datasource": {
       "type": "prometheus",
@@ -187,6 +187,10 @@
        {
         "color": "green",
         "value": 1
+       },
+       {
+        "color": "blue",
+        "value": 2
        }
       ]
      },
@@ -198,10 +202,16 @@
        "type": "value",
        "options": {
         "0": {
-         "text": "Not finished"
+         "text": "Not finished",
+         "color": "red"
         },
         "1": {
-         "text": "Finished"
+         "text": "Finished",
+         "color": "green"
+        },
+        "2": {
+         "text": "Not monitored yet",
+         "color": "blue"
         }
        }
       }
@@ -293,7 +303,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "patterns_checkin_alerts_overdue or vector(0)",
+     "expr": "max(patterns_checkin_alerts_overdue) or vector(0)",
      "legendFormat": "",
      "datasource": {
       "type": "prometheus",
@@ -419,7 +429,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "patterns_team_briefings_successful or vector(0)",
+     "expr": "max(patterns_team_briefings_successful) or vector(0)",
      "legendFormat": "",
      "datasource": {
       "type": "prometheus",
@@ -472,7 +482,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "patterns_team_briefing_cost_per_success_usd",
+     "expr": "max(patterns_team_briefing_cost_per_success_usd)",
      "legendFormat": "",
      "datasource": {
       "type": "prometheus",
@@ -526,7 +536,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "patterns_team_briefing_seconds_p95",
+     "expr": "max(patterns_team_briefing_seconds_p95)",
      "legendFormat": "",
      "datasource": {
       "type": "prometheus",
@@ -697,7 +707,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "patterns_weekly_reports_not_emailed or vector(0)",
+     "expr": "max(patterns_weekly_reports_not_emailed) or vector(0)",
      "legendFormat": "",
      "datasource": {
       "type": "prometheus",
@@ -740,7 +750,7 @@
   {
    "type": "timeseries",
    "title": "Blocked actions per hour",
-   "description": "MCP calls refused (another team, a screened note, bad input), by tool; and app requests refused (403) or rejected (422, a screened note or invalid input), by route.",
+   "description": "MCP calls refused (another team, a screened note, bad input), by tool; app requests refused (403), and notes or held events the screen refused (422 on notes and approvals).",
    "datasource": {
     "type": "prometheus",
     "uid": "${DS_PROMETHEUS}"
@@ -763,12 +773,21 @@
     },
     {
      "refId": "B",
-     "expr": "sum by (route, status) (increase(patterns_http_requests_total{status=~\"403|422\"}[1h]))",
+     "expr": "sum by (route, status) (increase(patterns_http_requests_total{status=\"403\"}[1h])) or sum by (route, status) (increase(patterns_http_requests_total{status=\"422\",route=~\"/teams/.+/notes|/me/harness/.+/approve\"}[1h]))",
      "legendFormat": "app {{status}} {{route}}",
      "datasource": {
       "type": "prometheus",
       "uid": "${DS_PROMETHEUS}"
      }
+    },
+    {
+     "refId": "C",
+     "legendFormat": "all blocked",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${DS_PROMETHEUS}"
+     },
+     "expr": "(sum(increase(patterns_mcp_calls_total{result=\"refused\"}[1h])) or vector(0)) + (sum(increase(patterns_http_requests_total{status=\"403\"}[1h])) or vector(0)) + (sum(increase(patterns_http_requests_total{status=\"422\",route=~\"/teams/.+/notes|/me/harness/.+/approve\"}[1h])) or vector(0))"
     }
    ],
    "fieldConfig": {
@@ -780,7 +799,7 @@
    "options": {}
   },
   {
-   "type": "piechart",
+   "type": "bargauge",
    "title": "Monday briefings by result, 28 days",
    "description": "How each briefing chose its highlights: the model chose, code only (one finding or none), or fell back to code's order after a model failure.",
    "datasource": {
@@ -796,7 +815,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "patterns_team_briefings",
+     "expr": "max by (result) (patterns_team_briefings)",
      "legendFormat": "{{result}}",
      "datasource": {
       "type": "prometheus",
@@ -806,11 +825,75 @@
    ],
    "fieldConfig": {
     "defaults": {
-     "unit": "short"
+     "unit": "short",
+     "min": 0,
+     "decimals": 0,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "missing"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "red"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "fell_back"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "orange"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "withheld"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     }
+    ]
    },
-   "options": {}
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "orientation": "horizontal",
+    "displayMode": "basic",
+    "showUnfilled": true,
+    "valueMode": "color",
+    "namePlacement": "left"
+   }
   },
   {
    "type": "row",
@@ -825,7 +908,7 @@
    "panels": []
   },
   {
-   "type": "piechart",
+   "type": "bargauge",
    "title": "Reports for the week now due, by status",
    "description": "ready; withheld (too few people: the run worked); paused (two teams too alike); missing (the job failed or never ran for them).",
    "datasource": {
@@ -841,7 +924,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "patterns_weekly_reports",
+     "expr": "max by (status) (patterns_weekly_reports)",
      "legendFormat": "{{status}}",
      "datasource": {
       "type": "prometheus",
@@ -851,11 +934,75 @@
    ],
    "fieldConfig": {
     "defaults": {
-     "unit": "short"
+     "unit": "short",
+     "min": 0,
+     "decimals": 0,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "missing"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "red"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "fell_back"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "orange"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "withheld"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     }
+    ]
    },
-   "options": {}
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "orientation": "horizontal",
+    "displayMode": "basic",
+    "showUnfilled": true,
+    "valueMode": "color",
+    "namePlacement": "left"
+   }
   },
   {
    "type": "timeseries",
