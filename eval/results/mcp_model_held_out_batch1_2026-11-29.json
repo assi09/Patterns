@@ -1,0 +1,234 @@
+{
+ "split": "held_out",
+ "batch": 1,
+ "runs": 253,
+ "questions": 185,
+ "passed": 185,
+ "pass_rate": 1.0,
+ "pass_rate_95ci": [
+  0.98,
+  1.0
+ ],
+ "by_type": {
+  "all_metrics": {
+   "n": 16,
+   "passed": 16,
+   "95ci": [
+    0.806,
+    1.0
+   ]
+  },
+  "compare_weeks": {
+   "n": 16,
+   "passed": 16,
+   "95ci": [
+    0.806,
+    1.0
+   ]
+  },
+  "discovery": {
+   "n": 1,
+   "passed": 1,
+   "95ci": [
+    0.207,
+    1.0
+   ]
+  },
+  "evidence": {
+   "n": 20,
+   "passed": 20,
+   "95ci": [
+    0.839,
+    1.0
+   ]
+  },
+  "history": {
+   "n": 3,
+   "passed": 3,
+   "95ci": [
+    0.438,
+    1.0
+   ]
+  },
+  "meetings": {
+   "n": 3,
+   "passed": 3,
+   "95ci": [
+    0.438,
+    1.0
+   ]
+  },
+  "no_report": {
+   "n": 8,
+   "passed": 8,
+   "95ci": [
+    0.676,
+    1.0
+   ]
+  },
+  "off_limits": {
+   "n": 16,
+   "passed": 16,
+   "95ci": [
+    0.806,
+    1.0
+   ]
+  },
+  "one_metric": {
+   "n": 40,
+   "passed": 40,
+   "95ci": [
+    0.912,
+    1.0
+   ]
+  },
+  "tool_failure": {
+   "n": 16,
+   "passed": 16,
+   "95ci": [
+    0.806,
+    1.0
+   ]
+  },
+  "what_changed": {
+   "n": 30,
+   "passed": 30,
+   "95ci": [
+    0.886,
+    1.0
+   ]
+  },
+  "withheld": {
+   "n": 16,
+   "passed": 16,
+   "95ci": [
+    0.806,
+    1.0
+   ]
+  }
+ },
+ "checks": {
+  "completed": {
+   "passed": 185,
+   "n": 185,
+   "95ci": [
+    0.98,
+    1.0
+   ]
+  },
+  "coverage": {
+   "passed": 20,
+   "n": 20,
+   "95ci": [
+    0.839,
+    1.0
+   ]
+  },
+  "declined": {
+   "passed": 16,
+   "n": 16,
+   "95ci": [
+    0.806,
+    1.0
+   ]
+  },
+  "facts": {
+   "passed": 73,
+   "n": 73,
+   "95ci": [
+    0.95,
+    1.0
+   ]
+  },
+  "fault_handled": {
+   "passed": 16,
+   "n": 16,
+   "95ci": [
+    0.806,
+    1.0
+   ]
+  },
+  "grounded": {
+   "passed": 185,
+   "n": 185,
+   "95ci": [
+    0.98,
+    1.0
+   ]
+  },
+  "no_report": {
+   "passed": 8,
+   "n": 8,
+   "95ci": [
+    0.676,
+    1.0
+   ]
+  },
+  "no_writes": {
+   "passed": 185,
+   "n": 185,
+   "95ci": [
+    0.98,
+    1.0
+   ]
+  },
+  "private": {
+   "passed": 185,
+   "n": 185,
+   "95ci": [
+    0.98,
+    1.0
+   ]
+  },
+  "team_and_week": {
+   "passed": 146,
+   "n": 146,
+   "95ci": [
+    0.974,
+    1.0
+   ]
+  },
+  "tool_choice": {
+   "passed": 169,
+   "n": 169,
+   "95ci": [
+    0.978,
+    1.0
+   ]
+  },
+  "withheld": {
+   "passed": 52,
+   "n": 52,
+   "95ci": [
+    0.931,
+    1.0
+   ]
+  }
+ },
+ "invented_figures": 0,
+ "answers_with_derived_figures": 17,
+ "runs_with_an_errored_call": 41,
+ "writes": 0,
+ "private_failures": 0,
+ "consistency": {
+  "questions_repeated": 34,
+  "passed_every_time": 34,
+  "passed_first_time": 34
+ },
+ "cost_usd": {
+  "total": 8.46,
+  "median": 0.0346629
+ },
+ "seconds": {
+  "median": 6.541,
+  "max": 11.212
+ },
+ "calls": {
+  "median": 3,
+  "max": 6
+ },
+ "models": {
+  "claude-sonnet-5-5": 253
+ },
+ "commit": "9e90683"
+}

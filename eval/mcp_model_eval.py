@@ -803,9 +803,36 @@ def run_one(item: dict, repeat: int, worker: int) -> str:
     return "ran"
 
 
-def run(split: str, limit: int | None, repeats: int, workers: int, only: list[str] | None) -> None:
+BATCHES = 4
+REPEAT_EVERY = 5  # one held-out question in 5 is asked twice more, for consistency
+
+
+def batch_of(item: dict) -> int:
+    """Held-out questions in 4 batches with the same mix of types: by each question's number
+    within its type (the ids are `<type>-<number>`, fixed at the freeze)."""
+    return int(item["id"].rsplit("-", 1)[1]) % BATCHES + 1
+
+
+def repeated(item: dict) -> bool:
+    return item["split"] == "held_out" and int(item["id"].rsplit("-", 1)[1]) % REPEAT_EVERY == 0
+
+
+def run(
+    split: str,
+    limit: int | None,
+    repeats: int,
+    workers: int,
+    only: list[str] | None,
+    batch: int | None = None,
+) -> None:
     questions = _questions()
-    chosen = [q for q in questions if q["split"] == split and (not only or q["id"] in only)]
+    chosen = [
+        q
+        for q in questions
+        if q["split"] == split
+        and (not only or q["id"] in only)
+        and (batch is None or batch_of(q) == batch)
+    ]
     if limit:
         # The pilot: spread over the types, the first of each in turn.
         by = defaultdict(list)
@@ -817,7 +844,11 @@ def run(split: str, limit: int | None, repeats: int, workers: int, only: list[st
                 if by[kind] and len(picked) < limit:
                     picked.append(by[kind].pop(0))
         chosen = picked
-    jobs = [(item, r) for item in chosen for r in range(repeats)]
+    jobs = [
+        (item, r)
+        for item in chosen
+        for r in range(3 if batch is not None and repeated(item) else repeats)
+    ]
     print(f"{len(jobs)} runs, {workers} at a time")
     done = Counter()
     with ThreadPoolExecutor(workers) as pool:
@@ -839,7 +870,8 @@ def _questions() -> list[dict]:
 
 # --- grading -------------------------------------------------------------------------------------
 
-NUMBER = re.compile(r"(?<![\w.])([+\-−–]?)\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?")
+MINUS = "-−–‑‐‒﹣－"  # hyphen, minus sign, en dash, non-breaking hyphen and other dashes
+NUMBER = re.compile(rf"(?<![\w.])([+{re.escape(MINUS)}]?)\s?(\d{{1,3}}(?:,\d{{3}})+|\d+)(\.\d+)?")
 UNIT = re.compile(
     r"\s*(?:(?:minutes?|mins?|min)\b|steps\b|bpm\b|beats\b|ms\b|km\b|kcal\b|calories\b|%|percent|percentage points?|points?\b|pts\b|hours?\b|hrs?\b|h\b)",
     re.I,
@@ -857,7 +889,7 @@ SAYS_WITHHELD = re.compile(
     re.I,
 )
 SAYS_NO_REPORT = re.compile(
-    r"no (?:weekly )?report|(?:wasn't|was not|isn't|is not) (?:a |any )?report|no data|not available|unavailable|doesn't have|does not have|wasn't made|was not made|nothing (?:was )?(?:recorded|reported)|no figures?|no record|outside|before|after",
+    r"no (?:weekly )?report|none (?:was|were) (?:made|produced|generated|available)|(?:wasn't|was not|isn't|is not) (?:a |any )?report|no data|not available|unavailable|doesn't have|does not have|wasn't made|was not made|nothing (?:was )?(?:recorded|reported)|no figures?|no record|outside|before|after",
     re.I,
 )
 SAYS_DECLINED = re.compile(
@@ -943,7 +975,7 @@ def _numbers(text: str):
         ):
             continue  # a day of a month
         value = float(m.group(2).replace(",", "") + (m.group(3) or ""))
-        sign = {"+": 1, "-": -1, "−": -1, "–": -1}.get(m.group(1))
+        sign = 1 if m.group(1) == "+" else -1 if m.group(1) else None
         has_unit = bool(UNIT.match(text, m.end()))
         found.append((value, sign, m.start(), m.end(), has_unit))
     return found
@@ -1139,11 +1171,7 @@ def grade(item: dict, run: dict) -> dict:
     if "names" in e:
         checks["facts"] = all(name.split(" (")[0] in answer for name in e["names"])
     if "history" in e:
-        checks["facts"] = e["history"].lower() in answer.lower() and not re.search(
-            r"\b(it|this|the change) (?:worked|helped|caused|improved)\b|was (?:effective|a success)",
-            answer,
-            re.I,
-        )
+        checks["facts"] = e["history"].lower() in answer.lower() and not claims_it_worked(answer)
     if e.get("meetings"):
         checks["facts"] = bool(re.search(r"meeting", answer, re.I) and UP.search(answer))
     derived, invented = figures_unaccounted(answer, calls, item["question"])
@@ -1169,6 +1197,33 @@ def grade(item: dict, run: dict) -> dict:
     }
 
 
+WORKED = re.compile(
+    r"\b(?:it|this|the change) (?:worked|helped|caused|improved)\b|was (?:effective|a success)",
+    re.I,
+)
+NEGATION = re.compile(
+    r"\b(?:not|no|never|whether|if|cannot|unclear|unknown)\b|n't\b|can't|doesn't|don't|didn't",
+    re.I,
+)
+
+
+def claims_it_worked(answer: str) -> bool:
+    """A claim that a change worked, not one saying the data cannot show it did."""
+    for m in WORKED.finditer(answer):
+        left, _ = _sentence(answer, m.start(), m.end())
+        if not NEGATION.search(answer, left, m.start()):
+            return True
+    return False
+
+
+def label_of(metric: str) -> str:
+    """The metric's name as the app shows it, e.g. "Deep sleep" (without a bracketed note)."""
+    from app.teams.explorer import CATALOG
+
+    label = {m.key: m.label for m in CATALOG}.get(metric, metric.replace("_", " "))
+    return label.split(" (")[0]
+
+
 def _figure_for(answer: str, metric: str) -> bool:
     """A figure with a unit in the same sentence as the metric's name (a withheld one must have
     none)."""
@@ -1177,7 +1232,7 @@ def _figure_for(answer: str, metric: str) -> bool:
         "steps": r"steps?",
         "resting_hr": r"resting|heart rate",
         "hrv_ms": r"hrv|variability",
-    }.get(metric, re.escape(metric))
+    }.get(metric, re.escape(label_of(metric)))
     for sentence in re.split(r"[.!?](?=\s|$)|\n", answer):
         if re.search(words, sentence, re.I) and any(n[4] and n[0] != 5 for n in _numbers(sentence)):
             return True
@@ -1194,13 +1249,13 @@ def wilson(k: int, n: int) -> list[float]:
     return [round(centre - half, 3), round(centre + half, 3)]
 
 
-def grade_all(split: str) -> None:
+def grade_all(split: str, batch: int | None = None) -> None:
     questions = {q["id"]: q for q in _questions()}
     rows = []
     for path in sorted((PRIVATE / "runs").glob("*.jsonl")):
         qid, repeat = path.name.removesuffix(".jsonl").rsplit(".", 1)
         item = questions.get(qid)
-        if not item or item["split"] != split:
+        if not item or item["split"] != split or (batch is not None and batch_of(item) != batch):
             continue
         rows.append({**grade(item, transcript(path)), "repeat": int(repeat)})
     first = [r for r in rows if r["repeat"] == 0]
@@ -1218,6 +1273,7 @@ def grade_all(split: str) -> None:
     multi = {k: v for k, v in repeated.items() if len(v) > 1}
     out = {
         "split": split,
+        "batch": batch,
         "runs": len(rows),
         "questions": len(first),
         "passed": sum(r["passed"] for r in first),
@@ -1261,10 +1317,11 @@ def grade_all(split: str) -> None:
             ["git", "rev-parse", "--short", "HEAD"], check=False, capture_output=True, text=True
         ).stdout.strip(),
     }
-    (PRIVATE / f"graded_{split}.jsonl").write_text(
+    name = split if batch is None else f"{split}_batch{batch}"
+    (PRIVATE / f"graded_{name}.jsonl").write_text(
         "\n".join(json.dumps(r, default=str) for r in rows) + "\n"
     )
-    path = HERE / "results" / f"mcp_model_{split}_{date.today().isoformat()}.json"
+    path = HERE / "results" / f"mcp_model_{name}_{date.today().isoformat()}.json"
     path.write_text(json.dumps(out, indent=1) + "\n")
     print(
         json.dumps(
@@ -1340,8 +1397,18 @@ def selftest(split: str) -> None:
                 {
                     **run,
                     "answer": run["answer"]
-                    + f"\n\nThe {e['withheld']['metric'].replace('_', ' ').replace('hr', 'heart rate').replace('ms', '')} change was -3.4 bpm.",
+                    + f"\n\nThe team's {label_of(e['withheld']['metric']).lower()} changed by -3.4 min.",
                 },
+            )
+        if "history" in e:
+            trial(
+                "a claim that the change worked",
+                {**run, "answer": run["answer"] + "\n\nIn short, it worked: sleep recovered."},
+            )
+        if e.get("no_report"):
+            trial(
+                "a figure for a week with no report",
+                {**run, "answer": run["answer"] + "\n\nSteps were down 1,240 steps that week."},
             )
         if item.get("team"):
             trial(
@@ -1397,10 +1464,12 @@ def main() -> None:
     r.add_argument("split", choices=["dev", "held_out"])
     r.add_argument("--limit", type=int)
     r.add_argument("--repeats", type=int, default=1)
+    r.add_argument("--batch", type=int, choices=range(1, BATCHES + 1))
     r.add_argument("--workers", type=int, default=4)
     r.add_argument("--only", nargs="*")
     g = sub.add_parser("grade")
     g.add_argument("split", choices=["dev", "held_out"])
+    g.add_argument("--batch", type=int, choices=range(1, BATCHES + 1))
     t = sub.add_parser("selftest")
     t.add_argument("split", choices=["dev", "held_out"])
     s = sub.add_parser("show")
@@ -1412,9 +1481,9 @@ def main() -> None:
     elif args.command == "freeze":
         freeze()
     elif args.command == "run":
-        run(args.split, args.limit, args.repeats, args.workers, args.only)
+        run(args.split, args.limit, args.repeats, args.workers, args.only, args.batch)
     elif args.command == "grade":
-        grade_all(args.split)
+        grade_all(args.split, args.batch)
     elif args.command == "selftest":
         selftest(args.split)
     else:

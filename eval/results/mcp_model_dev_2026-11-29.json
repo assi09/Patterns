@@ -1,5 +1,6 @@
 {
  "split": "dev",
+ "batch": null,
  "runs": 30,
  "questions": 30,
  "passed": 30,
@@ -229,5 +230,5 @@
  "models": {
   "claude-sonnet-5-5": 30
  },
- "commit": "b71a8df"
+ "commit": "9e90683"
 }
