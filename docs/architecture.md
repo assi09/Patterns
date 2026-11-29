@@ -1,29 +1,37 @@
 # Architecture
 
-This document covers the parts of the design that are settled. Components marked *planned* are
-not implemented yet. Since 2026-11-25 the product is the team ([pivot.md](pivot.md)); the
-components of the individual side below are kept behind a flag.
+This document covers the parts of the design that are settled. Since 2026-11-25 the product is
+the team ([pivot.md](pivot.md)): its parts are in [The team product](#the-team-product) below.
+The individual side (the chat, its experts and verifier, memory, confirmed logging) is kept in the
+code behind `FA_PERSONAL_FEATURES` (off); its sections are marked as such and describe how it
+worked when it was on.
 
 ## Principle
 
 The agent decides **what to investigate**; deterministic code does **all the computing and checking**.
 Every statement in a report or chat answer must cite an `Evidence` record produced by a tool, and a
-verifier rejects statements it cannot match to one.
+verifier rejects statements it cannot match to one. In the team product the rule is stricter:
+every team figure, change call, check-in alert and coach check is computed by code; a model writes
+only the Monday briefing's wording when a week has more than one priority finding, from evidence
+code chose, and an outside assistant (through MCP) reads computed results and can only propose records a
+person then confirms in the app.
 
 ## Components
 
 ```
- Mobile app (Expo) ──── HTTPS + bearer session ────► API (FastAPI)
-                                                       │
-     ┌──────────────────────┬──────────────────────────┼─────────────────────────┐
-     ▼                      ▼                          ▼                         ▼
- Google Health API     Takeout export          Agent                       Postgres
- (live sync) ──┐       (offline import) ─┐     router → experts            users, daily metrics,
-               ▼                         ▼     over analysis tools         sync runs, accounts,
-          daily table (same columns from either source)                    chat, memory, stored traces
-               │                                   │
-               ▼                                   ▼
-        Analysis tools (deterministic) ──► Evidence ──► Verifier ──► report / answer
+ Mobile app (Expo, web) ─── HTTPS + bearer session ───┐
+ Claude, Codex (MCP) ────── OAuth or personal token ──┤
+                                                      ▼
+                                               API (FastAPI) + background thread
+     ┌─────────────────────┬─────────────────────┬────┴───────────────┬──────────────────────┐
+     ▼                     ▼                     ▼                    ▼                      ▼
+ Google Health API    Google Calendar       Team statistics      Check-in rule          Postgres
+ (each member,        (daily meeting        (k = 5, BH across     (after each sync,      users, teams,
+  every 3 h)           counts, 30 min)       metrics)               code only)             daily metrics,
+     │                     │                     │                    │                 reports, figures,
+     ▼                     ▼                     ▼                    ▼                 alerts, decisions
+ daily table, one source per history ──► weekly report, briefing, explorer, coach ──► Team tab, MCP,
+                                                                                      Monday email (Resend)
 ```
 
 | Component | Location | Status |
@@ -32,7 +40,7 @@ verifier rejects statements it cannot match to one.
 | Google Health sign-in | `backend/app/sync/google_auth.py`, `connections.py` | the owner's CLI (loopback OAuth, token file `0600`), and each person's web sign-in from the app (PKCE, token encrypted in `google_connections`) |
 | Google Health API client | `backend/app/sync/client.py` | done: paging, roll-up windows, retries |
 | API data → daily table | `backend/app/sync/daily.py` | done, verified against Takeout ([metrics.md](metrics.md#from-the-google-health-api)) |
-| Database | `backend/app/db/`, `backend/migrations/` | users, Google connections, daily metrics, sync runs, chat messages, cited evidence, findings, context questions, check-ins, memory facts |
+| Database | `backend/app/db/`, `backend/migrations/` | users and roles, Google Health and Calendar connections, daily metrics, sync runs, teams and memberships, team reports and stored team figures, notes, team changes and decisions, check-in alerts and their log, MCP tokens and held submissions; the individual side's chat, evidence, findings and memory tables stay |
 | Live data → database | `backend/app/sync/pull.py`, `connections.py` | `python -m app.sync pull`, and background syncs started from the app (whole history first, then the last 3 days) |
 | Analysis tools and `Evidence` | `backend/app/analysis/` | describe, coverage, compare_windows, trend, correlate |
 | Screen and templated report (the no-LLM baseline) | `backend/app/analysis/screen.py`, `report.py` | done |
@@ -43,14 +51,54 @@ verifier rejects statements it cannot match to one.
 | Router and the ask flow | `backend/app/agent/router.py`, `ask.py` | Jev with keyword fallback; LLM router for the evaluation |
 | Context builder | `backend/app/agent/context.py` | conversation history, attachments, cited evidence and selected memory |
 | Accounts | `backend/app/auth/`, `backend/app/api/auth.py` | email and password (scrypt), sessions as hashed tokens, owner approval or a configured pilot invitation, `python -m app.auth` |
-| API | `backend/app/api/` | auth, `/data/status`, `/reports/latest`, `/evidence/{id}`, `/chat`, `/google/*`; every data endpoint serves the signed-in person's own data |
-| Mobile app | `mobile/` | landing, sign-up and sign-in, waiting for approval, Access requests (owner); Today, Ask (real agent), Reminders (API), Data (Connect Google Health) |
+| API | `backend/app/api/` | auth, `/teams/*` (reports, metrics, evidence, notes, changes, HR invitation), `/checkins/*`, `/google/*`, calendar, MCP tokens; a person's own data only to that person, a team's only as aggregates from at least 5 people ([api.md](api.md)) |
+| Mobile app | `mobile/` | landing, sign-up and sign-in, waiting for approval, Access requests (owner); Today (members), Team, its metric explorer and evidence (supervisors), Check-ins (supervisors and HR), Inbox, Settings (teams, consent, connections, MCP tokens) |
 | Advice guard and the Jev client | `backend/app/agent/guard.py`, `jev.py` | checks shown text by meaning |
 | Evaluation suite | `eval/` | PHIA and baselines, planted-effect tests, router, RAG, verifier, team and conversation evaluations; [results](evaluation.md) |
 | The individual side's switch | `backend/app/api/features.py`, `mobile/src/lib/features.ts` | done (#234): `FA_PERSONAL_FEATURES`, off; the individual endpoints answer 404 and its background jobs stop; the account tells the app |
-| Check-in alerts | `backend/app/teams/checkin.py`, `backend/app/api/checkins.py` | done (#235): the rule after each successful sync, one hour for the person, delivery and access by the current role holder, an append-only log ([escalation.md](escalation.md)) |
-| Google Calendar | `backend/app/sync/calendar.py`, `backend/app/analysis/team_calendar.py` | *built on a branch, not merged*: daily meeting counts under the source `google_calendar`, the team's meeting load from at least 5 people |
-| MCP server | — | *planned* ([pivot.md](pivot.md)) |
+| Check-in alerts | `backend/app/teams/checkin.py`, `backend/app/api/checkins.py` | done (#235; rule `checkin-v2` since #269): the rule after each successful sync, one hour for the person, delivery and access by the current role holder, an append-only log, consent tied to the rule's version ([escalation.md](escalation.md)) |
+| Google Calendar | `backend/app/sync/calendar.py`, `backend/app/analysis/team_calendar.py` | done (#238–#243): daily meeting counts under the source `google_calendar`, its own sign-in, the team's meeting load from at least 5 people |
+| Team statistics and the weekly report | `backend/app/analysis/team.py`, `backend/app/teams/reports.py` | done: per-metric medians and change calls from at least 5 members, stored per team and week ([teams.md](teams.md)) |
+| Monday briefing, coach and playbook | `backend/app/teams/briefing.py`, `coach.py`, `playbook.py`, `agent.py` | done: priorities chosen by code, calendar beside wellbeing, team changes started by the supervisor, outcomes as what followed |
+| Team metric explorer | `backend/app/teams/explorer.py` | done (#267): 24 metrics a week, figures made once per team-week and kept ([team-metrics.md](team-metrics.md)) |
+| Team memory | `backend/app/teams/history.py`, `outcome.py` | done (#263, #264): decisions, events and past cases with dated evidence ([change-memory.md](change-memory.md)) |
+| MCP server | `backend/app/harness/` | done (#242, #244): OAuth and hashed personal tokens, role-scoped tools, held submissions ([mcp.md](mcp.md)) |
+
+## The team product
+
+**Roles.** A *member* connects Google Health (and optionally Google Calendar), joins a team with
+its code and agrees, or not, to share named weekly levels and to check-in alerts. A *supervisor*
+creates teams and sees only aggregates. The team's *HR contact*, invited by the supervisor, sees
+only check-in alerts. The owner approves accounts.
+
+**Data in.** Every 15 minutes the background thread syncs each connected member whose last
+Google Health sync is over 3 hours old, and calendars every 30 minutes; the app also syncs when
+opened. Each sync writes the daily table under its own source. After a successful sync, the
+check-in rule runs for that member if they agreed to the current rule's wording.
+
+**Weekly.** A Railway cron job (`python -m app.teams weekly --agent`, Mondays 06:00 UTC) makes
+each team's report for the last full week: per metric, the members with enough data in the week
+and its 28-day baseline; a figure only from at least 5; "changed" from a one-sample t-test on
+standardized changes with Benjamini-Hochberg across the report's 9 metrics. The briefing picks
+priorities in code and adds the calendar and the coach's checks; a model is called for wording only
+when there is more than one priority. The report is stored and emailed (Resend).
+
+**Reading.** The Team tab shows the report, briefing, meeting load and the metric explorer; every
+figure opens its evidence (counts and the median, never one person's value). The explorer's
+figures are made by the weekly job or when a week is first opened, then kept, so a later sync never
+changes what a supervisor already saw. MCP tools return the same results and evidence ids as the
+app; a member's send-ins (calendar days, a team event) and an assistant's recorded decision are
+held until the person approves them in the app; a team event is screened like a note typed there.
+
+**Check-in alerts** are code only, with one hour for the member to send or stop, then a nameless
+notice to the current role holders, the name shown on the Check-ins screen only
+([escalation.md](escalation.md)).
+
+**Team boundaries**
+
+| Agentic | Deterministic | Human-controlled |
+|---|---|---|
+| the briefing's wording when there are several priorities; an outside assistant choosing what to ask through MCP | sync, team statistics and the k = 5 floor, change calls, the explorer's figures, the check-in rule, the coach's checks, note screening, authorization | a member's consents and sending or stopping a check-in; the supervisor starting a team change and confirming a recorded decision; approving send-ins |
 
 ### Ingestion
 
@@ -121,7 +169,7 @@ numbers all come from its evidence. It is what the app shows until the agent exi
 
 ### Agent
 
-`backend/app/agent/`: the general agent (`agent.py`), the experts (`experts.py`), the router
+*Individual side, off since 2026-11-25.* `backend/app/agent/`: the general agent (`agent.py`), the experts (`experts.py`), the router
 (`router.py`) and the ask flow that joins them (`ask.py`).
 A run starts either from the screen's changes (`investigate`; when nothing changed, no model is
 called) or from a question (`answer`). The model records hypotheses, tests them with the toolbox
@@ -170,6 +218,8 @@ rating is counted, never shown to anyone else.
 
 ### Verifier
 
+*Individual side, off since 2026-11-25.*
+
 Deterministic (`verifier.py`). Each claim must cite existing, sufficient evidence; a change or an
 association must be significant and point the stated way, where **significance is judged after
 correcting for all of the run's own tests together** (Benjamini-Hochberg, the screen's method;
@@ -195,7 +245,7 @@ Jev HTTP client (`jev.py`) is shared by the router and the guard.
 
 ## Confirmed action execution
 
-Local-first delivery and researched tools: [agent-actions.md](agent-actions.md). The router
+*Individual side, off since 2026-11-25.* Local-first delivery and researched tools: [agent-actions.md](agent-actions.md). The router
 classifies read/log/mixed/manage/clarify intent in its existing Jev call. Read-only requests get
 no proposal tools. Log/mixed requests can prepare one food or workout draft for the owning expert;
 the general agent uses the same logging instructions if the topic is unclear. A server-held
@@ -295,7 +345,7 @@ Provider references checked 2026-10-24: [supported data types and scopes](https:
 [nutrition guide](https://developers.google.com/health/data-types/nutrition),
 [data point reference](https://developers.google.com/health/reference/rest/v4/users.dataTypes.dataPoints).
 
-### Experiment runner (planned)
+### Experiment runner (never built; retired with the individual side)
 
 The personal experiments of [product.md](product.md#personal-experiments-headline-agentic-feature-planned).
 The model proposes, explains and writes; every design choice that needs a number and every result
@@ -329,6 +379,8 @@ comes from deterministic code, as for answers.
   their number; "caused" stays forbidden in text even here, since adherence is self-reported.
 
 ## Memory and context
+
+*Individual side, off since 2026-11-25.* Team memory for assistants is a separate design: [change-memory.md](change-memory.md).
 
 The course asks for memory's scope, lifetime, retrieval strategy and privacy to be defined. The
 principles: the context window is scarce, so a run gets a small, deterministic selection; memory
@@ -547,14 +599,18 @@ earlier context answer); stale memory (a superseded finding must not be used); p
 |---|---|---|
 | choosing what to investigate, forming and testing hypotheses, writing findings | ingestion, statistics, verification, authorization, data access | confirming context the data cannot show, approving consequential actions, acting on insights |
 
-The agent describes patterns in the user's own data. It does not give medical diagnoses or advice.
+These are the individual side's. The team product's are in [The team product](#the-team-product).
+Neither describes anything medical: they describe patterns in the data and give no diagnosis or
+advice.
 
 ## Data and privacy
 
 The repository is public. Personal exports live under `data/` or `Takeout/`, both git-ignored, and
 are never committed; so are `.env` (the OAuth client ID and secret, the token encryption key) and
 the owner's Google sign-in token in `data/`. Passwords are stored as scrypt hashes, session tokens
-as hashes, Google tokens encrypted; no request returns another person's data or chat. The analysis
+as hashes, Google tokens encrypted, MCP tokens as hashes; no request returns another person's
+data. A supervisor sees a team's figures only from at least 5 people and never a member's value;
+HR sees only that a check-in was asked for, and by whom, on the Check-ins screen. The analysis
 LLM receives aggregated statistics, never raw sensor rows or account data. The logging
 flow also needs user-supplied entry details; optional photo estimation has the separate consent
 and retention requirements above. Tests and evaluation use the synthetic generator, whose
