@@ -11,7 +11,8 @@ phone / browser ──HTTPS──> Vercel: the web app (mobile/, static)
         │
         └──────HTTPS──> Railway: API (Dockerfile, one process) ──> Railway Postgres
                          Railway cron: python -m app.teams weekly --agent, Mondays 06:00 UTC ──> Resend
-Google sign-in ──> https://<api>/google/callback
+Claude, Codex (MCP) ──HTTPS──> https://<api>/mcp/  (OAuth through the web app's /connect page, or a token)
+Google Health and Calendar sign-ins ──> https://<api>/google/callback
 ```
 
 ## What is in the repository
@@ -19,7 +20,7 @@ Google sign-in ──> https://<api>/google/callback
 - **`Dockerfile`** (repository root): Python 3.12, the backend package, its migrations. On start it
   runs `alembic upgrade head`, then one Uvicorn process on Railway's `PORT`. One process on purpose:
   Google sign-ins in progress, running syncs and the log-in lock live in memory. Checked locally:
-  a fresh database migrates through all ten migrations, `/health` answers and sign-up works.
+  a fresh database migrates through every migration (0042 on 2026-11-29), `/health` answers and sign-up works.
 - **`.dockerignore`** lets in only `backend/` code and migrations. `Takeout/`, `data/`, the zips,
   `.env` and the app never reach the image.
 - **`railway.json`**: build from the Dockerfile, health check on `/health`, one replica, restart on
@@ -100,7 +101,10 @@ The local setup uses a "Desktop app" OAuth client, which only returns to `127.0.
 
 1. Google Cloud console → APIs & Services → Credentials → **Create credentials → OAuth client ID →
    Web application**.
-2. **Authorized redirect URIs**: `https://<api>/google/callback`.
+2. **Authorized redirect URIs**: `https://<api>/google/callback` (Google Health and Google
+   Calendar both return there; the calendar asks only for
+   `https://www.googleapis.com/auth/calendar.readonly`, which the consent screen's data access must
+   list).
 3. Put its ID and secret in the Railway variables above.
 4. The OAuth app stays in **Testing**: every person who connects must be listed under **OAuth
    consent screen → Test users**, and their sign-in lasts 7 days (the app asks them to connect
@@ -156,10 +160,12 @@ API. No sign-in, data or model call. It can also be run from the Actions tab, or
 `scripts/smoke_test.sh https://<api> https://<web>`. By hand, after a change that matters:
 
 - `https://<api>/health` answers; the Railway log has no tracebacks.
-- Sign in on `https://<web>` on a phone; Today loads; Ask answers one question (a real model call,
-  within the daily caps).
-- Connecting Google Health returns to the app's Settings with "connected".
+- Sign in on `https://<web>` on a phone as a supervisor; the Team tab loads its latest report and
+  "View all team metrics" opens a week (the synthetic demo team is there for this).
+- Connecting Google Health, and Google Calendar, returns to the app's Settings with "connected".
 - After a Monday: the cron log says how many reports were made and emailed.
+- After a change to check-in alerts: a member's Settings → Your teams shows the consent as the
+  current rule expects (since #269, an earlier consent shows as paused).
 
 ## Costs
 

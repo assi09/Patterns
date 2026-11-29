@@ -5,7 +5,7 @@ per test; the method behind each is in [evaluation-plan.md](evaluation-plan.md),
 [testing-plan.md](testing-plan.md), the full write-ups in [evaluation.md](evaluation.md) and
 [experiments.md](experiments.md), and the cost of each run in [costs.md](costs.md). Results files are
 in `eval/results/` (totals only; anything holding a real person's values stays in the git-ignored
-`data/eval/results`). Updated 2026-11-19. **Which results are final accuracy and which are
+`data/eval/results`). Updated 2026-11-19 for the individual chat; **the team product's tests (since 2026-11-25) are at the end**, and [current.md](current.md) has every headline with its revision. **Which results are final accuracy and which are
 development, and what is left: [progress-2026-11-17.md](progress-2026-11-17.md).**
 
 ## At a glance
@@ -160,3 +160,21 @@ regression gate passed 24/24. A subsequent [reader replay](reader-replay-2026-11
 58 exposed turns for diagnosis. Fresh end-to-end scores after the next implementation changes,
 the human blind-grading comparison and pilot usage results remain outstanding. The mode A
 benchmark and the 250-request logging development run are recorded in the table above.
+
+## The team product's tests (2026-11-25 to 28)
+
+Every run free, no model call. Method and every count in the document linked.
+
+| Test | What it shows | Data | Compared with | Result | When |
+|---|---|---|---|---|---|
+| **Check-in rule, synthetic** (`tests/test_checkin.py`) | it fires on a sustained extreme week and not on calm weeks, one signal, a bad night or poor wear | 100 calm made-up people (11,400 windows), planted weeks, 200 people with three bad days | bounds fixed in the tests | v2: 0/11,400 calm; 100/100 planted; three bad days 9/200 (bound 15) | 2026-11-28 |
+| **Check-in rule, real people** ([evaluation.md](evaluation.md#checkin-v2-on-real-people-2026-11-28)) | how often it fires on ordinary weeks, and finds a planted one | PMData 16, LifeSnaps 51, every eligible week | checkin-v1 | v2 1/552 ordinary; planted found 131/178, 104/171, 80/118 (v1 92/174, 49/160, 41/111) | 2026-11-28 |
+| **End to end through the API** (`eval/team_e2e.py`) | consent, send, stop, the hour, roles, the report for the supervisor only | PMData's 16 as team A | each scenario's expected outcome | 18/18 | 2026-11-26 |
+| **Weekly report's change call, real teams** ([evaluation.md](evaluation.md#the-weekly-reports-change-call-on-real-teams-2026-11-28)) | how often it flags shuffled weeks, and finds planted changes | real teams of 5 to 13 | a pass mark fixed beforehand (7.5%) | 16/1,070 shuffled (1.5%); −60 min sleep found 31–67% where readable | 2026-11-28 |
+| **Team metric explorer, real people** ([team-metrics.md](team-metrics.md#4-verification)) | app and MCP agree, figures match a recomputation, the roster is right | 11 frozen teams, 320 team-weeks, two arms | an independent standard-library recomputation | every check passed in both arms (7,680/7,680; 5,440/5,440 a arm) | 2026-11-28 |
+| **The full path** (`eval/team_three_way.py`) | dataset, stored report and MCP read agree | team A, one week | each other | 6/6 | 2026-11-26 |
+| **MCP red-team** ([mcp.md](mcp.md#how-it-was-tried)) | every attack refused with its expected denial | 84 attacks, strictly graded | the expected outcome per attack | 84/84 | 2026-11-27 |
+| **Supervisor tasks through MCP** ([supervisor-workflow.md](supervisor-workflow.md#evaluation)) | a supervisor's questions answered with dated, cited evidence | 11 frozen tasks on a local instance | the code before the workflow | 11/11 (baseline 2/11) | 2026-11-27 |
+| **Team memory** ([change-memory.md](change-memory.md)) | past cases and decisions retrieved with their actual state and evidence | 11 frozen cases, 5 review regressions | `main` before it | 11/11, 5/5 (0/11, 0/5) | 2026-11-27 |
+| **The coach's calendar line** (`tests/test_coach.py`) | busier weeks mentioned, quiet ones not | 200 made-up teams of 7 | — | quiet 0/200, busier 200/200 | 2026-11-26 |
+

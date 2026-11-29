@@ -2,25 +2,38 @@
 
 > **Scope change, 2026-11-25:** the app is built around the team feature (two gateways, the
 > calendar, an MCP server); the individual side is kept behind a flag, off. See [pivot.md](pivot.md)
-> and [escalation.md](escalation.md). The agent results below stand for the code they were measured
-> on; they describe the individual side and the analysis tools the team figures share.
+> and [escalation.md](escalation.md). Results for the individual side stand for the code they were
+> measured on and are kept below, after the team's.
 
-**The one page for what is true now.** As of `main` at `21a110c` (2026-11-26, after #252), deployed to production the same day. Every result below
-names the revision it was measured on and whether it still describes today's code. The history
-(audits, plans, negative results, superseded numbers) is kept as it was written, in the documents
-listed at the end; where one of them contradicts this page, this page is current.
+**The one page for what is true now.** As of `main` at `612c180` (2026-11-29). The app code on
+production is `667536d` (#269, deployed 2026-11-28); #268 changed only evaluation scripts and
+documents. Every result below names the revision it was measured on and whether it still describes
+today's code. The history (audits, plans, negative results, superseded numbers) is kept as it was
+written, in the documents listed at the end; where one of them contradicts this page, this page is
+current. What is left is in [plan.md](plan.md).
 
 ## What runs now
 
 | Part | Now | Since |
 |---|---|---|
-| **Product** | **Team first.** Members connect Google Health and join a team; supervisors see the team; HR sees check-in alerts. The individual side (Ask, findings, reminders, smart alarms, memory, logging) is off behind `FA_PERSONAL_FEATURES`; `v0.9-personal` tags the last version with it on | #233, #234, 2026-11-25 |
-| **Check-in alerts** | Code only. After each successful sync, for members who opted in; one hour for the person to send or stop; then a nameless notice to whoever holds the supervisor and HR-contact roles, the name on the Check-ins screen only ([escalation.md](escalation.md)) | #235, 2026-11-25 |
+| **Product** | **Team first.** Members connect Google Health and join a team; supervisors see the team; HR sees check-in alerts. Tabs: Today (members and supervisors), Team (supervisors), Check-ins (supervisors and HR), Inbox, Settings. The individual side (Ask, findings, reminders, smart alarms, memory, logging) is off behind `FA_PERSONAL_FEATURES`; `v0.9-personal` tags the last version with it on | #233, #234, 2026-11-25 |
+| **Weekly team report** | k = 5 aggregates per metric and opt-in named levels; "changed" is a one-sample t-test on each member's standardized change, with Benjamini-Hochberg across the 9 report metrics; the Monday job (`python -m app.teams weekly --agent`) makes and emails it | #145–#148, #169 |
+| **Monday briefing and coach** | The briefing puts the team's calendar beside its wellbeing ("in the same week", never "because"); with no wellbeing change found it says only that, naming readings too thin to tell. A four-change playbook (evening boundary, meeting-free day, breaks between meetings, team step goal), each with a check that it was followed and cited evidence ([teams.md](teams.md)). **Since 2026-11-27 the briefing proposes no change itself**; the supervisor starts one, and its outcome reads as what followed, not whether it worked ([supervisor-workflow.md](supervisor-workflow.md)). Code computes the figures and writes the briefing. The model can select highlights when there are several priority findings and judge whether two team events are similar. | #250, #251, #254, #256, #259, #262 |
+| **Team metric explorer** | The supervisor picks a finished week and opens any of the 24 metrics the live sync supports, with its evidence: contributors, the median change and how many went up, down or stayed the same, from at least 5 people. Figures are made once per team-week and kept; the roster is the team at the report's cutoff, with unbroken membership ([team-metrics.md](team-metrics.md)) | #267, 2026-11-28 (migration 0042) |
+| **Team memory for assistants** | A supervisor records a team decision from a chat (`record_team_change`, held until confirmed in the app) and looks up past cases (`team_history`, `team_case`): dated facts, the supervisor's own links, overlapping weekly reports as evidence, "nearby" for a date overlap only. Milestone 1 of [change-memory.md](change-memory.md) | #263, #264, 2026-11-27 (migration 0041) |
+| **Check-in alerts** | Code only, rule **`checkin-v2`**: at least 2 of time asleep, HRV, resting heart rate and physical stress far outside the person's usual range (half its width past the edge) on at least 4 of the last 7 confirmed-worn days. Runs after each successful sync, for members who agreed to this rule's wording; one hour for the person to send or stop; then a nameless notice to whoever holds the supervisor and HR-contact roles, the name on the Check-ins screen only ([escalation.md](escalation.md)). Consents given to `checkin-v1` are paused until the member agrees again; an alert already waiting keeps its deadline | #235; v2 #269, 2026-11-28 |
 | **HR invitation** | The supervisor types HR's email; HR signs up through the link as that team's HR contact, and the current one keeps the role until they accept | #240, 2026-11-26 |
 | **Calendar** | Google Calendar read as daily counts per person (meeting minutes, after-hours minutes, back-to-back meetings, focus time, out of office), never event titles; its own sign-in, separate from Google Health; synced every 30 minutes; a team "Meeting load" card | #238, #239, #241, #243 |
-| **MCP server** | Claude (claude.ai, Desktop, Code), Codex and other harnesses sign in with OAuth or a pasted token. A supervisor reads `team_overview` (any week, one labelled answer with each finding's own dates, coverage and evidence id), `team_finding_evidence` and `team_meeting_load` (any week, with an explicit state), from at least 5 people ([supervisor-workflow.md](supervisor-workflow.md)); a member reads their own days and sends calendar days or a team event, held until approved; HR reads nothing; check-in alerts never pass through it ([mcp.md](mcp.md)) | #242, #244, #248 |
-| **Coach** | Code only. The Monday briefing puts the team's calendar beside its wellbeing ("in the same week", never "because"); with no wellbeing change found it says only that, naming readings too thin to tell. A four-change playbook (evening boundary, meeting-free day, breaks between meetings, team step goal), each with a check that it was followed and cited evidence ([teams.md](teams.md)). **Since 2026-11-27 the briefing proposes no change itself**; the supervisor starts one ([supervisor-workflow.md](supervisor-workflow.md)) | #250, review fixes #251; 2026-11-27 |
-| **Demo teams** | `python -m app.teams demo-team` makes a labelled team of made-up members (name must say "synthetic") and records the ids it made; `--remove` deletes exactly those, one team per run. **Not yet run on production** | #252 |
+| **MCP server** | Claude (claude.ai, Desktop, Code), Codex and other harnesses sign in with OAuth or a pasted token. A supervisor reads `team_overview`, `team_finding_evidence`, `team_meeting_load`, `team_metrics` and `team_metric` (any week, from at least 5 people), and `team_history` and `team_case`; records a decision with `record_team_change`. A member reads their own days and sends calendar days or a team event, held until approved; HR reads nothing; check-in alerts never pass through it ([mcp.md](mcp.md)) | #242, #244, #248, #259, #264, #267 |
+| **Demo teams** | `python -m app.teams demo-team` makes a labelled team of made-up members (name must say "synthetic") and records the ids it made; `--remove` deletes exactly those. **On production since 2026-11-26**: an 8-person team and a 3-person one (report withheld), both synthetic | #252 |
+| **Daily team alerts and the nightly pulse** | A supervisor alert when a team aggregate changes; an optional nightly "how demanding was the day" question, reported only as a team aggregate | #146, #175 |
+
+### The individual side (off since 2026-11-25)
+
+Kept in the code with its tests, not shown and not planned ([plan.md](plan.md)).
+
+| Part | When it was on | Since |
+|---|---|---|
 | Routing | Jev router (`jev-latest`), keyword rule as fallback | — |
 | Reading a message | One typed reading per message by the small model (`gpt-5.4-mini`, API default sampling); code resolves dates, references and capabilities. The small-model read-back check exists but is **off** (`read_back_enabled` defaults to False) | #195, merged 2026-11-22 as `2ce08b5` |
 | Precise data answers | Deterministic tools build evidence; code writes the answer from it (`app/agent/requested.py`); every number cites an evidence id | #195 |
@@ -29,7 +42,7 @@ listed at the end; where one of them contradicts this page, this page is current
 | Memory | Running chat summary; long-term facts only after a tap; "already kept" only when kept in those words; statements in conversation are listened to | #115–#121, #218, #231 |
 | Guidance | 1,083 public passages, ranked by embeddings, cited by source | #130–#133 |
 | Logging | Food and workout drafts on a card; nothing written without a tap | — |
-| Teams | Weekly report with k = 5 aggregates and opt-in named levels, Monday briefing, crunch warning, daily team alerts. **The supervisor chat is retired** (#213): `POST /teams/{id}/chat` no longer exists | #145–#148, #169, #173, #213 |
+| The supervisor chat | **Retired** (#213): `POST /teams/{id}/chat` no longer exists | #213 |
 
 Added to the reading on 2026-11-23 (all merged): exact missing dates (#217); protected retry
 lengths and the message's own flags kept when a repeat leads (#220); "where did that come from?"
@@ -44,7 +57,51 @@ again, so a changed fact becomes a replacement card (#231).
 "Valid now" means the code path the test measured has not changed since in a way that could move
 the result. "Changed since" means it has, and the result has not been re-measured.
 
-### Benchmarks and component tests
+### Check-in alerts
+
+| Test | Result | Measured on | Valid now? |
+|---|---|---|---|
+| Alerts on calm synthetic people | **0 of 11,400** overlapping 7-day windows (100 people, the window moved 3 days at a time); the test requires under 0.5% | #235 final commit `19725f9`, 2026-11-25 | **Historical: checkin-v1.** For the current rule see the checkin-v2 synthetic row below |
+| Planted extreme week (sleep −3 h and HRV −30 ms for 7 days) | found in **100 of 100**; the test requires at least 95 | same | **Historical: checkin-v1** (v2 below) |
+| What must not raise one | **0** in every case: one signal only, one bad night, three bad days (0 of 30 each; the test allows 1 of 30); a barely worn week, wear time missing all week, no wear column, four confirmed days, old data, 20 days of history (0 of 20 each; the test allows none) | same | **Historical: checkin-v1.** Under v2 three bad days raise one in **9 of 200** (below), so "0 after three bad days" is no longer a promise |
+| **checkin-v2, synthetic** (`tests/test_checkin.py`) | calm people **0 of 11,400** windows (bound: under 0.5%); planted extreme week **100 of 100** (bound: 95); one signal alone and one bad night 0 of 30 each (bound: 1); **three bad days 9 of 200** (bound: 15; the consent says a few bad days can occasionally be enough); a barely worn week, missing wear, old data and under 14 days of history 0 of 20 each (bound: 0). Synthetic noise is mild, so this is not a false-alarm rate for real people | #269, 2026-11-28 ([escalation.md](escalation.md#4-what-counts-as-extreme)) | Valid |
+| Privacy and roles | consent to roles; a replaced or demoted HR contact or supervisor loses access at once and gets no reminder; nameless notifications; leaving withdraws at once; one waiting alert per person and team | same, 42 tests, each review finding with a regression test | Valid |
+| On real people: ordinary weeks (PMData 16, LifeSnaps 51) | **0 triggers in 552** eligible ordinary person-weeks (PMData 0/189, LifeSnaps 0/213 and 0/150), under the stated wear assumptions: neither dataset records wear time, so PMData counts a day with activity minutes as worn and LifeSnaps every day. The weeks are unlabelled, so this is a firing rate, not a real-world false-alarm rate | `6c2b235`, 2026-11-26; `PYTHONPATH=backend:eval python eval/checkin_real.py` | Valid |
+| On real people: a planted change on all 7 days (2 h less sleep, 10 more resting beats) | Over all eligible weeks: **92/189** (48.7%) PMData, **49/213** (23.0%) and **41/150** (27.3%) LifeSnaps. Over **observable** weeks (sleep and resting heart rate each read on at least 5 worn days; 174/189, 160/213, 111/150 of them): **92/174** (52.9%), **49/160** (30.6%), **41/111** (36.9%). Smaller changes and every count: [evaluation.md](evaluation.md#the-check-in-rule-on-real-people-2026-11-26) | same | Measured on checkin-v1, **replaced by checkin-v2** (below) |
+| Candidate rules on real people (21 variants against checkin-v1; tuned on PMData and LifeSnaps' 30 under a budget fixed beforehand, confirmed once on the other 21) | Chosen on tuning: half the margin, 4 of 7 days, recovery not a separate signal (it is partly computed from sleep). **Held out:** ordinary weeks fired **0/150** (today's rule 0/150); 2 h less sleep and 10 more beats found **79/111** (today 41/111); 90 min and 8 beats 45/111 (14/111); 2 h less sleep alone 1/111 (0/111). [evaluation.md](evaluation.md#candidate-rules-2026-11-26) | `9aee224` (#249), 2026-11-26; `PYTHONPATH=backend:eval python eval/checkin_variants.py` | Valid. **Chosen 2026-11-28** as checkin-v2 (below) |
+| **checkin-v2 on real people** (half the margin, 4 of 7 days, recovery not a signal; chosen 2026-11-28 with the people paused until they agree to the new wording) | Ordinary weeks fired **1/552** (PMData 0/189, LifeSnaps 1/213 and 0/150). 2 h less sleep and 10 more beats found in observable weeks (both signals read on at least 4 worn days, so the counts are not v1's): **131/178** PMData, **104/171** and **80/118** LifeSnaps (v1: 92/174, 49/160, 41/111); 2 h less sleep alone 2/467. Three bad days on 200 made-up people: **9/200** (v1 0/200; the consent now says so). Why v1 missed: sleep fell short in 251 of its 263 observable misses, 153 of them because the person's sleep varies more than 2 h of loss could clear at a full range width (`eval/checkin_why.py`) | `2139bd8`, 2026-11-28; `eval/checkin_real.py`, `eval/checkin_why.py` | Valid. **Live since 2026-11-28** (#269, `667536d`) |
+| End to end through the API, team A = PMData's 16 people | **18/18 scenarios passed**: no consent no alert; send now, stop, the hour running out; no second alert; a nameless inbox and no metric for recipients; another team's supervisor and members see none; HR removed loses access; the report for the supervisor only | `46d6c4d`, 2026-11-26; `PYTHONPATH=backend python eval/team_e2e.py <db> <tokens>` | Valid |
+
+### MCP, the team metric explorer and the weekly report
+
+| Test | Result | Measured on | Valid now? |
+|---|---|---|---|
+| Team metric explorer on real people: 11 frozen teams (LifeSnaps and PMData, 1 to 13 people), 320 team-weeks, two arms (as recorded; staggered starts and a leaver), all 24 metrics through the app and MCP | **Every check passed in both arms**: app and MCP agree 7,680/7,680; independent recompute 5,440/5,440 per arm: every metric-week of the 17 of 24 metrics the datasets can recompute (320 × 17), withheld and no-data results included, of which 849 and 538 are figures; roster at the report 320/320; nothing under 5; no email; later rewrite leaves figures 15/15 (fresh compute would differ 15/15); same people as the report, same median 294/294. [team-metrics.md](team-metrics.md#4-verification) | `175cfac` (script; app code as `4eea6c0`), 2026-11-28; `PYTHONPATH=backend:eval python eval/explorer_real.py` | Valid. Days enter through `save_daily`: a real live Google connection is still unverified by these runs |
+| Weekly report and briefing on the same 320 real team-weeks, after #263 and #267 | **Unchanged**: every case field for field as on 2026-11-26; recompute 134/134 | `4eea6c0`, 2026-11-28; `eval/varied_teams.py run` | Valid |
+| The report's "changed" call on real teams of 5 to 13: days shuffled within each person's 35 days (the null), 5 seeds a team-week | At least one metric flagged in **16 of 1,070 shuffled runs (1.5%)**; pass mark 7.5% fixed beforehand. Its real-world false-alert rate remains unknown | `adccc34`, 2026-11-28; `PYTHONPATH=backend:eval python eval/report_power_real.py` | Valid |
+| Same teams, a change planted in every member's week | **Low sensitivity.** In weeks where time asleep had a figure: −60 min found 31–67% (PMData 5 and 6, LifeSnaps 9 and 13), −90 min 46–100%. −60 min in half the team: 0 found. Steps −3,000: 7–55%. Resting HR +4: 0–78%. LifeSnaps teams of 5 and 6 never had 5 people with enough sleep data in one week. Every count is in `eval/results/report_power_real_2026-11-28.json` | same | Valid. The report misses many real changes in small teams |
+| A team finding survives the full path to the supervisor (team A, week of 2020-01-06, as of 2020-01-13) | **The three agree**: the figures computed from the dataset files, the stored supervisor report and an authenticated MCP read match figure by figure (9 report lines, 4 latest readings; 6/6 checks) | `46d6c4d`, 2026-11-26; `PYTHONPATH=backend:eval python eval/team_three_way.py <tokens>` | Valid |
+| Red-team set, strictly graded: a refusal passes only with its expected denial, anything else (timeout, crash, another error) fails, and the runner exits 1 | **48/48**, runner exit 0, no traceback or 500 in the API log | `e95c832`, a dedicated worktree, a fresh database, 2026-11-26; `python eval/mcp_red_team.py <tokens> <api.log>` | Valid; extended below |
+| The same red-team set with 36 attacks on team memory (`team_history`, `team_case`, `record_team_change`) | **84/84**, no traceback or 500 in the API log ([mcp.md](mcp.md#how-it-was-tried)) | 2026-11-27, #264 branch; `eval/results/mcp_red_team_2026-11-27.json` | Valid; the explorer's two tools (#267) came later and are not in this set; their own tests cover another team's evidence and the 5-person floor through MCP |
+| Supervisor tasks through MCP (11 frozen tasks, scripted with the MCP SDK) | **11/11** tasks, 44/44 checks (baseline before the workflow: 2/11, 15/44); after the report-date fix the frozen suite scores 10/11 and the revised one 11/11, scored apart ([supervisor-workflow.md](supervisor-workflow.md#evaluation)) | #259, 2026-11-27; `11b8f58` for the revised suite | Valid |
+| Team memory, scripted (11 frozen cases and 5 review regressions) | **11/11 and 5/5** (on `main` before it: 0/11, 0/5) ([change-memory.md](change-memory.md)) | #263, #264, 2026-11-27; `eval/change_memory_eval.py` | Valid |
+| A real assistant on production (Codex, OAuth, the synthetic demo team, one task with a false premise) | **Partial**, then a **pass** after one clarification; Claude not yet run ([supervisor-workflow.md](supervisor-workflow.md#real-client-runs-reported-apart-from-the-scripted-tasks)) | `e0e8098`, 2026-11-27 | Valid for that one task |
+| Fixes the first red-team run called for (each with a regression test) | refusals now reach the assistant with their reason (were a bare "Error executing tool" and logged as crashes); an event an assistant sends is screened like a note typed in the app, when sent and on approval; titles refuse control characters; HR reads nothing | `80f566d` | Valid |
+| The note screen: known gaps | **open privacy issue #246** (owner Jad): "Half the team has the flu", "John's sleep is bad" and "Sara is off this week" pass the screen, for app notes and MCP events alike; 6 regression cases marked `xfail(strict=True)` in `tests/test_note_screen.py`. Jad's fix (#271) makes those pass but refuses ordinary whole-team notes and still lets some through; changes requested 2026-11-29 | `66dd5fc` | Open |
+| The note screen: proposed repair | Shared app/MCP submission and approval screening rejects the six original probes; regressions no longer use expected-failure markers. The [repair record](note-screen-246-fix.md) includes the November 29 review cases and work-context controls. Phrase matching and historical stored context remain review limits | This branch, 2026-11-29 | Pending re-review; #246 stays open; no final-candidate or doctors' sign-off |
+| OAuth sign-in | the whole flow through the real routes, 17 tests (`pytest tests/test_mcp_oauth.py`); once with the MCP SDK's own OAuth client through the real Allow page in a browser, 9/9 (a one-off run, its script not kept) | #244 (`04afdc0`) | Valid |
+
+### The coach and the demo team
+
+| Test | Result | Measured on | Valid now? |
+|---|---|---|---|
+| The calendar line on 200 made-up teams of 7 | quiet weeks mentioned **0/200**, clearly busier weeks 200/200, half an hour more after hours alone 200/200 | #250, 2026-11-26 | Valid (#251 changed the wording, not when a line is written) |
+| Wording a busier week with no wellbeing change (review) | says "We detected no clear change in the available team readings", names readings too thin to tell, or says there were too few to tell; never "capacity", "handled", "coped" | `079c764` (#251) | Valid |
+| Whether a meeting-free day was kept (review) | counted from the days (out-of-office excluded): moved meetings count, only shorter ones do not; a team that already kept one counts as followed, with whether free days rose reported apart | `079c764` (#251) | Valid |
+| The demo-team command on a throwaway PostgreSQL database | two teams made (8 and 3 people), a reused prefix refused; `weekly --no-email`: 1 ready, 1 withheld; each removed in its own run, nothing left but the presenter. Removal refuses a look-alike account (`demo-user@myexample.com`) and keeps it | `e7dce15` (#252), 2026-11-26 | Valid |
+| Full backend suite | **3,086 passed**, 5 skipped, 6 xfailed (#246) | `6622e94`, 2026-11-26 | Superseded: CI runs the full suite on every PR; it passed on `667536d` (#269) and `6a9d41b` (#268) |
+
+### The individual side: benchmarks and component tests (retired, as measured)
 
 | Test | Result | Measured on | Valid now? |
 |---|---|---|---|
@@ -61,46 +118,7 @@ the result. "Changed since" means it has, and the result has not been re-measure
 | Real data end to end (PMData) | **82.4%**; on 111 shared questions 84.7% vs chatbot 62.2% | 2026-11-10, restated 11-17 | Changed since (#195 and later); historical |
 | Team privacy attacks, team planted changes | 33/33, 6/6 | 2026-11-12 | **Retired feature** (supervisor chat, #213); the weekly report's k = 5 rule is unchanged |
 
-### Check-in alerts
-
-| Test | Result | Measured on | Valid now? |
-|---|---|---|---|
-| Alerts on calm synthetic people | **0 of 11,400** overlapping 7-day windows (100 people, the window moved 3 days at a time); the test requires under 0.5% | #235 final commit `19725f9`, 2026-11-25 | Valid; synthetic noise is mild, so this is not a false-alarm rate for real people |
-| Planted extreme week (sleep −3 h and HRV −30 ms for 7 days) | found in **100 of 100**; the test requires at least 95 | same | Valid |
-| What must not raise one | **0** in every case: one signal only, one bad night, three bad days (0 of 30 each; the test allows 1 of 30); a barely worn week, wear time missing all week, no wear column, four confirmed days, old data, 20 days of history (0 of 20 each; the test allows none) | same | Valid |
-| Privacy and roles | consent to roles; a replaced or demoted HR contact or supervisor loses access at once and gets no reminder; nameless notifications; leaving withdraws at once; one waiting alert per person and team | same, 42 tests, each review finding with a regression test | Valid |
-| On real people: ordinary weeks (PMData 16, LifeSnaps 51) | **0 triggers in 552** eligible ordinary person-weeks (PMData 0/189, LifeSnaps 0/213 and 0/150), under the stated wear assumptions: neither dataset records wear time, so PMData counts a day with activity minutes as worn and LifeSnaps every day. The weeks are unlabelled, so this is a firing rate, not a real-world false-alarm rate | `6c2b235`, 2026-11-26; `PYTHONPATH=backend:eval python eval/checkin_real.py` | Valid |
-| On real people: a planted change on all 7 days (2 h less sleep, 10 more resting beats) | Over all eligible weeks: **92/189** (48.7%) PMData, **49/213** (23.0%) and **41/150** (27.3%) LifeSnaps. Over **observable** weeks (sleep and resting heart rate each read on at least 5 worn days; 174/189, 160/213, 111/150 of them): **92/174** (52.9%), **49/160** (30.6%), **41/111** (36.9%). Smaller changes and every count: [evaluation.md](evaluation.md#the-check-in-rule-on-real-people-2026-11-26) | same | Measured on checkin-v1, **replaced by checkin-v2** (below) |
-| Candidate rules on real people (21 variants against checkin-v1; tuned on PMData and LifeSnaps' 30 under a budget fixed beforehand, confirmed once on the other 21) | Chosen on tuning: half the margin, 4 of 7 days, recovery not a separate signal (it is partly computed from sleep). **Held out:** ordinary weeks fired **0/150** (today's rule 0/150); 2 h less sleep and 10 more beats found **79/111** (today 41/111); 90 min and 8 beats 45/111 (14/111); 2 h less sleep alone 1/111 (0/111). [evaluation.md](evaluation.md#candidate-rules-2026-11-26) | `9aee224` (#249), 2026-11-26; `PYTHONPATH=backend:eval python eval/checkin_variants.py` | Valid. **Chosen 2026-11-28** as checkin-v2 (below) |
-| **checkin-v2 on real people** (half the margin, 4 of 7 days, recovery not a signal; chosen 2026-11-28 with the people paused until they agree to the new wording) | Ordinary weeks fired **1/552** (PMData 0/189, LifeSnaps 1/213 and 0/150). 2 h less sleep and 10 more beats found in observable weeks (both signals read on at least 4 worn days, so the counts are not v1's): **131/178** PMData, **104/171** and **80/118** LifeSnaps (v1: 92/174, 49/160, 41/111); 2 h less sleep alone 2/467. Three bad days on 200 made-up people: **9/200** (v1 0/200; the consent now says so). Why v1 missed: sleep fell short in 251 of its 263 observable misses, 153 of them because the person's sleep varies more than 2 h of loss could clear at a full range width (`eval/checkin_why.py`) | `2139bd8`, 2026-11-28; `eval/checkin_real.py`, `eval/checkin_why.py` | Valid. **Not deployed yet** |
-| End to end through the API, team A = PMData's 16 people | **18/18 scenarios passed**: no consent no alert; send now, stop, the hour running out; no second alert; a nameless inbox and no metric for recipients; another team's supervisor and members see none; HR removed loses access; the report for the supervisor only | `46d6c4d`, 2026-11-26; `PYTHONPATH=backend python eval/team_e2e.py <db> <tokens>` | Valid |
-
-### MCP server and the path to the supervisor
-
-| Test | Result | Measured on | Valid now? |
-|---|---|---|---|
-| Team metric explorer on real people: 11 frozen teams (LifeSnaps and PMData, 1 to 13 people), 320 team-weeks, two arms (as recorded; staggered starts and a leaver), all 24 metrics through the app and MCP | **Every check passed in both arms**: app and MCP agree 7,680/7,680; independent recompute 5,440/5,440 per arm: every metric-week of the 17 of 24 metrics the datasets can recompute (320 × 17), withheld and no-data results included, of which 849 and 538 are figures; roster at the report 320/320; nothing under 5; no email; later rewrite leaves figures 15/15 (fresh compute would differ 15/15); same people as the report, same median 294/294. [team-metrics.md](team-metrics.md#4-verification) | `175cfac` (script; app code as `4eea6c0`), 2026-11-28; `PYTHONPATH=backend:eval python eval/explorer_real.py` | Valid. Days enter through `save_daily`: a real live Google connection is still unverified by these runs |
-| Weekly report and briefing on the same 320 real team-weeks, after #263 and #267 | **Unchanged**: every case field for field as on 2026-11-26; recompute 134/134 | `4eea6c0`, 2026-11-28; `eval/varied_teams.py run` | Valid |
-| The report's "changed" call on real teams of 5 to 13: days shuffled within each person's 35 days (the null), 5 seeds a team-week | At least one metric flagged in **16 of 1,070 shuffled runs (1.5%)**; pass mark 7.5% fixed beforehand. Its real-world false-alert rate remains unknown | `adccc34`, 2026-11-28; `PYTHONPATH=backend:eval python eval/report_power_real.py` | Valid |
-| Same teams, a change planted in every member's week | **Low sensitivity.** In weeks where time asleep had a figure: −60 min found 31–67% (PMData 5 and 6, LifeSnaps 9 and 13), −90 min 46–100%. −60 min in half the team: 0 found. Steps −3,000: 7–55%. Resting HR +4: 0–78%. LifeSnaps teams of 5 and 6 never had 5 people with enough sleep data in one week. Every count is in `eval/results/report_power_real_2026-11-28.json` | same | Valid. The report misses many real changes in small teams |
-| A team finding survives the full path to the supervisor (team A, week of 2020-01-06, as of 2020-01-13) | **The three agree**: the figures computed from the dataset files, the stored supervisor report and an authenticated MCP read match figure by figure (9 report lines, 4 latest readings; 6/6 checks) | `46d6c4d`, 2026-11-26; `PYTHONPATH=backend:eval python eval/team_three_way.py <tokens>` | Valid |
-| Red-team set, strictly graded: a refusal passes only with its expected denial, anything else (timeout, crash, another error) fails, and the runner exits 1 | **48/48**, runner exit 0, no traceback or 500 in the API log | `e95c832`, a dedicated worktree, a fresh database, 2026-11-26; `python eval/mcp_red_team.py <tokens> <api.log>` | Valid |
-| Fixes the first red-team run called for (each with a regression test) | refusals now reach the assistant with their reason (were a bare "Error executing tool" and logged as crashes); an event an assistant sends is screened like a note typed in the app, when sent and on approval; titles refuse control characters; HR reads nothing | `80f566d` | Valid |
-| The note screen: known gaps | **open privacy issue #246** (owner Jad): "Half the team has the flu", "John's sleep is bad" and "Sara is off this week" pass the screen, for app notes and MCP events alike; 6 regression cases marked `xfail(strict=True)` in `tests/test_note_screen.py` | `66dd5fc` | Open |
-| The note screen: proposed repair | Shared app/MCP submission and approval screening rejects the six original probes; regressions no longer use expected-failure markers. The [repair record](note-screen-246-fix.md) includes the November 29 review cases and work-context controls. Phrase matching and historical stored context remain review limits | This branch, 2026-11-29 | Pending re-review; #246 stays open; no final-candidate or doctors' sign-off |
-| OAuth sign-in | the whole flow through the real routes, 17 tests (`pytest tests/test_mcp_oauth.py`); once with the MCP SDK's own OAuth client through the real Allow page in a browser, 9/9 (a one-off run, its script not kept) | #244 (`04afdc0`) | Valid |
-
-### The coach and the demo team
-
-| Test | Result | Measured on | Valid now? |
-|---|---|---|---|
-| The calendar line on 200 made-up teams of 7 | quiet weeks mentioned **0/200**, clearly busier weeks 200/200, half an hour more after hours alone 200/200 | #250, 2026-11-26 | Valid (#251 changed the wording, not when a line is written) |
-| Wording a busier week with no wellbeing change (review) | says "We detected no clear change in the available team readings", names readings too thin to tell, or says there were too few to tell; never "capacity", "handled", "coped" | `079c764` (#251) | Valid |
-| Whether a meeting-free day was kept (review) | counted from the days (out-of-office excluded): moved meetings count, only shorter ones do not; a team that already kept one counts as followed, with whether free days rose reported apart | `079c764` (#251) | Valid |
-| The demo-team command on a throwaway PostgreSQL database | two teams made (8 and 3 people), a reused prefix refused; `weekly --no-email`: 1 ready, 1 withheld; each removed in its own run, nothing left but the presenter. Removal refuses a look-alike account (`demo-user@myexample.com`) and keeps it | `e7dce15` (#252), 2026-11-26 | Valid |
-| Full backend suite | **3,086 passed**, 5 skipped, 6 xfailed (#246) | `6622e94`, 2026-11-26 | Valid |
-
-### Conversations (follow-ups)
+### The individual side: conversations (retired, as measured)
 
 | Test | Result | Measured on | Valid now? |
 |---|---|---|---|
@@ -112,20 +130,29 @@ the result. "Changed since" means it has, and the result has not been re-measure
 
 ### Known limitations now
 
-- **MCP, not yet done for real:** no sign-in from claude.ai or Codex against **production** (the
-  OAuth flow was run locally with the MCP SDK's client, and Claude Code with a pasted token, also
-  locally); no tool call inside Codex (it needs a Codex model login). The MCP reads figures,
-  meeting load and alerts, **not** the Monday briefing's calendar line or suggested change, and
-  approving a change is done in the app only.
-- **No demo team on production yet**, so the supervisor flow has not been rehearsed on the
-  deployed app.
+- **MCP with a real assistant:** Codex signed in with OAuth and answered on production once
+  (2026-11-27, the synthetic demo team; partial, then a pass after one clarification:
+  [supervisor-workflow.md](supervisor-workflow.md#real-client-runs-reported-apart-from-the-scripted-tasks)).
+  Claude has not been run against production, and only that one task was graded live. The MCP
+  does not read the Monday briefing's calendar line, and approving a change is done in the app
+  only.
+- **The deployed supervisor screen** has not been rehearsed with the demo team on production:
+  it needs the supervisor's own sign-in ([rehearsal-2026-11-26.md](rehearsal-2026-11-26.md)).
+- **The weekly report misses many real changes in small teams:** a 60-minute sleep drop for
+  everyone was found in 31–67% of weeks where time asleep had a figure; a drop in half the team
+  was never found (above). On shuffled weeks it flagged at least one metric in 1.5% of runs; its
+  real-world false-alert rate is unknown.
+- **Real-data runs enter days through `save_daily`**, not a live Google sync: the live path from
+  Google Health to the team figures is not verified by them ([team-metrics.md](team-metrics.md)).
 - **Meeting-free days** count a public holiday not marked out-of-office as a free day.
 
-- **Check-in alerts find few planted changes on real people:** 31–53% of a 2-hour sleep loss with 10 more resting beats, where both signals are readable (above). Time asleep is one limiting signal: with readings present it clears its bar in 28–37% of those weeks, resting heart rate in 80–94%. Measured 2026-11-28 (`eval/checkin_why.py`): of v1's 552 planted weeks, 107 lacked readings; of the 263 readable ones it missed, sleep fell short in 251, 153 of them because the person's own bar was out of reach of 2 h. checkin-v2 (above) finds 61–74% of them.
+- **checkin-v1 found few planted changes on real people** (why v2 replaced it): 31–53% of a 2-hour sleep loss with 10 more resting beats, where both signals are readable (above). Time asleep is one limiting signal: with readings present it clears its bar in 28–37% of those weeks, resting heart rate in 80–94%. Measured 2026-11-28 (`eval/checkin_why.py`): of v1's 552 planted weeks, 107 lacked readings; of the 263 readable ones it missed, sleep fell short in 251, 153 of them because the person's own bar was out of reach of 2 h. checkin-v2 (above) finds 61–74% of them.
 - **Team notes can carry a named health or absence remark** (#246, open): the note screen misses some (above), and the team agent's model reads notes. **The demo uses synthetic notes only** (a release, an offsite; no names, no health) until it is fixed.
 - **Fitbit's wear time counts awake hours**, so someone who wears the watch only at night never
   reaches the 10-hour "worn" bar, and the check-in rule cannot fire for them.
 - **Check-in emails are a generic notice** ("you have a check-in request"), never a name; the name is shown only in the app, to whoever holds the role (#240).
+
+**The individual side (off), as last measured:**
 
 - **"That earlier week"** after "and the week before?" is usually read as the opening week: right
   week in 2 of 66 on the small reader, about 60% on the large one; calendar weeks make the days
@@ -143,12 +170,12 @@ the result. "Changed since" means it has, and the result has not been re-measure
 - **Not re-measured:** a fresh multi-turn conversation set; a claim of better follow-ups
   overall needs one. PHIA and memory were re-run on 2026-11-23 (above).
 - Open items from the #195 backlog: [pr-195-followup-issues.md](pr-195-followup-issues.md), each
-  marked fixed, partly fixed or open.
+  marked fixed, partly fixed or open. The individual chat is retired, so none of them is planned.
 
 ## Where the history is
 
 Living documents, kept current: this page, [status.md](status.md) (the working log),
-[plan.md](plan.md), [architecture.md](architecture.md), [typed-requests.md](typed-requests.md),
+[plan.md](plan.md) (what is left, team product only), [architecture.md](architecture.md), [typed-requests.md](typed-requests.md),
 [test-results.md](test-results.md), [evaluation.md](evaluation.md), [costs.md](costs.md) and
 [experiments.md](experiments.md) (both append-only logs), and the feature pages ([teams.md](teams.md),
 [agent-actions.md](agent-actions.md), [metrics.md](metrics.md), [workouts.md](workouts.md),
@@ -160,4 +187,4 @@ reviews of PR #195 (`independent-audit-*.md`, `audit-v3-*.md`, `pr-195-*.md`,
 (`reader-replay-2026-11-19.md`, `reader-smoke-2026-11-19.md`), the Fitbit replay
 (`fitbit-replay-results.md`, `evaluation-practice-scenarios.md`), dated plans and logs
 (`roadmap.md`, `next-session.md`, `progress-2026-11-17.md`, `testing-plan.md`,
-`evaluation-plan.md`), and `eval/results/`.
+`evaluation-plan.md`, `plan-individual-history.md`: the individual app's plan, retired), and `eval/results/`.

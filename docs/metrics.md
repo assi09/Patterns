@@ -1,5 +1,7 @@
 # Daily metrics
 
+> Which of these the live sync provides, and which the team product uses, metric by metric: [team-metrics.md](team-metrics.md).
+
 Every column in the daily table produced by `backend/app/ingest/takeout.py`, where it comes from in
 a Google Takeout ("Google Health") export, and how it was checked against what Fitbit reports.
 

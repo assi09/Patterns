@@ -1,5 +1,7 @@
 # Agent-assisted logging: tools and intent
 
+> **Individual side, off since 2026-11-25** (`FA_PERSONAL_FEATURES`; [pivot.md](pivot.md)). Logging through the chat. Kept as built; nothing here is planned.
+
 Core capability, agreed 2026-10-24; the first local slice is implemented. Build locally first. Food photos remain part of the
 intended demo, with editable estimates and provenance. Workout and food logging come first;
 hydration is feasible and retained as a later small extension, not a prerequisite. Choose tools

@@ -9,6 +9,27 @@ history in [experiments.md](experiments.md). Every script is in `eval/`, every r
 
 **Version note, November 19.** The benchmark results below belong to their recorded revisions. The [PR #195 audit](experiments.md#agent-reliability-from-november-17-to-19) independently checked new synthetic conversations and a small PHIA regression sample on `84db5f5`. The later [reader replay](reader-replay-2026-11-19.md) measures interpretation on previously exposed questions.
 
+## The team product's evaluation (since 2026-11-25)
+
+The product is the team ([pivot.md](pivot.md)). Its evaluation, all free (no model calls except
+where stated), is in these places; headline numbers with their revisions are in
+[current.md](current.md):
+
+| What | Where |
+|---|---|
+| The check-in rule on real people (PMData, LifeSnaps): v1, 21 candidates, why v1 missed, and checkin-v2 | [below](#the-check-in-rule-on-real-people-2026-11-26), [Candidate rules](#candidate-rules-2026-11-26), [checkin-v2](#checkin-v2-on-real-people-2026-11-28); [escalation.md](escalation.md#4-what-counts-as-extreme) |
+| The weekly report's change call on real teams: ordinary, shuffled and planted weeks | [below](#the-weekly-reports-change-call-on-real-teams-2026-11-28) |
+| The team metric explorer on real people, through the app and MCP | [below](#the-team-metric-explorer-on-real-people-2026-11-28); [team-metrics.md](team-metrics.md#4-verification) |
+| The varied real teams (11 teams of 1 to 13), coverage against the course's C9 lecture, the doctors' rubric pack | [evaluation-audit.md](evaluation-audit.md) |
+| Supervisor tasks through MCP (scripted 11/11 against 2/11) and the live Codex run | [supervisor-workflow.md](supervisor-workflow.md#evaluation) |
+| Team memory (scripted 11/11 and 5/5) | [change-memory.md](change-memory.md) |
+| MCP red-team (84/84), OAuth, the full path from dataset to MCP | [mcp.md](mcp.md#how-it-was-tried) |
+| The coach's calendar line and playbook checks | [teams.md](teams.md), [current.md](current.md) |
+| Rehearsal of the supervisor screen and MCP | [rehearsal-2026-11-26.md](rehearsal-2026-11-26.md) |
+
+The sections from here to "The team agent" describe **the individual chat** (retired on
+2026-11-25, kept behind `FA_PERSONAL_FEATURES`), as reported at the time.
+
 ## Why PHIA and conversation audits are both needed
 
 The November 17 held-out PHIA **exact-answer** result (97.0% on 337 questions) measures an earlier
@@ -463,7 +484,7 @@ answers (by person 76.7-87.4), and 84.7% against the chatbot's 62.2% on 111 shar
 
 ## The check-in rule on real people (2026-11-26)
 
-The test defined in [plan.md](plan.md) ("What the real-data run can and cannot measure"), on
+The test defined in [the plan of 2026-11-25](plan-individual-history.md) ("What the real-data run can and cannot measure"), on
 `checkin-v1`, unchanged. Run at `6c2b235` with `PYTHONPATH=backend:eval python
 eval/checkin_real.py` from the repository root; counts in
 `eval/results/checkin_real_2026-11-26.json`. The counting rules are in the script: a check every 7
@@ -540,3 +561,59 @@ partly computed from sleep).
 
 **Decided 2026-11-28:** switched, as `checkin-v2`, with its own tests and a new consent version;
 everyone who agreed to v1 is paused until they agree again.
+
+## checkin-v2 on real people (2026-11-28)
+
+`eval/checkin_real.py` and `eval/checkin_why.py` at `2139bd8`; counts in
+`eval/results/checkin_real_2026-11-28.json` and `eval/results/checkin_why_2026-11-28.json`.
+
+**Why v1 missed.** Of v1's 552 planted weeks (2 h less sleep, 10 more resting beats), 107 lacked
+readings. Of the 263 readable weeks it missed, time asleep fell short in 251. In 153 of those,
+the person's own bar was out of reach: a typical night 2 hours shorter was still inside a bar set
+a full usual-range width below the range, because their sleep varies that much from night to
+night.
+
+**v2 on the same people** (half the width, 4 of 7 worn days, recovery not a signal):
+
+| | v2 | v1 |
+|---|---|---|
+| Ordinary weeks fired | **1/552** (PMData 0/189, LifeSnaps 1/213 and 0/150) | 0/552 |
+| 2 h less sleep, 10 more beats, observable weeks | **131/178** PMData, **104/171** and **80/118** LifeSnaps | 92/174, 49/160, 41/111 |
+| 2 h less sleep alone | 2/467 | — |
+| Three bad days, 200 made-up people | **9/200** | 0/200 |
+
+"Observable" needs both signals read on at least 4 worn days under v2 (5 under v1), so the
+denominators differ. The ordinary weeks are unlabelled: these are firing rates, not false-alarm
+rates. The three-bad-days cost is stated in the consent. **Decided** the same day and deployed
+(#269): consents given to v1 are paused until the member agrees again.
+
+## The weekly report's change call on real teams (2026-11-28)
+
+`eval/report_power_real.py` at `adccc34`, on the real teams of 5 to 13 people from
+`eval/varied_teams.py`; counts in `eval/results/report_power_real_2026-11-28.json`. The rules
+and the pass mark were committed before the first full run.
+
+- **Shuffled weeks (the null):** each person's days shuffled within the week and the 28 days
+  before, 5 seeds a team-week. At least one metric was flagged in **16 of 1,070 runs (1.5%)**,
+  under the 7.5% pass mark fixed beforehand. This is not a real-world false-alert rate, which
+  stays unknown.
+- **Planted changes, every member's week:** in weeks where time asleep had a figure, 60 minutes
+  less was found in 31–67% of weeks (PMData 5 and 6, LifeSnaps 9 and 13) and 90 minutes in
+  46–100%; 60 minutes less in half the team was never found; 3,000 fewer steps 7–55%; resting
+  heart rate +4 0–78%.
+- LifeSnaps teams of 5 and 6 never had 5 people with enough sleep data in one week.
+
+**What it shows:** the report rarely flags shuffled weeks, but with 5 to 13 people it misses
+many real changes, especially changes in part of the team.
+
+## The team metric explorer on real people (2026-11-28)
+
+`eval/explorer_real.py` at `175cfac` (app code as `4eea6c0`); results in
+`eval/results/explorer_real_2026-11-28.json`; method and every count in
+[team-metrics.md](team-metrics.md#4-verification). The 11 frozen teams (67 LifeSnaps and PMData
+people, 320 team-weeks), as recorded and with staggered starts and a leaver. **Every check
+passed in both arms:** the app and MCP agree (7,680/7,680); 5,440 metric-weeks per arm agree
+with an independent recomputation (17 of the 24 metrics, withheld and no-data results included);
+the roster is the team at the report (320/320); no figure from fewer than 5. Days enter through
+`save_daily`, so a live Google sync is not verified by it.
+
