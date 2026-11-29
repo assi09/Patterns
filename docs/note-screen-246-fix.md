@@ -151,7 +151,18 @@ MCP fixture expected a content-screen refusal, but MCP correctly refused it earl
 plain text. The corrected tests distinguish the API identity check from MCP schema validation;
 both boundary cases passed (`roster-schema-boundary.xml`). The initial log is preserved as
 `roster-targeted.xml`, not counted as a fully passing run. Backend lint/format and document
-checks passed. Full regression and fresh published CI remain required for this follow-up.
+checks passed.
+
+On application/test tree **`1e3f76e`**, the full backend invocation collected **3,415 cases**:
+**3,409 passed**, zero assertion failures or skips, and six PostgreSQL setup errors in 687.05
+seconds. The sandbox blocked loopback TCP (`Operation not permitted`); the isolated database
+was healthy. Repeating exactly those six PostgreSQL cases with local network access passed
+**6/6 in 6.13 seconds**, on the same tree. Thus all cases were verified across the full run and
+the scoped retry; this is not represented as one uninterrupted full-suite pass. Artifacts:
+`roster-backend-full.xml` and `roster-postgres-retry.xml` in ignored November 29 QA data.
+The note suite contains 186 cases, including 14 new reviewer-probe executions and 28 work-note
+controls through app and MCP. No new expected-failure markers were added. Fresh published
+backend/mobile/CodeQL CI remains required for this follow-up.
 
 ## Limits and review
 
