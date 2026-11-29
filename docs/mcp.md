@@ -87,6 +87,13 @@ The server registers **13 tools**, each refused for a role it is not meant for:
 
 HR and admin accounts can call `who_am_i` and nothing else.
 
+`team_metric` offers its 24 metric names in its input schema, each with the label the app shows
+(`hrv_ms (Heart rate variability)`), so an assistant names one on its first try. Before this
+(2026-11-29), 13% of runs in the end-to-end evaluation first guessed a name that is not one
+(`hrv`, `time_asleep_minutes`) and needed a second call (`eval/mcp_model_eval.py`). The names are
+offered, not enforced by the schema: any other name still reaches the tool, which refuses it with
+the list, recorded as a refusal.
+
 ## What a harness sends in
 
 What a harness sends is **untrusted input**:
