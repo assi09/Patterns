@@ -508,8 +508,9 @@ would need its own evaluation under a new name.
 ### Candidate rules (2026-11-26)
 
 `eval/checkin_variants.py` at `9aee224` (#249); results in
-`eval/results/checkin_variants_2026-11-26.json`. **Evaluation only: production still runs
-checkin-v1.**
+`eval/results/checkin_variants_2026-11-26.json`. **Chosen on 2026-11-28 as `checkin-v2`**
+(see [escalation.md](escalation.md#4-what-counts-as-extreme)); the safe middle option (5 days)
+was measured held out the same day: 0/150 ordinary weeks, 56/111 at 2 h and 10 beats.
 
 **Design.** 21 candidates were compared with today's rule (checkin-v1):
 - today's rule with a smaller margin, fewer days, and recovery counted or not;
@@ -537,5 +538,5 @@ partly computed from sleep).
 - The ordinary weeks are unlabelled, so these are firing rates, not false-alarm rates.
 - The same wear assumptions apply as above.
 
-**Not yet decided:** whether to switch. A switch would ship under a new rule name with its own
-tests.
+**Decided 2026-11-28:** switched, as `checkin-v2`, with its own tests and a new consent version;
+everyone who agreed to v1 is paused until they agree again.

@@ -1,4 +1,4 @@
-"""The check-in rule (`app.teams.checkin.detect`, checkin-v1) on real people. Free, no model.
+"""The check-in rule (`app.teams.checkin.detect`, checkin-v2 since 2026-11-28; first run on v1) on real people. Free, no model.
 
 Run from the repository root: `PYTHONPATH=backend:eval python eval/checkin_real.py`.
 PMData (16 people) and LifeSnaps (the 30 drawn for the evaluation, plus everyone else with enough

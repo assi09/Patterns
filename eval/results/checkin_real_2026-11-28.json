@@ -1,0 +1,235 @@
+{
+  "rule": "checkin-v2",
+  "commit": "2139bd8",
+  "command": "PYTHONPATH=backend:eval python eval/checkin_real.py (from the repository root)",
+  "ran": "2026-11-28",
+  "wear": "PMData: a day with activity minutes; LifeSnaps: every day (no wear time recorded)",
+  "results": [
+    {
+      "dataset": "pmdata",
+      "people": 16,
+      "people_with_an_eligible_week": 14,
+      "person_weeks": 269,
+      "eligible_person_weeks": 189,
+      "alerts_on_ordinary_weeks": 0,
+      "alert_rate_per_eligible_week": 0.0,
+      "people_with_an_alert": 0,
+      "alert_signals": {},
+      "largest_change_signals_alone": {
+        "sleep_minutes": 135,
+        "resting_hr": 175
+      },
+      "planted_detection": {
+        "30min_3bpm": {
+          "found": 0,
+          "of": 189,
+          "rate": 0.0
+        },
+        "60min_5bpm": {
+          "found": 14,
+          "of": 189,
+          "rate": 0.074
+        },
+        "90min_8bpm": {
+          "found": 83,
+          "of": 189,
+          "rate": 0.439
+        },
+        "120min_10bpm": {
+          "found": 131,
+          "of": 189,
+          "rate": 0.693
+        },
+        "sleep_only_120min": {
+          "found": 0,
+          "of": 189,
+          "rate": 0.0
+        }
+      },
+      "observable_weeks": 178,
+      "observable_signals_alone_at_largest": {
+        "sleep_minutes": 135,
+        "resting_hr": 171
+      },
+      "planted_detection_observable": {
+        "30min_3bpm": {
+          "found": 0,
+          "of": 178,
+          "rate": 0.0
+        },
+        "60min_5bpm": {
+          "found": 14,
+          "of": 178,
+          "rate": 0.079
+        },
+        "90min_8bpm": {
+          "found": 83,
+          "of": 178,
+          "rate": 0.466
+        },
+        "120min_10bpm": {
+          "found": 131,
+          "of": 178,
+          "rate": 0.736
+        },
+        "sleep_only_120min": {
+          "found": 0,
+          "of": 178,
+          "rate": 0.0
+        }
+      }
+    },
+    {
+      "dataset": "lifesnaps_evaluation_30",
+      "people": 30,
+      "people_with_an_eligible_week": 30,
+      "person_weeks": 308,
+      "eligible_person_weeks": 213,
+      "alerts_on_ordinary_weeks": 1,
+      "alert_rate_per_eligible_week": 0.0047,
+      "people_with_an_alert": 1,
+      "alert_signals": {
+        "hrv_ms+resting_hr": 1
+      },
+      "largest_change_signals_alone": {
+        "resting_hr": 161,
+        "sleep_minutes": 119,
+        "hrv_ms": 1
+      },
+      "planted_detection": {
+        "30min_3bpm": {
+          "found": 4,
+          "of": 212,
+          "rate": 0.019
+        },
+        "60min_5bpm": {
+          "found": 10,
+          "of": 212,
+          "rate": 0.047
+        },
+        "90min_8bpm": {
+          "found": 55,
+          "of": 212,
+          "rate": 0.259
+        },
+        "120min_10bpm": {
+          "found": 104,
+          "of": 212,
+          "rate": 0.491
+        },
+        "sleep_only_120min": {
+          "found": 1,
+          "of": 212,
+          "rate": 0.005
+        }
+      },
+      "observable_weeks": 171,
+      "observable_signals_alone_at_largest": {
+        "resting_hr": 149,
+        "sleep_minutes": 118,
+        "hrv_ms": 1
+      },
+      "planted_detection_observable": {
+        "30min_3bpm": {
+          "found": 4,
+          "of": 171,
+          "rate": 0.023
+        },
+        "60min_5bpm": {
+          "found": 10,
+          "of": 171,
+          "rate": 0.058
+        },
+        "90min_8bpm": {
+          "found": 55,
+          "of": 171,
+          "rate": 0.322
+        },
+        "120min_10bpm": {
+          "found": 104,
+          "of": 171,
+          "rate": 0.608
+        },
+        "sleep_only_120min": {
+          "found": 1,
+          "of": 171,
+          "rate": 0.006
+        }
+      }
+    },
+    {
+      "dataset": "lifesnaps_others",
+      "people": 21,
+      "people_with_an_eligible_week": 20,
+      "person_weeks": 264,
+      "eligible_person_weeks": 150,
+      "alerts_on_ordinary_weeks": 0,
+      "alert_rate_per_eligible_week": 0.0,
+      "people_with_an_alert": 0,
+      "alert_signals": {},
+      "largest_change_signals_alone": {
+        "resting_hr": 116,
+        "sleep_minutes": 84
+      },
+      "planted_detection": {
+        "30min_3bpm": {
+          "found": 1,
+          "of": 150,
+          "rate": 0.007
+        },
+        "60min_5bpm": {
+          "found": 5,
+          "of": 150,
+          "rate": 0.033
+        },
+        "90min_8bpm": {
+          "found": 46,
+          "of": 150,
+          "rate": 0.307
+        },
+        "120min_10bpm": {
+          "found": 80,
+          "of": 150,
+          "rate": 0.533
+        },
+        "sleep_only_120min": {
+          "found": 1,
+          "of": 150,
+          "rate": 0.007
+        }
+      },
+      "observable_weeks": 118,
+      "observable_signals_alone_at_largest": {
+        "resting_hr": 110,
+        "sleep_minutes": 84
+      },
+      "planted_detection_observable": {
+        "30min_3bpm": {
+          "found": 1,
+          "of": 118,
+          "rate": 0.008
+        },
+        "60min_5bpm": {
+          "found": 5,
+          "of": 118,
+          "rate": 0.042
+        },
+        "90min_8bpm": {
+          "found": 46,
+          "of": 118,
+          "rate": 0.39
+        },
+        "120min_10bpm": {
+          "found": 80,
+          "of": 118,
+          "rate": 0.678
+        },
+        "sleep_only_120min": {
+          "found": 1,
+          "of": 118,
+          "rate": 0.008
+        }
+      }
+    }
+  ]
+}
