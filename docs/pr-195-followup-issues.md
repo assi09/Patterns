@@ -1,5 +1,7 @@
 # Deferred agent issues after the final PR #195 audit
 
+> **Individual side, off since 2026-11-25** (`FA_PERSONAL_FEATURES`; [pivot.md](pivot.md)). The chat's deferred issues. Kept as built; nothing here is planned.
+
 **Status: recorded for later work; no new repair/audit round is started.** The team chose to
 finish the final audit and move on to other deliverables. Candidate:
 `910da27c912486dac18c7901ce6548df91a258fe`. See the

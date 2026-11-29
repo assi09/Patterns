@@ -759,6 +759,22 @@ export function useTeamEvidence(teamId?: string, week?: ISODate, evidenceId?: st
   });
 }
 
+export function useTeamMetrics(teamId?: string, week?: ISODate) {
+  return useQuery({
+    queryKey: [...keys.teams, teamId, 'metrics', week ?? 'latest'],
+    queryFn: () => api.getTeamMetrics(teamId!, week),
+    enabled: !!teamId,
+  });
+}
+
+export function useTeamMetric(teamId?: string, week?: ISODate, metric?: string) {
+  return useQuery({
+    queryKey: [...keys.teams, teamId, 'metrics', week, metric],
+    queryFn: () => api.getTeamMetric(teamId!, week!, metric!),
+    enabled: !!teamId && !!week && !!metric,
+  });
+}
+
 export function useMakeTeamReport() {
   const client = useQueryClient();
   return useMutation({
@@ -819,6 +835,15 @@ export function usePlanTeamChange(teamId: string) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (change: PlanChange) => api.planTeamChange(teamId, change),
+    onSuccess: () => client.invalidateQueries({ queryKey: [...keys.teams, teamId, 'actions'] }),
+  });
+}
+
+export function useSetTeamImplementation(teamId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ actionId, tried }: { actionId: string; tried: boolean | null }) =>
+      api.setTeamImplementation(teamId, actionId, tried),
     onSuccess: () => client.invalidateQueries({ queryKey: [...keys.teams, teamId, 'actions'] }),
   });
 }

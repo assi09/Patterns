@@ -28,7 +28,7 @@ from app.reminders import store
 from app.reminders.schedule import zone
 from app.teams import actions as team_actions
 from app.teams import agent as team_agent
-from app.teams import checkin, hr, playbook, pulse, reports, view
+from app.teams import checkin, explorer, hr, playbook, pulse, reports, view
 from app.teams import memberships as teams
 from app.teams import observed as observed_text
 
@@ -72,7 +72,8 @@ def _membership(membership: TeamMembership, team: Team, supervisor: User) -> sch
         share_levels=membership.share_levels,
         levels_consent=teams.LEVELS_CONSENT_TEXT,
         levels_consent_version=teams.LEVELS_CONSENT_VERSION,
-        checkin_alerts=membership.checkin_alerts,
+        checkin_alerts=checkin.agreed(membership),
+        checkin_rule_changed=checkin.rule_changed(membership),
         checkin_consent=checkin.consent_text(),
         checkin_consent_version=checkin.CONSENT_VERSION,
     )
@@ -279,6 +280,28 @@ def get_report_evidence(
         raise ApiError(404, "not_found", "There is no such evidence in that report.") from None
 
 
+@router.get("/teams/{team_id}/metrics", response_model=schemas.TeamMetrics)
+def get_team_metrics(
+    team_id: str, db: Db, clock: Now, user: Supervisor, week: date | None = None
+) -> schemas.TeamMetrics:
+    """Every explorer metric for one finished week (the last one when none is asked), as MCP's
+    team_metrics gives it (app.teams.explorer)."""
+    team = teams.supervised_team(db, user, team_id)
+    return schemas.TeamMetrics(**explorer.metrics_view(db, team, week, clock))
+
+
+@router.get("/teams/{team_id}/metrics/{week}/{metric}", response_model=schemas.TeamMetricEvidence)
+def get_team_metric(
+    team_id: str, week: date, metric: str, db: Db, clock: Now, user: Supervisor
+) -> schemas.TeamMetricEvidence:
+    """One explorer metric's evidence for one week, with the evidence id MCP gives for it."""
+    team = teams.supervised_team(db, user, team_id)
+    try:
+        return schemas.TeamMetricEvidence(**explorer.metric_view(db, team, week, metric, clock))
+    except explorer.NotFound:
+        raise ApiError(404, "not_found", "There is no such team metric.") from None
+
+
 @router.post("/teams/{team_id}/reports", response_model=schemas.TeamReport)
 def make_report(
     team_id: str, body: schemas.GenerateReport, db: Db, clock: Now, user: Supervisor
@@ -330,6 +353,12 @@ def _action(row: TeamActionRow, result: dict | None = None) -> schemas.TeamActio
         status=row.status,
         source=row.source,
         play=row.play,
+        implementation=row.implementation,
+        implementation_at=row.implementation_at,
+        comparison=row.comparison if row.metric else None,
+        observe_starts_on=row.observe_starts_on,
+        observe_ends_on=row.observe_ends_on,
+        event_id=str(row.event_id) if row.event_id else None,
         result=schemas.ChangeResult(
             outcome=result["outcome"]["outcome"],
             label=result["outcome"]["label"],
@@ -356,6 +385,7 @@ def _note(row: TeamNoteRow) -> schemas.TeamNote:
         text=row.text,
         starts_on=row.starts_on,
         ends_on=row.ends_on,
+        category=row.category,
         created_at=row.created_at,
     )
 
@@ -402,6 +432,7 @@ def add_note(
         text=body.text.strip(),
         starts_on=body.starts_on,
         ends_on=body.ends_on,
+        category=body.category,
         created_at=clock,
     )
     db.add(note)
@@ -528,6 +559,30 @@ def plan_change(
         raise ApiError(422, "bad_change", str(error)) from error
     told = team_actions.decide(db, team, action, True, clock)
     return schemas.TeamActionDecision(members_told=told, action=_action(action))
+
+
+@router.put(
+    "/teams/{team_id}/actions/{action_id}/implementation", response_model=schemas.TeamAction
+)
+def report_implementation(
+    team_id: str,
+    action_id: str,
+    body: schemas.TeamImplementationIn,
+    db: Db,
+    clock: Now,
+    user: Supervisor,
+) -> schemas.TeamAction:
+    """Did the team try it? Asked only of an approved change that has started; kept apart from
+    approval, and never inferred from it or from its dates passing."""
+    team = teams.supervised_team(db, user, team_id)
+    action = team_actions.action_of(db, team, action_id)
+    if action.status != "approved" or action.kind != "challenge":
+        raise ApiError(409, "not_approved", "Only a confirmed change can be marked as tried.")
+    if action.starts_on is None or action.starts_on > _local_today(user, clock):
+        raise ApiError(409, "not_started", "This change has not started yet.")
+    team_actions.mark_implementation(db, action, body.tried, clock)
+    results = playbook.results_of(db, team, _local_today(user, clock))
+    return _action(action, results.get(str(action.id)))
 
 
 @router.post(

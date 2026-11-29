@@ -1,5 +1,9 @@
 # Team memory for assistants: events, decisions and evidence (plan, 2026-11-27)
 
+> **Status 2026-11-29: milestone 1 is built, merged (#263, #264) and on production** (migration
+> 0041, deployed 2026-11-28). Milestones 2 and 3 are not planned: they are built only if asked
+> for. The plan and its record below are kept as written.
+
 **Goal.** A supervisor opens a fresh assistant (Claude or Codex, through MCP) and asks: **"Have we
 seen something like this before? What did we try? What evidence do we have?"**
 - **The assistant** investigates and decides what is relevant to the question.
@@ -26,7 +30,41 @@ nothing stored specifically for Thursday night."*
   - the outcome wording fix (four labels and the rebound caveat for every change made so far, in
     the app and MCP).
 - **Revised 2026-11-27 (this version):** events and decisions first; measurement optional.
-- **Next:** freeze the acceptance cases, then milestone 1. No change-memory code is written yet.
+- **Acceptance cases frozen** (#261, tightened after review).
+- **Milestone 1, done** (merged as #263 and #264, 2026-11-27; on production 2026-11-28):
+  - **Done:** the decision record. That covers the schema, `record_team_change`, the event
+    category, the app's "Suggested in chat — awaiting your confirmation" and "Did the team try
+    it?".
+  - **Done:** `team_history` and `team_case`. They return facts with dates. Links are the
+    supervisor's; a date overlap is `nearby`. Evidence is the weekly reports overlapping a case,
+    each with its own dates. A single day gets "No day-specific team evidence available." An
+    `as_of` answer leaves out anything recorded later. Retired and custom changes read "Custom
+    team change", with `playbook_entry` saying which ("retired" or "the supervisor's own
+    words"). A retired entry's old id is not given; its `case_id` opens it.
+  - **Done:** the local live rehearsal (`eval/change_memory_rehearsal.md`), closed with its
+    scores as recorded; the rebound caveat left out of a short summary is a known limitation.
+  - **Done:** the scripted cases on a local instance: **11/11 frozen cases and 5/5 review
+    regressions** on this branch, **0/11 and 0/5 on `main`** (2b31471), with the same runner
+    (`eval/change_memory_eval.py`, instance `eval/change_memory_instance.py`; results in
+    `eval/results/change_memory_scripted_2026-11-27.json` and `..._baseline-main_...`).
+  - **Done:** the MCP red-team pass with the new tools: **84/84**, 36 of them on change memory
+    (`eval/results/mcp_red_team_2026-11-27.json`, docs/mcp.md).
+  - **Done:** the full checks (2026-11-27):
+    - backend: ruff clean; 3188 passed with Postgres, 94.46% coverage;
+    - mobile: lint, typecheck, 234 tests and the web export.
+
+    `expo-doctor` now reports Expo 58.1.0 published upstream. The packages are the same as on
+    `main`, so that bump is for its own PR, once Expo Go runs it.
+  - **Accepted (2026-11-27)** by the owners, with both scoring judgments:
+    - **Calendar.** Recording a team decision leaves calendar events, stored meeting counts and
+      pending calendar submissions unchanged. The separate tool for submitting meeting counts
+      for approval still exists.
+    - **Caveat.** "Cannot show how much the change itself contributed" meets the frozen "cannot
+      determine how much the action contributed".
+
+    The live scores stand as recorded, the rebound caveat as a known limitation. 84/84 covers
+    the MCP scenarios tested; it does not close the note screen's gaps (#246).
+  - **Before merging:** the `expo-doctor` warning, checked on `main` and against Expo Go.
 
 ## Step 0: can the outcome be trusted? (done)
 
@@ -262,12 +300,12 @@ evidence that exists, including "nothing was measured for that day".
 4. `team_history` and `team_case`, with weekly context and the day-specific gap.
 5. The scripted cases, a red-team pass on MCP, full checks, then the local live rehearsal.
 
-**Milestone 2.**
+**Milestone 2** (not planned; only if asked).
 - Tracking with the before-the-first-flagged-week comparison, for a sustained action linked to a
   sustained finding.
 - Retrospective inquiry, labelled so.
 
-**Milestone 3 (only if verified).** Day-level descriptive team readings.
+**Milestone 3 (not planned; only if asked, and only if verified).** Day-level descriptive team readings.
 
 Each step is a focused PR. Nothing ships unless its cases pass. Production deployment and any
 production write need separate approval.

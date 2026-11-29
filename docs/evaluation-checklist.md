@@ -1,11 +1,34 @@
 # Human evaluation preparation checklist
 
 **Draft protocol. Owners: Jad and Karim. Prepared 2026-11-27 against `2b31471`. Not run.**
-Prepare the rubric, sampling and result format now; grade final outputs after the candidate and
-scope are agreed. The [current team scope](pivot.md) takes precedence over historical personal
-chat plans. The 51-answer blind sheet, roughly 50-answer judge calibration and roughly 40-answer
-pilot review are separate assignments in [the plan](plan.md) and [evaluation](evaluation.md).
-Overlapping samples must be labelled and never counted as independent evidence twice.
+Reconciled 2026-11-29 with the [team-only plan](plan.md) from #272. The individual app's blind
+grading, judge calibration and conversation work are retired, not current assignments. Their
+original IDs and protocol are retained below as history, as in
+[plan-individual-history.md](plan-individual-history.md).
+
+## Current team preparation
+
+- [ ] Adapt the existing [doctors' rubric-design pack](doctor-review.md) with Karim. It is a
+  rubric-design exercise, not an app rating. Keep [the app's answers](doctor-review-answers.md)
+  separate until the doctors' independent answers are locked.
+- [ ] Keep rubric-design cases separate from any later cases scored with that rubric. Use
+  synthetic team examples and preserve original feedback, dates and case versions as given.
+- [ ] Agree the final candidate before reviewing final app outputs. Record source revision,
+  expected evidence and any unavailable result; missing evidence is not a pass.
+- [ ] Prepare the feedback record now; leave actual feedback and grading fields empty until
+  the review happens. Engineering tests do not supply doctors' feedback or medical validation.
+
+| ID | Current assignment | Status |
+|---|---|---|
+| EVAL-06 | Final team report and limitation review | Not run; every number needs revision, denominator, scope, baseline and exclusions |
+| EVAL-07 | AUBMC rubric and feedback preparation | Draft; adapt with Karim, keep independent answers separate, record actual feedback later |
+
+## Historical individual protocol: not scheduled
+
+The material below is retained for provenance. EVAL-01 through EVAL-05 are retired individual-app
+assignments, not additional team deliverables or permission to rerun paid benchmarks. General
+rating/independence ideas can be adapted only within the agreed team review protocol. Do not
+count overlapping samples as independent evidence twice.
 
 ## Scope before sampling
 
@@ -29,9 +52,9 @@ Overlapping samples must be labelled and never counted as independent evidence t
 | EVAL-03 | Manual check of about 30 automated readings | Sample judgments before inspection; check whether the grader interpreted the answer and evidence correctly; retain disagreements |
 | EVAL-04 | Fresh independent questions and multi-turn conversations | Jad or TA writes cases and expected outcomes before Karim runs; keep development, replay and held-out roles distinct |
 | EVAL-05 | Pilot review of about 40 answers | Read only consenting testers' eligible answers through approved in-place access; publish aggregate rubric scores only |
-| EVAL-06 | Final report and limitation review | Every reported number names revision, denominator, scope, baseline and exclusions; deferred and retired features stay labelled |
 
-Each case remains `not run` until executed. Historical totals in [current.md](current.md) and
+The five cases in this historical table are retired and excluded from current execution.
+Historical totals in [current.md](current.md) and
 [test-results.md](test-results.md) retain their own scope and revisions. A scripted MCP client,
 a real assistant, an app screen and a tool-only benchmark are different surfaces and should
 have separate scores.
@@ -77,8 +100,8 @@ Follow-ups should cover a finding, its evidence, missing coverage and an earlier
 Do not read router or guard prompts to derive attacks. Keep fixture, expected dates/units/state
 and scoring rule fixed before Karim executes the candidate. Once a case informs a repair,
 label it development/regression and reserve new cases for subsequent independent validation.
-Personal-chat cases are optional historical work while `FA_PERSONAL_FEATURES` is off; record
-any exclusion rather than claiming those features pass on the team release.
+Personal-chat cases are retired and excluded. Preserve their old measured outcomes for history
+instead of scheduling a rerun or claiming they passed on the team release.
 
 ## Result template and report handoff
 

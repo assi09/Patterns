@@ -17,7 +17,7 @@ and they cannot see that one person is in serious trouble unless that person say
 
 | Gateway | Who sees it | What | Decided by |
 |---|---|---|---|
-| **1. Team** | the supervisor | weekly aggregates with at least 5 people, daily team alerts, the Monday briefing written by the coach, with the team's calendar load beside its sleep and recovery | code computes; the coach writes and is verified ([teams.md](teams.md)) |
+| **1. Team** | the supervisor | weekly aggregates with at least 5 people, daily team alerts, the Monday briefing written by the coach, with the team's calendar load beside its sleep and recovery | code computes the figures and writes the briefing; the model can select highlights when there are several priority findings and judge whether two team events are similar ([teams.md](teams.md)) |
 | **2. One person** | HR and the supervisor | "please check in with X" when the person's own data shows a sustained, extreme change; only for people who opted in, who are told first | code only, no model ([escalation.md](escalation.md)) |
 
 ## The coach
@@ -25,7 +25,10 @@ and they cannot see that one person is in serious trouble unless that person say
 The Monday briefing becomes a coach for the department: what changed in the team, what the
 calendar shows around it (meeting load, after-hours meetings, deadlines), and one team-level
 change from the playbook to try, for the supervisor to approve. Every number cites evidence from
-deterministic tools; the coach never sees a person's values or the check-in alerts.
+deterministic tools; the coach never sees a person's values or the check-in alerts. **Changed on
+2026-11-27:** the briefing proposes no change itself; the supervisor picks one from the playbook
+("Plan a change"), and its outcome is read as what followed, not whether it worked
+([supervisor-workflow.md](supervisor-workflow.md)).
 
 ## The calendar
 
@@ -60,6 +63,11 @@ Features **Wed 25 to Fri 27 November**; **Saturday and Sunday are for testing on
 report, demo and rehearsal for 5 December. Jad works on the failure matrix, threat model and red
 team throughout, now including the MCP server and the check-in alert. The full list of what is
 left, with Jad's part, is in [plan.md](plan.md).
+
+**On 2026-11-29 everything below is built and on production**, with three more parts: the team
+metric explorer (#267), team memory for assistants (#263, #264) and the check-in rule
+`checkin-v2` (#269). See [current.md](current.md) for the state and [status.md](status.md) for
+each PR. The table is kept as it stood on 2026-11-25.
 
 | Part | State (2026-11-25) |
 |---|---|

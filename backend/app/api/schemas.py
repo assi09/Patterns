@@ -342,7 +342,8 @@ class Membership(ApiModel):
     share_levels: bool
     levels_consent: str  # the text for the second, separate consent
     levels_consent_version: str
-    checkin_alerts: bool = False  # the third consent (docs/escalation.md)
+    checkin_alerts: bool = False  # the third consent (docs/escalation.md), to the current rule
+    checkin_rule_changed: bool = False  # agreed to an earlier rule: paused until agreed again
     checkin_consent: str = ""
     checkin_consent_version: str = ""
 
@@ -499,6 +500,89 @@ class TeamFindingEvidence(ApiModel):
     outcome_label: str | None = None
 
 
+ExplorerState = Literal[
+    "ready", "week_not_over", "paused", "not_available_then", "roster_unavailable"
+]
+MetricState = Literal["figure", "below_minimum", "no_data"]
+
+
+class TeamMetricRow(ApiModel):
+    """One metric in the explorer's list: its change, or why it has none (app.teams.explorer)."""
+
+    metric: str
+    label: str
+    unit: str
+    state: MetricState
+    evidence_id: str
+    contributors: int
+    change: ChangeFigure | None = None
+    withheld: str | None = None
+
+
+class TeamMetricSubgroup(ApiModel):
+    name: str
+    metrics: list[TeamMetricRow]
+
+
+class TeamMetricCategory(ApiModel):
+    name: str
+    subgroups: list[TeamMetricSubgroup]
+
+
+class TeamMetrics(ApiModel):
+    """Every explorer metric of one team week, or the week's state when there are none."""
+
+    team_id: str
+    week: Window
+    baseline: Window
+    weeks: list[date]
+    minimum_members: int
+    state: ExplorerState
+    message: str | None = None
+    made_on: date | None = None
+    roster: int | None = None
+    members_with_data: int | None = None
+    categories: list[TeamMetricCategory] = Field(default_factory=list)
+
+
+class TeamMetricCoverage(ApiModel):
+    contributors: int
+    minimum: int
+    roster: int
+    with_any_data: int
+
+
+class TeamMetricEvidence(ApiModel):
+    """One explorer metric's evidence, bounded as MCP gives it: what was measured, its dates,
+    method, the team figure and coverage. Never a person's value or a quartile."""
+
+    state: ExplorerState | MetricState
+    metric: str
+    label: str
+    week: Window
+    message: str | None = None
+    evidence_id: str | None = None
+    team_id: str | None = None
+    category: str | None = None
+    subgroup: str | None = None
+    unit: str | None = None
+    baseline: Window | None = None
+    made_on: date | None = None
+    figure_label: str | None = None
+    change: ChangeFigure | None = None
+    higher: int | None = None
+    lower: int | None = None
+    unchanged: int | None = None
+    coverage: TeamMetricCoverage | None = None
+    withheld: str | None = None
+    measured: str | None = None
+    method: str | None = None
+    zero_and_missing: str | None = None
+    derivation: str | None = None
+    source: str | None = None
+    limitations: list[str] = Field(default_factory=list)
+
+
 class TeamReport(TeamReportSummary):
     members_total: int
     minimum_members: int
@@ -558,11 +642,28 @@ class TeamAction(ApiModel):
     starts_on: date | None = None
     ends_on: date | None = None
     status: Literal["proposed", "approved", "declined"]
-    source: Literal["agent", "supervisor"] = "agent"
+    # Who proposed it: the old team agent, the supervisor in the app, or an assistant through MCP
+    # from the supervisor's agreement in a chat ("Suggested in chat — awaiting your confirmation").
+    source: Literal["agent", "supervisor", "assistant"] = "agent"
     play: str | None = None  # the playbook change it came from, or "custom"
     result: ChangeResult | None = None  # once an approved change has ended
     proposed_at: datetime
     decided_at: datetime | None = None
+    # What the supervisor reported once it started; None is unknown.
+    implementation: Literal["tried", "not_tried"] | None = None
+    implementation_at: datetime | None = None
+    # Tracked: "before_the_change" (measured once it ends) or "observation_only" (the days below);
+    # None with no metric: not tracked, never measured.
+    comparison: Literal["before_the_change", "observation_only"] | None = None
+    observe_starts_on: date | None = None
+    observe_ends_on: date | None = None
+    event_id: str | None = None  # the event the supervisor linked it to
+
+
+class TeamImplementationIn(ApiModel):
+    """Did the team try it? None takes back an earlier answer: unknown again."""
+
+    tried: bool | None
 
 
 class TeamActionIn(ApiModel):
@@ -584,10 +685,16 @@ class TeamPlay(ApiModel):
     days: int
 
 
+EventCategory = Literal[
+    "deadline", "launch", "travel", "holiday", "reorganisation", "onboarding", "other"
+]
+
+
 class TeamNoteIn(ApiModel):
     text: str = Field(min_length=1, max_length=300)
     starts_on: date | None = None
     ends_on: date | None = None
+    category: EventCategory | None = None  # optional; "other" for a known event that fits none
 
 
 class TeamNote(ApiModel):
@@ -595,6 +702,7 @@ class TeamNote(ApiModel):
     text: str
     starts_on: date | None = None
     ends_on: date | None = None
+    category: EventCategory | None = None
     created_at: datetime
 
 

@@ -78,28 +78,50 @@ Turning it off stops any alert not yet sent, and is logged. The consent text sta
 ## 4. What counts as extreme
 
 Decided by code from the person's own history, never by a model, and never against population or
-medical cut-offs. A **sustained** change across **several** signals, so one bad night, one cold or
-one trip does not raise it:
+medical cut-offs. A **sustained** change across **several** signals, so one bad night or one
+signal never raises it, and a few bad days (a cold, a trip) only occasionally:
 
 - the last 7 days against the 28 before (the same windows as the team report);
 - at least 5 of the 7 days **confirmed worn**: a recorded wear time of at least 10 hours (awake
   wear, from activity-level minutes). A day without a wear time does not count, even with other
   readings, because the rule can send a name to HR; the reported "days worn" counts only these;
-- in at least **2** of: time asleep, recovery, HRV, resting heart rate, stress score, at least
-  **5 of the confirmed-worn days** past the worse edge of the person's usual range (the middle half of the 28
-  days) by its full width; only the worse direction counts (less sleep, lower recovery and HRV,
-  higher resting heart rate and stress);
+- in at least **2** of: time asleep, HRV, resting heart rate, stress score, at least **4 of the
+  confirmed-worn days** past the worse edge of the person's usual range (the middle half of the
+  28 days) by **half** its width; only the worse direction counts (less sleep, lower HRV, higher
+  resting heart rate and stress);
 - not again within 28 days of the last one.
 
-The rule and its numbers live in one place (`app/teams/checkin.py`, rule `checkin-v1`), so a
-change is one diff with its test results. The gap counted as "far" has a floor per signal for
-narrow ranges: 45 minutes of sleep, 15 recovery points, 8 ms of HRV, 5 bpm, 15 stress points.
+The rule and its numbers live in one place (`app/teams/checkin.py`, rule `checkin-v2` since
+2026-11-28), so a change is one diff with its test results. The gap counted as "far" has a floor
+per signal for narrow ranges: 45 minutes of sleep, 8 ms of HRV, 5 bpm, 15 stress points.
 
-Measured on the synthetic people of `tests/test_checkin.py` (observed, with the bound each test
-enforces): 0 of 11,400 overlapping 7-day windows of 100 calm people raised one (bound: under
-0.5%); a planted week of sleep 3 hours and HRV 30 ms below usual was found in 100 of 100 (bound:
-95); one signal alone, one bad night and three bad days raised 0 of 30 each (bound: 1); a barely
-worn week, missing wear, old data and under 14 days of history 0 of 20 each (bound: 0).
+**Why checkin-v2 replaced checkin-v1** (decided 2026-11-28; `eval/checkin_variants.py`,
+`eval/checkin_why.py`, [evaluation.md](evaluation.md#candidate-rules-2026-11-26)). On real people,
+v1 found a planted week of 2 hours less sleep and 10 more resting beats in only 41 of 111 held-out
+weeks. Time asleep was the reason in 251 of its 263 misses where both signals were readable: for
+153 of them, the person's sleep varies so much from night to night that a typical night 2 hours
+shorter was still inside the bar of a full range width. v2 halves the margin, needs 4 days, and
+drops recovery as a signal (it is partly computed from sleep, so it doubled sleep's vote). Held
+out, it found 79 of 111 and fired on none of 150 ordinary weeks. The cost: three bad days on
+made-up people raise one in 9 of 200 (v1: 0), so the consent now says a few bad days "can
+occasionally be enough". A middle option (half the margin, 5 days) kept every v1 promise but
+found 56 of 111; it was not chosen.
+
+**Consent follows the rule.** The consent text names the rule (`CONSENT_VERSION` =
+`checkin-v2`), and only someone who agreed to the current wording is checked. Everyone who turned
+alerts on under v1 is paused: the app shows "Paused: the rule changed" until they read the new
+wording and turn it on again. Only new alerts are paused: one raised under v1 before the change
+keeps the time the person was told and still goes to the supervisor and HR unless they stop it,
+so the screen says "New alerts paused" and, while one waits, when it goes and that it can be
+stopped (`tests/test_checkin.py`, both ways). The consent also says what recipients get: a
+notice with no name, and the name only when they open Check-ins.
+
+Measured on the synthetic people of `tests/test_checkin.py` under v2 (observed, with the bound
+each test enforces): 0 of 11,400 overlapping 7-day windows of 100 calm people raised one (bound:
+under 0.5%); a planted week of sleep 3 hours and HRV 30 ms below usual was found in 100 of 100
+(bound: 95); one signal alone and one bad night raised 0 of 30 each (bound: 1); three bad days
+9 of 200 (bound: 15, fixed when v2 was chosen); a barely worn week, missing wear, old data and
+under 14 days of history 0 of 20 each (bound: 0).
 Synthetic people have mild, well-behaved noise, so zero alerts on them shows the rule is not trigger-happy by construction; it is not a false-alarm rate for real people.
 
 **What the real-data run can and cannot measure** (PMData, LifeSnaps, the weekend):

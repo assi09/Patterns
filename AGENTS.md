@@ -5,29 +5,30 @@ same way. Read all of it before changing anything.
 
 ## The project
 
-EECE 503P/798S course project (Fall 2026) by Karim Assi and Jad Harakeh: an agent that analyzes a
-user's longitudinal Fitbit data and reports trends, changes and relationships. **Every claim the
-agent makes must be backed by a computed statistic** (an `Evidence` record) that the user can
-inspect. The course grades evaluation, reliability, security, AgentOps and engineering practice,
+EECE 503P/798S course project (Fall 2026) by Karim Assi and Jad Harakeh: Patterns, which turns a
+team's Fitbit data into weekly team figures, a Monday briefing and check-in alerts for a supervisor
+and HR, readable in the app and by assistants through MCP. **Every claim must be backed by a
+computed statistic** (an `Evidence` record) that the reader can inspect. The course grades evaluation, reliability, security, AgentOps and engineering practice,
 and bonus credit needs *evidence of use*, so process matters as much as code.
 
 **Since 2026-11-25 the product is built around teams** ([docs/pivot.md](docs/pivot.md)), at the
 instructor's request: a supervisor's team figures, and a check-in alert to the supervisor and the
-team's HR contact ([docs/escalation.md](docs/escalation.md)). The individual side stays in the code
-behind `FA_PERSONAL_FEATURES` (off) and keeps its tests; do not delete it.
+team's HR contact ([docs/escalation.md](docs/escalation.md)). The individual side (the chat about
+one's own data, its experts, PHIA, memory and logging) stays in the code behind
+`FA_PERSONAL_FEATURES` (off) and keeps its tests; do not delete it, and do not plan work on it.
 
 **Start with [docs/current.md](docs/current.md)**: what is true now, every result with the
 revision it was measured on, and which documents are history. Then
 [docs/status.md](docs/status.md): the working log, the local setup (including the Google Cloud
 project), the data on disk and decisions so far. **Then
-[docs/plan.md](docs/plan.md)**: what is left until 2026-11-23, week by week, with every deliverable
-and bonus practice. The agent and its evaluation are the priority.
+[docs/plan.md](docs/plan.md)**: what is left until the presentations on 2026-12-05, for the team
+product only; the individual app's old plan is history.
 
 | Path | Contents |
 |---|---|
-| `backend/` | Python 3.12+ package `app`: Takeout ingestion (`app/ingest`), live Google Health sync (`app/sync`: sign-in, API client, mapping, `python -m app.sync`), database (`app/db`, migrations in `backend/migrations`), deterministic analysis tools returning `Evidence` (`app/analysis`), the agent (`app/agent`: LLM layer, router, experts, verifier, guard), accounts (`app/auth`, `python -m app.auth`), confirmed logging and Google writes (`app/actions`), the API (`app/api`), synthetic data with planted effects (`app/synthetic.py`) |
+| `backend/` | Python 3.12+ package `app`: Takeout ingestion (`app/ingest`), live Google Health and Calendar sync (`app/sync`: sign-in, API client, mapping, `python -m app.sync`), database (`app/db`, migrations in `backend/migrations`), deterministic analysis tools returning `Evidence` (`app/analysis`, team statistics in `team.py`), the team product (`app/teams`: reports, briefing, coach, playbook, explorer, history, check-in alerts, HR, demo teams, `python -m app.teams`), the MCP server (`app/harness`), background syncs and alert passes (`app/background.py`), accounts (`app/auth`, `python -m app.auth`), and the individual side, off: the agent (`app/agent`: LLM layer, router, experts, verifier, guard) and confirmed logging and Google writes (`app/actions`); the API (`app/api`), synthetic data with planted effects (`app/synthetic.py`) |
 | `mobile/` | Expo (SDK 58) + Expo Router + TypeScript app for iOS, Android and web |
-| `docs/` | `current.md` (what is true now, with each result's revision), `pivot.md` (the team product since 2026-11-25), `escalation.md` (the individual check-in alert: design choices and options), `status.md` (the working log), `monitoring.md` (Prometheus and Grafana: the API's `/metrics`, Grafana Cloud or a laptop, alerts), `plan.md` (the plan for the last four weeks, deliverables and bonus practices), `costs.md` (API budgets, cost per request, spend log), `product.md` (what the app does and why), `architecture.md` (settled design), `agent-actions.md` (confirmed food and workout logging), `teams.md` (weekly team reports for a supervisor, and their privacy rules), `scores.md` (the proposed strain and stress scores), `workouts.md` (workout types, the metrics each kind gets and their Google fields), `ui-plan.md` (the agreed app and UI plan, step by step), `metrics.md` (every daily metric, its Takeout and API source, and how it was verified), `deployment.md` (Railway, Vercel and phones, step by step), `roadmap.md` (plan to the demo), `experiments.md` (every real run: what it tested, showed and changed), `evaluation.md` (the evaluation: methods, results, what can and cannot be claimed), `evaluation-plan.md` (how each part of the agent is defended), `testing-plan.md` (what is tested when, against what, and its cost), `test-results.md` (every test's data, baseline and result), `progress-2026-11-17.md` (the two days' changes, which results are final, what is left) |
+| `docs/` | `current.md` (what is true now, with each result's revision), `pivot.md` (the team product since 2026-11-25), `escalation.md` (the check-in alert for one member: design choices, options and the current rule), `status.md` (the working log), `monitoring.md` (Prometheus and Grafana: the API's `/metrics`, Grafana Cloud or a laptop, alerts), `plan.md` (what is left for the team product, Karim's and Jad's), `plan-individual-history.md` (the retired individual app's plan, history), `costs.md` (API budgets, cost per request, spend log), `product.md` (what the app does and why: the team product's screens and problem, then the individual app's design), `architecture.md` (settled design), `agent-actions.md` (confirmed food and workout logging, individual side), `teams.md` (weekly team reports for a supervisor, and their privacy rules), `mcp.md` (the MCP server: connecting, roles, tools, how it was tried), `supervisor-workflow.md` (the supervisor's tasks through MCP and their results), `change-memory.md` (team memory for assistants: decisions, events and evidence), `team-metrics.md` (the weekly team metric explorer: what the live sync supports, metric by metric, and how each figure is made), `scores.md` (the strain and stress scores, also team metrics), `workouts.md` (workout types, the metrics each kind gets and their Google fields), `ui-plan.md` (the individual app's UI plan, history), `metrics.md` (every daily metric, its Takeout and API source, and how it was verified), `deployment.md` (Railway, Vercel and phones, step by step), `roadmap.md` (the October roadmap, history), `experiments.md` (every real run: what it tested, showed and changed), `evaluation.md` (the evaluation: methods, results, what can and cannot be claimed), `evaluation-plan.md` (how each part of the individual agent was to be defended, history), `testing-plan.md` (the individual app's testing plan, history), `test-results.md` (every test's data, baseline and result), `progress-2026-11-17.md` (the record of 2026-11-16 and 17, history) |
 | `.github/workflows/` | CI: `backend` and `mobile` jobs, both required on `main` |
 | `eval/` | evaluation sets and scripts that call paid APIs on purpose (never run in CI) |
 | `docker-compose.yml` | local Postgres on port 5433 |

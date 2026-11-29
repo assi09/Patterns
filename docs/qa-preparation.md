@@ -1,9 +1,11 @@
 # Jad security and QA preparation
 
 **Prepared 2026-11-27 against `2b31471`. Owner: Jad. Status: drafts ready for review.**
+Reconciled with the team-only plan in #272 on 2026-11-29; final-candidate adaptation remains open.
 These drafts prepare the reliability, security and evaluation work assigned in
 [plan.md](plan.md). Final app testing is deferred until the candidate is frozen with Karim.
-Application code, test runners, feature flags and deployment settings are unchanged.
+Current main is integrated for compatibility; preparation and measurement revisions remain
+explicit. This PR's own changes are documentation.
 
 ## Deliverables and status
 
@@ -14,7 +16,7 @@ Application code, test runners, feature flags and deployment settings are unchan
 | [Security scenarios](security-scenarios.md) | 30 cases, fixtures, benign controls and grading | Not run; expand variants before freezing the denominator |
 | [Reliability test plan](reliability-test-plan.md) | 10 fault cases, 5 load stages and 10 contract cases | Not run; load targets proposed for agreement |
 | [QA checklist](qa-checklist.md) | 20 setup/UI cases, platform/theme coverage and result template | Not run |
-| [Evaluation checklist](evaluation-checklist.md) | 6 human-evaluation assignments, rubric and agreement protocol | Not run; final product relevance to be agreed |
+| [Evaluation checklist](evaluation-checklist.md) | Team/AUBMC preparation and report review; historical individual protocol labelled separately | Not run; retired individual assignments excluded |
 
 Case ids make each future result traceable. `TM` identifies a threat, `FM` a failure mode and
 `SEC`, `CHAOS`, `LOAD`, `CONTRACT`, `QA` and `EVAL` their planned verification records. Counts
@@ -43,8 +45,9 @@ that a new candidate passed.
 - [The rehearsal](rehearsal-2026-11-26.md) and [monitoring](monitoring.md) are starting points,
   with their stated gaps and dates. Defined alerts and historical tests need execution evidence
   before being described as checked on the release.
-- The latest assignment covers teams, Calendar, MCP and check-in alerts. Personal features stay
-  deferred behind their flag; older chat and evaluation assignments retain their own scope.
+- The latest assignment covers teams, Calendar, MCP and check-in alerts. The individual app is
+  retired behind its flag. Its old grading, PHIA, memory and conversation assignments are history
+  and are not scheduled by these drafts.
 
 ## Review and merge
 

@@ -92,7 +92,7 @@ Besides the codes listed under [Error codes](#error-codes):
 
 ## Endpoints
 
-108 operations, grouped by area.
+111 operations, grouped by area.
 
 ### meta
 
@@ -261,6 +261,8 @@ Besides the codes listed under [Error codes](#error-codes):
 | `GET` | `/teams/{team_id}/reports` | supervisor | `team_id` |  | list[[TeamReportSummary](#teamreportsummary)] |  |
 | `GET` | `/teams/{team_id}/reports/{week}` | supervisor | `team_id`, `week` |  | [TeamReport](#teamreport) |  |
 | `GET` | `/teams/{team_id}/reports/{week}/evidence/{evidence_id}` | supervisor | `team_id`, `week`, `evidence_id` |  | [TeamFindingEvidence](#teamfindingevidence) | The record behind one finding of one of the team's reports, bounded as MCP gives it. Any other id, or another team's, is simply not found. |
+| `GET` | `/teams/{team_id}/metrics` | supervisor | `team_id`, `week`? |  | [TeamMetrics](#teammetrics) | Every explorer metric for one finished week (the last one when none is asked), as MCP's team_metrics gives it (app.teams.explorer). |
+| `GET` | `/teams/{team_id}/metrics/{week}/{metric}` | supervisor | `team_id`, `week`, `metric` |  | [TeamMetricEvidence](#teammetricevidence) | One explorer metric's evidence for one week, with the evidence id MCP gives for it. |
 | `POST` | `/teams/{team_id}/reports` | supervisor | `team_id` | [GenerateReport](#generatereport) | [TeamReport](#teamreport) | The report for a full week, made now if it was not made yet; never for a week in progress. |
 | `GET` | `/teams/{team_id}/chat` | supervisor | `team_id` |  | list[[TeamChatMessage](#teamchatmessage)] |  |
 | `PUT` | `/teams/{team_id}/chat/{message_id}/rating` | supervisor | `team_id`, `message_id` | [RatingIn](#ratingin) | [TeamChatMessage](#teamchatmessage) | The supervisor's thumbs up or down on one of the team agent's answers. |
@@ -272,6 +274,7 @@ Besides the codes listed under [Error codes](#error-codes):
 | `GET` | `/teams/{team_id}/actions` | supervisor | `team_id` |  | list[[TeamAction](#teamaction)] |  |
 | `GET` | `/teams/{team_id}/playbook` | supervisor | `team_id` |  | list[[TeamPlay](#teamplay)] | The changes a supervisor can start; their own is also possible (play "custom"). |
 | `POST` | `/teams/{team_id}/actions` | supervisor | `team_id` | [TeamActionIn](#teamactionin) | 201: [TeamActionDecision](#teamactiondecision) | A change the supervisor starts: approved as made, and every member is told. |
+| `PUT` | `/teams/{team_id}/actions/{action_id}/implementation` | supervisor | `team_id`, `action_id` | [TeamImplementationIn](#teamimplementationin) | [TeamAction](#teamaction) | Did the team try it? Asked only of an approved change that has started; kept apart from approval, and never inferred from it or from its dates passing. |
 | `POST` | `/teams/{team_id}/actions/{action_id}/{decision}` | supervisor | `team_id`, `action_id`, `decision` |  | [TeamActionDecision](#teamactiondecision) |  |
 | `POST` | `/teams/preview` | approved |  | [TeamCode](#teamcode) | [TeamPreview](#teampreview) | What joining the team means, for the person to read before agreeing. |
 | `POST` | `/teams/join` | approved |  | [JoinTeam](#jointeam) | 201: [Membership](#membership) |  |
@@ -319,11 +322,13 @@ Raised in the code with a fixed status and code (the message varies by case).
 | 409 | `consent_changed` |
 | 409 | `duplicate_log` |
 | 409 | `email_taken` |
+| 409 | `not_approved` |
 | 409 | `not_changeable` |
 | 409 | `not_connected` |
 | 409 | `not_hr` |
 | 409 | `not_in_team` |
 | 409 | `not_logged` |
+| 409 | `not_started` |
 | 409 | `not_supervisor` |
 | 409 | `own_team` |
 | 409 | `paused` |
@@ -870,6 +875,7 @@ What the tracker recorded during the workout. Only the server fills this in.
 | `levelsConsent` | string | yes |  |
 | `levelsConsentVersion` | string | yes |  |
 | `checkinAlerts` | boolean |  | default `False` |
+| `checkinRuleChanged` | boolean |  | default `False` |
 | `checkinConsent` | string |  | default `` |
 | `checkinConsentVersion` | string |  | default `` |
 
@@ -1275,11 +1281,17 @@ One member who chose to share, with their week against their own usual.
 | `startsOn` | string (date) or null |  |  |
 | `endsOn` | string (date) or null |  |  |
 | `status` | `proposed` \| `approved` \| `declined` | yes |  |
-| `source` | `agent` \| `supervisor` |  | default `agent` |
+| `source` | `agent` \| `supervisor` \| `assistant` |  | default `agent` |
 | `play` | string or null |  |  |
 | `result` | [ChangeResult](#changeresult) or null |  |  |
 | `proposedAt` | string (date-time) | yes |  |
 | `decidedAt` | string (date-time) or null |  |  |
+| `implementation` | `tried` \| `not_tried` or null |  |  |
+| `implementationAt` | string (date-time) or null |  |  |
+| `comparison` | `before_the_change` \| `observation_only` or null |  |  |
+| `observeStartsOn` | string (date) or null |  |  |
+| `observeEndsOn` | string (date) or null |  |  |
+| `eventId` | string or null |  |  |
 
 ### TeamActionDecision
 
@@ -1426,6 +1438,102 @@ A priority finding as the supervisor reads it, built by app.teams.view from comp
 | `email` | string or null | yes |  |
 | `invited` | boolean |  | default `False` |
 
+### TeamImplementationIn
+
+Did the team try it? None takes back an earlier answer: unknown again.
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `tried` | boolean or null | yes |  |
+
+### TeamMetricCategory
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `subgroups` | list[[TeamMetricSubgroup](#teammetricsubgroup)] | yes |  |
+
+### TeamMetricCoverage
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `contributors` | integer | yes |  |
+| `minimum` | integer | yes |  |
+| `roster` | integer | yes |  |
+| `withAnyData` | integer | yes |  |
+
+### TeamMetricEvidence
+
+One explorer metric's evidence, bounded as MCP gives it: what was measured, its dates, method, the team figure and coverage. Never a person's value or a quartile.
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `state` | `ready` \| `week_not_over` \| `paused` \| `not_available_then` \| `roster_unavailable` or `figure` \| `below_minimum` \| `no_data` | yes |  |
+| `metric` | string | yes |  |
+| `label` | string | yes |  |
+| `week` | [Window](#window) | yes |  |
+| `message` | string or null |  |  |
+| `evidenceId` | string or null |  |  |
+| `teamId` | string or null |  |  |
+| `category` | string or null |  |  |
+| `subgroup` | string or null |  |  |
+| `unit` | string or null |  |  |
+| `baseline` | [Window](#window) or null |  |  |
+| `madeOn` | string (date) or null |  |  |
+| `figureLabel` | string or null |  |  |
+| `change` | [ChangeFigure](#changefigure) or null |  |  |
+| `higher` | integer or null |  |  |
+| `lower` | integer or null |  |  |
+| `unchanged` | integer or null |  |  |
+| `coverage` | [TeamMetricCoverage](#teammetriccoverage) or null |  |  |
+| `withheld` | string or null |  |  |
+| `measured` | string or null |  |  |
+| `method` | string or null |  |  |
+| `zeroAndMissing` | string or null |  |  |
+| `derivation` | string or null |  |  |
+| `source` | string or null |  |  |
+| `limitations` | list[string] |  |  |
+
+### TeamMetricRow
+
+One metric in the explorer's list: its change, or why it has none (app.teams.explorer).
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `metric` | string | yes |  |
+| `label` | string | yes |  |
+| `unit` | string | yes |  |
+| `state` | `figure` \| `below_minimum` \| `no_data` | yes |  |
+| `evidenceId` | string | yes |  |
+| `contributors` | integer | yes |  |
+| `change` | [ChangeFigure](#changefigure) or null |  |  |
+| `withheld` | string or null |  |  |
+
+### TeamMetricSubgroup
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `metrics` | list[[TeamMetricRow](#teammetricrow)] | yes |  |
+
+### TeamMetrics
+
+Every explorer metric of one team week, or the week's state when there are none.
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `teamId` | string | yes |  |
+| `week` | [Window](#window) | yes |  |
+| `baseline` | [Window](#window) | yes |  |
+| `weeks` | list[string (date)] | yes |  |
+| `minimumMembers` | integer | yes |  |
+| `state` | `ready` \| `week_not_over` \| `paused` \| `not_available_then` \| `roster_unavailable` | yes |  |
+| `message` | string or null |  |  |
+| `madeOn` | string (date) or null |  |  |
+| `roster` | integer or null |  |  |
+| `membersWithData` | integer or null |  |  |
+| `categories` | list[[TeamMetricCategory](#teammetriccategory)] |  |  |
+
 ### TeamNote
 
 | Field | Type | Required | Limits |
@@ -1434,6 +1542,7 @@ A priority finding as the supervisor reads it, built by app.teams.view from comp
 | `text` | string | yes |  |
 | `startsOn` | string (date) or null |  |  |
 | `endsOn` | string (date) or null |  |  |
+| `category` | `deadline` \| `launch` \| `travel` \| `holiday` \| `reorganisation` \| `onboarding` \| `other` or null |  |  |
 | `createdAt` | string (date-time) | yes |  |
 
 ### TeamNoteIn
@@ -1443,6 +1552,7 @@ A priority finding as the supervisor reads it, built by app.teams.view from comp
 | `text` | string | yes | min length 1, max length 300 |
 | `startsOn` | string (date) or null |  |  |
 | `endsOn` | string (date) or null |  |  |
+| `category` | `deadline` \| `launch` \| `travel` \| `holiday` \| `reorganisation` \| `onboarding` \| `other` or null |  |  |
 
 ### TeamObserved
 

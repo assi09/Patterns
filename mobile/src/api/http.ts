@@ -50,6 +50,8 @@ import type {
   TeamNote,
   TeamPreview,
   TeamFindingEvidence,
+  TeamMetricEvidence,
+  TeamMetrics,
   TeamReport,
   TeamReportSummary,
 } from './types';
@@ -274,6 +276,16 @@ export function httpClient(baseUrl: string, fallback: ApiClient): ApiClient {
         baseUrl,
         `/teams/${encodeURIComponent(teamId)}/reports/${week}/evidence/${encodeURIComponent(evidenceId)}`,
       ),
+    getTeamMetrics: (teamId, week) =>
+      request<TeamMetrics>(
+        baseUrl,
+        `/teams/${encodeURIComponent(teamId)}/metrics${week ? `?week=${week}` : ''}`,
+      ),
+    getTeamMetric: (teamId, week, metric) =>
+      request<TeamMetricEvidence>(
+        baseUrl,
+        `/teams/${encodeURIComponent(teamId)}/metrics/${week}/${encodeURIComponent(metric)}`,
+      ),
     getTeamChat: (teamId) =>
       request<TeamChatMessage[]>(baseUrl, `/teams/${encodeURIComponent(teamId)}/chat`),
     rateTeamAnswer: (teamId, messageId, rating) =>
@@ -306,6 +318,12 @@ export function httpClient(baseUrl: string, fallback: ApiClient): ApiClient {
         `/teams/${encodeURIComponent(teamId)}/actions/${encodeURIComponent(actionId)}/${
           approve ? 'approve' : 'decline'
         }`,
+      ),
+    setTeamImplementation: (teamId, actionId, tried) =>
+      request<TeamAction>(
+        baseUrl,
+        `/teams/${encodeURIComponent(teamId)}/actions/${encodeURIComponent(actionId)}/implementation`,
+        { method: 'PUT', body: JSON.stringify({ tried }) },
       ),
     getTeamPlaybook: (teamId) =>
       request<TeamPlay[]>(baseUrl, `/teams/${encodeURIComponent(teamId)}/playbook`),
