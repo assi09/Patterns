@@ -2,14 +2,18 @@
 
 Run from the repository root with the virtual environment active; the deployed platform's
 scheduler runs `weekly` on Mondays. A team's week is made once, so running it again is safe.
-Prints counts only, never anyone's data. `demo-members` fills a team with made-up members on a
-local database, to try reports before real people join (`demo.py`). `demo-team` makes a new,
-labelled team of made-up members for a presentation and records the ids it made; `--remove`
-deletes exactly those again, one named team per run. On a deployed database it needs
-`--on-production`, and it never removes a team anyone else ever joined.
+Prints counts only, never anyone's data. `weekly` also reports to Sentry when `FA_SENTRY_DSN`
+is set: a crash, and each team whose figures, briefing or email failed (by stage and error type,
+never the team's name), so a failed Monday run is seen even while the API is healthy.
+`demo-members` fills a team with made-up members on a local database, to try reports before
+real people join (`demo.py`). `demo-team` makes a new, labelled team of made-up members for a
+presentation and records the ids it made; `--remove` deletes exactly those again, one named team
+per run. On a deployed database it needs `--on-production`, and it never removes a team anyone
+else ever joined.
 """
 
 import argparse
+import logging
 import sys
 import uuid
 from datetime import UTC, date, datetime, timedelta
@@ -22,6 +26,7 @@ from app.analysis.team import week_of
 from app.config import settings
 from app.db.models import Team
 from app.db.session import session_scope
+from app.observability import init_sentry
 from app.teams import explorer, memberships, reports
 from app.teams.briefing import brief
 from app.teams.demo import (
@@ -33,6 +38,10 @@ from app.teams.demo import (
 from app.teams.email import MailError, deliver, mailer_from_settings
 
 LOCAL_HOSTS = {None, "localhost", "127.0.0.1", "::1", "db"}
+logger = logging.getLogger("app.teams.weekly")
+# Sentry reads these records before any handler runs, and scrubs them. Without a handler, Python
+# would print each one with its traceback and message to the job's log, which shows counts only.
+logger.addHandler(logging.NullHandler())
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -75,6 +84,7 @@ def main(argv: list[str] | None = None) -> int:
         return _demo_team(args, now)
     if args.command == "demo-members":
         return _demo_members(args.code, args.count, args.sharing, now)
+    init_sentry(settings)  # the cron job is its own process: the API's Sentry does not see it
     week = week_of(args.week) if args.week else reports.last_full_week(now.date())
     if week.start > reports.last_full_week(now.date()).start:
         print("That week is not over yet.", file=sys.stderr)
@@ -109,6 +119,7 @@ def main(argv: list[str] | None = None) -> int:
                     print(
                         f"{team.name}: no metric figures ({type(error).__name__})", file=sys.stderr
                     )
+                    _failed("metric figures", error)
             if agent is not None and report.status == "ready":
                 try:
                     briefed += (
@@ -125,6 +136,7 @@ def main(argv: list[str] | None = None) -> int:
                     )
                 except Exception as error:  # noqa: BLE001 the report and its email still go out
                     print(f"{team.name}: no briefing ({type(error).__name__})", file=sys.stderr)
+                    _failed("briefing", error)
             cost += report.cost_usd
             if mailer is not None:
                 try:
@@ -132,6 +144,7 @@ def main(argv: list[str] | None = None) -> int:
                 except MailError as error:
                     failed += 1  # the report is kept; the next run tries the email again
                     print(f"{team.name}: {error}", file=sys.stderr)
+                    _failed("email", error)
     print(f"Week of {week.start}: {made} reports ready, {withheld} withheld (too few people).")
     if writer:
         print(f"{written} written by the model, the rest templated; ${cost:.4f}.")
@@ -141,6 +154,12 @@ def main(argv: list[str] | None = None) -> int:
         where = "sent" if settings.email_backend == "resend" else "written to data/outbox/"
         print(f"{emailed} emails {where}" + (f", {failed} failed." if failed else "."))
     return 1 if failed else 0
+
+
+def _failed(stage: str, error: Exception) -> None:
+    """One team's part of the run failed; the run goes on. Logged at error level, which Sentry
+    records when it is on; the message names the stage and error type, never the team."""
+    logger.error("Weekly job: a team's %s failed (%s)", stage, type(error).__name__, exc_info=error)
 
 
 def _demo_team(args, now: datetime) -> int:

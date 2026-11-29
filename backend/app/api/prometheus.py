@@ -4,8 +4,10 @@ Two kinds of numbers. Requests are counted as they happen, by route pattern (`/d
 a real date or id) and status, with their durations. Everything about the agent and the pilot is
 read from the database at scrape time, so it survives redeploys: answers by outcome and question
 type, answer latency, verifier rejections, tool errors, thumbs, every dollar spent against the
-caps, Google syncs, accounts and the daily questions. No label ever holds a person, an email or
-anything they wrote.
+caps, Google syncs, accounts and the daily questions; and, for the team product, the Monday job's
+reports for the week now due, check-in alerts by status (with any overdue) and check-in consents
+by whether they match the current rule. No label ever holds a person, a team, an email or anything
+they wrote.
 
 The endpoint exists only when `FA_METRICS_TOKEN` is set, and answers only with that token as a
 bearer token, so the numbers are not public.
@@ -15,6 +17,7 @@ import hmac
 import time
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
+from datetime import time as clock
 
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
@@ -24,22 +27,34 @@ from prometheus_client.registry import Collector
 from sqlalchemy import func, select
 
 from app import email as mail
+from app.analysis.team import week_of
 from app.config import settings
 from app.db.models import (
     AnswerTrace,
     ChatMessage,
     CheckIn,
+    CheckinAlert,
     GoogleConnection,
     Pulse,
     Spend,
     SyncRun,
+    Team,
+    TeamMembership,
+    TeamReport,
     User,
 )
 from app.db.session import session_scope
+from app.teams import checkin
+from app.teams.memberships import overlap_problem
 
 CONTENT_TYPE = "text/plain; version=0.0.4; charset=utf-8"
 WINDOW = timedelta(hours=24)  # the period the latency quantiles describe
 CACHE_SECONDS = 30  # one database read serves scrapes this close together
+# The Monday job runs at 06:00 UTC (railway.cron.json, docs/deployment.md). A week's reports are
+# "due" from an hour after that, so a run still going, or one Railway started late, is not missing.
+WEEKLY_RUN = clock(6, 0)
+WEEKLY_GRACE = timedelta(hours=1)
+CHECKIN_OVERDUE = timedelta(minutes=10)  # the send pass runs every minute
 
 registry = CollectorRegistry()
 REQUESTS = Counter(
@@ -60,6 +75,109 @@ DURATION = Histogram(
 def _quantile(values: list[float], q: float) -> float:
     ordered = sorted(values)
     return ordered[min(len(ordered) - 1, round(q * (len(ordered) - 1)))] if ordered else 0.0
+
+
+def due_week(now: datetime):
+    """The latest finished week whose Monday run, plus its grace, has passed; and that run."""
+    week = week_of(now.date() - timedelta(days=7))
+    run_at = datetime.combine(week.end + timedelta(days=1), WEEKLY_RUN, tzinfo=UTC)
+    if now < run_at + WEEKLY_GRACE:
+        week = week_of(week.start - timedelta(days=7))
+        run_at -= timedelta(days=7)
+    return week, run_at
+
+
+def _weekly(db, now: datetime) -> list:
+    """The due week's reports: whether the Monday job made one for every team that existed when it
+    ran. A team whose figures are paused (two teams too alike) gets none by design and is counted
+    as such, so "missing" means only that the job failed, never finished or never ran; "withheld"
+    is a successful run for a team with too few people."""
+    week, run_at = due_week(now)
+    stored = {
+        r.team_id: r
+        for r in db.scalars(select(TeamReport).where(TeamReport.week_start == week.start))
+    }
+    counts = dict.fromkeys(("ready", "withheld", "paused", "missing"), 0)
+    for team in db.scalars(select(Team).where(Team.created_at < run_at)):
+        report = stored.get(team.id)
+        if report is not None:
+            counts[report.status] += 1
+        elif overlap_problem(db, team):
+            counts["paused"] += 1
+        else:
+            counts["missing"] += 1
+    reports = GaugeMetricFamily(
+        "patterns_weekly_reports",
+        "Team reports for the week now due, by status (missing: the Monday job made none).",
+        labels=["status"],
+    )
+    for status, count in counts.items():
+        reports.add_metric([status], count)
+    made = list(stored.values())
+    unsent = GaugeMetricFamily(
+        "patterns_weekly_reports_not_emailed", "The due week's stored reports not yet emailed."
+    )
+    unsent.add_metric([], sum(1 for r in made if r.emailed_at is None))
+    briefed = GaugeMetricFamily(
+        "patterns_weekly_briefings", "The due week's ready reports with a Monday briefing."
+    )
+    briefed.add_metric([], sum(1 for r in made if (r.body or {}).get("briefing")))
+    last = GaugeMetricFamily(
+        "patterns_weekly_report_last_made_timestamp_seconds",
+        "When the due week's last report was made (0: none).",
+    )
+    last.add_metric(
+        [],
+        max(
+            (r.created_at.replace(tzinfo=r.created_at.tzinfo or UTC).timestamp() for r in made),
+            default=0,
+        ),
+    )
+    due = GaugeMetricFamily(
+        "patterns_weekly_week_start_timestamp_seconds", "The Monday that starts the week now due."
+    )
+    due.add_metric([], datetime.combine(week.start, clock(0), tzinfo=UTC).timestamp())
+    return [reports, unsent, briefed, last, due]
+
+
+def _checkins(db, now: datetime) -> list:
+    """Check-in alerts by status, those overdue (the minute pass has stopped sending), and active
+    members' check-in consents: current (the rule runs for them) or paused (an earlier rule)."""
+    alerts = GaugeMetricFamily(
+        "patterns_checkin_alerts", "Check-in alerts by status.", labels=["status"]
+    )
+    by_status = dict.fromkeys(("waiting", "sent", "withdrawn"), 0)
+    by_status.update(
+        db.execute(select(CheckinAlert.status, func.count()).group_by(CheckinAlert.status)).all()
+    )
+    for status, count in by_status.items():
+        alerts.add_metric([status], count)
+    overdue = GaugeMetricFamily(
+        "patterns_checkin_alerts_overdue",
+        "Check-in alerts still waiting 10 minutes after they were due to go out.",
+    )
+    overdue.add_metric(
+        [],
+        db.scalar(
+            select(func.count()).where(
+                CheckinAlert.status == "waiting", CheckinAlert.send_after < now - CHECKIN_OVERDUE
+            )
+        )
+        or 0,
+    )
+    consents = GaugeMetricFamily(
+        "patterns_checkin_consents",
+        "Active members with check-in alerts on: current rule, or paused (an earlier rule).",
+        labels=["state"],
+    )
+    on = select(TeamMembership.checkin_consent_version).where(
+        TeamMembership.left_at.is_(None), TeamMembership.checkin_alerts.is_(True)
+    )
+    versions = list(db.scalars(on))
+    current = sum(1 for v in versions if v == checkin.CONSENT_VERSION)
+    consents.add_metric(["current"], current)
+    consents.add_metric(["paused"], len(versions) - current)
+    return [alerts, overdue, consents]
 
 
 def _families(db, now: datetime) -> list:
@@ -189,7 +307,7 @@ def _families(db, now: datetime) -> list:
         family = CounterMetricFamily(name, text)
         family.add_metric([], db.scalar(select(func.count()).select_from(model)) or 0)
         families.append(family)
-    return families
+    return families + _weekly(db, now) + _checkins(db, now)
 
 
 class DatabaseCollector(Collector):
