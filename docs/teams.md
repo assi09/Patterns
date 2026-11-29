@@ -5,6 +5,21 @@
 > the team's HR contact, is in [escalation.md](escalation.md); the calendar's meeting load joins
 > the team figures under the same 5-person rule.
 
+**Where things stand (2026-11-29).** Built and on production:
+- the weekly report and Monday briefing (this page), which since 2026-11-27 **proposes no change
+  itself**: the supervisor starts one with "Plan a change" from the playbook below, and its outcome
+  is read as what followed, not proof it worked
+  ([supervisor-workflow.md](supervisor-workflow.md));
+- the team metric explorer, every metric for any finished week with its evidence
+  ([team-metrics.md](team-metrics.md));
+- team memory for assistants: decisions, events and past cases with dated evidence
+  ([change-memory.md](change-memory.md), milestone 1);
+- the MCP server ([mcp.md](mcp.md)) and check-in alerts, rule `checkin-v2`
+  ([escalation.md](escalation.md)).
+
+Results with their revisions are in [current.md](current.md); what is left in [plan.md](plan.md).
+Sections dated before 2026-11-25 describe the design as it was then.
+
 A supervisor (a manager, a department head) invites a group of employees into a **team**. Every
 week the system writes the supervisor a report on how the team's sleep, activity and recovery
 changed, from the members' own data. The supervisor has their own view in the app; they need no
@@ -203,9 +218,9 @@ the model's checked prose stay below.
   delivers from `onboarding@resend.dev` to the Resend account's own address. A failed send keeps
   the report and is retried on the next run.
 
-## Build order
+## Build order (all done)
 
-Small PRs, each green and verified:
+The original order, kept as a record. Small PRs, each green and verified:
 
 1. This document.
 2. Roles, teams and memberships (migration 0009), join and leave, the team API, access-control
@@ -228,7 +243,7 @@ Small PRs, each green and verified:
    after Today, shown to supervisors only; create a team, copy or renew the code, make last
    week's report, the headline with the checked prose and the figures, shared levels, past
    weeks. Supervisors with multiple teams use the team switcher.
-9. Scheduling, with the deployment.
+9. Scheduling, with the deployment. **Done**: the Railway cron job ([deployment.md](deployment.md)).
 
 ## November 11 backlog (historical)
 
@@ -383,7 +398,10 @@ planted time series and scripted model decisions. These verify the selection rul
 note matching, privacy floor and report delivery. Model judgement on natural event descriptions
 needs its own independently labelled examples.
 
-## Planned team changes (2026-11-22)
+## Planned team changes (2026-11-22, superseded)
+
+> Superseded: the coach's four-change playbook replaced this list on 2026-11-26 (below), and since
+> 2026-11-27 the briefing suggests nothing; the supervisor starts a change. Kept as the design was.
 
 With the chat retired nothing proposed team changes any more, so changes now come from a fixed
 playbook (`app/teams/playbook.py`). Each one is a team-level lever measured on one metric:
@@ -583,10 +601,30 @@ Retired on 2026-11-26 (kept only as the titles on past changes): *No meetings af
 week* and *Protected focus mornings* (both fewer meetings, now the meeting-free day), *Walking
 meetings* (its evidence is about creativity, not activity, and a walk cannot be checked).
 
-**How one is chosen**, by code: only with a reason (a concern lasting two weeks or more, or an
+**How one was chosen** for the briefing's suggestion until 2026-11-27 (now kept only behind `brief(..., suggest_changes=True)` for its tests and old evaluations; nothing in the app passes it), by code: only with a reason (a concern lasting two weeks or more, or an
 event coming like a past one followed by a dip); among the changes meant for that metric, one
 whose calendar trigger fired this week first, then what went better for this team before,
 untried, no difference, worse; one declined in the last 28 days waits. A change the calendar shows
 was not followed is not counted against it. With fewer than 5 calendars the choice falls back on
 the wellbeing metric alone. What a change is judged on is the team's metric during it against the
 28 days before: what happened during it, not proof it was the cause.
+
+## Ideas for after the course (not planned)
+
+Written down on 2026-11-22 (PR #215, closed unmerged on 2026-11-29). Since then, the calendar
+(#238–#243), team memory (#263, #264) and the metric explorer (#267) built or replaced most of
+that list: the team's week is now its calendar's meeting load, a supervisor links a change to an
+event themselves (a date overlap is only "nearby"), and any week can be opened. What is left is
+not planned before the presentations:
+
+- **An anonymous team voice.** One optional weekly question to members ("anything that made work
+  heavier this week?"). The supervisor would see only themes, each with how many people raised it,
+  from at least 5, never an answer's words. A model would only tag each answer with a theme and
+  reword it at team level; code would count, apply the floor and refuse anything about one person
+  or anything medical. Before building: made-up answer sets with planted themes, identifying
+  details and hidden instructions, against a keyword-clustering baseline (target: zero leaks). The
+  join consent would need a line about it.
+- **Alert checks in code** before a team alert: a drop in how many people synced, a public holiday
+  or clock change, one weekday driving the change.
+- **A halfway check on a running change**: say when a deadline note lands mid-change, or when the
+  metric is already back to usual.
