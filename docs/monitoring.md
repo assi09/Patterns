@@ -8,9 +8,11 @@ How the deployed API is watched while the pilot runs. Three views, each for what
 > briefing's model calls), Sentry, and the alerts on those. For the chat only, so quiet now:
 > answers, verifier rejections, tool errors, thumbs, daily chat caps, morning check-ins and
 > evening answers (`patterns_check_ins` counts those, **not** check-in alerts), and the
-> Operations page. There are **no team-specific metrics yet**: the weekly job's log gives reports
-> made and emailed, and the API's log gives counts from each check-in alert pass ("Check-in
-> alerts: …") and team alert pass ("Team alerts: …"), counts only.
+> Operations page. **For the team product itself** (since 2026-11-29): the Monday job's reports
+> for the week now due, told apart as ready, withheld, paused or missing; emails and briefings;
+> check-in alerts and consents; three alerts on them; and the weekly job's failures in Sentry
+> ([below](#the-team-products-numbers)). Team alert passes still report only in the API's log
+> ("Team alerts: …"), counts only.
 
 | View | Where | What it shows |
 |---|---|---|
@@ -40,6 +42,44 @@ person's data stay in the app. Neither view names a person or shows anything the
 The dashboard is `monitoring/grafana/dashboards/patterns.json` (24 panels in four rows: at a glance,
 the agent, cost and caps, data, people and the API); `monitoring/patterns-dashboard-import.json` is
 the same dashboard for importing into another Grafana.
+
+## The team product's numbers
+
+Added 2026-11-29, read from the database at each scrape like the rest, so a redeploy loses
+nothing. No label names a team, a person or anything they wrote.
+
+**The Monday job** (`python -m app.teams weekly --agent`, Railway cron, Mondays 06:00 UTC). It is
+its own process, so the API can be healthy while it fails. The numbers describe **the week now
+due**: the latest finished week whose Monday run was over an hour ago (`due_week`), so a run still
+going, or one Railway started a few minutes late, is not yet missing.
+
+| Metric | What it counts |
+|---|---|
+| `patterns_weekly_reports{status="ready"}` | teams whose report was made with enough people |
+| `patterns_weekly_reports{status="withheld"}` | teams whose run succeeded but had too few people: stored and emailed as withheld, **not a failure** |
+| `patterns_weekly_reports{status="paused"}` | teams with no report by design: their figures are paused because two teams are too alike (`overlap_problem`) |
+| `patterns_weekly_reports{status="missing"}` | teams that existed at the run and have no report: the job **failed, never finished or never ran** |
+| `patterns_weekly_reports_not_emailed` | the due week's stored reports with no email sent yet (the next run tries again) |
+| `patterns_weekly_briefings` | the due week's reports with a Monday briefing |
+| `patterns_weekly_report_last_made_timestamp_seconds` | when the due week's last report was made; 0 if none |
+| `patterns_weekly_week_start_timestamp_seconds` | the Monday that starts the due week |
+
+A run that withheld every report shows `withheld` = the number of teams and `missing` = 0; a run
+that crashed before the first team shows `missing` = the number of teams. A team created after
+the run is not counted until the next one.
+
+The job also reports to **Sentry** when `FA_SENTRY_DSN` is set on the cron service: a crash, and
+each team whose metric figures, briefing or email failed while the run went on ("Weekly job: a
+team's briefing failed (RuntimeError)"), by stage and error type, never the team's name.
+
+**Check-in alerts** ([escalation.md](escalation.md)). These are not `patterns_check_ins`, which
+counts the individual side's morning questionnaires.
+
+| Metric | What it counts |
+|---|---|
+| `patterns_checkin_alerts{status}` | alerts `waiting` (in the hour the person can withdraw), `sent` and `withdrawn`, all time |
+| `patterns_checkin_alerts_overdue` | alerts still waiting 10 minutes after their hour was up: the minute pass is not sending |
+| `patterns_checkin_consents{state}` | active members with check-in alerts on: `current` (their consent matches the rule that runs, so it can raise an alert for them) or `paused` (agreed to an earlier rule and not yet re-agreed) |
 
 ## How it is protected
 
@@ -110,8 +150,14 @@ Two services in the `patterns` project, both from this repository, each with a v
    | Google syncs failing | more than 3 failed syncs in an hour | data stops arriving |
    | Reconnect needed | a Google sign-in expired, for 1 h | a tester's data has stopped |
    | Waiting for approval | an account waiting over 2 h | someone is stuck at the door |
+   | Weekly reports missing | a team that existed at the due run has no report, for 15 min | the Monday job failed or never ran; withheld and paused teams do not count |
+   | Weekly emails not sent | a due report is still not emailed after 1 h | a supervisor did not get the Monday email |
+   | Check-in alerts overdue | an alert waits 10 min past its hour, for 5 min | an alert that should have reached the supervisor and HR has not |
 
-   Checked 2026-11-18: all 11 load in Grafana 10.4 from the file, and each query runs on the live
+   The last three were added 2026-11-29, are checked by `backend/tests/test_team_monitoring.py`
+   for the numbers they read, and still need loading on the deployed Grafana.
+
+   Checked 2026-11-18: the first 11 load in Grafana 10.4 from the file, and each query runs on the live
    Prometheus (none firing: API and database up, no errors, 0.5% of the overall budget).
 
 Railway bills the two services and their volumes by use: small, a few dollars a month at this load.

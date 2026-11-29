@@ -68,9 +68,14 @@ Google Health and Calendar sign-ins ──> https://<api>/google/callback
    start command `python -m app.teams weekly --agent`, cron schedule `0 6 * * 1`, restart policy never.
    Variables: besides the database and email ones, `FA_OPENAI_API_KEY` and `FA_LLM_SPEND_CAP_USD` as
    references to the `api` service's (`${{api.FA_OPENAI_API_KEY}}`), for the team agent's Monday
-   briefing; without them the job still sends the code-written report.
-   Variables: `FA_DATABASE_URL`, `FA_TIMEZONE`, `FA_EMAIL_BACKEND`, `FA_APP_URL` and its own sealed
-   `FA_EMAIL_API_KEY`, nothing else. It runs on Mondays and stops; its log prints counts only.
+   briefing. Without the key, `--agent` stops before making any report (the *Weekly reports
+   missing* alert fires); drop `--agent` to send the code-written report without a briefing.
+   `FA_SENTRY_DSN` (`${{api.FA_SENTRY_DSN}}`) too, so a failed run reaches Sentry: the job is its
+   own process, and the API's Sentry does not see it
+   ([monitoring.md](monitoring.md#the-team-products-numbers)).
+   The database and email ones: `FA_DATABASE_URL`, `FA_TIMEZONE`, `FA_EMAIL_BACKEND`, `FA_APP_URL`
+   and its own sealed `FA_EMAIL_API_KEY`. With the three above, nothing else. It runs on Mondays
+   and stops; its log prints counts only.
 
 ## Secrets on Railway
 
@@ -163,7 +168,9 @@ API. No sign-in, data or model call. It can also be run from the Actions tab, or
 - Sign in on `https://<web>` on a phone as a supervisor; the Team tab loads its latest report and
   "View all team metrics" opens a week (the synthetic demo team is there for this).
 - Connecting Google Health, and Google Calendar, returns to the app's Settings with "connected".
-- After a Monday: the cron log says how many reports were made and emailed.
+- After a Monday: the cron log says how many reports were made and emailed, and
+  `patterns_weekly_reports{status="missing"}` is 0 from 07:00 UTC (withheld reports are not
+  missing).
 - After a change to check-in alerts: a member's Settings → Your teams shows the consent as the
   current rule expects (since #269, an earlier consent shows as paused).
 
