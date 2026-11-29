@@ -26,8 +26,8 @@ Each item is its own small PR, per [AGENTS.md](../AGENTS.md).
 | Final technical report | results from [evaluation.md](evaluation.md) and [current.md](current.md), with Jad's sections |
 | Demo script with failure cases, final rehearsal on production, the presentation, a `v1.0-demo` tag | Dec 1–4; the demo uses synthetic notes only until #246 is fixed |
 
-**Only if there is time:** MCP sign-ins from claude.ai and Codex against production, and a tool
-call inside Codex; write down why the live wear time is longer than Fitbit's; the briefing's
+**Only if there is time:** a live Claude run through MCP against production (Codex ran once on
+2026-11-27); write down why the live wear time is longer than Fitbit's; the briefing's
 choice of priority on real data (a paid run, under $0.50, needs approval); the timezone test flake
 from #263; breathing rate and skin temperature in the explorer.
 
