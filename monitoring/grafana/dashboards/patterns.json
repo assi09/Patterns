@@ -364,11 +364,450 @@
   },
   {
    "type": "row",
-   "title": "The agent",
+   "title": "The team agent",
    "collapsed": false,
    "gridPos": {
     "x": 0,
     "y": 5,
+    "w": 24,
+    "h": 1
+   },
+   "panels": []
+  },
+  {
+   "type": "stat",
+   "title": "Monday run, this week",
+   "description": "Whether the cron's scheduled run for the week now due finished (alert: Weekly run not finished).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 6,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "max(patterns_weekly_scheduled_run{state=\"finished\"}) or vector(0)",
+     "legendFormat": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "green",
+        "value": 1
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "Not finished"
+        },
+        "1": {
+         "text": "Finished"
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "value",
+    "graphMode": "none"
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Successful briefings, 4 weeks",
+   "description": "Monday briefings in the last 28 days made with no fallback and no failed model step.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 4,
+    "y": 6,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "patterns_team_briefings_successful or vector(0)",
+     "legendFormat": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "value",
+    "graphMode": "none"
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Cost per successful briefing",
+   "description": "Model cost of the last 28 days' briefings divided by the successful ones (empty until one succeeds).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 6,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "patterns_team_briefing_cost_per_success_usd",
+     "legendFormat": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyUSD",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "decimals": 4
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "value",
+    "graphMode": "none"
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Briefing time, p95",
+   "description": "How long making a Monday briefing took, slowest 5% excluded, last 28 days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 6,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "patterns_team_briefing_seconds_p95",
+     "legendFormat": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 30
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "value",
+    "graphMode": "none"
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Waiting for approval (MCP)",
+   "description": "What assistants sent for approval in the app, still waiting; orange from one, red if one has waited 7 days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 6,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(patterns_held_submissions{status=\"pending\"}) + 1000 * sum(patterns_held_submissions_stale) or vector(0)",
+     "legendFormat": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 1
+       },
+       {
+        "color": "red",
+        "value": 1000
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "value",
+    "graphMode": "none"
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Check-in alerts overdue",
+   "description": "Check-in alerts still waiting 10 minutes after they were due (alert: Check-in alerts overdue).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 20,
+    "y": 6,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "patterns_checkin_alerts_overdue or vector(0)",
+     "legendFormat": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "red",
+        "value": 1
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "value",
+    "graphMode": "none"
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Blocked actions per hour",
+   "description": "MCP calls refused (another team, a screened note, bad input), by tool; and app requests refused (403) or rejected (422, a screened note or invalid input), by route.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 10,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (tool) (increase(patterns_mcp_calls_total{result=\"refused\"}[1h]))",
+     "legendFormat": "MCP {{tool}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     }
+    },
+    {
+     "refId": "B",
+     "expr": "sum by (route, status) (increase(patterns_http_requests_total{status=~\"403|422\"}[1h]))",
+     "legendFormat": "app {{status}} {{route}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "type": "piechart",
+   "title": "Monday briefings by result, 28 days",
+   "description": "How each briefing chose its highlights: the model chose, code only (one finding or none), or fell back to code's order after a model failure.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 10,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "patterns_team_briefings",
+     "legendFormat": "{{result}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "type": "row",
+   "title": "The agent",
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 18,
     "w": 24,
     "h": 1
    },
@@ -384,7 +823,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 6,
+    "y": 19,
     "w": 12,
     "h": 8
    },
@@ -417,7 +856,7 @@
    },
    "gridPos": {
     "x": 12,
-    "y": 6,
+    "y": 19,
     "w": 12,
     "h": 8
    },
@@ -468,7 +907,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 14,
+    "y": 27,
     "w": 12,
     "h": 8
    },
@@ -519,7 +958,7 @@
    },
    "gridPos": {
     "x": 12,
-    "y": 14,
+    "y": 27,
     "w": 12,
     "h": 8
    },
@@ -548,7 +987,7 @@
    "collapsed": false,
    "gridPos": {
     "x": 0,
-    "y": 22,
+    "y": 35,
     "w": 24,
     "h": 1
    },
@@ -564,7 +1003,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 23,
+    "y": 36,
     "w": 8,
     "h": 8
    },
@@ -624,7 +1063,7 @@
    },
    "gridPos": {
     "x": 8,
-    "y": 23,
+    "y": 36,
     "w": 8,
     "h": 8
    },
@@ -684,7 +1123,7 @@
    },
    "gridPos": {
     "x": 16,
-    "y": 23,
+    "y": 36,
     "w": 8,
     "h": 8
    },
@@ -744,7 +1183,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 31,
+    "y": 44,
     "w": 24,
     "h": 8
    },
@@ -774,7 +1213,7 @@
    "collapsed": false,
    "gridPos": {
     "x": 0,
-    "y": 39,
+    "y": 52,
     "w": 24,
     "h": 1
    },
@@ -790,7 +1229,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 40,
+    "y": 53,
     "w": 12,
     "h": 8
    },
@@ -823,7 +1262,7 @@
    },
    "gridPos": {
     "x": 12,
-    "y": 40,
+    "y": 53,
     "w": 12,
     "h": 8
    },
@@ -865,7 +1304,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 48,
+    "y": 61,
     "w": 12,
     "h": 8
    },
@@ -907,7 +1346,7 @@
    },
    "gridPos": {
     "x": 12,
-    "y": 48,
+    "y": 61,
     "w": 12,
     "h": 8
    },
@@ -949,7 +1388,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 56,
+    "y": 69,
     "w": 12,
     "h": 8
    },
@@ -982,7 +1421,7 @@
    },
    "gridPos": {
     "x": 12,
-    "y": 56,
+    "y": 69,
     "w": 12,
     "h": 8
    },
@@ -1006,5 +1445,5 @@
    "options": {}
   }
  ],
- "description": "The deployed Patterns API: the agent's answers, cost against the caps, Google syncs, accounts and requests. Totals only; no label names a person."
+ "description": "The deployed Patterns API: the team agent (the Monday run, briefings and their cost per success, blocked actions, approvals), the chat's answers, cost against the caps, Google syncs, accounts and requests. Totals only; no label names a person."
 }
