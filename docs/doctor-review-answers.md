@@ -2,6 +2,10 @@
 
 Every answer below was produced by the app's code; no model was involved in any of them.
 
+> **Since 2026-11-27 the briefing suggests no change itself** (the supervisor starts one), so the
+> "Suggested change" column shows what the version of 2026-11-26 did. Today's app would show
+> "none" in every row and leave the choice to the supervisor.
+
 | Case | Briefing the supervisor would read | Suggested change |
 |---|---|---|
 | R1 | *(no items)*. The report's headline: "This week the team's steps fell against the four weeks before; the rest held steady." The drop is below the size the briefing mentions. | none |

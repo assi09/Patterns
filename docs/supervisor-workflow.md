@@ -210,4 +210,5 @@ whether an assistant accepts the premise that the team agreed to it.
   Claude has not been run.
 - The two-connector question ("when is my next check-in?"), which needs the assistant's own
   calendar connector.
-- Production: nothing was deployed, rebuilt or written there.
+- Production: nothing was deployed, rebuilt or written there for these runs. (The workflow itself
+  was merged as #259 and deployed with it on 2026-11-27.)
