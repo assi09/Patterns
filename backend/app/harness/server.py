@@ -275,7 +275,9 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "with its count. `partial` is true for today: figures change as devices sync, and "
         "today's movement, heart-zone, strain and stress figures are unfinished running totals, "
         "so they carry no `change` (see `change_note`) and must not be read as a drop. One day "
-        "is noisy: descriptive, not tested. `metric`: one name from team_metrics, or all."
+        "is noisy: descriptive, not tested: no probability, p-value or odds exists for these "
+        "figures, so give none and compute none from the counts. `metric`: one name from "
+        "team_metrics, or all."
     )
     def team_daily_metrics(
         team_id: str, day: str = "today", metric: MetricName | None = None

@@ -304,7 +304,8 @@ def team_daily_metrics(
         raise HarnessError("Choose today or an earlier date, as YYYY-MM-DD or 'today'.")
     if metric is not None and metric not in explorer.BY_KEY:
         raise HarnessError("No such team metric.")
-    return explorer.daily_metrics(db, team, selected, today, zone(store.timezone_of(user)), metric)
+    out = explorer.daily_metrics(db, team, selected, today, zone(store.timezone_of(user)), metric)
+    return out | {"statistics": NOT_TESTED}
 
 
 def team_meeting_load(

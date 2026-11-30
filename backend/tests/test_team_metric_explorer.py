@@ -731,6 +731,8 @@ def test_daily_explorer_uses_one_day_and_current_agreement(teams, engine):
     boss = user_id(engine, "boss@example.com")
     error, live = call_mcp(server, boss, "team_daily_metrics", team_id=a)  # today by default
     assert not error and live["partial"] and len(live["metrics"]) == len(explorer.CATALOG)
+    # As for the weekly figures: no probability to give, and none to compute (fix/mcp-own-stats).
+    assert live["statistics"].startswith("Not tested.")
     assert [m["category"] for m in live["metrics"]] == [m.category for m in explorer.CATALOG]
     for bad in ("2099-01-01", "yesterday"):
         error, text = call_mcp(server, boss, "team_daily_metrics", team_id=a, day=bad)
@@ -840,7 +842,7 @@ def test_mcp_says_an_explorer_figure_has_no_probability_and_forbids_one(engine):
 
     assert "never compute your own statistics" in INSTRUCTIONS
     listed = {t.name: t.description for t in asyncio.run(build_mcp(engine).list_tools())}
-    for name in ("team_metrics", "team_metric"):
+    for name in ("team_metrics", "team_metric", "team_daily_metrics"):
         assert "compute none" in listed[name] and "no probability" in listed[name], name
     for name in ("team_overview", "team_finding_evidence"):
         assert "compute no" in listed[name], name
