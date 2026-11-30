@@ -8,6 +8,10 @@ original IDs and protocol are retained below as history, as in
 
 ## Current team preparation
 
+- [ ] Reconcile the proposed answer requirements in [PR #280](https://github.com/assi09/Patterns/pull/280)
+  with its reviewed version. The [answer QA plan](supervisor-answer-qa-plan.md) maps seven
+  engineering requirements to evidence; no new assessment or accuracy score is claimed.
+
 - [ ] Adapt the existing [doctors' rubric-design pack](doctor-review.md) with Karim. It is a
   rubric-design exercise, not an app rating. Keep [the app's answers](doctor-review-answers.md)
   separate until the doctors' independent answers are locked.
@@ -22,6 +26,7 @@ original IDs and protocol are retained below as history, as in
 |---|---|---|
 | EVAL-06 | Final team report and limitation review | Not run; every number needs revision, denominator, scope, baseline and exclusions |
 | EVAL-07 | AUBMC rubric and feedback preparation | Draft; adapt with Karim, keep independent answers separate, record actual feedback later |
+| EVAL-08 | Supervisor answer fidelity assessment | Seven proposed requirement groups; not run; separate partial/refused/unavailable outcomes from completed findings |
 
 ## Historical individual protocol: not scheduled
 
