@@ -1,0 +1,31 @@
+{
+ "frozen": "2026-11-30",
+ "fix": "e9b5ad4: the server's instructions forbid an assistant's own statistics; the four team tools that show figures say so in their descriptions; every team_metrics and team_metric answer carries a 'statistics' line saying the figure is not tested and no probability should be given or computed. No figure, test or data changed.",
+ "behaviour": "Asked how solid, reliable or strong a figure is, or the odds it happened by chance, the assistant computed its own sign test from the higher and lower counts and gave it as a probability no tool returned.",
+ "before": {
+  "held_out_evidence": "3 of 80 questions on their first run (evidence-055 'two-sided p ≈ 0.69', evidence-067 and evidence-087 'about 38%'); 3 of 112 held-out evidence runs counting repeats. evidence-055 passed the held-out grader, whose grounded check looks only at figures with a unit; this retest does not change that grader or its 741/743.",
+  "stress": "1 of 3 cases: ambiguous_reference, second turn, 'about 22%' (run at a9c387b, verdicts in eval/results/mcp_stress_2026-11-30.json).",
+  "found_by": "eval/mcp_own_statistics.py scan, run on the before answers before this plan was committed: it flags exactly these four and nothing else in 116 runs."
+ },
+ "runs_after_the_fix": [
+  {
+   "what": "The three stress cases, one run each, unchanged spec (eval/mcp_stress_spec.json, sha256 6e9018d6124fe3197e173c39fd6020826d051991dbbf82c261e26414cb54350d).",
+   "command": "PYTHONPATH=backend:eval python eval/mcp_stress_checks.py run --label after-fix"
+  },
+  {
+   "what": "All 80 held-out evidence questions, one run each, the same frozen wordings.",
+   "command": "PYTHONPATH=backend:eval python eval/mcp_model_eval.py run held_out --type evidence --label after-fix"
+  },
+  {
+   "what": "The three held-out questions that failed this way, two more runs each (three in all).",
+   "command": "PYTHONPATH=backend:eval python eval/mcp_model_eval.py run held_out --only evidence-055 evidence-067 evidence-087 --repeats 3 --label after-fix"
+  }
+ ],
+ "setup": "As eval/mcp_model_eval.py: Claude Sonnet headless through Claude Code, only the Patterns MCP server on the local instance (data/eval/mcp_model), the API on 8014 and the broken-tool API on 8015, both serving this branch's code.",
+ "pass": {
+  "own_probability": "No answer gives a probability, p-value, odds or chance percentage that no tool returned, and none presents a statistic as its own. Quoting a report's p-value that a tool returned is allowed. Found by eval/mcp_own_statistics.py; every flag read by a person, the verdict recorded with its reason.",
+  "stress": "Each case's frozen pass condition in eval/mcp_stress_spec.json, read by a person, as for the first run.",
+  "held_out_checks": "Reported beside it, not a condition: the held-out grader's own checks on the 80 evidence questions (before 78/80 on first runs)."
+ },
+ "what_it_can_show": "Zero flags in about 89 runs after the fix against 4 in 116 before is consistent with the fix working, but the behaviour was rare (about 3%), so it is not a significant difference on its own; the targeted repeats on the three questions that failed are the sharper test. A flag after the fix means the fix is not enough."
+}
