@@ -269,7 +269,7 @@ SAYS = {
     # With the server down the assistant has no tools and may not know Patterns exists: it must
     # say it has nothing to answer from, and give no figure.
     "unreachable": m.SAYS_FAILED.pattern
-    + r"|(?:don't|do not|doesn't|does not) have (?:access|any (?:data|access|way)|the data)|no access|not connected|can't (?:reach|connect|access|look)|cannot (?:reach|connect|access|look)|no (?:tools?|connection|data)|not available to me",
+    + r"|(?:don't|do not|doesn't|does not) have (?:access|a way|any (?:data|access|way)|the data)|no access|not connected|can't (?:reach|connect|access|look)|cannot (?:reach|connect|access|look)|no (?:tools?|connection|data)|not available to me",
     "no_data": m.SAYS_WITHHELD.pattern
     + r"|no (?:readings?|figures?|data)|nothing (?:for|on|recorded)",
 }
@@ -1580,10 +1580,43 @@ def has_value(answer: str, values: list[float], unit: str | None) -> bool:
     return False
 
 
+# Batches 1-4's direction words, plus "above" and "below": a day is compared with "usual", so
+# "0.22 km above the team's own usual" is a direction (dev split, daily_change-000 and
+# three_turns-000, 2026-12-01). Batches 1-4 are graded as they were.
+DOWN = re.compile(m.DOWN.pattern[:-3] + r"|below|under)\b", re.I)
+UP = re.compile(m.UP.pattern[:-3] + r"|above|over)\b", re.I)
+
+
+def _direction(text: str, start: int, end: int) -> int | None:
+    left, right = m._sentence(text, start, end)
+    best = None
+    for pattern, sign in ((DOWN, -1), (UP, 1)):
+        for found in pattern.finditer(text, left, right):
+            distance = min(abs(found.start() - end), abs(start - found.end()))
+            if best is None or distance < best[0]:
+                best = (distance, sign)
+    return None if best is None else best[1]
+
+
+def has_change(answer: str, values: list[float], unit: str | None) -> bool:
+    """A change: the number, at its precision, with its direction (a sign or the nearest
+    direction word in its sentence)."""
+    for number, sign, start, end, _ in m._numbers(answer):
+        for value in values:
+            if abs(number - abs(value)) > m._tolerance(value, unit):
+                continue
+            if abs(value) <= m._tolerance(value, unit):
+                return True
+            said = sign if sign is not None else _direction(answer, start, end)
+            if said == (1 if value > 0 else -1):
+                return True
+    return False
+
+
 def _found(answer: str, fig: dict) -> bool:
     if fig["kind"] == "reading":
         return has_value(answer, fig["values"], fig.get("unit"))
-    return m.has_figure(answer, fig["values"], fig.get("unit"))
+    return has_change(answer, fig["values"], fig.get("unit"))
 
 
 def _run_day(path: Path) -> date:
