@@ -10,7 +10,7 @@ accounts and are done once.
 phone / browser ──HTTPS──> Vercel: the web app (mobile/, static)
         │
         └──────HTTPS──> Railway: API (Dockerfile, one process) ──> Railway Postgres
-                         Railway cron: python -m app.teams weekly --agent, Mondays 06:00 UTC ──> Resend
+                         Railway cron: python -m app.teams weekly --agent --scheduled, Mondays 06:00 UTC ──> Resend
 Claude, Codex (MCP) ──HTTPS──> https://<api>/mcp/  (OAuth through the web app's /connect page, or a token)
 Google Health and Calendar sign-ins ──> https://<api>/google/callback
 ```
@@ -65,12 +65,22 @@ Google Health and Calendar sign-ins ──> https://<api>/google/callback
 5. Redeploy; the log shows the migrations, then `Uvicorn running`. `https://<api>/health` answers
    `{"status":"ok"}`.
 6. **The weekly email:** **+ New → GitHub Repo** → the same repository, then on the service:
-   start command `python -m app.teams weekly --agent`, cron schedule `0 6 * * 1`, restart policy never.
+   start command `python -m app.teams weekly --agent --scheduled`, cron schedule `0 6 * * 1`,
+   restart policy never. `--scheduled` marks the run as the Monday one, which monitoring checks
+   finished; a run by hand leaves it out (`--scheduled` refuses `--week` and `--team`). Change it
+   on the service after migration 0043 is live: the next Monday's 06:00 run then records itself,
+   and the run alert watches that week and every one after.
    Variables: besides the database and email ones, `FA_OPENAI_API_KEY` and `FA_LLM_SPEND_CAP_USD` as
    references to the `api` service's (`${{api.FA_OPENAI_API_KEY}}`), for the team agent's Monday
-   briefing; without them the job still sends the code-written report.
-   Variables: `FA_DATABASE_URL`, `FA_TIMEZONE`, `FA_EMAIL_BACKEND`, `FA_APP_URL` and its own sealed
-   `FA_EMAIL_API_KEY`, nothing else. It runs on Mondays and stops; its log prints counts only.
+   briefing. Without the key, `--agent` stops before making any report, and the run is recorded
+   as crashed (the *Weekly run not finished* and *Weekly reports missing* alerts fire); drop
+   `--agent` to send the code-written report without a briefing.
+   `FA_SENTRY_DSN` (`${{api.FA_SENTRY_DSN}}`) too, so a failed run reaches Sentry: the job is its
+   own process, and the API's Sentry does not see it
+   ([monitoring.md](monitoring.md#the-team-products-numbers)).
+   The database and email ones: `FA_DATABASE_URL`, `FA_TIMEZONE`, `FA_EMAIL_BACKEND`, `FA_APP_URL`
+   and its own sealed `FA_EMAIL_API_KEY`. With the three above, nothing else. It runs on Mondays
+   and stops; its log prints counts only.
 
 ## Secrets on Railway
 
@@ -163,7 +173,9 @@ API. No sign-in, data or model call. It can also be run from the Actions tab, or
 - Sign in on `https://<web>` on a phone as a supervisor; the Team tab loads its latest report and
   "View all team metrics" opens a week (the synthetic demo team is there for this).
 - Connecting Google Health, and Google Calendar, returns to the app's Settings with "connected".
-- After a Monday: the cron log says how many reports were made and emailed.
+- After a Monday: the cron log says how many reports were made and emailed; from 07:00 UTC
+  `patterns_weekly_scheduled_run{state="finished"}` is 1 and
+  `patterns_weekly_reports{status="missing"}` is 0 (withheld reports are not missing).
 - After a change to check-in alerts: a member's Settings → Your teams shows the consent as the
   current rule expects (since #269, an earlier consent shows as paused).
 

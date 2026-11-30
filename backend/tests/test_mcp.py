@@ -408,6 +408,7 @@ def test_each_call_is_recorded_without_its_data_and_shown_per_token(engine, clie
         "token_id",
         "tool",
         "ok",
+        "refused",  # whether a failed call was refused on purpose: a flag, never its reason
         "at",
     }
     listed = client.get("/me/tokens", headers=headers).json()[0]

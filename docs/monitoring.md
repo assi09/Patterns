@@ -8,9 +8,11 @@ How the deployed API is watched while the pilot runs. Three views, each for what
 > briefing's model calls), Sentry, and the alerts on those. For the chat only, so quiet now:
 > answers, verifier rejections, tool errors, thumbs, daily chat caps, morning check-ins and
 > evening answers (`patterns_check_ins` counts those, **not** check-in alerts), and the
-> Operations page. There are **no team-specific metrics yet**: the weekly job's log gives reports
-> made and emailed, and the API's log gives counts from each check-in alert pass ("Check-in
-> alerts: …") and team alert pass ("Team alerts: …"), counts only.
+> Operations page. **For the team product itself** (since 2026-11-29): whether the Monday job's
+> scheduled run finished; that week's reports, told apart as ready, withheld, paused or missing;
+> emails and briefings; check-in alerts and consents; four alerts on them; and the weekly job's
+> failures in Sentry ([below](#the-team-products-numbers)). Team alert passes still report only
+> in the API's log ("Team alerts: …"), counts only.
 
 | View | Where | What it shows |
 |---|---|---|
@@ -37,9 +39,94 @@ person's data stay in the app. Neither view names a person or shows anything the
   cap, Google syncs by status and their time, accounts and Google connections by status, check-ins
   and evening answers, and `patterns_database_up`.
 
-The dashboard is `monitoring/grafana/dashboards/patterns.json` (24 panels in four rows: at a glance,
-the agent, cost and caps, data, people and the API); `monitoring/patterns-dashboard-import.json` is
-the same dashboard for importing into another Grafana.
+The dashboard is `monitoring/grafana/dashboards/patterns.json`, team product first (since
+2026-11-29): at a glance (the API, the database, the Monday run, missing reports, overdue check-in
+alerts, accounts to approve), the team agent, the team's week and check-ins, cost and caps, and
+data, people and the API. The individual chat's panels (answers, answer time, verifier rejections,
+what people asked) are kept in a last row, collapsed, for that side's history; the chat has been
+off since 2026-11-25. `monitoring/patterns-dashboard-import.json` is the same dashboard for
+importing into another Grafana. The Monday run's panel says "Not monitored yet" until the first
+week a `--scheduled` run recorded is due, as its alert does; a stat panel takes one value
+(`max(...) or vector(0)`, since `metric or vector(0)` would add a spare zero beside it).
+
+## The team product's numbers
+
+Added 2026-11-29, read from the database at each scrape like the rest, so a redeploy loses
+nothing. No label names a team, a person or anything they wrote.
+
+**The Monday job** (`python -m app.teams weekly --agent --scheduled`, Railway cron, Mondays
+06:00 UTC). It is its own process, so the API can be healthy while it fails. Two separate
+questions, both about **the week now due**: the latest finished week whose Monday run was over an
+hour ago (`due_week`), so a run still going, or one Railway started a few minutes late, is not
+yet flagged.
+
+*Did the scheduled run finish?* Each run records itself in `weekly_runs` (`WeeklyRun`), in its
+own transaction before any work: its week, whether it is the cron's run (`--scheduled`, which
+refuses `--week` and `--team`), and at the end finished or crashed, with its counts, the error's
+type (never its message) and the ids of the teams it paused. A run that is killed stays
+`running`. Only a scheduled run started at or after 06:00 counts, so reports made by hand, before
+or after, never stand in for it.
+
+| Metric | What it says |
+|---|---|
+| `patterns_weekly_scheduled_run{state}` | 1 for the due week's latest scheduled run's state: `finished`, `crashed`, `running` (never finished: killed or still going) or `none` (it never started) |
+| `patterns_weekly_scheduled_run_finished_timestamp_seconds` | when it finished; 0 if it has not |
+| `patterns_weekly_scheduled_run_armed` | 1 when the due week is the first week a `--scheduled` run was recorded for, or a later one; 0 before. The first such run, at 06:00, records a week that is not due until 07:00, so the week still due then, run without the flag, never counts as missed |
+
+*Does every team have its report?* Per team, from the stored reports:
+
+| Metric | What it counts |
+|---|---|
+| `patterns_weekly_reports{status="ready"}` | teams whose report was made with enough people |
+| `patterns_weekly_reports{status="withheld"}` | teams whose run succeeded but had too few people: stored and emailed as withheld, **not a failure** |
+| `patterns_weekly_reports{status="paused"}` | teams with no report by design, because a finished run of every team **recorded** their figures as paused (two teams too alike, `overlap_problem`); read from that record, so a team whose overlap clears on Tuesday does not turn into missing |
+| `patterns_weekly_reports{status="missing"}` | teams that existed at the run time with no report that no finished run excused: the job **failed, never finished or never ran** for them |
+| `patterns_weekly_reports_not_emailed` | the due week's stored reports with no email sent yet (the next run tries again) |
+| `patterns_weekly_briefings` | the due week's reports with a Monday briefing |
+| `patterns_weekly_report_last_made_timestamp_seconds` | when the due week's last report was made; 0 if none |
+| `patterns_weekly_week_start_timestamp_seconds` | the Monday that starts the due week |
+
+A scheduled run that withheld every report shows `finished`, `withheld` = the number of teams
+and `missing` = 0. A run that crashed shows `crashed`, and `missing` = the number of teams,
+because a crash rolls back every report it had made. A team created after the run time is not
+counted until the next one. Before the first `--scheduled` run, a paused team counts as missing,
+since nothing recorded the pause.
+
+The job also reports to **Sentry** when `FA_SENTRY_DSN` is set on the cron service: a crash, and
+each team whose metric figures, briefing or email failed while the run went on ("Weekly job: a
+team's briefing failed (RuntimeError)"), by stage and error type. Its own log says the same, and
+neither names the team or repeats the error's message.
+
+**Check-in alerts** ([escalation.md](escalation.md)). These are not `patterns_check_ins`, which
+counts the individual side's morning questionnaires.
+
+| Metric | What it counts |
+|---|---|
+| `patterns_checkin_alerts{status}` | alerts `waiting` (in the hour the person can withdraw), `sent` and `withdrawn`, all time |
+| `patterns_checkin_alerts_overdue` | alerts still waiting 10 minutes after their hour was up: the minute pass is not sending |
+| `patterns_checkin_consents{state}` | active members with check-in alerts on: `current` (their consent matches the rule that runs, so it can raise an alert for them) or `paused` (agreed to an earlier rule and not yet re-agreed) |
+
+**The team agent's work and safety** (added 2026-11-29, after the course's lecture on
+monitoring agents, C9: cost per *successful* task, blocked actions, human approval), in the
+dashboard's "The team agent" row.
+
+| Metric | What it says |
+|---|---|
+| `patterns_team_briefings{result}` | Monday briefings made in the last 28 days, by how their highlights were chosen: `model_chose` (the model picked from several priority findings), `code_only` (one finding or none, so no model call) or `fell_back` (the model failed or answered out of bounds, and code's order was used) |
+| `patterns_team_briefings_successful` | those made with no fallback and no failed model step (an event match that errored leaves a heads-up out) |
+| `patterns_team_briefing_cost_usd` | what those briefings cost in model calls, every one counted |
+| `patterns_team_briefing_cost_per_success_usd` | that cost divided by the successful ones; absent, not 0, when none succeeded |
+| `patterns_team_briefing_seconds_p95` | how long making one took, the slowest 5% excluded; absent with no briefing |
+| `patterns_mcp_calls_total{tool, result}` | MCP tool calls: `ok`, `refused` (a blocked action: another team's id, a screened note, bad input), `failed` (a crash, also in Sentry), or `unknown` for calls recorded before 2026-11-29, when a refusal was not told from a failure |
+| `patterns_held_submissions{kind, status}` | what assistants sent for approval in the app: `pending`, `approved` or `declined` |
+| `patterns_held_submissions_stale` | those still waiting after 7 days |
+| `patterns_held_submission_oldest_seconds` | how long the oldest still waiting has waited; 0 when none waits |
+
+Refusals in the app need no metric of their own: `patterns_http_requests_total` counts them by
+route, a 403 for another team's or role's data and a 422 on `POST /teams/{team_id}/notes` for a
+note the screen refused (or one that was not valid). The team agent's chat answers it refused are
+`patterns_answers{outcome="refused"}`. Briefings come from each one's stored trace
+(`answer_traces`), so a redeploy loses none; the briefings run on Mondays, hence four weeks.
 
 ## How it is protected
 
@@ -110,8 +197,16 @@ Two services in the `patterns` project, both from this repository, each with a v
    | Google syncs failing | more than 3 failed syncs in an hour | data stops arriving |
    | Reconnect needed | a Google sign-in expired, for 1 h | a tester's data has stopped |
    | Waiting for approval | an account waiting over 2 h | someone is stuck at the door |
+   | Weekly run not finished | the due week's scheduled run never started, crashed or is still running, for 15 min, from the first week a `--scheduled` run was recorded for | the Monday job did not do its work, whatever reports exist |
+   | Weekly reports missing | a team that existed at the due run has no report and no finished run recorded it as paused, for 15 min | a team got no report; withheld and paused teams do not count |
+   | Weekly emails not sent | a due report is still not emailed after 1 h | a supervisor did not get the Monday email |
+   | Check-in alerts overdue | an alert waits 10 min past its hour, for 5 min | an alert that should have reached the supervisor and HR has not |
 
-   Checked 2026-11-18: all 11 load in Grafana 10.4 from the file, and each query runs on the live
+   The last four were added 2026-11-29, and `backend/tests/test_team_monitoring.py` checks the
+   numbers they read. Grafana loads them on its next deploy, from the image; that deploy is a
+   production change of its own.
+
+   Checked 2026-11-18: the first 11 load in Grafana 10.4 from the file, and each query runs on the live
    Prometheus (none firing: API and database up, no errors, 0.5% of the overall budget).
 
 Railway bills the two services and their volumes by use: small, a few dollars a month at this load.

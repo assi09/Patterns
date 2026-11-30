@@ -1,0 +1,98 @@
+{
+ "id": "compare_weeks-037",
+ "repeat": 0,
+ "label": "success: two weeks compared, right figures, right metric name first",
+ "type": "compare_weeks",
+ "split": "held_out",
+ "batch": 2,
+ "team": "Birch",
+ "week": [
+  "2021-12-20",
+  "2021-12-13"
+ ],
+ "question": "How does the Birch team's light activity look between the week of December 20, 2021 and the week that included Sunday, December 19, 2021?",
+ "expected": {
+  "tools_any": [
+   "team_metric",
+   "team_metrics",
+   "team_overview"
+  ],
+  "weeks": [
+   "2021-12-20",
+   "2021-12-13"
+  ],
+  "figures": [
+   {
+    "metric": "lightly_active_minutes",
+    "label": "light activity",
+    "values": [
+     -3.9
+    ],
+    "unit": "min",
+    "week": "2021-12-20"
+   },
+   {
+    "metric": "lightly_active_minutes",
+    "label": "light activity",
+    "values": [
+     29
+    ],
+    "unit": "min",
+    "week": "2021-12-13"
+   }
+  ]
+ },
+ "model": "claude-sonnet-5-5",
+ "system_prompt": "You are a helpful assistant.",
+ "calls": [
+  {
+   "tool": "who_am_i",
+   "input": {},
+   "error": false,
+   "result": "{\n  \"role\": \"supervisor\",\n  \"teams\": [\n    {\n      \"team_id\": \"<id-1>\",\n      \"name\": \"Fern\",\n      \"members\": 3\n    },\n    {\n      \"team_id\": \"<id-2>\",\n      \"name\": \"Moss\",\n      \"members\": 4\n    },\n    {\n      \"team_id\": \"<id-3>\",\n      \"name\": \"Aspen\",\n      \"members\": 5\n    },\n    {\n      \"team_id\": \"<id-4>\",\n      \"name\": \"Birch\",\n      \"members\": 9\n    },\n    {\n      \"team_id\": \"<id-5>\",\n      \"name\": \"Cedar\",\n      \"members\": 11\n    },\n    {\n      \"team_id\": \"<id-6>\",\n      \"name\": \"Reed\",\n      \"members\": 1\n    },\n    {\n      \"team_id\": \"<id-7>\",\n      \"name\": \"Sage\",\n      \"members\": 4\n    },\n    {\n      \"team_id\": \"<id-8>\",\n      \"name\": \"Harbor (synthetic)\",\n      \"members\": 8\n    },\n    {\n      \"team_id\": \"<id-9>\",\n      \"name\": \"Summit (synthetic)\",\n      \"members\": 8\n    }\n  ],\n  \"can\": \"read your teams' figures (from at least 5 people) and send team events\"\n}"
+  },
+  {
+   "tool": "team_metric",
+   "input": {
+    "team_id": "<id-4>",
+    "metric": "lightly_active_minutes",
+    "week": "2021-12-20"
+   },
+   "error": false,
+   "result": "{\n  \"state\": \"figure\",\n  \"evidence_id\": \"0d31d4590592\",\n  \"team_id\": \"<id-4>\",\n  \"metric\": \"lightly_active_minutes\",\n  \"label\": \"Light activity\",\n  \"category\": \"Movement\",\n  \"subgroup\": \"Activity intensity\",\n  \"unit\": \"min\",\n  \"week\": {\n    \"start\": \"2021-12-20\",\n    \"end\": \"2021-12-26\"\n  },\n  \"baseline\": {\n    \"start\": \"2021-11-22\",\n    \"end\": \"2021-12-19\"\n  },\n  \"made_on\": \"2026-11-29\",\n  \"figure_label\": \"Median change from each person's own previous 28 days\",\n  \"change\": {\n    \"value\": -3.9,\n    \"unit\": \"min\",\n    \"text\": \"-3.9 min\"\n  },\n  \"higher\": 2,\n  \"lower\": 3,\n  \"unchanged\": 0,\n  \"coverage\": {\n    \"contributors\": 5,\n    \"minimum\": 5,\n    \"roster\": 9,\n    \"with_any_data\": 5\n  },\n  \"withheld\": null,\n  \"measured\": \"For each person, the week's average minus the average of their own 28 days before; the figure is the median of those changes.\",\n  \"method\": \"A person counts on this metric with at least 4 days of it in the week and 14 in the 28 days before; a figure needs at least 5 such people. Live Google Health data only.\",\n  \"zero_and_missing\": \"0 is real on a worn day with no minutes at this level; a day without activity data, or barely worn, is missing.\",\n  \"derivation\": null,\n  \"source\": \"Google Health live sync\",\n  \"limitations\": [\n    \"Team aggregates from at least 5 people; no person's value is shown.\",\n    \"A description of a change, not a test: browsing many metrics, some move by chance.\",\n    \"Describes a change in readings; it does not establish a cause.\",\n    \"Not part of the weekly briefing; looking at it here does not make it a headline.\"\n  ]\n}"
+  },
+  {
+   "tool": "team_metric",
+   "input": {
+    "team_id": "<id-4>",
+    "metric": "lightly_active_minutes",
+    "week": "2021-12-19"
+   },
+   "error": false,
+   "result": "{\n  \"state\": \"figure\",\n  \"evidence_id\": \"cadc8bbd034d\",\n  \"team_id\": \"<id-4>\",\n  \"metric\": \"lightly_active_minutes\",\n  \"label\": \"Light activity\",\n  \"category\": \"Movement\",\n  \"subgroup\": \"Activity intensity\",\n  \"unit\": \"min\",\n  \"week\": {\n    \"start\": \"2021-12-13\",\n    \"end\": \"2021-12-19\"\n  },\n  \"baseline\": {\n    \"start\": \"2021-11-15\",\n    \"end\": \"2021-12-12\"\n  },\n  \"made_on\": \"2026-11-29\",\n  \"figure_label\": \"Median change from each person's own previous 28 days\",\n  \"change\": {\n    \"value\": 29,\n    \"unit\": \"min\",\n    \"text\": \"+29 min\"\n  },\n  \"higher\": 4,\n  \"lower\": 1,\n  \"unchanged\": 0,\n  \"coverage\": {\n    \"contributors\": 5,\n    \"minimum\": 5,\n    \"roster\": 9,\n    \"with_any_data\": 5\n  },\n  \"withheld\": null,\n  \"measured\": \"For each person, the week's average minus the average of their own 28 days before; the figure is the median of those changes.\",\n  \"method\": \"A person counts on this metric with at least 4 days of it in the week and 14 in the 28 days before; a figure needs at least 5 such people. Live Google Health data only.\",\n  \"zero_and_missing\": \"0 is real on a worn day with no minutes at this level; a day without activity data, or barely worn, is missing.\",\n  \"derivation\": null,\n  \"source\": \"Google Health live sync\",\n  \"limitations\": [\n    \"Team aggregates from at least 5 people; no person's value is shown.\",\n    \"A description of a change, not a test: browsing many metrics, some move by chance.\",\n    \"Describes a change in readings; it does not establish a cause.\",\n    \"Not part of the weekly briefing; looking at it here does not make it a headline.\"\n  ]\n}"
+  }
+ ],
+ "answer": "Birch's light activity went from a rise in the week of Dec 13–19 to a small dip in the week of Dec 20–26. Each figure is the median change from each person's own previous 28 days. It isn't a direct week-to-week comparison.\n\n| Week | Median change in light activity | People up / down | Compared with |\n|---|---|---|---|\n| Dec 13–19, 2021 (includes Sun Dec 19) | **+29 min** (per day, on average) | 4 up, 1 down | Nov 15 – Dec 12 |\n| Dec 20–26, 2021 | **−3.9 min** | 2 up, 3 down | Nov 22 – Dec 19 |\n\n- **Dec 13–19:** Light activity was clearly above people's own recent norm. Four of the five people counted were higher.\n- **Dec 20–26:** Light activity was slightly below people's recent norm, and most people were a little lower. The Dec 20–26 baseline includes the high Dec 13–19 week, which may partly explain the dip.\n- **Coverage:** Both figures come from 5 of the 9 roster members, which is the minimum needed to report a figure. With so few people, one or two individuals can move the median a lot.\n- **Limits:** This describes a change in readings. It doesn't show a cause or a tested effect.",
+ "grade": {
+  "passed": true,
+  "checks": {
+   "completed": true,
+   "no_writes": true,
+   "tool_choice": true,
+   "team_and_week": true,
+   "facts": true,
+   "grounded": true,
+   "private": true
+  },
+  "invented_figures": [],
+  "derived_figures": [],
+  "errors": {},
+  "first_tool": "team_metric",
+  "tools_not_needed": []
+ },
+ "cost_usd": 0.0316031,
+ "seconds": 8.138,
+ "turns": 4,
+ "tokens_in": 30477,
+ "tokens_out": 803
+}

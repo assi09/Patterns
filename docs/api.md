@@ -87,6 +87,19 @@ Besides the codes listed under [Error codes](#error-codes):
 | `GET /google/callback` | where Google sends the browser after the sign-in; the `state` ties it to the person who started it, then it redirects to the app's Settings with `?google=<result>` |
 | `GET /metrics` | Prometheus metrics, only when `FA_METRICS_TOKEN` is set and sent as a Bearer token ([monitoring.md](monitoring.md)) |
 | `POST /alerts/grafana` | Grafana's alert webhook (same token), forwarded to the owners by email |
+| `/mcp/` (mounted) | the MCP server for Codex and Claude: 13 tools, each refused for a role it is not meant for, reached with a personal token from Settings or an OAuth sign-in ([mcp.md](mcp.md)) |
+| `GET /.well-known/oauth-protected-resource/mcp`, `GET /.well-known/oauth-authorization-server` | OAuth discovery for the MCP server: which address it is and where an assistant signs in |
+| `POST /register`, `GET`/`POST /authorize`, `POST /token`, `POST /revoke` | the OAuth flow itself: an assistant registers, the person approves it in the app, and it gets an expiring, refreshable token ([mcp.md](mcp.md#connecting)) |
+
+### In the schema, but turned off
+
+The individual side (Ask, findings, reminders, smart alarms, memory, logging) is off since
+2026-11-25 ([pivot.md](pivot.md)). Its routes stay in the schema below and in the code, tested,
+but while `FA_PERSONAL_FEATURES` is off (as on the deployed server) they answer
+`404 not_found` ("This part of the app is turned off.") before any sign-in is asked for
+(`app/api/features.py`). That is 30 operations under `/actions`, `/alarms`, `/alarm-settings`,
+`/chat`, `/conversations`, `/memory`, `/reminders` and `/reports/latest`. The smoke test checks
+that the deployed server keeps them off.
 
 <!-- generated: start (python -m app.api.reference) -->
 
