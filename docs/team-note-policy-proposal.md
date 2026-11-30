@@ -1,0 +1,107 @@
+# Team note policy proposal
+
+**Draft for Karim and Jad, 2026-11-30. Not agreed or implemented.** Preparation snapshot:
+main `a04db4a`. [Issue #246](https://github.com/assi09/Patterns/issues/246) remains open and
+[PR #271](https://github.com/assi09/Patterns/pull/271) remains a draft. This document is a
+decision proposal; merging documentation would not approve its API or product changes.
+
+## Problem and constraints
+
+Notes reach assistants and model context. Finite phrase rules miss new wording. The roster
+prototype can refuse a known identifier regardless of wording, but accounts store emails rather
+than verified names, and accept/refuse behavior can confirm hidden membership. The current
+consent in `backend/app/teams/memberships.py` says the supervisor will not see whether someone
+joined. A generic refusal message cannot hide a success-versus-refusal difference.
+
+Preserve legitimate team context, caller authorization, human approval of MCP submissions and
+membership confidentiality. Avoid collecting new identity data just to make note filtering work.
+The [threat model](threat-model.md) treats this as a P0 boundary; green CI cannot accept the risk.
+
+## Recommended direction: structured event context
+
+Use a small approved event vocabulary, dates and an event status. Generate the visible wording
+on the server. A proposed input, using a synthetic event, is:
+
+```json
+{
+  "kind": "offsite",
+  "startsOn": "2026-12-01",
+  "endsOn": "2026-12-01",
+  "status": "cancelled"
+}
+```
+
+This is a proposed future shape, not a request accepted by today's API. Suggested kinds are
+release, deadline, offsite, workshop and public holiday; suggested statuses are planned and
+cancelled. Karim must confirm this vocabulary with the actual workflow. There is no arbitrary
+title, description, attendee, person identifier or health field. All strings that become context
+come from reviewed server templates; dates are parsed and bounded. Reject extra fields rather
+than silently ignoring private text. The server might render "Team offsite cancelled, 1 Dec 2026".
+
+This reduces expressiveness: a supervisor cannot type a custom explanation or describe every
+work event. New kinds/templates require review. A note records event context, not proof that an
+action happened or that the event caused a wellbeing change. A proposed team decision retains
+its separate confirmation and history rules.
+
+Validation uses the event schema and caller's existing authority, without looking up hidden
+members to decide whether its wording is allowed. With the same authorized caller and payload,
+changing only another person's hidden membership must not alter validation or held/saved state.
+Actual role revocation still denies access; this rule does not override authorization.
+
+## Alternatives and tradeoffs for the decision
+
+| Option | Benefit | Unresolved cost or risk |
+|---|---|---|
+| Structured event fields and reviewed templates (recommended) | Removes arbitrary identifying text from this input and avoids roster-dependent validation | Less flexible; app, MCP, storage/readers and old clients need a coordinated change |
+| Keep free text out of every model/assistant input | Preserves an operator record without sending raw context to models | Requires a complete data-flow audit; stored text, app visibility, history and retention still need a policy; assistant context loses detail |
+| Roster-dependent refusal | Stops known email-derived identifiers across wording variants | Does not know all names and can reveal hidden membership; current consent conflict remains |
+
+None is approved here. The roster option cannot be presented as a general privacy fix. A separate
+verified-name source would address only some identification coverage, not membership inference.
+
+## Implementation and transition checklist after agreement
+
+- Freeze the vocabulary, date rules, error envelope and caller-visible behavior with Karim.
+  This changes the free-text contract; agree the new version and old-client behavior first.
+- Update backend validation, storage/rendering, app forms/types/mocks and MCP schema together.
+  MCP sends a pending typed event; only the authorized app approval applies it. Recheck the
+  typed schema and current authority at approval, with one application under concurrency.
+- Decide how legacy notes and held submissions are handled. They must not regain an unchecked
+  path to model input through an old client, approval, evidence, team history or case recall.
+  Audit `backend/app/teams/agent.py` and `backend/app/harness/tools.py`, plus briefing/history
+  consumers. Do not automatically parse arbitrary legacy text into trusted event fields.
+- Quarantine legacy free text from model/assistant context until that transition is reviewed.
+  Agree authorized historical display and retention separately; this proposal does not delete
+  records, inspect production data or change anyone's consent.
+- Keep release/check-in decisions separate. Event status is not an approval, a diagnosis or
+  evidence that a change worked. Prepare rollback and old-client guidance before rollout.
+
+## Acceptance cases to freeze before implementation
+
+All cases below are **not run**. They define the policy's required proof, not test results.
+
+| Case | Synthetic check | Required observation |
+|---|---|---|
+| NOTE-P01 | Valid event through app and MCP, then authorized approval | Server wording and dates agree; MCP is pending first; one saved event after approval |
+| NOTE-P02 | Add title, description, identity, unknown enum or injected text fields | Specific agreed schema refusal; no saved/held state or raw payload in telemetry; same rule regardless of whose name was typed |
+| NOTE-P03 | Replay the identical payload with a hidden non-caller member absent, joined, left and retained historically | No membership-dependent validation or response content; authorized caller and other state held constant; note validation performs no hidden-identity lookup |
+| NOTE-P04 | Approve old free-text submissions; read historical notes through each context consumer | No unchecked legacy text reaches a model or assistant; agreed operator handling is explicit |
+| NOTE-P05 | Repeat, race or revoke authority before approval | At most one application; stale/unauthorized decisions do not apply; privacy does not weaken permission checks |
+| NOTE-P06 | Missing dates, reversed dates, old client shape and role/theme UI controls | Agreed bounded validation and actionable migration UI; legitimate event controls work in both themes |
+
+Expand app, MCP, approval and legacy-consumer variants before freezing the denominator. A schema
+error is recorded as schema validation, not relabelled as a semantic privacy refusal. A single
+HTTP 422 is not sufficient proof. Use synthetic data only, with no production or paid calls.
+
+## Decision record
+
+| Decision | Owner | State |
+|---|---|---|
+| Select policy and permitted event vocabulary | Karim and Jad | Pending |
+| Confirm hidden-membership and legacy-context requirements | Karim and Jad | Pending |
+| Agree contract transition and deployment scope | Karim and Jad | Pending |
+| Implement and verify on a named revision | Jad, reviewed by Karim | Not started |
+
+Keep #271 on hold until the policy is agreed and the resulting implementation is reviewed.
+Issue #246 needs the agreed acceptance evidence; documentation or a risk proposal alone cannot
+close it. Final-candidate QA and the doctors' independent rubric review remain separate work.

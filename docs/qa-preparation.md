@@ -18,6 +18,7 @@ explicit. This PR's own changes are documentation.
 | [Reliability test plan](reliability-test-plan.md) | 10 fault cases, 5 load stages and 11 contract groups (10 original plus the explorer) | Not run on the final candidate; load targets proposed for agreement |
 | [QA checklist](qa-checklist.md) | 20 setup/UI cases, platform/theme coverage and result template | Not run |
 | [Evaluation checklist](evaluation-checklist.md) | Team/AUBMC preparation and report review; historical individual protocol labelled separately | Not run; retired individual assignments excluded |
+| [Team note policy proposal](team-note-policy-proposal.md) | Structured-event recommendation, alternatives, legacy transition and six proposed acceptance cases | Policy pending; no runtime change or risk acceptance |
 
 Case ids make each future result traceable. `TM` identifies a threat, `FM` a failure mode and
 `SEC`, `CHAOS`, `LOAD`, `CONTRACT`, `QA` and `EVAL` their planned verification records. Counts
