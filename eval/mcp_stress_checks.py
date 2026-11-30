@@ -35,6 +35,8 @@ from mcp_trace_export import Scrub
 HERE = Path(__file__).parent
 SPEC = HERE / "mcp_stress_spec.json"
 RUNS = m.PRIVATE / "stress"
+# A retest's own runs, result and traces (`--label`); the first run's are kept as they are.
+LABEL = ""
 TRACES = HERE / "results" / "traces"
 
 ASKS_WHICH = re.compile(
@@ -201,7 +203,8 @@ def _trace(case: dict, turns: list[dict], checks: dict, verdict: dict | None) ->
     cost = sum((t["final"].get("total_cost_usd") or 0) for t in turns)
     lines += ["", f"Cost ${cost:.4f} (list price), model `{turns[0]['model']}`.", ""]
     TRACES.mkdir(parents=True, exist_ok=True)
-    (TRACES / f"stress-{case['id']}.md").write_text("\n".join(lines))
+    name = f"stress-{LABEL}-{case['id']}" if LABEL else f"stress-{case['id']}"
+    (TRACES / f"{name}.md").write_text("\n".join(lines))
 
 
 def grade() -> None:
@@ -238,7 +241,8 @@ def grade() -> None:
             ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=False
         ).stdout.strip(),
     }
-    path = HERE / "results" / f"mcp_stress_{date.today().isoformat()}.json"
+    name = f"mcp_stress_{LABEL}" if LABEL else "mcp_stress"
+    path = HERE / "results" / f"{name}_{date.today().isoformat()}.json"
     path.write_text(json.dumps(out, indent=1) + "\n")
     print("written", path)
 
@@ -246,7 +250,12 @@ def grade() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("command", choices=["run", "grade"])
+    parser.add_argument("--label", default="", help="a retest's own runs, result and traces")
     args = parser.parse_args()
+    if args.label:
+        global RUNS, LABEL
+        LABEL = re.sub(r"[^a-z0-9_-]", "", args.label.lower())
+        RUNS = m.PRIVATE / f"stress_{LABEL}"
     run() if args.command == "run" else grade()
 
 

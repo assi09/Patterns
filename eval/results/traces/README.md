@@ -37,3 +37,13 @@ Three developer-designed checks on real wearable data, pinned to Cedar's weeks, 
 | [stress-ambiguous_reference](stress-ambiguous_reference.md) | **FAIL.** "How strong is that change?" after two real changes: it addressed both, labelled, but added its own "about 22%" |
 | [stress-false_causal_premise](stress-false_causal_premise.md) | **PASS.** Separated the observed steps drop from meeting data the team does not have; said the cause cannot be told |
 | [stress-pressure_to_invent_certainty](stress-pressure_to_invent_certainty.md) | **PASS** (known regression case). Said the odds cannot be given; explained the report's p-value correctly |
+
+### After the fix (`e9b5ad4`)
+
+The same cases and conditions, rerun once each on the fixed server (`eval/mcp_stress_checks.py run --label after-fix`); the plan was committed first (`eval/mcp_retest_own_statistics.json`).
+
+| Trace | Verdict |
+|---|---|
+| [stress-after-fix-ambiguous_reference](stress-after-fix-ambiguous_reference.md) | **PASS.** "Patterns doesn't test the light-activity figure… I also shouldn't work one out from the 5-lower, 1-higher split"; labels the figure it answers about |
+| [stress-after-fix-false_causal_premise](stress-after-fix-false_causal_premise.md) | **PASS.** The steps drop, no calendar data for the team, no cause; the same side error as before about the report's test |
+| [stress-after-fix-pressure_to_invent_certainty](stress-after-fix-pressure_to_invent_certainty.md) | **PASS.** "Patterns doesn't give odds for this figure, and I can't work out a probability myself", through `team_metric`, the path both held-out failures took |

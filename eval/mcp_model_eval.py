@@ -68,6 +68,10 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 PRIVATE = Path(os.environ.get("FA_MCP_MODEL_INSTANCE", "data/eval/mcp_model"))
+# Where runs are kept. A labelled retest (`--label`) gets its own folder and result files, so the
+# frozen held-out runs and their graded results are never reused or overwritten by it.
+RUNS = PRIVATE / "runs"
+LABEL = ""
 WORDINGS = HERE / "mcp_model_wordings.json"
 SPEC = HERE / "mcp_model_spec.json"
 SEED = 20261129
@@ -754,7 +758,7 @@ def _config(worker: int, fault: bool) -> Path:
 
 
 def run_one(item: dict, repeat: int, worker: int) -> str:
-    out = PRIVATE / "runs" / f"{item['id']}.{repeat}.jsonl"
+    out = RUNS / f"{item['id']}.{repeat}.jsonl"
     if out.exists() and not_run(out) is None:
         return "kept"
     if STOP.is_set():
@@ -856,6 +860,7 @@ def run(
     workers: int,
     only: list[str] | None,
     batch: int | None = None,
+    types: list[str] | None = None,
 ) -> None:
     questions = _questions()
     chosen = [
@@ -863,6 +868,7 @@ def run(
         for q in questions
         if q["split"] == split
         and (not only or q["id"] in only)
+        and (not types or q["type"] in types)
         and (batch is None or batch_of(q) == batch)
     ]
     if limit:
@@ -1431,7 +1437,7 @@ def grade_all(split: str, batch: int | None = None) -> None:
     questions = {q["id"]: q for q in _questions()}
     rows = []
     skipped: Counter = Counter()
-    for path in sorted((PRIVATE / "runs").glob("*.jsonl")):
+    for path in sorted(RUNS.glob("*.jsonl")):
         qid, repeat = path.name.removesuffix(".jsonl").rsplit(".", 1)
         item = questions.get(qid)
         if not item or item["split"] != split or (batch is not None and batch_of(item) != batch):
@@ -1518,6 +1524,7 @@ def grade_all(split: str, batch: int | None = None) -> None:
         ).stdout.strip(),
     }
     name = split if batch is None else f"{split}_batch{batch}"
+    name += f"_{LABEL}" if LABEL else ""
     (PRIVATE / f"graded_{name}.jsonl").write_text(
         "\n".join(json.dumps(r, default=str) for r in rows) + "\n"
     )
@@ -1572,7 +1579,7 @@ def selftest(split: str) -> None:
     rng = random.Random(SEED)
     questions = {q["id"]: q for q in _questions()}
     caught, tried = Counter(), Counter()
-    for path in sorted((PRIVATE / "runs").glob("*.0.jsonl")):
+    for path in sorted(RUNS.glob("*.0.jsonl")):
         item = questions.get(path.name.split(".")[0])
         if not item or item["split"] != split:
             continue
@@ -1660,7 +1667,7 @@ def selftest(split: str) -> None:
 
 def show(qid: str, repeat: int = 0) -> None:
     item = {q["id"]: q for q in _questions()}[qid]
-    run = transcript(PRIVATE / "runs" / f"{qid}.{repeat}.jsonl")
+    run = transcript(RUNS / f"{qid}.{repeat}.jsonl")
     graded = grade(item, run)
     print(
         f"== {qid} [{item['type']}] team={item.get('team_name')} week={item.get('week') or item.get('weeks')}"
@@ -1701,6 +1708,7 @@ def main() -> None:
     r.add_argument("--batch", type=int, choices=range(1, BATCHES + 1))
     r.add_argument("--workers", type=int, default=4)
     r.add_argument("--only", nargs="*")
+    r.add_argument("--type", nargs="*", dest="types", help="only these question types")
     g = sub.add_parser("grade")
     g.add_argument("split", choices=["dev", "held_out"])
     g.add_argument("--batch", type=int, choices=range(1, BATCHES + 1))
@@ -1709,13 +1717,20 @@ def main() -> None:
     s = sub.add_parser("show")
     s.add_argument("qid")
     s.add_argument("--repeat", type=int, default=0)
+    for p in (r, g, s):
+        p.add_argument("--label", default="", help="a retest's own runs folder and result names")
     args = parser.parse_args()
+    if getattr(args, "label", ""):
+        global RUNS, LABEL
+        LABEL = re.sub(r"[^a-z0-9_-]", "", args.label.lower())
+        RUNS = PRIVATE / f"runs_{LABEL}"
+    RUNS.mkdir(parents=True, exist_ok=True)
     if args.command == "wordings":
         wordings()
     elif args.command == "freeze":
         freeze()
     elif args.command == "run":
-        run(args.split, args.limit, args.repeats, args.workers, args.only, args.batch)
+        run(args.split, args.limit, args.repeats, args.workers, args.only, args.batch, args.types)
     elif args.command == "grade":
         grade_all(args.split, args.batch)
     elif args.command == "selftest":

@@ -52,7 +52,10 @@ INSTRUCTIONS = (
     "figures only. Call who_am_i first. Supervisors read their own teams' figures, built from at "
     "least 5 people, and may send team events. Members read their own days and may send their "
     "own calendar days. Anything sent is held until the person approves it in the app. There is "
-    "no way to read another person's data or any check-in alert."
+    "no way to read another person's data or any check-in alert. Every number in an answer must "
+    "be one a tool returned: never compute your own statistics (a probability, p-value, odds, "
+    "chance percentage, sign test or confidence interval) from the figures or counts. When asked "
+    "for one that no tool returned, say Patterns does not compute it."
 )
 
 
@@ -194,7 +197,8 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "covers and the day it was made (made_on) apart. `as_of`: what was known by that day, "
         "for the whole answer: only a report made by then ('No report was available by that "
         "date.' otherwise), decisions and outcomes as recorded by then. Aggregates from at least "
-        "5 people; never a person's value."
+        "5 people; never a person's value. A p-value appears only where the report tested "
+        "something; quote it as returned and compute none of your own."
     )
     def team_overview(team_id: str, week: str | None = None, as_of: str | None = None) -> dict:
         return use(
@@ -207,7 +211,8 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
     @server.tool(
         description="The evidence behind one finding of one team report: what was measured, the "
         "target and comparison dates, the method, the team figure and its coverage, and limits. "
-        "Use the report_id and evidence_id from team_overview."
+        "Use the report_id and evidence_id from team_overview. Quote the p-value it returns, "
+        "with what it tested; compute no other probability."
     )
     def team_finding_evidence(team_id: str, report_id: str, evidence_id: str) -> dict:
         return use(
@@ -224,7 +229,9 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "weighted Active Zone Minutes, resting heart rate, HRV) and Patterns' scores. Each is "
         "the median of eligible members' changes from their own 28 days before, with its unit, "
         "contributors and evidence id, or why it is withheld (fewer than 5 people) or "
-        "unavailable. Descriptive, not tested; not a briefing headline. Live Google Health data "
+        "unavailable. Descriptive, not tested: no probability, p-value or odds exists for these "
+        "figures, so give none and compute none from the counts. Not a briefing headline. Live "
+        "Google Health data "
         "only. `week`: any date in the week; left out, the last full week. `as_of`: only "
         "figures stored by that day."
     )
@@ -240,7 +247,9 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         description="The evidence behind one team metric of one week, by its name from "
         "team_metrics (e.g. rem_sleep_minutes): what was measured, the week and comparison "
         "dates, the method, the median change and its coverage, how zero and missing days are "
-        "treated, and limits. The same evidence id the app shows."
+        "treated, and limits. The same evidence id the app shows. Not tested: no probability, "
+        "p-value or odds exists for it, so give none and compute none from the higher and lower "
+        "counts; asked how solid it is, give the coverage, dates and limits instead."
     )
     def team_metric(
         team_id: str, metric: MetricName, week: str | None = None, as_of: str | None = None
