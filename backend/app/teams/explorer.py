@@ -13,9 +13,13 @@ evidence id, and a figure once shown does not change when more days sync later. 
 Health data is read (`reports.SOURCE`); Takeout history never fills a live figure.
 """
 
+import hashlib
+import json
+import math
 import uuid
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta, tzinfo
+from statistics import median
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -33,7 +37,7 @@ from app.analysis.team import (
 from app.db.daily import load_daily
 from app.db.models import Team, TeamMembership, TeamMetricWeek, TeamReport
 from app.teams import reports
-from app.teams.memberships import overlap_problem
+from app.teams.memberships import CONSENT_VERSION, overlap_problem
 
 
 @dataclass(frozen=True)
@@ -510,3 +514,72 @@ def metric_view(
             "unchanged": stats["members_unchanged"],
         }
     return out
+
+
+def daily_metrics(
+    db: Session, team: Team, day: date, today: date, tz: tzinfo, metric: str | None = None
+) -> dict:
+    """Median synced reading on one local calendar day, with one vote per eligible member."""
+    members = db.scalars(
+        select(TeamMembership).where(
+            TeamMembership.team_id == team.id,
+            TeamMembership.left_at.is_(None),
+            TeamMembership.consent_version == CONSENT_VERSION,
+        )
+    )
+    catalog = [BY_KEY[metric]] if metric else CATALOG
+    values = {m.key: [] for m in catalog}
+    for membership in members:
+        joined = membership.joined_at
+        if joined.tzinfo is None:  # SQLite stores naive UTC.
+            joined = joined.replace(tzinfo=UTC)
+        if joined.astimezone(tz).date() > day:
+            continue
+        frame = load_daily(
+            db,
+            membership.user_id,
+            reports.SOURCE,
+            day - timedelta(days=reports.HISTORY_DAYS),
+            day + timedelta(days=1),
+        )
+        if frame.empty or frame.index[-1].date() != day:
+            continue
+        row = prepare(frame).iloc[-1]
+        for m in catalog:
+            v = row.get(m.key)
+            if v is not None and math.isfinite(v):
+                values[m.key].append(float(v))
+    metrics = []
+    for m in catalog:
+        readings = values[m.key]
+        sufficient = len(readings) >= MIN_MEMBERS
+        unit = {"bedtime_hour": "hours relative to midnight", "sleep_efficiency": "%"}.get(
+            m.key, m.unit
+        )
+        stats = {"median": round(median(readings), 2)} if sufficient else {}
+        record = Evidence(
+            tool="team_daily_median",
+            metrics=(m.key,),
+            windows=(Window(start=day, end=day),),
+            n=len(readings),
+            sufficient=sufficient,
+            stats=stats,
+        )
+        # A new sync may change the evidence. Equal public results share an identifier.
+        payload = record.model_dump(mode="json", exclude={"id"})
+        payload["team"] = str(team.id)
+        digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:16]
+        metrics.append(
+            {
+                "metric": m.key,
+                "label": m.label,
+                "unit": unit,
+                "evidence": record.model_copy(update={"id": digest}).model_dump(mode="json"),
+            }
+        )
+    return {
+        "day": day.isoformat(),
+        "partial": day == today,
+        "minimum_members": MIN_MEMBERS,
+        "metrics": metrics,
+    }

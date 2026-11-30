@@ -28,6 +28,8 @@ from app.db.models import (
     TeamNote,
     User,
 )
+from app.reminders import store
+from app.reminders.schedule import zone
 from app.sync import calendar
 from app.teams import agent as team_agent
 from app.teams import explorer, playbook, reports, view
@@ -237,6 +239,15 @@ def team_finding_evidence(
         raise HarnessError("No such evidence for this team's report.") from None
 
 
+def _explorer_day(day: str, week: str | None, as_of: str | None, today: date) -> date:
+    if week is not None or as_of is not None:
+        raise HarnessError("Choose day alone, or week with optional as_of.")
+    selected = today if day == "today" else _date(day, "day")
+    if selected is None or selected > today:
+        raise HarnessError("Choose today or an earlier date.")
+    return selected
+
+
 def team_metrics(
     db: Session,
     user: User,
@@ -245,11 +256,17 @@ def team_metrics(
     today: date,
     week: str | None = None,
     as_of: str | None = None,
+    day: str | None = None,
 ) -> dict:
     """Every explorer metric of one finished week (app.teams.explorer), the same as the app's
     "View all team metrics": each with its median change, contributors and evidence id, or why
     it has none."""
     team = _supervised(db, user, team_id)
+    if day is not None:
+        selected = _explorer_day(day, week, as_of, today)
+        return explorer.daily_metrics(
+            db, team, selected, today, zone(store.timezone_of(user)), None
+        )
     return explorer.metrics_view(db, team, _week(week), now, _date(as_of, "as_of"), today)
 
 
@@ -262,9 +279,17 @@ def team_metric(
     today: date,
     week: str | None = None,
     as_of: str | None = None,
+    day: str | None = None,
 ) -> dict:
     """One explorer metric's evidence for one week, with the evidence id the app shows."""
     team = _supervised(db, user, team_id)
+    if day is not None:
+        selected = _explorer_day(day, week, as_of, today)
+        if metric not in explorer.BY_KEY:
+            raise HarnessError("No such team metric.")
+        return explorer.daily_metrics(
+            db, team, selected, today, zone(store.timezone_of(user)), metric
+        )
     try:
         return explorer.metric_view(
             db, team, _week(week), metric, now, _date(as_of, "as_of"), today

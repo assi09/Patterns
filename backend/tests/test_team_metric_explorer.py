@@ -663,3 +663,74 @@ def test_the_tool_offers_every_metric_name_with_its_label(engine):
     with session_scope(engine) as db:
         refused = db.scalars(select(HarnessCall).where(HarnessCall.tool == "team_metric")).all()
         assert [(c.ok, c.refused) for c in refused] == [(False, True)]
+
+
+def test_daily_explorer_uses_one_day_and_current_agreement(teams, engine):
+    from app.db.models import TeamEvent, TeamMembership
+
+    a, _, _ = teams
+    client, headers = api(engine, "boss@example.com")
+    path = f"/teams/{a}/daily-metrics"
+    result = client.get(path, headers=headers).json()
+    assert result["partial"] and result["day"] == TODAY.isoformat()
+    assert client.get(path, params={"day": "2099-01-01"}, headers=headers).status_code == 422
+    selected = client.get(path, params={"day": WEEK.isoformat()}, headers=headers).json()
+    assert not selected["partial"]
+    rem = next(m["evidence"] for m in selected["metrics"] if m["metric"] == "rem_sleep_minutes")
+    assert rem["n"] == 5 and rem["stats"]["median"] == 120
+    error, response = call_mcp(
+        build_mcp(engine),
+        user_id(engine, "boss@example.com"),
+        "team_metric",
+        team_id=a,
+        metric="rem_sleep_minutes",
+        day=WEEK.isoformat(),
+    )
+    assert not error and response["metrics"][0]["evidence"] == rem
+    with session_scope(engine) as db:
+        person = db.scalar(select(User).where(User.email == "a0@example.com"))
+        membership = db.scalar(select(TeamMembership).where(TeamMembership.user_id == person.id))
+        membership.consent_version = "teams-v1"
+    selected = client.get(path, params={"day": WEEK.isoformat()}, headers=headers).json()
+    rem = next(m["evidence"] for m in selected["metrics"] if m["metric"] == "rem_sleep_minutes")
+    assert rem["n"] == 4 and not rem["sufficient"] and rem["stats"] == {}
+    member_client, member_headers = api(engine, "a0@example.com")
+    member = member_client.get("/me/teams", headers=member_headers).json()[0]
+    assert "daily and weekly" in member["agreementUpdate"]
+    renew = f"/me/teams/{a}/agreement"
+    assert (
+        member_client.post(
+            renew, headers=member_headers, json={"consentVersion": "teams-v1"}
+        ).status_code
+        == 409
+    )
+    renewed = member_client.post(
+        renew, headers=member_headers, json={"consentVersion": member["agreementVersion"]}
+    )
+    assert renewed.status_code == 200 and renewed.json()["agreementUpdate"] is None
+    assert (
+        member_client.post(
+            renew, headers=member_headers, json={"consentVersion": member["agreementVersion"]}
+        ).status_code
+        == 200
+    )
+    with session_scope(engine) as db:
+        assert (
+            db.scalar(
+                select(func.count())
+                .select_from(TeamEvent)
+                .where(TeamEvent.team_id == uuid.UUID(a), TeamEvent.event == "agreement_v2")
+            )
+            == 1
+        )
+    selected = client.get(path, params={"day": WEEK.isoformat()}, headers=headers).json()
+    rem = next(m["evidence"] for m in selected["metrics"] if m["metric"] == "rem_sleep_minutes")
+    assert rem["sufficient"] and rem["stats"]["median"] == 120
+    assert member_client.get(path, headers=member_headers).status_code == 403
+    server = build_mcp(engine)
+    boss = user_id(engine, "boss@example.com")
+    error, live = call_mcp(server, boss, "team_metrics", team_id=a, day="today")
+    assert not error and live["partial"] and len(live["metrics"]) == len(explorer.CATALOG)
+    for extra in ({"week": WEEK.isoformat()}, {"as_of": WEEK.isoformat()}):
+        error, _ = call_mcp(server, boss, "team_metrics", team_id=a, day="today", **extra)
+        assert error

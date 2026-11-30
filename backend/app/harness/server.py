@@ -226,13 +226,16 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "contributors and evidence id, or why it is withheld (fewer than 5 people) or "
         "unavailable. Descriptive, not tested; not a briefing headline. Live Google Health data "
         "only. `week`: any date in the week; left out, the last full week. `as_of`: only "
-        "figures stored by that day."
+        "figures stored by that day. For daily medians use day=YYYY-MM-DD "
+        "or today alone; today is partial."
     )
-    def team_metrics(team_id: str, week: str | None = None, as_of: str | None = None) -> dict:
+    def team_metrics(
+        team_id: str, week: str | None = None, as_of: str | None = None, day: str | None = None
+    ) -> dict:
         return use(
             "team_metrics",
             lambda db, user, _: tools.team_metrics(
-                db, user, team_id, datetime.now(UTC), _today(user, timezone), week, as_of
+                db, user, team_id, datetime.now(UTC), _today(user, timezone), week, as_of, day
             ),
         )
 
@@ -240,15 +243,28 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         description="The evidence behind one team metric of one week, by its name from "
         "team_metrics (e.g. rem_sleep_minutes): what was measured, the week and comparison "
         "dates, the method, the median change and its coverage, how zero and missing days are "
-        "treated, and limits. The same evidence id the app shows."
+        "treated, and limits. The same evidence id the app shows. Use day=YYYY-MM-DD "
+        "or today alone for a daily median."
     )
     def team_metric(
-        team_id: str, metric: MetricName, week: str | None = None, as_of: str | None = None
+        team_id: str,
+        metric: MetricName,
+        week: str | None = None,
+        as_of: str | None = None,
+        day: str | None = None,
     ) -> dict:
         return use(
             "team_metric",
             lambda db, user, _: tools.team_metric(
-                db, user, team_id, metric, datetime.now(UTC), _today(user, timezone), week, as_of
+                db,
+                user,
+                team_id,
+                metric,
+                datetime.now(UTC),
+                _today(user, timezone),
+                week,
+                as_of,
+                day,
             ),
         )
 

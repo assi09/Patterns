@@ -334,7 +334,27 @@ class JoinTeam(TeamCode):
     consent_version: str  # the version of the text the person agreed to; must be current
 
 
+class TeamAgreement(ApiModel):
+    consent_version: str
+
+
+class DailyTeamMetric(ApiModel):
+    metric: str
+    label: str
+    unit: str
+    evidence: Evidence
+
+
+class DailyTeamMetrics(ApiModel):
+    day: date
+    partial: bool
+    minimum_members: int
+    metrics: list[DailyTeamMetric]
+
+
 class Membership(ApiModel):
+    agreement_update: str | None = None
+    agreement_version: str | None = None
     team_id: str
     team: str
     supervisor: str
