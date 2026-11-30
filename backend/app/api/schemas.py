@@ -343,13 +343,17 @@ class DailyTeamMetric(ApiModel):
     category: str  # Sleep, Movement, Heart or Scores, as the weekly explorer groups them
     label: str
     unit: str
-    evidence: Evidence
+    evidence: Evidence  # the median reading on the day
+    change_unit: str  # the unit of `change`, as the weekly explorer gives it
+    change: Evidence | None  # median of members' changes from their own usual; None: not yet
+    change_note: str | None  # why there is no comparison (today is not over for this metric)
 
 
 class DailyTeamMetrics(ApiModel):
     day: date
-    partial: bool
+    partial: bool  # today: figures change as devices sync
     minimum_members: int
+    usual: Window  # the 28 days before, each member's own usual
     metrics: list[DailyTeamMetric]
 
 

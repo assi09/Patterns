@@ -21,12 +21,15 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta, tzinfo
 from statistics import median
 
+import pandas as pd
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.analysis.evidence import Evidence, Window
 from app.analysis.team import (
+    BASELINE_DAYS,
+    MIN_BASELINE_DAYS,
     MIN_MEMBERS,
     baseline_of,
     member_raw_change,
@@ -516,10 +519,46 @@ def metric_view(
     return out
 
 
+# Daily figures (docs/team-metrics.md, section 5): one date, live, today partial.
+
+# Complete once the night is over, so today's can be compared with usual: the night's sleep and
+# HRV, Fitbit's resting heart rate for the date, and recovery, built from those. Every other
+# metric is a running total or covers the waking day, so today's is unfinished and a comparison
+# would read as a drop.
+NIGHT_METRICS = frozenset(
+    {m.key for m in CATALOG if m.category == "Sleep"} | {"hrv_ms", "resting_hr", "recovery_score"}
+)
+UNFINISHED = "Today is not over, so this is not compared with usual yet."
+
+
+def _with_id(record: Evidence, team: Team) -> dict:
+    """The record with an id that is a hash of its public content and team: a day is not stored,
+    so equal results share an id in the app and MCP, and a changed result gets a new one."""
+    payload = record.model_dump(mode="json", exclude={"id"})
+    payload["team"] = str(team.id)
+    digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:16]
+    return record.model_copy(update={"id": digest}).model_dump(mode="json")
+
+
+def _day_change(frame, metric: ExplorerMetric, day: date, usual: Window) -> float | None:
+    """One member's reading on `day` minus their own mean over `usual`, in shown units; None
+    without the reading or with fewer than MIN_BASELINE_DAYS days of it before."""
+    if metric.key not in frame.columns:
+        return None
+    column = frame[metric.key]
+    today = column.get(pd.Timestamp(day))
+    before = column.loc[pd.Timestamp(usual.start) : pd.Timestamp(usual.end)].dropna()
+    if today is None or not math.isfinite(today) or len(before) < MIN_BASELINE_DAYS:
+        return None
+    return (float(today) - float(before.mean())) * metric.scale
+
+
 def daily_metrics(
     db: Session, team: Team, day: date, today: date, tz: tzinfo, metric: str | None = None
 ) -> dict:
-    """Median synced reading on one local calendar day, with one vote per eligible member."""
+    """Each metric on one local calendar day: the median reading, and the median of members'
+    changes from their own 28 days before, each from at least MIN_MEMBERS members who agreed to
+    daily figures and had joined by that day. Today's unfinished metrics are not compared."""
     members = db.scalars(
         select(TeamMembership).where(
             TeamMembership.team_id == team.id,
@@ -527,8 +566,11 @@ def daily_metrics(
             TeamMembership.consent_version == CONSENT_VERSION,
         )
     )
-    catalog = [BY_KEY[metric]] if metric else CATALOG
-    values = {m.key: [] for m in catalog}
+    catalog = [BY_KEY[metric]] if metric else list(CATALOG)
+    partial = day == today
+    usual = Window(start=day - timedelta(days=BASELINE_DAYS), end=day - timedelta(days=1))
+    values: dict[str, list[float]] = {m.key: [] for m in catalog}
+    changes: dict[str, list[float]] = {m.key: [] for m in catalog}
     for membership in members:
         joined = membership.joined_at
         if joined.tzinfo is None:  # SQLite stores naive UTC.
@@ -544,43 +586,60 @@ def daily_metrics(
         )
         if frame.empty or frame.index[-1].date() != day:
             continue
-        row = prepare(frame).iloc[-1]
+        frame = prepare(frame)
+        row = frame.iloc[-1]
         for m in catalog:
             v = row.get(m.key)
             if v is not None and math.isfinite(v):
                 values[m.key].append(float(v))
+            if (change := _day_change(frame, m, day, usual)) is not None:
+                changes[m.key].append(change)
     metrics = []
     for m in catalog:
         readings = values[m.key]
         sufficient = len(readings) >= MIN_MEMBERS
-        unit = {"bedtime_hour": "hours relative to midnight", "sleep_efficiency": "%"}.get(
-            m.key, m.unit
-        )
-        stats = {"median": round(median(readings), 2)} if sufficient else {}
-        record = Evidence(
+        reading = Evidence(
             tool="team_daily_median",
             metrics=(m.key,),
             windows=(Window(start=day, end=day),),
             n=len(readings),
             sufficient=sufficient,
-            stats=stats,
+            stats={"median": round(median(readings), 2)} if sufficient else {},
         )
-        # A new sync may change the evidence. Equal public results share an identifier.
-        payload = record.model_dump(mode="json", exclude={"id"})
-        payload["team"] = str(team.id)
-        digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:16]
+        compared = None
+        if not partial or m.key in NIGHT_METRICS:
+            moved = changes[m.key]
+            enough = len(moved) >= MIN_MEMBERS
+            compared = _with_id(
+                Evidence(
+                    tool="team_daily_change",
+                    metrics=(m.key,),
+                    windows=(Window(start=day, end=day), usual),
+                    n=len(moved),
+                    sufficient=enough,
+                    stats={"median_change": round(median(moved), 2)} if enough else {},
+                ),
+                team,
+            )
         metrics.append(
             {
                 "metric": m.key,
                 "category": m.category,
                 "label": m.label,
-                "unit": unit,
-                "evidence": record.model_copy(update={"id": digest}).model_dump(mode="json"),
+                "unit": {
+                    "bedtime_hour": "hours relative to midnight",
+                    "sleep_efficiency": "%",
+                }.get(m.key, m.unit),
+                "evidence": _with_id(reading, team),
+                "change_unit": m.unit,
+                "change": compared,
+                "change_note": None if compared else UNFINISHED,
             }
         )
     return {
         "day": day.isoformat(),
-        "partial": day == today,
+        "partial": partial,
         "minimum_members": MIN_MEMBERS,
+        "usual": {"start": usual.start.isoformat(), "end": usual.end.isoformat()},
         "metrics": metrics,
     }
