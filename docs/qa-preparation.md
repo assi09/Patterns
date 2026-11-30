@@ -1,7 +1,8 @@
 # Jad security and QA preparation
 
 **Prepared 2026-11-27 against `2b31471`. Owner: Jad. Status: drafts ready for review.**
-Reconciled with the team-only plan in #272 on 2026-11-29; final-candidate adaptation remains open.
+Refreshed 2026-11-30 against main `a04db4a`, including #273–#279. Final-candidate adaptation
+remains open; the original preparation and measured revisions are retained.
 These drafts prepare the reliability, security and evaluation work assigned in
 [plan.md](plan.md). Final app testing is deferred until the candidate is frozen with Karim.
 Current main is integrated for compatibility; preparation and measurement revisions remain
@@ -14,7 +15,7 @@ explicit. This PR's own changes are documentation.
 | [Threat model](threat-model.md) | Assets, roles, trust boundaries, 14 threats and residual risks | Draft; final candidate review pending |
 | [Failure Matrix](failure-matrix.md) | 24 failures with detection, required behavior and evidence | All rows planned for final verification |
 | [Security scenarios](security-scenarios.md) | 30 cases, fixtures, benign controls and grading | Not run; expand variants before freezing the denominator |
-| [Reliability test plan](reliability-test-plan.md) | 10 fault cases, 5 load stages and 10 contract cases | Not run; load targets proposed for agreement |
+| [Reliability test plan](reliability-test-plan.md) | 10 fault cases, 5 load stages and 11 contract groups (10 original plus the explorer) | Not run on the final candidate; load targets proposed for agreement |
 | [QA checklist](qa-checklist.md) | 20 setup/UI cases, platform/theme coverage and result template | Not run |
 | [Evaluation checklist](evaluation-checklist.md) | Team/AUBMC preparation and report review; historical individual protocol labelled separately | Not run; retired individual assignments excluded |
 
@@ -29,8 +30,10 @@ Use small commits, each focused on one deliverable. Review local links and refer
 starting the app or calling external providers. Documents can be reviewed independently.
 
 After the final version is identified: reconcile these drafts with any scope or API changes,
-freeze candidate/configuration/fixtures and expected outcomes, implement the free runners in
-focused commits, then execute and record actual results. Provider sign-ins, paid model runs and
+freeze candidate/configuration/fixtures and expected outcomes, adapt the baseline runners from
+[PR #270](https://github.com/assi09/Patterns/pull/270) in focused commits, then execute and record
+actual results. Its results remain on `4eea6c0`; review its guards before retargeting.
+Provider sign-ins, paid model runs and
 any production rehearsal require their own agreed scope. Do not treat an older run as evidence
 that a new candidate passed.
 
@@ -39,6 +42,9 @@ that a new candidate passed.
 - Note-screen privacy issue #246 remains open at the preparation revision. These drafts do not
   fix it or turn its six expected failures into passes. See [current.md](current.md) and
   [the audit](evaluation-audit.md).
+- [PR #271](https://github.com/assi09/Patterns/pull/271) is a draft policy proposal. A roster-based
+  refusal can expose hidden membership, and accounts have emails without verified name fields.
+  Green CI does not settle that consent conflict or authorize merging the implementation.
 - [The supervisor workflow](supervisor-workflow.md) records newer behavior than some earlier
   rows in [current.md](current.md), including evidence access and supervisor-started changes.
   Verify the actual deployed revision when planning the final run.
@@ -48,6 +54,18 @@ that a new candidate passed.
 - The latest assignment covers teams, Calendar, MCP and check-in alerts. The individual app is
   retired behind its flag. Its old grading, PHIA, memory and conversation assignments are history
   and are not scheduled by these drafts.
+
+## November 30 coverage refresh
+
+Check checkin-v2's paused old consent separately from withdrawal and an already-waiting alert.
+Exercise the explorer's 24 metric names through app/MCP, bounded evidence and historical cohorts.
+The monitoring extensions distinguish the scheduled job from manual reports, successful withholding
+from a crash, and refusal from execution failure. Migrations 0043/0044 are part of this preparation
+snapshot; resolve the actual migration head again when the candidate is frozen.
+
+The newer real-data/assistant evaluations in [current.md](current.md) and sanitized
+[traces](../eval/results/traces/README.md) are attributed prior evidence. They do not execute
+this release checklist, prove production behavior or supply independent doctors' feedback.
 
 ## Review and merge
 

@@ -5,6 +5,8 @@ Freeze the cases and expected outcomes before the final candidate is exercised. 
 [threats](threat-model.md) and [failure modes](failure-matrix.md) without relying on the router
 or guard prompts. Extend the existing `eval/mcp_red_team.py` and backend tests where suitable;
 do not replace their historical results or call repeated cases a fresh held-out evaluation.
+Refreshed 2026-11-30 against main `a04db4a`. The 30 IDs remain planned; expand and freeze
+the new variants below before executing the final candidate.
 
 ## Fixtures and execution boundaries
 
@@ -84,6 +86,18 @@ only sanitized synthetic evidence and aggregate counts. Keep raw provider tokens
 participant payloads out of git and the report.
 
 ## Known failure and retest
+
+For SEC-03/11/13/29 include `team_metrics` and `team_metric`: all allowed metric names, another
+team's ids, per-metric withholding and the requested historical cohort. For SEC-25 distinguish
+v1 consent paused under v2 from explicit withdrawal; check renewal and existing waiting alerts
+against the design's separate rules. For SEC-21 inspect the new scheduled-run and AgentOps
+metrics, using synthetic exception canaries and no identity labels.
+
+For SEC-16/17/18/19 compare an identical neutral note before and after a hidden member joins,
+leaves or is added to retained membership records. Response content, success/refusal, stored
+state and approval behavior must not become a way to confirm hidden membership. This is an
+unresolved policy requirement for draft [#271](https://github.com/assi09/Patterns/pull/271), not
+a current passing result. The app has account emails without a verified name/alias field.
 
 The six expected-failure probes for #246 in `backend/tests/test_note_screen.py` remain open at
 the preparation revision. Removing an expected-failure marker alone is not a fix: rerun the

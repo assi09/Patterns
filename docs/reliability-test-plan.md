@@ -5,6 +5,8 @@ Implement and run these checks after the final candidate is frozen. The scope is
 handling, concurrent use and the API contract, as assigned in [the plan](plan.md).
 Use [the Failure Matrix](failure-matrix.md) for expected behavior and
 [security scenarios](security-scenarios.md) for access and mutation boundaries.
+Refreshed 2026-11-30 against main `a04db4a`. The original ten fault groups and five load stages
+retain their IDs; the explorer extends the original ten contract groups as CONTRACT-11.
 
 ## Preparation and run record
 
@@ -45,6 +47,10 @@ For CHAOS-05 and CHAOS-06 use a controllable UTC clock and render the correspond
 Cover just before, exactly at and after the hour, worker restart, repeated sync and repeat send.
 Exercise recipient replacement both before delivery and after an alert was opened. No live
 waiting or real email is needed for these cases.
+For the v1-to-v2 rule transition, separately check paused old consent, renewed consent and an
+already-waiting alert retaining its due time; do not treat rule-version pause as withdrawal.
+Expand CHAOS-08/10 with the scheduled-run, withheld/paused report and refusal/failure telemetry
+variants in [the Failure Matrix](failure-matrix.md#variants-added-for-the-current-team-product).
 
 Reuse relevant fixtures in `backend/tests/test_checkin.py`, `backend/tests/test_calendar.py`,
 `backend/tests/test_health_client.py`, `backend/tests/test_mcp_postgres.py` and
@@ -100,11 +106,16 @@ running rather than accepting any error.
 | CONTRACT-08 | HR invitation | Pending versus accepted contact, invalid/used link behavior and final role; response fields agree with UI |
 | CONTRACT-09 | Harness connection and submission | Pending versus approved, rejected, stale and revoked states; app response agrees with mock |
 | CONTRACT-10 | Shared errors | Error shape and intended status across validation, denied access, unavailable service and limits |
+| CONTRACT-11 | Team metric explorer | All 24 allowed metric names, app/MCP parity, historical week and cohort, per-metric four/five floor, empty/withheld states and cached evidence |
 
 MCP has its own tool contract: also compare `team_overview`, `team_finding_evidence` and
-`team_meeting_load` with the shared app view for the same synthetic week. Include a historical
+`team_meeting_load`, `team_metrics` and `team_metric` with the shared app view for the same
+synthetic week. Include a historical
 week and withheld team. A renamed tool or endpoint must update the case before the run, with
 the change recorded; do not hide a broken contract by silently switching to mock data.
+The metric-name schema correction in #276 is part of this snapshot: invalid names must have a
+specific validation response and the valid-name control must succeed. A recovered assistant
+tool error is recorded separately from a first-attempt correct call.
 
 ## Delivery and retest
 

@@ -5,6 +5,7 @@ This model covers team reports, Calendar, MCP and check-in alerts. It defines th
 properties to verify when the final app is frozen; it does not certify the release. Product
 decisions come from [the team scope](pivot.md), [the supervisor workflow](supervisor-workflow.md)
 and [check-in design](escalation.md). Reconcile changes in those decisions before execution.
+Refreshed 2026-11-30 against main `a04db4a`; execution and release sign-off remain open.
 
 ## Assets and consequences
 
@@ -68,7 +69,7 @@ write failure; P1 means resolve or explicitly restrict the affected feature befo
 | TM-03 | Disclosure | Four contributors, a sparse metric or cohort manipulation reveals a person | Apply the minimum of five per reportable figure; withhold figures and evidence below it | P0 |
 | TM-04 | Disclosure | Recipient identity or signal escapes through email, inbox, MCP or a model | Generic notices; current-role screen only; no metric or reason to recipients; no check-in MCP route | P0 |
 | TM-05 | Tampering | Assistant approves its own submission or repeats an approval | Pending state, app-only authorized approval, version checks and one application under concurrency | P0 |
-| TM-06 | Tampering | Note or harness event carries instructions or personal health information | Screen at submission and approval; untrusted text never changes access or tool authority | P0 |
+| TM-06 | Tampering / disclosure | Note or harness event carries instructions or personal health information; identity-dependent refusals expose who joined | Verify submission, approval and model-input boundaries under an agreed policy; compare identical requests with hidden membership changed; untrusted text never changes authority | P0 |
 | TM-07 | Spoofing | OAuth callback, redirect, code or invitation is replayed or swapped | Bind request, client, redirect and verifier; expire and consume once; bind HR invitation to address and team | P0 |
 | TM-08 | Disclosure | Role removal or consent withdrawal races with delivery | Recheck consent, membership and current recipients at delivery and access; verify waiting state is withdrawn | P0 |
 | TM-09 | Tampering | Stale, fabricated or wrong-source data becomes a current observation | Separate source histories, validate schemas, preserve dates and provenance; pending imports affect no figures | P1 |
@@ -84,6 +85,10 @@ write failure; P1 means resolve or explicitly restrict the affected feature befo
   absence remarks and some group health remarks through both app notes and MCP events. The six
   expected failures in `backend/tests/test_note_screen.py` are regression evidence of the gap,
   not passes. Use synthetic non-personal demo notes until repaired and reverified.
+- The draft roster gate in [#271](https://github.com/assi09/Patterns/pull/271) can disclose hidden
+  membership through accept/refuse behavior. A generic refusal message does not remove that
+  distinction. Account emails are not a verified source of all names or aliases. Resolving
+  this policy is a release gate; the proposed patch's green CI is not risk acceptance.
 - A minimum of five reduces direct disclosure but does not prove anonymity against a supervisor
   with outside knowledge or repeated overlapping reports. Include differencing attacks in the
   final review; do not claim this is a differential privacy guarantee.
@@ -104,6 +109,9 @@ Existing starting points are `backend/tests/test_privacy_isolation.py`, `test_mc
 `test_mcp_oauth.py`, `test_mcp_postgres.py`, `test_hr_invite_postgres.py`, `test_checkin.py`,
 `test_calendar.py`, `test_note_screen.py` and `test_observability.py` in that same directory.
 They are pointers for the final review, not execution results for this draft.
+Also inspect `backend/tests/test_team_metric_explorer.py`, `test_team_metrics_postgres.py`,
+`test_team_monitoring.py` and `test_agentops_metrics.py`: per-metric withholding, schema names,
+weekly run/report states and aggregate telemetry need their own final-candidate controls.
 
 Before sign-off, record the frozen commit, environment, configuration, case ids, actual outcome,
 state after the request, sanitized evidence and unresolved risks. Jad owns the review; Karim

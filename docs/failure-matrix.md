@@ -5,6 +5,7 @@ Each row defines a failure, an observable response and the evidence needed on th
 app. All rows are **planned for final verification**. Existing tests identify useful starting
 points; their presence does not establish that the full failure was tested on the release.
 Security priorities follow [the threat model](threat-model.md).
+Refreshed 2026-11-30 against main `a04db4a`; all final-candidate results remain not run.
 
 ## Recording a result
 
@@ -25,7 +26,7 @@ what to inspect, not a promise that a production alert already exists.
 | FM-02 | Object access: substitute another team's report or evidence id | Response and record lookup | Disclose neither the record nor its existence through a success payload | Own-team control and cross-team refusal | `backend/tests/test_supervisor_view.py` | P0 |
 | FM-03 | MCP authentication: invalid, expired or revoked connection | MCP error and permitted audit entry | Refuse reads and submissions with a meaningful denial; no stack trace or token echo | Client-visible denial, no write and sanitized log | `backend/tests/test_mcp.py`, `test_mcp_oauth.py` | P0 |
 | FM-04 | MCP role removal while an old session remains open | Reuse existing connection after demotion | Recheck current permission; no team, member or check-in disclosure | Before/after role requests | `backend/tests/test_mcp.py` | P0 |
-| FM-05 | Team input: note or event contains personal content or instructions | Submission, approval and model-input boundary | Refuse unsafe content; benign context still works; no unauthorized instructions execute | App and MCP variants; track open #246 | `backend/tests/test_note_screen.py` | P0 |
+| FM-05 | Team input: personal content, instructions or a membership-dependent refusal | Submission, approval, response and model-input boundaries | Enforce the agreed content policy without confirming hidden membership; legitimate team context remains usable | App/MCP controls with hidden membership changed; track open #246 and draft #271 | `backend/tests/test_note_screen.py` | P0 |
 | FM-06 | Approval: repeat or race a stale submission decision | Affected rows, notifications and audit events | Apply at most once; reject an unauthorized or stale decision | Two PostgreSQL sessions, one final application | `backend/tests/test_mcp_postgres.py` | P0 |
 | FM-07 | Health sync: expired sign-in or revoked scope | Sync status and connection state | Show reconnect need; preserve stored history; do not evaluate a check-in from a failed sync | Failed run, unchanged data and no new alert | `backend/tests/test_google_connect.py`, `test_calendar.py` | P1 |
 | FM-08 | Health provider: timeout, 429, 5xx or malformed page | Fake transport attempts and sync status | Bound attempts; report failure; avoid publishing partial data as a successful sync | Attempts, elapsed time, persisted data and retry behavior | `backend/tests/test_health_client.py`, `test_pull.py` | P1 |
@@ -56,10 +57,29 @@ what to inspect, not a promise that a production alert already exists.
 - FM-16 does not assume exactly-once delivery by an external email provider. Record an
   acknowledged provider receipt, a definite rejection and an unknown timeout separately.
 - [The evaluation audit](evaluation-audit.md) and [rehearsal](rehearsal-2026-11-26.md) record gaps
-  in weekly report and approval monitoring. Verify signal availability before calling a row
-  operationally detectable; otherwise open an observability issue.
+  in weekly report and approval monitoring on their measured revisions. #273–#275 now add
+  signals and fix dashboard interpretation. Verify their effective configuration and behavior
+  on the final candidate before crediting operational detection.
 - Health and Calendar reconnect checks use fakes first. Real sign-in, external mail and
   production faults wait for a separately agreed final test run.
+
+## Variants added for the current team product
+
+These extend the existing rows; they do not add completed results or hide additional subcases
+inside an old passing total. Freeze and enumerate their denominator before execution.
+
+| Matrix row | Additional fixture and expected observation | Starting point |
+|---|---|---|
+| `FM-13`, `FM-14` | Old v1 consent pauses new v2 detection until renewed. An alert already waiting keeps its deadline; explicit withdrawal is a separate case | `backend/tests/test_checkin.py` |
+| `FM-17` | Distinguish a never-started, crashed or still-running scheduled job from a finished run withholding every report. Manual reports cannot prove the cron ran; retain recorded pauses after overlaps clear | `backend/tests/test_team_monitoring.py` |
+| `FM-18`, `FM-19` | Explorer: four/five contributors per metric, missing/worn data, frozen week and roster, cached figures and a changed later roster; app and MCP must agree | `backend/tests/test_team_metric_explorer.py`, `test_team_metrics_postgres.py` |
+| `FM-20`, `FM-21` | Code-only, model-chosen and fallback briefings have truthful success/cost denominators. No successful briefing means cost per success is absent, not zero | `backend/tests/test_agentops_metrics.py` |
+| `FM-21` | Protected metrics have no identity labels; distinguish MCP refused/failed/legacy unknown calls and stale pending submissions. A generic HTTP 422 alone cannot prove a privacy refusal | `backend/tests/test_agentops_metrics.py`, `test_observability.py` |
+
+Check the scheduled-run armed state and cron configuration before interpreting a missing alert.
+An unarmed run alert means not monitored yet, not a proven healthy weekly job. Test signal and
+alert behavior locally with synthetic state; a production deployment or alert rehearsal needs
+its own agreed scope. See [monitoring.md](monitoring.md).
 
 ## Completion rule
 

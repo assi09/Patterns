@@ -4,6 +4,7 @@
 Use this checklist after Karim identifies the final candidate. It covers setup, app behavior and
 the review record for the team product. Pair it with [security scenarios](security-scenarios.md)
 and [reliability checks](reliability-test-plan.md). Nothing checked here is a recorded pass yet.
+Refreshed 2026-11-30 against main `a04db4a`; this is a preparation snapshot, not a frozen release.
 
 ## Before the final run
 
@@ -57,6 +58,12 @@ remove only fixtures the run created; do not delete an existing database or a te
 | QA-18 | MCP connect/allow/deny, submission approval and revocation | Correct account scope; pending content has no effect; revoked connection fails next request |
 | QA-19 | Backend offline, slow response, validation error and retry | Visible actionable error; no silent mock fallback or stale success; repeat action is safe |
 | QA-20 | Refresh, deep link, back navigation and role change | Correct route and role; protected cached content is cleared or inaccessible after logout/role loss |
+
+Expand QA-08/16 for old checkin-v1 consent paused under v2, renewal, explicit withdrawal and an
+already-waiting alert's unchanged deadline. Expand QA-09/10/11/14 for the explorer's 24 metrics,
+historical roster, per-metric coverage and cached evidence. Record these as separate variants.
+For QA-18 check the metric names offered by MCP's schema and validate the final agreed note
+policy. Keep #271's membership-dependent prototype on hold until that policy is reviewed.
 
 Use fake OAuth responses for local preparation and controlled integration checks. A real MCP
 assistant or Google sign-in is a separately labelled final rehearsal with its client version,
