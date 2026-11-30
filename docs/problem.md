@@ -57,6 +57,13 @@ Why the supervisor, and not each employee? Two reasons:
 - **The workday is spreading into the evening.** Across Microsoft 365, meetings after 8 p.m.
   rose 16% year over year, and 29% of active workers are back in their inbox by 10 p.m. (Work
   Trend Index, 2025) [5].
+- **A shared workload moves a whole group's sleep at once.** StudentLife followed one class of
+  48 students with smartphone sensing for a 10-week term. As the term went on and the workload
+  increased, stress rose while sleep, activity and conversation dropped off, across the group
+  (Wang et al., UbiComp 2014) [22]. Its limits: these are students, not employees; the data is
+  from 2013; sleep is estimated from the phone; and the pattern is observed together over the
+  term, not shown to be caused by the workload. It is the closest published case to ours: one
+  group under one schedule, measured passively.
 - **The strain shows in signals a wearable records.** A systematic review found that higher
   occupational stress goes with lower heart rate variability [6]. Consumer sleep trackers,
   including a Fitbit, detected sleep about as well as research actigraphy against
@@ -226,3 +233,4 @@ record of what they tried.
 19. Merrill MA, Paruchuri A, Rezaei N, et al. Transforming wearable data into personal health insights using large language model agents. arXiv:2406.06464, 2024; *Nature Communications*, 2026. [arXiv](https://arxiv.org/abs/2406.06464)
 20. Bellet CS, De Neve J-E, Ward G. Does employee happiness have an impact on productivity? *Management Science* 70(3):1656–1679, 2024. [RePEc](https://ideas.repec.org/a/inm/ormnsc/v70y2024i3p1656-1679.html)
 21. Oswald AJ, Proto E, Sgroi D. Happiness and productivity. *Journal of Labor Economics* 33(4):789–822, 2015. doi:10.1086/681096
+22. Wang R, Chen F, Chen Z, et al. StudentLife: assessing mental health, academic performance and behavioral trends of college students using smartphones. *UbiComp 2014.* doi:10.1145/2632048.2632054. [PDF](https://www.cs.columbia.edu/~xia/publication/ubicomp14-studentlife/ubicomp14-studentlife.pdf)
