@@ -61,6 +61,11 @@ need the public PMData and LifeSnaps files under `data/` and `eval/varied_teams.
 
 Two sanitized traces from these runs, one that passed and one that went wrong, with every tool call
 and result: [eval/results/traces/](../eval/results/traces/README.md).
+Those pass counts use the original grader. A separate
+[desk review of these two exports](mcp-trace-desk-review-2026-11-30.md) under #280 preserves
+their figures and saved grades but flags an unsupported chance/no-change conclusion in Cedar
+and a wording concern in Birch. It is a limited retrospective assessment, not a rescore of the
+held-out batches or evidence that every new acceptance requirement is met.
 
 ### 3.3 The check-in alert fires when it should, and rarely otherwise
 

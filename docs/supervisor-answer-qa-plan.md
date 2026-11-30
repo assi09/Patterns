@@ -1,9 +1,12 @@
 # Supervisor answer QA preparation
 
-**Draft by Jad, 2026-11-30. No cases executed.** Preparation snapshot: main `a04db4a`.
-The requirements in [PR #280](https://github.com/assi09/Patterns/pull/280), snapshot `2d6e4c4`,
-are proposed product acceptance requirements, not a new measured score. Reconcile their reviewed
-version before freezing cases. This plan does not modify the evaluator or rescore older runs.
+**Draft by Jad, 2026-11-30. Final-candidate cases not executed.** Preparation snapshot updated
+to main `a52b22b`, including reviewed [PR #280](https://github.com/assi09/Patterns/pull/280),
+snapshot `2d6e4c4`. These are product acceptance requirements, not a new measured score.
+Reconcile later changes before freezing cases. This plan does not modify the evaluator or
+rescore older runs. The [two-export desk review](mcp-trace-desk-review-2026-11-30.md) is a
+separate limited retrospective assessment with visible original grades, not execution of the
+final-candidate groups below.
 
 ## Surfaces and evidence
 
