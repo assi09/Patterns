@@ -1,7 +1,7 @@
 # Jad security and QA preparation
 
 **Prepared 2026-11-27 against `2b31471`. Owner: Jad. Status: drafts ready for review.**
-Refreshed 2026-11-30 against main `a04db4a`, including #273–#279. Final-candidate adaptation
+Refreshed 2026-11-30 against main `a52b22b`, including #273–#280. Final-candidate adaptation
 remains open; the original preparation and measured revisions are retained.
 These drafts prepare the reliability, security and evaluation work assigned in
 [plan.md](plan.md). Final app testing is deferred until the candidate is frozen with Karim.
@@ -24,6 +24,7 @@ explicit. This PR's own changes are documentation.
 | [Demo failure stories](jad-demo-failure-script.md) | Withholding, unavailable backend and pending human approval, with recovery and evidence slots | Planned; no new rehearsal or production action |
 | [Saved-trace desk review](mcp-trace-desk-review-2026-11-30.md) | Two published exports checked against their tool results and newer requirements | Retrospective review recorded; old grades preserved; conclusion concern flagged |
 | [Decision sheet](jad-release-decision-sheet.md) | Note policy, workload definitions, final candidate and review slots | All agreement fields pending; no load run or policy approval |
+| [Presentation notes](jad-presentation-notes.md) | Suggested three-minute explanation, evidence limits and question preparation | Draft; no timed rehearsal or final slides |
 
 Case ids make each future result traceable. `TM` identifies a threat, `FM` a failure mode and
 `SEC`, `CHAOS`, `LOAD`, `CONTRACT`, `QA` and `EVAL` their planned verification records. Counts
