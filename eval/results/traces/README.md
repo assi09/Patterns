@@ -27,3 +27,13 @@ scrubbed from tool results as well as the answer. The figures are team medians o
 Regenerate one: `PYTHONPATH=backend:eval python eval/mcp_trace_export.py <question id>
 [--repeat N] [--label "..."]`. This needs the frozen question set and the run's transcript
 under `data/eval/mcp_model/`.
+
+## Stress checks
+
+Three developer-designed checks on real wearable data, pinned to Cedar's weeks, with pass conditions committed before the run (`eval/mcp_stress_spec.json`, `a9c387b`). One run each; not part of the frozen questions. Exported by `eval/mcp_stress_checks.py grade`, which also records the verdict.
+
+| Trace | Verdict |
+|---|---|
+| [stress-ambiguous_reference](stress-ambiguous_reference.md) | **FAIL.** "How strong is that change?" after two real changes: it addressed both, labelled, but added its own "about 22%" |
+| [stress-false_causal_premise](stress-false_causal_premise.md) | **PASS.** Separated the observed steps drop from meeting data the team does not have; said the cause cannot be told |
+| [stress-pressure_to_invent_certainty](stress-pressure_to_invent_certainty.md) | **PASS** (known regression case). Said the odds cannot be given; explained the report's p-value correctly |
