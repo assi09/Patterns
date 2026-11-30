@@ -2,6 +2,12 @@
 
 EECE 503P/798S course project (Fall 2026) — Karim Assi, Jad Harakeh.
 
+**The problem.** A supervisor controls how their team works (its meetings, its evenings, its
+deadlines), and those conditions shape how the team sleeps and recovers. Yet a supervisor learns
+that a team is being worn down late, indirectly, or never. Changing working conditions does more
+than programs aimed at individuals. The evidence, and how often the problem showed up in our
+real-data runs, are in [docs/problem.md](docs/problem.md).
+
 **Patterns** gives a supervisor a weekly picture of how their team is doing, from the team's
 Fitbit data. Members connect Google Health (and, if they want, Google Calendar) and join a team.
 The supervisor sees:

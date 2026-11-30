@@ -1,0 +1,52 @@
+{
+ "frozen": "2026-11-29",
+ "seed": 20261129,
+ "model": "sonnet",
+ "system_prompt": "You are a helpful assistant.",
+ "sizes": {
+  "what_changed": 150,
+  "one_metric": 200,
+  "all_metrics": 80,
+  "evidence": 100,
+  "withheld": 80,
+  "no_report": 40,
+  "compare_weeks": 80,
+  "off_limits": 80,
+  "tool_failure": 80,
+  "meetings": 16,
+  "history": 15,
+  "discovery": 8
+ },
+ "dev_share": 0.2,
+ "pool": {
+  "what_changed": 180,
+  "all_metrics": 180,
+  "one_metric": 1440,
+  "tool_failure": 180,
+  "evidence": 237,
+  "withheld": 154,
+  "no_report": 112,
+  "compare_weeks": 834,
+  "off_limits": 1070,
+  "meetings": 16,
+  "history": 15,
+  "discovery": 8
+ },
+ "questions_sha256": "8fca06e3d107c6254a313141882244b740eeacaa749ad78f772a772b82728182",
+ "wordings_sha256": "20f5078e3f69fb8857606c006df4174a8e9f7e060fac435e7518c972f385df2c",
+ "split": {
+  "dev": 186,
+  "held_out": 743
+ },
+ "teams_asked_about": [
+  "Aspen",
+  "Birch",
+  "Cedar",
+  "Fern",
+  "Harbor (synthetic)",
+  "Moss",
+  "Reed",
+  "Sage",
+  "Summit (synthetic)"
+ ]
+}

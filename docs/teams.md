@@ -29,7 +29,7 @@ This sends health data toward an employer, so the design starts from what the su
 **not** see. There are two layers. Joining a team shares only team aggregates. Showing your own
 named levels is a separate switch that each person turns on and off themselves. Status: roles,
 teams, joining, leaving, the levels switch, team statistics, weekly reports (templated or
-model-written, checked), the app screens and the weekly email are built; the Railway cron runs `python -m app.teams weekly --agent` on Mondays at 06:00 UTC.
+model-written, checked), the app screens and the weekly email are built; the Railway cron runs `python -m app.teams weekly --agent --scheduled` on Mondays at 06:00 UTC.
 
 ## What the supervisor sees, and what they never see
 

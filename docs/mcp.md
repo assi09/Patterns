@@ -55,7 +55,9 @@ role, as in the app; each token is limited to 60 tool calls a minute, and anyone
 assistant but at most 200 an hour.
 
 **What is recorded.** Each tool call that reaches the server's handler: which tool, whether it
-worked, when, and by which connection. Never its inputs or results.
+worked, if not whether it was refused on purpose (since 2026-11-29; counted in `/metrics` as
+blocked actions, [monitoring.md](monitoring.md)), when, and by which connection. Never its inputs,
+results or the reason for a refusal.
 
 A call the input schema refuses never reaches the handler, so it is not in this log. Examples are
 a value of the wrong type, one too long, or a `play` that is not one of the playbook's choices.
@@ -67,12 +69,30 @@ refused by the schema.
 
 | Role | Reads | Sends in |
 |---|---|---|
-| **Supervisor** | their own teams: any week's report as one labelled answer (`team_overview`, with `week`), the bounded evidence behind each finding (`team_finding_evidence`), the team's scheduled meeting time for a given week (`team_meeting_load`), every team metric of a finished week beyond the briefing's few, each with its median change, contributors and evidence id or why it is withheld, and one metric's evidence (`team_metrics`, `team_metric`; the same records and ids as the app's "View all team metrics", [team-metrics.md](team-metrics.md)), and, for the latest week, observed readings and open team alerts; all from at least 5 people, as on the Team tab ([supervisor-workflow.md](supervisor-workflow.md)); the team's **history** (`team_history`, `team_case`): events by category and dates (never their words), changes in every state with what the supervisor reported about trying them, links the supervisor made apart from records that only share dates, and the weekly evidence for a case's dates, with "No day-specific team evidence available." for a single day; 20 cases a page, with a `next_cursor` that continues the same lookup (same filters, same as-of date) ([change-memory.md](change-memory.md)) | a team event (a launch, a deadline): title, dates and an optional category, held for the supervisor to approve; a **playbook change the supervisor agreed to in the chat** (`record_team_change`), saved as a pending draft ("Suggested in chat — awaiting your confirmation") that only the app confirms or declines ([change-memory.md](change-memory.md)) |
-| **Member** | their own recent days (sleep, steps, resting heart rate, HRV), their own calendar counts | their own calendar days (meeting minutes, meetings, after-hours minutes, back-to-back, focus minutes), held for them to approve |
+| **Supervisor** | their own teams: any week's report as one labelled answer (`team_overview`, with `week`), the bounded evidence behind each finding (`team_finding_evidence`), the team's scheduled meeting time for a given week (`team_meeting_load`), every team metric of a finished week beyond the briefing's few, each with its median change, contributors and evidence id or why it is withheld, and one metric's evidence (`team_metrics`, `team_metric`; the same records and ids as the app's "View all team metrics", [team-metrics.md](team-metrics.md)), and, for the latest week, observed readings and open team alerts; all from at least 5 people, as on the Team tab ([supervisor-workflow.md](supervisor-workflow.md)); the team's **history** (`team_history`, `team_case`): events by category and dates (never their words), changes in every state with what the supervisor reported about trying them, links the supervisor made apart from records that only share dates, and the weekly evidence for a case's dates, with "No day-specific team evidence available." for a single day; 20 cases a page, with a `next_cursor` that continues the same lookup (same filters, same as-of date) ([change-memory.md](change-memory.md)) | a team event (a launch, a deadline; `send_team_event`): title, dates and an optional category, held for the supervisor to approve; a **playbook change the supervisor agreed to in the chat** (`record_team_change`), saved as a pending draft ("Suggested in chat — awaiting your confirmation") that only the app confirms or declines ([change-memory.md](change-memory.md)) |
+| **Member** | their own last 1 to 28 days: sleep, steps, resting heart rate, HRV (`my_recent_days`); their own daily calendar counts, 1 to 60 days (`my_calendar_days`) | their own calendar days (`send_calendar_days`: meeting minutes, meetings, after-hours minutes, back-to-back, focus minutes), held for them to approve |
 | **HR** | nothing through MCP | nothing |
 | **Anyone** | **never** another person's data, another team, a figure from fewer than 5 people, or any check-in alert | |
 
 Check-in alerts never pass through MCP, for any role ([escalation.md](escalation.md)).
+
+The server registers **13 tools**, each refused for a role it is not meant for:
+
+| For | Tools |
+|---|---|
+| everyone | `who_am_i` (whose token it is, their role and what they may do) |
+| supervisors | `team_overview`, `team_finding_evidence`, `team_metrics`, `team_metric`, `team_meeting_load`, `team_history`, `team_case`, `send_team_event`, `record_team_change` |
+| members and supervisors, for their own days only | `my_recent_days`, `my_calendar_days` |
+| members | `send_calendar_days` |
+
+HR and admin accounts can call `who_am_i` and nothing else.
+
+`team_metric` offers its 24 metric names in its input schema, each with the label the app shows
+(`hrv_ms (Heart rate variability)`), so an assistant names one on its first try. Before this
+(2026-11-29), 13% of runs in the end-to-end evaluation first guessed a name that is not one
+(`hrv`, `time_asleep_minutes`) and needed a second call (`eval/mcp_model_eval.py`). The names are
+offered, not enforced by the schema: any other name still reaches the tool, which refuses it with
+the list, recorded as a refusal.
 
 ## What a harness sends in
 

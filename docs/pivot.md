@@ -13,6 +13,9 @@ that a team is overloaded late and indirectly: surveys, sick days, people leavin
 whether a launch, a run of late meetings or a new rota is wearing the team down while it happens,
 and they cannot see that one person is in serious trouble unless that person says so.
 
+The published evidence for this, the workflow traced before and with Patterns, and how often it
+showed up in our real-data runs: [problem.md](problem.md).
+
 ## Two gateways
 
 | Gateway | Who sees it | What | Decided by |

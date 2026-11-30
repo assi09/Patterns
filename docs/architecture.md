@@ -77,7 +77,7 @@ Google Health sync is over 3 hours old, and calendars every 30 minutes; the app 
 opened. Each sync writes the daily table under its own source. After a successful sync, the
 check-in rule runs for that member if they agreed to the current rule's wording.
 
-**Weekly.** A Railway cron job (`python -m app.teams weekly --agent`, Mondays 06:00 UTC) makes
+**Weekly.** A Railway cron job (`python -m app.teams weekly --agent --scheduled`, Mondays 06:00 UTC) makes
 each team's report for the last full week: per metric, the members with enough data in the week
 and its 28-day baseline; a figure only from at least 5; "changed" from a one-sample t-test on
 standardized changes with Benjamini-Hochberg across the report's 9 metrics. The briefing picks

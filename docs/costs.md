@@ -152,6 +152,8 @@ Larger evaluation and user-testing runs in the final week need a top-up, decided
 | 2026-11-27 | Change-outcome simulation (`eval/change_outcome_bias.py`): synthetic teams only, local; no model call | $0 |
 | 2026-11-28 | Real-data checks of the team product, local, no model call: `eval/checkin_real.py` and `eval/checkin_why.py` (checkin-v2 and why v1 missed), `eval/explorer_real.py` (the metric explorer, two arms), `eval/report_power_real.py` (the report's change call), `eval/varied_teams.py run` (the briefing with a stub in place of the model, which refuses every call) | $0 |
 | 2026-11-29 | Review of #271: the note screen's function called directly on test sentences, local | $0 |
+| 2026-11-29 | End-to-end MCP evaluation (`eval/mcp_model_eval.py`): Claude Sonnet through headless Claude Code, on the account's Claude subscription, not the OpenAI or Jev budget; list price as Claude Code reports it. Dev pilot, 30 runs ($1.14); held-out batch 1, 253 runs ($8.46); a first batch-2 attempt stopped by the account's usage limit after 14 runs ($0.51; set aside unread and rerun in full) | about $10.11 (subscription) |
+| 2026-11-30 | End-to-end MCP evaluation, held-out batch 2 rerun in full on the server that offers the metric names: 259 runs, same subscription and list price | $7.05 (subscription) |
 
 These implementation checks total **$0.254653954** (OpenAI $0.232608700, Jev $0.022045254).
 Including the earlier independently requested audits (about $0.4588 and $1.330020434), the shared

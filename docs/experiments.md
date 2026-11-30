@@ -1271,7 +1271,7 @@ fact → card 1/15 → 14/15; a kept fact changes → replacement card 8/15 → 
 ## The team product's runs (2026-11-24 to 28)
 
 From 2026-11-25 the product is the team ([pivot.md](pivot.md)), and every run since is free (no
-model call). Each run's full write-up is in the document named, its counts in `eval/results/`, and
+model call) except the end-to-end MCP evaluation, which runs Claude on the account's subscription ([costs.md](costs.md)). Each run's full write-up is in the document named, its counts in `eval/results/`, and
 its headline with the revision in [current.md](current.md).
 
 | Date | Run | What it showed | What changed | Write-up |
@@ -1285,3 +1285,6 @@ its headline with the revision in [current.md](current.md).
 | 2026-11-28 | Why v1 missed, and v2 on real people (`eval/checkin_why.py`, `eval/checkin_real.py`) | 153 of v1's 263 readable misses were people whose own sleep varies more than 2 h of loss could clear; v2 found 61–74% with 1/552 ordinary firings | **checkin-v2** chosen and deployed, with v1 consents paused (#269) | [evaluation.md](evaluation.md#checkin-v2-on-real-people-2026-11-28) |
 | 2026-11-28 | The metric explorer on real people, two arms (`eval/explorer_real.py`) | every check passed in both arms | a setup fix to the script only (members join before the dataset's first day) | [evaluation.md](evaluation.md#the-team-metric-explorer-on-real-people-2026-11-28) |
 | 2026-11-28 | The report's change call on real teams (`eval/report_power_real.py`) | 1.5% of shuffled runs flagged a metric; many real changes missed in teams of 5 to 13 | recorded as a limitation; nothing tuned | [evaluation.md](evaluation.md#the-weekly-reports-change-call-on-real-teams-2026-11-28) |
+| 2026-11-29 | The weekly report through MCP on all 11 real-data teams (`eval/mcp_reports_real.py`) | 320 team-weeks, 11,620 checks against a recompute from the files, 0 failures | nothing; the explorer's tools were already covered | [current.md](current.md#mcp-the-team-metric-explorer-and-the-weekly-report) |
+| 2026-11-29 | A real assistant end to end through MCP (`eval/mcp_model_eval.py`): dev pilot of 30, read by hand, then held-out batch 1 | 30/30; 185/185 after three grader bugs (183 as first graded); 25 of 185 runs first named a metric that is not one | `team_metric` offers its names in its schema (`25d8fad`); the grader fixed, both grades kept | [PR #277](https://github.com/assi09/Patterns/pull/277), [traces](../eval/results/traces/README.md) |
+| 2026-11-30 | The same, held-out batch 2 on the fixed server: the retest | 185/185 (183 as first graded); wrong metric names 0/185 | two grader faults fixed for every batch: "none" read as 0, and the meetings questions graded against the week the server answered for, since "last week" moves with the run's date | same |
