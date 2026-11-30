@@ -178,7 +178,7 @@ the result. "Changed since" means it has, and the result has not been re-measure
 
 ## Where the history is
 
-Living documents, kept current: this page, [status.md](status.md) (the working log),
+Living documents, kept current: this page, [technical-report.md](technical-report.md) (the interim technical report: each main claim with its revision and command, pointing here), [status.md](status.md) (the working log),
 [plan.md](plan.md) (what is left, team product only), [architecture.md](architecture.md), [typed-requests.md](typed-requests.md),
 [test-results.md](test-results.md), [evaluation.md](evaluation.md), [costs.md](costs.md) and
 [experiments.md](experiments.md) (both append-only logs), and the feature pages ([teams.md](teams.md),
