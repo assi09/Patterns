@@ -252,17 +252,29 @@ daily view answers it for any date the team has readings for, today included.
 
 **Where.** In the app, "View all team metrics", then "Daily figures, including today": it opens on
 today in the supervisor's timezone, with Previous day, Next day, Today and a typed date. The API
-is `GET /teams/{team_id}/daily-metrics?day=YYYY-MM-DD` (no `day`: today). In MCP, `team_metrics` or
-`team_metric` with `day` set to an ISO date or `today`; `day` cannot be combined with `week` or
-`as_of`. A future date is refused (`future_day`, 422).
+is `GET /teams/{team_id}/daily-metrics?day=YYYY-MM-DD` (no `day`: today). In MCP it is its own
+tool, `team_daily_metrics` (`day`: an ISO date or `today`, the default; optional `metric`), so a
+harness never mixes it up with the weekly `team_metrics` and `team_metric`, which take no date
+([mcp.md](mcp.md#what-each-role-may-do)). A future date is refused (`future_day`, 422).
 
 **Each figure** (`explorer.daily_metrics`, evidence tool `team_daily_median`) is the median of
 eligible members' readings on that one date, for each of the 24 explorer metrics, grouped by the
 same categories. It needs at least 5 members with a reading of that metric; otherwise it is
 withheld with its count. A missing reading never counts as 0. Sleep and HRV belong to the date
 the night ended, so today's are last night's; resting heart rate is Fitbit's value for the date;
-activity and strain are the day's own, so today's are unfinished. It describes one day; it is not
-a change from usual and is never tested.
+activity and strain are the day's own, so today's are unfinished.
+
+**Against usual.** Under each figure, the median of members' changes from their own usual: each
+member's reading that date minus their own mean over the 28 days before (`usual`, the same
+baseline as the weekly figures), in the weekly explorer's units (bedtime in minutes, efficiency
+in percentage points). A member counts with at least 14 of those 28 days; the comparison needs 5
+such members, or it is withheld with its count (evidence tool `team_daily_change`, its two
+windows the day and the 28 days). **Today compares only what is complete once the night is
+over** (`NIGHT_METRICS`: the sleep metrics, HRV, resting heart rate and recovery); movement,
+heart zones, Active Zone Minutes, strain and stress are running totals or cover the waking day, so
+today's carry no comparison and a `change_note`, and a half-finished day never reads as a drop.
+One day is noisy and 24 metrics are shown every day, so some move by chance: these describe the
+day and are never tested.
 
 **Whose readings.** Members whose membership is active, began on or before that date (supervisor's
 timezone), and who agreed to the current wording, `teams-v2`: "daily and weekly figures ... from
@@ -280,6 +292,13 @@ and MCP give the same id for the same figures, and a changed figure gets a new i
 same choice as the team's latest night on the briefing card (`team_observed`), which is also live.
 
 **Verified (2026-11-30, branch `feat/daily-team-explorer`).**
+- Tests, worked by hand: on the Monday of the test week each of 7 members' nights is 450 - d
+  against a usual of exactly 450, so the change is -60 min from 7 (reading 390); REM +20 min from
+  the 5 with stages, steps +1,000, cardio zone +10 min, Active Zone Minutes +20; a member with 13
+  of 28 days before is left out of the change (4, withheld) but not the reading (5); today
+  compares exactly the night metrics; MCP returns the same change and ids; the weekly tools'
+  descriptions begin "WEEKLY", name the daily tool and take no date, the daily one's begins
+  "DAILY".
 - Tests: a selected day gives the median of 5 (REM 120 min); a member back on `teams-v1` drops it
   to 4 and the figure is withheld; accepting twice records one event; app and MCP give the same
   evidence for the same day; today is partial; `day` with `week` or `as_of` is refused; a member
@@ -287,7 +306,8 @@ same choice as the team's latest night on the briefing card (`team_observed`), w
 - Against a local API on SQLite with an 8-person synthetic team (`demo-team`, members joined 14
   days back): yesterday 24/24 figures from 8 people; today all withheld (the synthetic data ends
   yesterday, like a team not yet synced) and marked partial; a day before they joined, nothing;
-  a future day, 422.
+  a future day, 422. Against usual, yesterday's time asleep was 49.5 min below from 8 people (the
+  planted drop); today compared the 11 night metrics and noted the other 13.
 - In the browser (Playwright, light and dark): today, previous and next day, Today, a typed date,
   and a member on `teams-v1` accepting the update, which then disappears; no console errors
   beyond the expected 404s of an account with no Fitbit data of its own.
