@@ -833,6 +833,8 @@ def not_run(path: Path) -> str | None:
     return None
 
 
+NONE_WORD = re.compile(r"\b(?:none|no one|nobody|zero)\b", re.I)
+
 BATCHES = 4
 REPEAT_EVERY = 5  # one held-out question in 5 is asked twice more, for consistency
 
@@ -1167,6 +1169,8 @@ def grade(item: dict, run: dict) -> dict:
             )
     if "coverage" in e:
         nums = {v for v, *_ in _numbers(answer)}
+        if NONE_WORD.search(answer):
+            nums.add(0)  # "none were higher" states a zero in words (evidence-093, batch 2)
         checks["coverage"] = any(
             {c["contributors"], c["higher"], c["lower"]} <= nums for c in e["coverage"]
         )
