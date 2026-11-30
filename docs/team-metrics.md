@@ -245,22 +245,60 @@ for consistency, not recomputed.
 mode, 7 days), and local `google_health` rows include synthetic demo data (see gaps), so they
 were not used as evidence.
 
+## 5. Daily figures, including today (2026-11-30)
 
-## Daily metrics, including today
+A supervisor asking on Wednesday "how did my team sleep last night?" got only finished weeks. The
+daily view answers it for any date the team has readings for, today included.
 
-In View all team metrics, choose View daily metrics. Today uses the supervisor’s local date;
-enter a calendar date to inspect an earlier day. The app requests
-`GET /teams/{team_id}/daily-metrics`, optionally with `?day=YYYY-MM-DD`. In MCP, pass
-`day="today"` or an ISO date to `team_metrics` or `team_metric`. A daily query cannot also
-select a week or historical as-of snapshot.
+**Where.** In the app, "View all team metrics", then "Daily figures, including today": it opens on
+today in the supervisor's timezone, with Previous day, Next day, Today and a typed date. The API
+is `GET /teams/{team_id}/daily-metrics?day=YYYY-MM-DD` (no `day`: today). In MCP, `team_metrics` or
+`team_metric` with `day` set to an ISO date or `today`; `day` cannot be combined with `week` or
+`as_of`. A future date is refused (`future_day`, 422).
 
-Each figure is the median synced reading on that date across at least five eligible members.
-Sleep belongs to the date the main sleep ended. Recovery uses its existing historical inputs.
-Today is partial, and another sync can revise the result. A missing reading never counts as
-zero. The daily view does not compare partial activity totals with completed days.
+**Each figure** (`explorer.daily_metrics`, evidence tool `team_daily_median`) is the median of
+eligible members' readings on that one date, for each of the 24 explorer metrics, grouped by the
+same categories. It needs at least 5 members with a reading of that metric; otherwise it is
+withheld with its count. A missing reading never counts as 0. Sleep and HRV belong to the date
+the night ended, so today's are last night's; resting heart rate is Fitbit's value for the date;
+activity and strain are the day's own, so today's are unfinished. It describes one day; it is not
+a change from usual and is never tested.
 
-New members accept one daily-and-weekly agreement. Existing members see the updated wording
-in Settings → Teams. Until they accept, they contribute only under their previous agreement.
-After acceptance, daily figures can include dates since the start of the current membership.
-Leaving removes the member from subsequent daily queries. Named levels and check-in alerts
-keep their separate, existing controls.
+**Whose readings.** Members whose membership is active, began on or before that date (supervisor's
+timezone), and who agreed to the current wording, `teams-v2`: "daily and weekly figures ... from
+the day you joined, including today as readings sync". New members join under it. Existing
+members see the new wording in Settings → Teams with "Accept updated team agreement"
+(`POST /me/teams/{id}/agreement`, recorded once as an `agreement_v2` team event, migration 0045).
+Until they accept they count in weekly figures as before and in no daily figure. Leaving removes
+the member from every later daily answer. Named levels and check-in alerts keep their own, separate
+consents.
+
+**Not stored.** Unlike a team week, a day is computed on each request, so a late sync can change
+a figure already shown, for a past day as well as today. Today is flagged `partial`, and activity
+totals are not finished until the day ends. The evidence id is a hash of the result, so the app
+and MCP give the same id for the same figures, and a changed figure gets a new id. This is the
+same choice as the team's latest night on the briefing card (`team_observed`), which is also live.
+
+**Verified (2026-11-30, branch `feat/daily-team-explorer`).**
+- Tests: a selected day gives the median of 5 (REM 120 min); a member back on `teams-v1` drops it
+  to 4 and the figure is withheld; accepting twice records one event; app and MCP give the same
+  evidence for the same day; today is partial; `day` with `week` or `as_of` is refused; a member
+  is refused the endpoint; categories follow the catalogue.
+- Against a local API on SQLite with an 8-person synthetic team (`demo-team`, members joined 14
+  days back): yesterday 24/24 figures from 8 people; today all withheld (the synthetic data ends
+  yesterday, like a team not yet synced) and marked partial; a day before they joined, nothing;
+  a future day, 422.
+- In the browser (Playwright, light and dark): today, previous and next day, Today, a typed date,
+  and a member on `teams-v1` accepting the update, which then disappears; no console errors
+  beyond the expected 404s of an account with no Fitbit data of its own.
+
+**Limits and open points.**
+- Not checked on a real live Google connection (the local sign-in has expired, as for the weekly
+  explorer).
+- On production every existing membership is `teams-v1`, so daily figures stay withheld until
+  members accept. The synthetic members of the production demo teams cannot sign in to accept:
+  their teams need rebuilding after deployment (which needs its own approval) to show daily
+  figures in the presentation.
+- Because a day is live, a supervisor who watches one day's figure change between two syncs
+  learns how the median moved when one more reading arrived. The 5-person floor still applies to
+  every answer; the latest-night card already works this way.
