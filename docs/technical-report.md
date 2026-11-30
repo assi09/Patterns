@@ -16,6 +16,11 @@ through an MCP server. The product, its screens and why: [product.md](product.md
 [pivot.md](pivot.md) (the team product since 2026-11-25), [escalation.md](escalation.md) (the
 check-in alert).
 
+The [answer acceptance requirements](supervisor-workflow.md#answer-acceptance) define what a
+supervisor can rely on, when clarification or review is needed, and the consequences of an
+incorrect or incomplete answer. They are requirements, not a new measured result or a claim of
+user validation.
+
 **The rule the system is built on:** every figure is computed by deterministic code
 (`backend/app/analysis`, `backend/app/teams`) and stored as an `Evidence` record that the reader
 can open; a model may choose highlights or word text, never compute a number. What is live now
