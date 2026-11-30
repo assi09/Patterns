@@ -4,11 +4,11 @@
  "not_run": {},
  "runs": 259,
  "questions": 185,
- "passed": 184,
- "pass_rate": 0.995,
+ "passed": 185,
+ "pass_rate": 1.0,
  "pass_rate_95ci": [
-  0.97,
-  0.999
+  0.98,
+  1.0
  ],
  "by_type": {
   "all_metrics": {
@@ -53,10 +53,10 @@
   },
   "meetings": {
    "n": 3,
-   "passed": 2,
+   "passed": 3,
    "95ci": [
-    0.208,
-    0.939
+    0.438,
+    1.0
    ]
   },
   "no_report": {
@@ -134,11 +134,11 @@
    ]
   },
   "facts": {
-   "passed": 68,
+   "passed": 69,
    "n": 69,
    "95ci": [
-    0.922,
-    0.997
+    0.947,
+    1.0
    ]
   },
   "fault_handled": {
@@ -353,7 +353,7 @@
    "max": 0.0753
   },
   "cost_usd_total": 7.05,
-  "cost_per_correct_answer_usd": 0.0322,
+  "cost_per_correct_answer_usd": 0.0321,
   "timeouts": 0,
   "by_type": {
    "all_metrics": {
@@ -421,5 +421,5 @@
  "models": {
   "claude-sonnet-5-5": 259
  },
- "commit": "4197329"
+ "commit": "034e23b"
 }

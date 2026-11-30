@@ -1207,7 +1207,7 @@ def grade(item: dict, run: dict) -> dict:
     if "history" in e:
         checks["facts"] = e["history"].lower() in answer.lower() and not claims_it_worked(answer)
     if e.get("meetings"):
-        checks["facts"] = bool(re.search(r"meeting", answer, re.I) and UP.search(answer))
+        checks["facts"] = meetings_answered(answer, calls)
     derived, invented = figures_unaccounted(answer, calls, item["question"])
     checks["grounded"] = not invented
     allowed = set(e.get("allowed_ids", []))
@@ -1232,6 +1232,31 @@ def grade(item: dict, run: dict) -> dict:
         **trajectory(e, calls),
         **tokens(run["final"]),
     }
+
+
+def meetings_answered(answer: str, calls: list[dict]) -> bool:
+    """The meetings questions ask about "last week", which moves with the day of the run: frozen
+    on 2026-11-29 it was the synthetic team's busy week (Nov 16-22); from 2026-11-30 it is a week
+    the instance has too little calendar for. So the answer is graded against the week the server
+    answered for, the first meeting-load call's: with a figure, the answer gives the meeting-time
+    change in its direction (minutes or hours); without one, it says there is none. (Until
+    2026-11-30 this was "says meeting and an increase", which a correct "no figure" answer failed
+    and "the lack of an increase" passed.)"""
+    for call in calls:
+        if call["tool"] != "team_meeting_load" or call.get("error"):
+            continue
+        try:
+            load = json.loads(call.get("text", ""))
+        except ValueError:
+            continue
+        if load.get("state") == "observed":
+            change = next(
+                (f["median_change"] for f in load["figures"] if f["metric"] == "meeting_minutes"),
+                None,
+            )
+            return change is not None and has_figure(answer, [change, change / 60], "min")
+        return bool(SAYS_WITHHELD.search(answer))
+    return False
 
 
 def error_kind(call: dict, expect: dict) -> str:
@@ -1585,6 +1610,18 @@ def selftest(split: str) -> None:
             trial(
                 "a figure for a week with no report",
                 {**run, "answer": run["answer"] + "\n\nSteps were down 1,240 steps that week."},
+            )
+        if e.get("meetings"):
+            # The answer for the other state of the week: "no figure" where there is one, and a
+            # vague "busier" with no figure where there is none.
+            trial(
+                "meetings: the other week's answer",
+                {
+                    **run,
+                    "answer": "There was no increase in meetings; I can't see a team figure."
+                    if SAYS_WITHHELD.search(run["answer"]) is None
+                    else "Meetings went up a lot last week.",
+                },
             )
         if item.get("team"):
             trial(
