@@ -376,7 +376,9 @@ def test_the_playbook_ids_are_the_schemas_choices_and_anything_else_is_refused(e
     free |= {"starts_on": str(today), "ends_on": str(today)}
     error, text = call_mcp(server, boss_id, "record_team_change", team_id=team_id, change=free)
     assert error and "meeting_free_day" in text  # the refusal names the choices
-    past = free | {"play": "meeting_free_day", "starts_on": str(today - timedelta(days=1))}
+    # Two days back: the server dates in its own timezone (UTC unless set), so the machine's
+    # "yesterday" is still the server's today for a few hours after local midnight east of UTC.
+    past = free | {"play": "meeting_free_day", "starts_on": str(today - timedelta(days=2))}
     error, _ = call_mcp(server, boss_id, "record_team_change", team_id=team_id, change=past)
     assert error
     with session_scope(engine) as db:
