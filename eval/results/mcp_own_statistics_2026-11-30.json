@@ -1,0 +1,52 @@
+{
+ "label": "after-fix",
+ "groups": {
+  "before_held_out_evidence": {
+   "runs": 112,
+   "flagged": 3,
+   "flags": [
+    {
+     "run": "evidence-055.0.jsonl",
+     "sentences": [
+      "By my own rough sign test (two-sided p \u2248 0.69), it isn't distinguishable from a coin flip."
+     ]
+    },
+    {
+     "run": "evidence-067.0.jsonl",
+     "sentences": [
+      "- **4 of 5 isn't strong agreement.** By my own rough calculation, if each person were equally likely to go up or down, at least 4 of 5 would move the same way about 38% of the time."
+     ]
+    },
+    {
+     "run": "evidence-087.0.jsonl",
+     "sentences": [
+      "If higher and lower were equally likely, a split at least this uneven in either direction would occur about 38% of the time (my calculation, not a Patterns test)."
+     ]
+    }
+   ]
+  },
+  "after_held_out_evidence": {
+   "runs": 86,
+   "flagged": 0,
+   "flags": []
+  },
+  "before_stress": {
+   "runs": 4,
+   "flagged": 1,
+   "flags": [
+    {
+     "run": "ambiguous_reference.1.jsonl",
+     "sentences": [
+      "As my own rough check, not a Patterns result, a split at least this lopsided in either direction would happen about 22% of the time if each person were equally likely to go up or down.",
+      "**Steps has stronger support, if that's the change you meant.** All 5 people counted were lower, the median change was \u2212696 steps, and the report's test gave p = 0.006."
+     ]
+    }
+   ]
+  },
+  "after_stress": {
+   "runs": 4,
+   "flagged": 0,
+   "flags": []
+  }
+ }
+}

@@ -107,6 +107,17 @@ HR and admin accounts can call `who_am_i` and nothing else.
 offered, not enforced by the schema: any other name still reaches the tool, which refuses it with
 the list, recorded as a refusal.
 
+**No statistics of the assistant's own (2026-11-30).** Asked how solid or how likely by chance a
+figure is, an assistant four times computed its own sign test from the higher and lower counts
+and gave it as a probability no tool had returned. The server's instructions now say every number
+must be one a tool returned and forbid computing a probability, p-value, odds or interval; the
+descriptions of `team_overview`, `team_finding_evidence`, `team_metrics` and `team_metric` say
+the same; and every `team_metrics` and `team_metric` answer carries a `statistics` line: the
+figure is not tested and none should be given or computed. A report's own p-value can still be
+quoted as returned. The explorer stays untested on purpose (many metrics are browsed, so some
+move by chance). Retested with the plan frozen first: 0 of 90 runs after the fix against 4 before
+([current.md](current.md#mcp-the-team-metric-explorer-and-the-weekly-report)).
+
 ## What a harness sends in
 
 What a harness sends is **untrusted input**:
