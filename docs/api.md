@@ -105,7 +105,7 @@ that the deployed server keeps them off.
 
 ## Endpoints
 
-111 operations, grouped by area.
+113 operations, grouped by area.
 
 ### meta
 
@@ -274,6 +274,7 @@ that the deployed server keeps them off.
 | `GET` | `/teams/{team_id}/reports` | supervisor | `team_id` |  | list[[TeamReportSummary](#teamreportsummary)] |  |
 | `GET` | `/teams/{team_id}/reports/{week}` | supervisor | `team_id`, `week` |  | [TeamReport](#teamreport) |  |
 | `GET` | `/teams/{team_id}/reports/{week}/evidence/{evidence_id}` | supervisor | `team_id`, `week`, `evidence_id` |  | [TeamFindingEvidence](#teamfindingevidence) | The record behind one finding of one of the team's reports, bounded as MCP gives it. Any other id, or another team's, is simply not found. |
+| `GET` | `/teams/{team_id}/daily-metrics` | supervisor | `team_id`, `day`? |  | [DailyTeamMetrics](#dailyteammetrics) | Daily team medians for the selected date, defaulting to today in the supervisor’s zone. |
 | `GET` | `/teams/{team_id}/metrics` | supervisor | `team_id`, `week`? |  | [TeamMetrics](#teammetrics) | Every explorer metric for one finished week (the last one when none is asked), as MCP's team_metrics gives it (app.teams.explorer). |
 | `GET` | `/teams/{team_id}/metrics/{week}/{metric}` | supervisor | `team_id`, `week`, `metric` |  | [TeamMetricEvidence](#teammetricevidence) | One explorer metric's evidence for one week, with the evidence id MCP gives for it. |
 | `POST` | `/teams/{team_id}/reports` | supervisor | `team_id` | [GenerateReport](#generatereport) | [TeamReport](#teamreport) | The report for a full week, made now if it was not made yet; never for a week in progress. |
@@ -291,6 +292,7 @@ that the deployed server keeps them off.
 | `POST` | `/teams/{team_id}/actions/{action_id}/{decision}` | supervisor | `team_id`, `action_id`, `decision` |  | [TeamActionDecision](#teamactiondecision) |  |
 | `POST` | `/teams/preview` | approved |  | [TeamCode](#teamcode) | [TeamPreview](#teampreview) | What joining the team means, for the person to read before agreeing. |
 | `POST` | `/teams/join` | approved |  | [JoinTeam](#jointeam) | 201: [Membership](#membership) |  |
+| `POST` | `/me/teams/{team_id}/agreement` | approved | `team_id` | [TeamAgreement](#teamagreement) | [Membership](#membership) | Accept the current daily and weekly aggregate agreement for an active membership. |
 | `GET` | `/me/teams` | approved |  |  | list[[Membership](#membership)] |  |
 | `POST` | `/me/teams/{team_id}/levels` | approved | `team_id` | [ShareLevels](#sharelevels) | [Membership](#membership) | Turns on or off showing one's own named weekly levels to the supervisor. |
 | `POST` | `/me/teams/{team_id}/leave` | approved | `team_id` |  | 204, no body |  |
@@ -354,6 +356,7 @@ Raised in the code with a fixed status and code (the message varies by case).
 | 410 | `expired` |
 | 422 | `bad_change` |
 | 422 | `bad_start` |
+| 422 | `future_day` |
 | 422 | `in_the_past` |
 | 422 | `invalid_checkin` |
 | 422 | `invalid_email` |
@@ -631,6 +634,24 @@ One signal behind a person's own check-in alert; shown to that person only.
 | `password` | string | yes | max length 1000 |
 | `hrInvite` | string or null |  |  |
 
+### DailyTeamMetric
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `metric` | string | yes |  |
+| `label` | string | yes |  |
+| `unit` | string | yes |  |
+| `evidence` | [Evidence](#evidence) | yes |  |
+
+### DailyTeamMetrics
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `day` | string (date) | yes |  |
+| `partial` | boolean | yes |  |
+| `minimumMembers` | integer | yes |  |
+| `metrics` | list[[DailyTeamMetric](#dailyteammetric)] | yes |  |
+
 ### DataStatus
 
 | Field | Type | Required | Limits |
@@ -880,6 +901,8 @@ What the tracker recorded during the workout. Only the server fills this in.
 
 | Field | Type | Required | Limits |
 |---|---|---|---|
+| `agreementUpdate` | string or null |  |  |
+| `agreementVersion` | string or null |  |  |
 | `teamId` | string | yes |  |
 | `team` | string | yes |  |
 | `supervisor` | string | yes |  |
@@ -1325,6 +1348,12 @@ A change the supervisor plans: one from the playbook, or their own ("custom").
 | `metric` | string or null |  |  |
 | `startsOn` | string (date) or null |  |  |
 | `days` | integer or null |  |  |
+
+### TeamAgreement
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `consentVersion` | string | yes |  |
 
 ### TeamAlert
 

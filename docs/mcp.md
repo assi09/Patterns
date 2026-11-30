@@ -74,6 +74,10 @@ refused by the schema.
 | **HR** | nothing through MCP | nothing |
 | **Anyone** | **never** another person's data, another team, a figure from fewer than 5 people, or any check-in alert | |
 
+For a single date, use `team_metrics` or `team_metric` with `day` set to an ISO date or
+`today`. Figures are daily medians of synced wearable readings. Today is partial. Each metric
+requires five contributors covered by the updated daily-and-weekly team agreement.
+
 Check-in alerts never pass through MCP, for any role ([escalation.md](escalation.md)).
 
 The server registers **13 tools**, each refused for a role it is not meant for:

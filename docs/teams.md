@@ -57,9 +57,9 @@ model-written, checked), the app screens and the weekly email are built; the Rai
    → Access requests, or `python -m app.auth set-role <email> supervisor` for an account already
    approved (`member` takes it back).
 2. The supervisor creates a team and gets an invite code, which they can rotate at any time.
-3. An employee enters the code in Settings and reads a consent screen: what is shared (weekly
-   team aggregates with at least 5 people, no names, no daily values), with whom, and how to
-   leave. Nothing is shared until they confirm.
+3. An employee enters the code in Settings and reads a consent screen: what is shared (daily and weekly
+   team aggregates with at least 5 people per metric, no individual readings), with whom, and how to
+   leave. Existing members accept the updated agreement in Settings before contributing to daily figures.
 4. **Named levels are a second, separate switch** ("Show my weekly levels to <supervisor>"),
    off by default, with its own consent screen. The screen shows exactly the row the supervisor
    would see. Not opting in changes nothing else: the person still counts in team aggregates.

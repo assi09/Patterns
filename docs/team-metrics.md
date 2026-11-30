@@ -244,3 +244,23 @@ for consistency, not recomputed.
 **On a real live connection:** nothing in this PR. The local Google sign-in expired (Testing
 mode, 7 days), and local `google_health` rows include synthetic demo data (see gaps), so they
 were not used as evidence.
+
+
+## Daily metrics, including today
+
+In View all team metrics, choose View daily metrics. Today uses the supervisor’s local date;
+enter a calendar date to inspect an earlier day. The app requests
+`GET /teams/{team_id}/daily-metrics`, optionally with `?day=YYYY-MM-DD`. In MCP, pass
+`day="today"` or an ISO date to `team_metrics` or `team_metric`. A daily query cannot also
+select a week or historical as-of snapshot.
+
+Each figure is the median synced reading on that date across at least five eligible members.
+Sleep belongs to the date the main sleep ended. Recovery uses its existing historical inputs.
+Today is partial, and another sync can revise the result. A missing reading never counts as
+zero. The daily view does not compare partial activity totals with completed days.
+
+New members accept one daily-and-weekly agreement. Existing members see the updated wording
+in Settings → Teams. Until they accept, they contribute only under their previous agreement.
+After acceptance, daily figures can include dates since the start of the current membership.
+Leaving removes the member from subsequent daily queries. Named levels and check-in alerts
+keep their separate, existing controls.
