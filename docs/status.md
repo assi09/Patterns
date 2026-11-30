@@ -4,6 +4,16 @@ The working log of the project, with [plan.md](plan.md) for what is left (the te
 **For what is true now, with the revision behind every result, read [current.md](current.md)
 first**; the sections below are dated and kept as they were written.
 
+## 2026-12-01: the golden set (batch 5 of the MCP evaluation)
+
+- 250 daily and weekly questions about the 11 real-data teams, in the seven kinds of case on the
+  course's evaluation-dataset slide, frozen before any run (`cbfefe1`); 430/430 expected figures
+  matched the server. All 11 teams, the 4 kept back from batches 1-4 included.
+- Dev 49/50 (one health conclusion). Held out 194/200 as frozen, 200/200 after reading; the six
+  were grader faults, fixed in `5189f9b` with both grades kept. Every day question got a daily
+  call. $11.36 on two Claude subscriptions. Details: [evaluation.md](evaluation.md#the-golden-set-daily-and-weekly-questions-on-real-teams-2026-12-01).
+- #286 fixes a date test that failed between local midnight and about 02:00 in Beirut.
+
 ## 2026-11-30: daily figures, and no statistics of an assistant's own
 
 | PR | Change |
