@@ -340,6 +340,7 @@ class TeamAgreement(ApiModel):
 
 class DailyTeamMetric(ApiModel):
     metric: str
+    category: str  # Sleep, Movement, Heart or Scores, as the weekly explorer groups them
     label: str
     unit: str
     evidence: Evidence

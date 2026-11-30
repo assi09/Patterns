@@ -639,6 +639,7 @@ One signal behind a person's own check-in alert; shown to that person only.
 | Field | Type | Required | Limits |
 |---|---|---|---|
 | `metric` | string | yes |  |
+| `category` | string | yes |  |
 | `label` | string | yes |  |
 | `unit` | string | yes |  |
 | `evidence` | [Evidence](#evidence) | yes |  |

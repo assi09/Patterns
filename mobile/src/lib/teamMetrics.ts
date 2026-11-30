@@ -1,5 +1,12 @@
-import type { TeamMetricEvidence, TeamMetricRow, TeamMetrics } from '@/api/types';
-import { shortDate } from '@/lib/format';
+import type {
+  DailyTeamMetric,
+  DailyTeamMetrics,
+  ISODate,
+  TeamMetricEvidence,
+  TeamMetricRow,
+  TeamMetrics,
+} from '@/api/types';
+import { formatValue, formatWithUnit, shortDate } from '@/lib/format';
 import { datesText } from '@/lib/teamEvidence';
 
 /** The explorer for one team, at a week when one is given (any day of it). */
@@ -65,4 +72,54 @@ export function metricFigures(record: TeamMetricEvidence): { label: string; valu
     });
   }
   return out;
+}
+
+// Daily figures (GET /teams/{id}/daily-metrics): one date's medians, today's partial.
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** The calendar date `days` away, computed on the date alone so no timezone can shift it. */
+export function shiftDay(day: ISODate, days: number): ISODate {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+/** "Mon, Nov 30", or "Today, Nov 30" for the partial day. */
+export function dayLabel(day: ISODate, partial: boolean): string {
+  const [y, m, d] = day.split('-').map(Number);
+  const weekday = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  return `${partial ? 'Today' : weekday}, ${shortDate(day)}`;
+}
+
+// Patterns' scores, shown against their scale; activity counts without a unit of their own.
+const SCALES: Record<string, number> = { recovery_score: 100, stress_score: 100, strain: 21 };
+
+/** The figure at the right of a daily row: the median in its natural unit, or "Withheld". */
+export function dailyValue(row: DailyTeamMetric): string {
+  const median = row.evidence.stats.median;
+  if (!row.evidence.sufficient || typeof median !== 'number') return 'Withheld';
+  if (row.metric in SCALES) return `${formatValue(row.metric, median)} of ${SCALES[row.metric]}`;
+  if (row.metric === 'steps') return `${formatValue(row.metric, median)} steps`;
+  if (row.metric.startsWith('hr_zone_')) return `${formatValue(row.metric, median)} min`;
+  return formatWithUnit(row.metric, median);
+}
+
+/** The quiet line under a daily row: who it is from, or how short of the minimum. */
+export function dailyDetail(row: DailyTeamMetric, minimum: number, partial: boolean): string {
+  const n = row.evidence.n;
+  if (row.evidence.sufficient) return `Median · ${people(n)}`;
+  if (n > 0) return `${n} of the ${minimum} people needed`;
+  return partial ? 'No readings synced yet today' : 'No synced readings for this day';
+}
+
+/** Daily rows by category, in the order the server lists them. */
+export function dailyGroups(
+  data: Pick<DailyTeamMetrics, 'metrics'>,
+): { name: string; metrics: DailyTeamMetric[] }[] {
+  const groups: { name: string; metrics: DailyTeamMetric[] }[] = [];
+  for (const row of data.metrics) {
+    if (groups.at(-1)?.name !== row.category) groups.push({ name: row.category, metrics: [] });
+    groups.at(-1)!.metrics.push(row);
+  }
+  return groups;
 }

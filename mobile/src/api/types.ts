@@ -503,14 +503,24 @@ export interface TeamPreview {
   consentVersion: string;
 }
 
-/** A team the person is in. Sharing their own weekly levels is a second, separate consent. */
+/** One team metric's median on one date (sleep on the morning it ended), or why it is withheld. */
+export interface DailyTeamMetric {
+  metric: string;
+  category: string; // Sleep, Movement, Heart or Scores, as the weekly explorer groups them
+  label: string;
+  unit: string;
+  evidence: Evidence; // stats.median only when sufficient (at least minimumMembers readings)
+}
+
+/** Every team metric on one date; today's are partial and change as devices sync. */
 export interface DailyTeamMetrics {
   day: ISODate;
   partial: boolean;
   minimumMembers: number;
-  metrics: { metric: string; label: string; unit: string; evidence: Evidence }[];
+  metrics: DailyTeamMetric[];
 }
 
+/** A team the person is in. Sharing their own weekly levels is a second, separate consent. */
 export interface Membership {
   agreementUpdate?: string | null;
   agreementVersion?: string | null;

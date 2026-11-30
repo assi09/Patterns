@@ -1,17 +1,24 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
-import type { TeamMetricEvidence, TeamMetrics } from '@/api/types';
+import type { DailyTeamMetrics, ISODate, TeamMetricEvidence, TeamMetrics } from '@/api/types';
 import { Row, Section } from '@/components/list';
 import { Text } from '@/components/Text';
+import { Button } from '@/components/ui';
 import { shortDate } from '@/lib/format';
 import { isHovered } from '@/lib/platform';
 import { datesText } from '@/lib/teamEvidence';
 import {
   comparisonLine,
+  dailyDetail,
+  dailyGroups,
+  dailyValue,
+  dayLabel,
   metricFigures,
   rowDetail,
   rowValue,
+  shiftDay,
   teamMetricHref,
   visibleCategories,
   weekLabel,
@@ -140,6 +147,100 @@ export function TeamMetricsView({
   );
 }
 
+/**
+ * Every team metric on one date, by category: how the team slept last night, or moved on a given
+ * day. Today is partial. `onDay` with no date goes back to today.
+ */
+export function DailyTeamMetricsView({
+  data,
+  onDay,
+}: {
+  data: DailyTeamMetrics;
+  onDay: (day?: ISODate) => void;
+}) {
+  const colors = useColors();
+  const [typed, setTyped] = useState('');
+  return (
+    <View style={styles.page}>
+      <View style={{ gap: spacing.xs }}>
+        <Text variant="title" accessibilityRole="header">
+          {dayLabel(data.day, data.partial)}
+        </Text>
+        <Text color="muted">Daily team figures · {data.day}</Text>
+      </View>
+      <View style={styles.days}>
+        <View style={styles.day}>
+          <Button
+            label="Previous day"
+            icon="chevron-back"
+            variant="secondary"
+            onPress={() => onDay(shiftDay(data.day, -1))}
+          />
+        </View>
+        {!data.partial && (
+          <View style={styles.day}>
+            <Button
+              label="Next day"
+              icon="chevron-forward"
+              iconAfter
+              variant="secondary"
+              onPress={() => onDay(shiftDay(data.day, 1))}
+            />
+          </View>
+        )}
+        {!data.partial && (
+          <View style={styles.day}>
+            <Button label="Today" variant="secondary" onPress={() => onDay(undefined)} />
+          </View>
+        )}
+      </View>
+      <View style={styles.days}>
+        <TextInput
+          accessibilityLabel="Date, as YYYY-MM-DD"
+          placeholder="YYYY-MM-DD"
+          placeholderTextColor={colors.faint}
+          value={typed}
+          onChangeText={setTyped}
+          autoCapitalize="none"
+          style={[styles.dateInput, { color: colors.text, borderColor: colors.border }]}
+        />
+        <View style={styles.day}>
+          <Button
+            label="Go to date"
+            variant="secondary"
+            disabled={!/^\d{4}-\d{2}-\d{2}$/.test(typed)}
+            onPress={() => onDay(typed)}
+          />
+        </View>
+      </View>
+      <Text variant="caption" color="muted">
+        {data.partial
+          ? 'Partial day: figures change as devices sync, and activity totals are not finished until the day ends. '
+          : ''}
+        Each figure is the median of members&apos; readings on this date, from at least{' '}
+        {data.minimumMembers} people; a metric shows only when enough people have it. Sleep is the
+        night that ended that morning. A description of one day, not a change from usual.
+      </Text>
+      {dailyGroups(data).map((group) => (
+        <Section key={group.name} title={group.name}>
+          {group.metrics.map((row) => {
+            const detail = dailyDetail(row, data.minimumMembers, data.partial);
+            return (
+              <Row
+                key={row.metric}
+                title={row.label}
+                detail={detail}
+                value={dailyValue(row)}
+                accessibilityLabel={`${row.label}: ${dailyValue(row)}. ${detail}`}
+              />
+            );
+          })}
+        </Section>
+      ))}
+    </View>
+  );
+}
+
 /** One metric's evidence: its figure, dates, coverage, how it is worked out, and limits. */
 export function TeamMetricView({ record }: { record: TeamMetricEvidence }) {
   const colors = useColors();
@@ -219,6 +320,15 @@ export function TeamMetricView({ record }: { record: TeamMetricEvidence }) {
 
 const styles = StyleSheet.create({
   page: { gap: spacing.lg },
+  days: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  day: { flexGrow: 1 },
+  dateInput: {
+    flexGrow: 2,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
   choices: { gap: spacing.lg, paddingBottom: spacing.xs },
   choice: {
     paddingVertical: spacing.xs,

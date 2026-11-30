@@ -731,6 +731,7 @@ def test_daily_explorer_uses_one_day_and_current_agreement(teams, engine):
     boss = user_id(engine, "boss@example.com")
     error, live = call_mcp(server, boss, "team_metrics", team_id=a, day="today")
     assert not error and live["partial"] and len(live["metrics"]) == len(explorer.CATALOG)
+    assert [m["category"] for m in live["metrics"]] == [m.category for m in explorer.CATALOG]
     for extra in ({"week": WEEK.isoformat()}, {"as_of": WEEK.isoformat()}):
         error, _ = call_mcp(server, boss, "team_metrics", team_id=a, day="today", **extra)
         assert error

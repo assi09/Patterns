@@ -14,6 +14,7 @@ import type {
   MemoryPage,
   Credentials,
   DataStatus,
+  DailyTeamMetrics,
   DaySummary,
   DayWorkouts,
   Evidence,
@@ -52,7 +53,6 @@ import type {
   TeamFindingEvidence,
   TeamMetricEvidence,
   TeamMetrics,
-  DailyTeamMetrics,
   TeamReport,
   TeamReportSummary,
 } from './types';

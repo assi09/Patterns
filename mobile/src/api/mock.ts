@@ -2016,8 +2016,9 @@ export const mockClient: ApiClient = {
         throw new ApiError('Choose today or an earlier date.', 'future_day', 422);
       const team = ownTeam(id);
       if (team.paused) throw new ApiError(team.paused, 'paused', 409);
-      const metrics = MOCK_METRICS.map(([metric, , , label, unit]) => ({
+      const metrics = MOCK_METRICS.map(([metric, category, , label, unit]) => ({
         metric,
+        category,
         label,
         unit:
           metric === 'bedtime_hour'

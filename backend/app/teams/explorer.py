@@ -572,6 +572,7 @@ def daily_metrics(
         metrics.append(
             {
                 "metric": m.key,
+                "category": m.category,
                 "label": m.label,
                 "unit": unit,
                 "evidence": record.model_copy(update={"id": digest}).model_dump(mode="json"),
