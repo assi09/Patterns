@@ -1,6 +1,6 @@
 # Decisions for Jad and Karim before final execution
 
-**Prepared 2026-11-30, snapshot main `a52b22b`. All decisions below remain pending.**
+**Prepared 2026-11-30, snapshot main `a52b22b`. Joint decisions remain pending; Jad's note-format preference is recorded.**
 This is a discussion sheet, not consent, risk acceptance, deployment approval or authorization
 to run load. Record an actual agreed choice, approver and date before implementing or measuring.
 
@@ -13,7 +13,7 @@ The current consent hides membership. The draft #271 roster check changes accept
 when a known identity belongs to the team. Accounts store emails without a separate verified-name
 field. A generic error message cannot remove that membership-inference channel.
 
-**Recommendation for discussion:** the [structured-event proposal](team-note-policy-proposal.md):
+**Jad's preferred direction, recorded November 30:** the [structured-event proposal](team-note-policy-proposal.md):
 reviewed event kinds, dates and status, with server-generated wording. This reduces flexibility
 and needs a coordinated app/MCP contract and legacy-data transition. It is not implemented.
 Keeping all free text out of every model/assistant input is a separately described alternative
@@ -21,7 +21,7 @@ with its own storage, display and data-flow obligations.
 
 | Choice to record | Proposed direction | Actual agreement / approver / date |
 |---|---|---|
-| Note format and vocabulary | Review the structured-event proposal and its lost flexibility | Pending |
+| Note format and vocabulary | Structured event types and dates are Jad's preference; confirm the workflow coverage, date rules and any optional status | Preference recorded 2026-11-30; joint field agreement pending; keep #271 draft |
 | Hidden-membership boundary | Same authorized note request must not become a membership test | Pending |
 | Legacy notes, held events and history | Review all model/assistant consumers; no unchecked legacy bypass or unapproved deletion | Pending |
 | Client compatibility and rollout | Agree new schema, error codes, old-client behavior and affected regression cases | Pending |

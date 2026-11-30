@@ -1,6 +1,6 @@
 # Team note policy proposal
 
-**Draft for Karim and Jad, 2026-11-30. Not agreed or implemented.** Preparation snapshot:
+**Draft for Karim and Jad, 2026-11-30. Preferred direction recorded; fields not agreed or implemented.** Preparation snapshot:
 main `a04db4a`. [Issue #246](https://github.com/assi09/Patterns/issues/246) remains open and
 [PR #271](https://github.com/assi09/Patterns/pull/271) remains a draft. This document is a
 decision proposal; merging documentation would not approve its API or product changes.
@@ -18,6 +18,11 @@ membership confidentiality. Avoid collecting new identity data just to make note
 The [threat model](threat-model.md) treats this as a P0 boundary; green CI cannot accept the risk.
 
 ## Recommended direction: structured event context
+
+Jad's stated preference on November 30 is structured event types and dates. Keep #271 in draft
+until Karim and Jad agree that the permitted fields cover what a supervisor needs to record.
+This records a direction, not acceptance of the proposed vocabulary, optional end date, status
+field, contract transition or release. The current roster-dependent filter remains on hold.
 
 Use a small approved event vocabulary, dates and an event status. Generate the visible wording
 on the server. A proposed input, using a synthetic event, is:
@@ -48,6 +53,23 @@ members to decide whether its wording is allowed. With the same authorized calle
 changing only another person's hidden membership must not alter validation or held/saved state.
 Actual role revocation still denies access; this rule does not override authorization.
 
+## Field coverage to agree with the supervisor workflow
+
+These are hypothetical workflow checks for discussion, not observed supervisor requirements
+or completed tests. Resolve them before implementing the new schema.
+
+| Context a supervisor might record | Candidate representation | Question still to agree |
+|---|---|---|
+| Release or deadline on one day | Event type plus start date | Are the separate release/deadline types sufficient, and is a single day enough? |
+| Offsite or workshop over several days | Event type plus start and optional end date | Are date-only ranges sufficient, and what calendar/timezone rule applies? |
+| Public holiday or office closure | Approved team-wide type plus date range | Which team-wide types are needed without opening an individual absence field? |
+| Cancelled event | An optional reviewed status or a specific cancellation event type | Is cancellation needed, and which representation is simplest for the user? Status is not approved yet |
+| Rescheduled event | Possibly cancellation of the old event plus a new dated event | Must the two records be explicitly linked, or is that outside this release? |
+
+Do not add a free-text escape hatch to cover an unresolved row. Record an explicit supported
+scope or reconsider the design with Karim. Types, date rules and any additional fields must be
+reviewed together with app wording, MCP input, approval and legacy-record behavior.
+
 ## Alternatives and tradeoffs for the decision
 
 | Option | Benefit | Unresolved cost or risk |
@@ -56,7 +78,8 @@ Actual role revocation still denies access; this rule does not override authoriz
 | Keep free text out of every model/assistant input | Preserves an operator record without sending raw context to models | Requires a complete data-flow audit; stored text, app visibility, history and retention still need a policy; assistant context loses detail |
 | Roster-dependent refusal | Stops known email-derived identifiers across wording variants | Does not know all names and can reveal hidden membership; current consent conflict remains |
 
-None is approved here. The roster option cannot be presented as a general privacy fix. A separate
+Structured types and dates are Jad's preferred direction; joint field coverage and implementation
+are not approved here. The roster option cannot be presented as a general privacy fix. A separate
 verified-name source would address only some identification coverage, not membership inference.
 
 ## Implementation and transition checklist after agreement
@@ -97,7 +120,8 @@ HTTP 422 is not sufficient proof. Use synthetic data only, with no production or
 
 | Decision | Owner | State |
 |---|---|---|
-| Select policy and permitted event vocabulary | Karim and Jad | Pending |
+| Preferred direction: structured event types and dates | Jad | Preference recorded 2026-11-30; not implementation approval |
+| Confirm that fields and vocabulary cover supervisor needs | Karim and Jad | Pending; keep #271 draft |
 | Confirm hidden-membership and legacy-context requirements | Karim and Jad | Pending |
 | Agree contract transition and deployment scope | Karim and Jad | Pending |
 | Implement and verify on a named revision | Jad, reviewed by Karim | Not started |
