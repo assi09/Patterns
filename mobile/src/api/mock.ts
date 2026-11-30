@@ -2016,27 +2016,52 @@ export const mockClient: ApiClient = {
         throw new ApiError('Choose today or an earlier date.', 'future_day', 422);
       const team = ownTeam(id);
       if (team.paused) throw new ApiError(team.paused, 'paused', 409);
-      const metrics = MOCK_METRICS.map(([metric, category, , label, unit]) => ({
-        metric,
-        category,
-        label,
-        unit:
-          metric === 'bedtime_hour'
-            ? 'hours relative to midnight'
-            : metric === 'sleep_efficiency'
-              ? '%'
-              : unit,
-        evidence: {
-          id: `demo-day-${selected}-${metric}`,
-          tool: 'team_daily_median',
-          metrics: [metric],
-          windows: [{ start: selected, end: selected }],
-          n: 0,
-          sufficient: false,
-          stats: {},
-        },
-      }));
-      return { day: selected, partial: selected === local, minimumMembers: 5, metrics };
+      const partial = selected === local;
+      const shift = (days: number) => {
+        const [y, m, d] = selected.split('-').map(Number);
+        return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+      };
+      const usual = { start: shift(-28), end: shift(-1) };
+      // As the server: today compares only what is complete once the night is over.
+      const night = (metric: string, category: string) =>
+        category === 'Sleep' || ['hrv_ms', 'resting_hr', 'recovery_score'].includes(metric);
+      const metrics = MOCK_METRICS.map(([metric, category, , label, unit]) => {
+        const compared = !partial || night(metric, category);
+        return {
+          metric,
+          category,
+          label,
+          unit:
+            metric === 'bedtime_hour'
+              ? 'hours relative to midnight'
+              : metric === 'sleep_efficiency'
+                ? '%'
+                : unit,
+          evidence: {
+            id: `demo-day-${selected}-${metric}`,
+            tool: 'team_daily_median',
+            metrics: [metric],
+            windows: [{ start: selected, end: selected }],
+            n: 0,
+            sufficient: false,
+            stats: {},
+          },
+          changeUnit: unit,
+          change: compared
+            ? {
+                id: `demo-day-change-${selected}-${metric}`,
+                tool: 'team_daily_change',
+                metrics: [metric],
+                windows: [{ start: selected, end: selected }, usual],
+                n: 0,
+                sufficient: false,
+                stats: {},
+              }
+            : null,
+          changeNote: compared ? null : 'Today is not over, so this is not compared with usual yet.',
+        };
+      });
+      return { day: selected, partial, minimumMembers: 5, usual, metrics };
     }),
   getTeamMetrics: (teamId, week) => later(() => mockTeamMetrics(teamId, week)),
   getTeamMetric: (teamId, week, metric) => later(() => mockTeamMetric(teamId, week, metric)),

@@ -11,6 +11,7 @@ import { isHovered } from '@/lib/platform';
 import { datesText } from '@/lib/teamEvidence';
 import {
   comparisonLine,
+  dailyChange,
   dailyDetail,
   dailyGroups,
   dailyValue,
@@ -219,12 +220,16 @@ export function DailyTeamMetricsView({
           : ''}
         Each figure is the median of members&apos; readings on this date, from at least{' '}
         {data.minimumMembers} people; a metric shows only when enough people have it. Sleep is the
-        night that ended that morning. A description of one day, not a change from usual.
+        night that ended that morning. Under each figure, the median of members&apos; changes from
+        their own usual ({datesText(data.usual)}). One day is noisy: a description, not a test.
       </Text>
       {dailyGroups(data).map((group) => (
         <Section key={group.name} title={group.name}>
           {group.metrics.map((row) => {
-            const detail = dailyDetail(row, data.minimumMembers, data.partial);
+            // With no reading on the day there is nothing to compare: one line says so.
+            const first = dailyDetail(row, data.minimumMembers, data.partial);
+            const detail =
+              row.evidence.n > 0 ? `${first}\n${dailyChange(row, data.minimumMembers)}` : first;
             return (
               <Row
                 key={row.metric}

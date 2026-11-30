@@ -510,6 +510,11 @@ export interface DailyTeamMetric {
   label: string;
   unit: string;
   evidence: Evidence; // stats.median only when sufficient (at least minimumMembers readings)
+  changeUnit: string; // the unit of the change, e.g. "min" for bedtime
+  // The median of members' changes from their own usual (stats.median_change when sufficient);
+  // null when not compared: today's unfinished totals, with changeNote saying so.
+  change: Evidence | null;
+  changeNote: string | null;
 }
 
 /** Every team metric on one date; today's are partial and change as devices sync. */
@@ -517,6 +522,7 @@ export interface DailyTeamMetrics {
   day: ISODate;
   partial: boolean;
   minimumMembers: number;
+  usual: Window; // the 28 days before: each member's own usual
   metrics: DailyTeamMetric[];
 }
 

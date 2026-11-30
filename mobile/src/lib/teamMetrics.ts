@@ -112,6 +112,41 @@ export function dailyDetail(row: DailyTeamMetric, minimum: number, partial: bool
   return partial ? 'No readings synced yet today' : 'No synced readings for this day';
 }
 
+// Sleep durations read best in hours and minutes; the rest as a number and the change's unit.
+const SLEEP_DURATIONS = new Set([
+  'sleep_minutes',
+  'time_in_bed',
+  'deep_sleep_minutes',
+  'light_sleep_minutes',
+  'rem_sleep_minutes',
+  'awake_in_bed_minutes',
+]);
+
+/**
+ * How the day compared with members' own usual (their 28 days before), as a quiet line: "25 min
+ * below usual · 7 people", "12 min later than usual" for bedtime, or why there is no comparison.
+ */
+export function dailyChange(row: DailyTeamMetric, minimum: number): string {
+  const change = row.change;
+  if (!change) return 'Not compared with usual until the day ends';
+  const value = change.stats.median_change;
+  if (!change.sufficient || typeof value !== 'number') {
+    return `Usual: ${change.n} of the ${minimum} people needed`;
+  }
+  const who = people(change.n);
+  if (Math.abs(value) < 0.05) return `Same as usual · ${who}`;
+  const size = Math.abs(value);
+  if (row.metric === 'bedtime_hour') {
+    const minutes = Math.round(size);
+    return `${minutes} min ${value > 0 ? 'later' : 'earlier'} than usual · ${who}`;
+  }
+  const amount =
+    SLEEP_DURATIONS.has(row.metric) && size >= 60
+      ? formatWithUnit(row.metric, size)
+      : `${formatValue(row.changeUnit, size)} ${row.changeUnit}`;
+  return `${amount} ${value > 0 ? 'above' : 'below'} usual · ${who}`;
+}
+
 /** Daily rows by category, in the order the server lists them. */
 export function dailyGroups(
   data: Pick<DailyTeamMetrics, 'metrics'>,

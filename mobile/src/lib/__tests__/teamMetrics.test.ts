@@ -1,5 +1,6 @@
 import type { DailyTeamMetric, TeamMetricEvidence, TeamMetricRow, TeamMetrics } from '@/api/types';
 import {
+  dailyChange,
   dailyDetail,
   dailyGroups,
   dailyValue,
@@ -105,6 +106,31 @@ const daily = (
     sufficient: median !== null,
     stats: median === null ? {} : { median },
   },
+  changeUnit: 'min',
+  change: null,
+  changeNote: null,
+});
+
+const compared = (
+  metric: string,
+  change: number | null,
+  n = 7,
+  changeUnit = 'min',
+): DailyTeamMetric => ({
+  ...daily(metric, 1),
+  changeUnit,
+  change: {
+    id: 'c1',
+    tool: 'team_daily_change',
+    metrics: [metric],
+    windows: [
+      { start: '2026-11-29', end: '2026-11-29' },
+      { start: '2026-11-01', end: '2026-11-28' },
+    ],
+    n,
+    sufficient: change !== null,
+    stats: change === null ? {} : { median_change: change },
+  },
 });
 
 describe('daily team figures', () => {
@@ -159,5 +185,28 @@ describe('daily team figures', () => {
       ['Movement', 1],
       ['Heart', 1],
     ]);
+  });
+
+  it("says how the day compared with members' own usual, or why it was not compared", () => {
+    expect(dailyChange(compared('sleep_minutes', -25), 5)).toBe('25 min below usual · 7 people');
+    expect(dailyChange(compared('sleep_minutes', -75), 5)).toBe(
+      '1 h 15 min below usual · 7 people',
+    );
+    expect(dailyChange(compared('bedtime_hour', 12.4), 5)).toBe(
+      '12 min later than usual · 7 people',
+    );
+    expect(dailyChange(compared('steps', 1000, 6, 'steps'), 5)).toBe(
+      '1,000 steps above usual · 6 people',
+    );
+    expect(dailyChange(compared('recovery_score', -4.5, 6, 'points'), 5)).toBe(
+      '4.5 points below usual · 6 people',
+    );
+    expect(dailyChange(compared('hrv_ms', 0, 5, 'ms'), 5)).toBe('Same as usual · 5 people');
+    expect(dailyChange(compared('hrv_ms', null, 3, 'ms'), 5)).toBe(
+      'Usual: 3 of the 5 people needed',
+    );
+    expect(dailyChange({ ...daily('steps', 5000), changeNote: 'not over' }, 5)).toBe(
+      'Not compared with usual until the day ends',
+    );
   });
 });
