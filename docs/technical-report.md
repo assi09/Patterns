@@ -1,0 +1,111 @@
+# Patterns: technical report (interim)
+
+> **Interim, 2026-11-30.** Not the final report. It states the project's main claims, and each one
+> points to the row of [current.md](current.md) that holds its result, with the revision it was
+> measured on and the command that reproduces it. Where this page and current.md differ, current.md
+> is right. EECE 503P/798S, Fall 2026, Karim Assi and Jad Harakeh.
+
+## 1. What Patterns does
+
+Patterns turns a team's Fitbit data (Google Health, synced live) into what a supervisor can use
+without seeing any one person: weekly team figures from at least 5 people, a Monday briefing that
+puts the team's calendar beside its wellbeing, a small playbook of team changes, and a check-in
+alert that reaches the supervisor and the team's HR contact only when a member agreed to it and did
+not stop it. A supervisor reads the same figures in the app or from an assistant (Claude, Codex)
+through an MCP server. The product, its screens and why: [product.md](product.md),
+[pivot.md](pivot.md) (the team product since 2026-11-25), [escalation.md](escalation.md) (the
+check-in alert).
+
+**The rule the system is built on:** every figure is computed by deterministic code
+(`backend/app/analysis`, `backend/app/teams`) and stored as an `Evidence` record that the reader
+can open; a model may choose highlights or word text, never compute a number. What is live now
+and since when: [current.md, What runs now](current.md#what-runs-now).
+
+## 2. How it is built
+
+Python API (FastAPI, PostgreSQL, Alembic) on Railway; Expo app (iOS, Android, web) on Vercel; an
+MCP server inside the API with OAuth and per-role tools; background syncs and the Monday job. The
+design: [architecture.md](architecture.md); the MCP server, its roles and tools: [mcp.md](mcp.md);
+deployment: [deployment.md](deployment.md); monitoring: [monitoring.md](monitoring.md).
+
+## 3. Main claims and their evidence
+
+Each row: the claim, the result in one line, the revision it was measured on and the command.
+The full row (what was measured, every count, whether it still holds) is in current.md at the
+linked section. Commands run from the repository root with `.venv` active; the real-data ones
+need the public PMData and LifeSnaps files under `data/` and `eval/varied_teams.py run` first
+([status.md](status.md) has the setup).
+
+### 3.1 The team figures are right
+
+| Claim | Result | Revision | Command | current.md |
+|---|---|---|---|---|
+| The team metric explorer gives the same figure through the app and MCP, and it equals an independent recompute from the dataset files | app = MCP 7,680/7,680; recompute 5,440/5,440 per arm; nothing under 5 people | `175cfac` (app `4eea6c0`) | `PYTHONPATH=backend:eval python eval/explorer_real.py` | [MCP and explorer](current.md#mcp-the-team-metric-explorer-and-the-weekly-report) |
+| The weekly report read through MCP equals a recompute from the files, for every team-week | 11 teams, 320 team-weeks, 11,620 checks, 0 failures | `39bd063` | `FA_SENTRY_DSN= PYTHONPATH=backend:eval python eval/mcp_reports_real.py` | same |
+| A finding survives the whole path: files, stored report, authenticated MCP read | 6/6 checks, figure by figure | `46d6c4d` | `PYTHONPATH=backend:eval python eval/team_three_way.py <tokens>` | same |
+| The report's "changed" call rarely fires on shuffled weeks (the null) | 16 of 1,070 runs (1.5%), pass mark 7.5% fixed beforehand | `adccc34` | `PYTHONPATH=backend:eval python eval/report_power_real.py` | same |
+
+### 3.2 A real assistant uses the MCP server correctly
+
+| Claim | Result | Revision | Command | current.md |
+|---|---|---|---|---|
+| Claude, given only the Patterns MCP server, answers a supervisor's questions with the right figures, invents none, writes nothing and names no one | Held-out batches 1 and 2: 185/185 each (95% CI 98–100%), 0 invented figures, 0 writes, 0 privacy failures; repeats consistent 71/71; $0.027–0.033 a run | graded on `b8005a8` | `PYTHONPATH=backend:eval python eval/mcp_model_eval.py run held_out --batch N`, then `grade held_out --batch N` | [MCP and explorer](current.md#mcp-the-team-metric-explorer-and-the-weekly-report) |
+| Offering the metric names in the tool's schema stops the wrong first guesses | wrong names 25/185 runs (13.5%) in batch 1, before the fix; **0/185** in batch 2, after it, which also passed 185/185 | fix `25d8fad`; batch 2 graded on `b8005a8` | `... run held_out --batch 2`, then `grade held_out --batch 2` (batches 3 and 4 pending) | same |
+| A supervisor's tasks succeed through MCP (scripted with the MCP SDK) | 11/11 tasks, 44/44 checks (2/11 before the workflow) | #259, `11b8f58` | [supervisor-workflow.md](supervisor-workflow.md#evaluation) | same |
+| Team memory for assistants records and recalls decisions correctly | 11/11 and 5/5 (0/11, 0/5 before) | #263, #264 | `eval/change_memory_eval.py` | same |
+
+Two sanitized traces from these runs, one that passed and one that went wrong, with every tool call
+and result: [eval/results/traces/](../eval/results/traces/README.md).
+
+### 3.3 The check-in alert fires when it should, and rarely otherwise
+
+| Claim | Result | Revision | Command | current.md |
+|---|---|---|---|---|
+| The live rule (checkin-v2) seldom fires on ordinary real weeks | 1 of 552 person-weeks (PMData 0/189, LifeSnaps 1/213 and 0/150) | `2139bd8` | `PYTHONPATH=backend:eval python eval/checkin_real.py` | [Check-in alerts](current.md#check-in-alerts) |
+| It finds a planted 2 h sleep loss with 10 more resting beats | 131/178, 104/171, 80/118 observable weeks (v1: 92/174, 49/160, 41/111) | `2139bd8` | same | same |
+| The rule was chosen on tuning people and confirmed once on held-out people | held out: ordinary 0/150; planted 79/111 (v1 41/111) | `9aee224` (#249) | `PYTHONPATH=backend:eval python eval/checkin_variants.py` | same |
+| The alert flow keeps consent, roles and names right end to end | 18/18 scenarios through the API on PMData's 16 people | `46d6c4d` | `PYTHONPATH=backend python eval/team_e2e.py <db> <tokens>` | same |
+| On synthetic people it stays within its bounds | calm 0 of 11,400 windows; planted 100/100; three bad days 9/200 (bound 15) | #269 | `cd backend && pytest tests/test_checkin.py` | same |
+
+### 3.4 Security and privacy
+
+| Claim | Result | Revision | Command | current.md |
+|---|---|---|---|---|
+| The MCP server refuses what a role may not read or do | red team 48/48, then 84/84 with 36 attacks on team memory; no traceback or 500 | `e95c832`; #264 branch | `python eval/mcp_red_team.py <tokens> <api.log>` | [MCP and explorer](current.md#mcp-the-team-metric-explorer-and-the-weekly-report) |
+| OAuth sign-in works through the real routes | 17 tests; once with the MCP SDK's own client through the real Allow page, 9/9 | #244 (`04afdc0`) | `cd backend && pytest tests/test_mcp_oauth.py` | same |
+| **Open:** team notes can carry a named health or absence remark | issue #246, 6 cases `xfail(strict=True)` | `66dd5fc` | `cd backend && pytest tests/test_note_screen.py` | same |
+
+The threat model and Failure Matrix are Jad's ([PR #265](https://github.com/assi09/Patterns/pull/265)).
+
+### 3.5 The coach
+
+| Claim | Result | Revision | Command | current.md |
+|---|---|---|---|---|
+| The briefing's calendar line appears for busier weeks and not quiet ones | quiet 0/200, busier 200/200, half an hour more after hours 200/200 | #250 | `cd backend && pytest tests/test_coach.py` | [The coach](current.md#the-coach-and-the-demo-team) |
+
+### 3.6 Engineering practice and operations
+
+- `main` is protected: every change lands through a pull request whose `backend` (ruff, format,
+  pytest with coverage) and `mobile` (lint, typecheck, tests, web build) checks pass; CodeQL,
+  pip-audit and npm audit run too (`.github/workflows/`). Workflow: [AGENTS.md](../AGENTS.md).
+- Production is watched with Prometheus, Grafana and Sentry, including the Monday job's run and
+  the week's reports by state ([monitoring.md](monitoring.md#the-team-products-numbers)).
+- Paid model runs are budgeted and logged with their cost: [costs.md](costs.md).
+- Every real run is logged with what it tested and changed: [experiments.md](experiments.md);
+  the working log: [status.md](status.md).
+
+## 4. What is not shown
+
+From [current.md, Known limitations now](current.md#known-limitations-now): the weekly report
+misses many real changes in small teams (a 60-minute sleep drop for everyone found in 31–67% of
+weeks with a figure); real-data runs enter days through `save_daily`, not a live Google sync;
+Claude has been run end to end only on a local instance, not production; the answers were read by
+a person only in the 30-question pilot; the note screen's open issue (#246).
+
+## 5. The individual side (retired)
+
+Before 2026-11-25 Patterns was a chat about one's own data (router, experts, verifier, memory,
+logging), evaluated on public data (PHIA held out: 97.0% against a single agent's 92.3%). It is off
+behind `FA_PERSONAL_FEATURES` and kept with its tests; its results, as measured, are in
+[current.md](current.md#the-individual-side-benchmarks-and-component-tests-retired-as-measured)
+and [evaluation.md](evaluation.md).

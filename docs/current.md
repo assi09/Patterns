@@ -5,7 +5,7 @@
 > and [escalation.md](escalation.md). Results for the individual side stand for the code they were
 > measured on and are kept below, after the team's.
 
-**The one page for what is true now.** As of `main` at `b71a8df` (2026-11-30), with the end-to-end MCP evaluation of `test/mcp-real-teams` (2026-11-29). The app code on
+**The one page for what is true now.** As of `main` at `af1fd77` (2026-11-30, the end-to-end MCP evaluation, #277). The app code on
 production is `667536d` (#269, deployed 2026-11-28); #268 changed only evaluation scripts and
 documents. Every result below names the revision it was measured on and whether it still describes
 today's code. The history (audits, plans, negative results, superseded numbers) is kept as it was
@@ -178,7 +178,7 @@ the result. "Changed since" means it has, and the result has not been re-measure
 
 ## Where the history is
 
-Living documents, kept current: this page, [status.md](status.md) (the working log),
+Living documents, kept current: this page, [technical-report.md](technical-report.md) (the interim technical report: each main claim with its revision and command, pointing here), [status.md](status.md) (the working log),
 [plan.md](plan.md) (what is left, team product only), [architecture.md](architecture.md), [typed-requests.md](typed-requests.md),
 [test-results.md](test-results.md), [evaluation.md](evaluation.md), [costs.md](costs.md) and
 [experiments.md](experiments.md) (both append-only logs), and the feature pages ([teams.md](teams.md),
