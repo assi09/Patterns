@@ -176,7 +176,7 @@ function CreateTeam({
   return (
     <Section
       title={first ? 'Create your team' : 'Another team'}
-      footer="You get a code to share. People join with it in their Settings after reading what you will see: weekly team figures from at least 5 people, and named levels only from those who choose to share them."
+      footer="You get a code to share. People join with it in their Settings after reading what you will see: daily and weekly team figures from at least 5 people, and named levels only from those who choose to share them."
     >
       <View style={styles.field}>
         <TextInput

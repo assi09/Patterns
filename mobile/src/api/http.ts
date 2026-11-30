@@ -52,6 +52,7 @@ import type {
   TeamFindingEvidence,
   TeamMetricEvidence,
   TeamMetrics,
+  DailyTeamMetrics,
   TeamReport,
   TeamReportSummary,
 } from './types';
@@ -275,6 +276,15 @@ export function httpClient(baseUrl: string, fallback: ApiClient): ApiClient {
       request<TeamFindingEvidence>(
         baseUrl,
         `/teams/${encodeURIComponent(teamId)}/reports/${week}/evidence/${encodeURIComponent(evidenceId)}`,
+      ),
+    renewTeamAgreement: (id, consentVersion) =>
+      post<Membership>(baseUrl, `/me/teams/${encodeURIComponent(id)}/agreement`, {
+        consentVersion,
+      }),
+    getDailyTeamMetrics: (id, day) =>
+      request<DailyTeamMetrics>(
+        baseUrl,
+        `/teams/${encodeURIComponent(id)}/daily-metrics${day ? '?day=' + encodeURIComponent(day) : ''}`,
       ),
     getTeamMetrics: (teamId, week) =>
       request<TeamMetrics>(

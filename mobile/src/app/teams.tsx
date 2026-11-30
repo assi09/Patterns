@@ -5,6 +5,7 @@ import { StyleSheet, Switch, TextInput, View } from 'react-native';
 import { ApiError } from '@/api/http';
 import {
   useJoinTeam,
+  useRenewTeamAgreement,
   useLeaveTeam,
   useMyCheckins,
   useMyTeams,
@@ -42,6 +43,7 @@ export default function Teams() {
 
 function TeamSection({ membership }: { membership: Membership }) {
   const colors = useColors();
+  const renew = useRenewTeamAgreement();
   const share = useShareTeamLevels();
   const checkin = useShareTeamCheckin();
   const leave = useLeaveTeam();
@@ -51,13 +53,25 @@ function TeamSection({ membership }: { membership: Membership }) {
   const [askingShare, setAskingShare] = useState(false);
   const [askingCheckin, setAskingCheckin] = useState(false);
   const [askingLeave, setAskingLeave] = useState(false);
-  const error = share.error ?? checkin.error ?? leave.error;
+  const error = renew.error ?? share.error ?? checkin.error ?? leave.error;
 
   return (
     <Section
       title={membership.team}
-      footer="Your supervisor sees the team's weekly figures, built from at least 5 people, never your own data. You can leave at any time."
+      footer="Your supervisor sees the team's aggregate figures, built from at least 5 people, never your own data. You can leave at any time."
     >
+      {membership.agreementUpdate && membership.agreementVersion && (
+        <View style={{ gap: spacing.sm }}>
+          <Text>{membership.agreementUpdate}</Text>
+          <Button
+            label="Accept updated team agreement"
+            disabled={renew.isPending}
+            onPress={() =>
+              renew.mutate({ id: membership.teamId, version: membership.agreementVersion! })
+            }
+          />
+        </View>
+      )}
       <Row
         icon="person-outline"
         title={membership.supervisor}

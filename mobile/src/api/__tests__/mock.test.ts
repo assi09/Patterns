@@ -632,6 +632,20 @@ describe('the team metric explorer in the mock', () => {
     return (teams[0] ?? (await mockClient.createTeam('Design'))).id;
   }
 
+  it('offers daily metrics before a weekly report exists and withholds missing readings', async () => {
+    const id = await teamId();
+    const result = await mockClient.getDailyTeamMetrics(id);
+    expect(result.partial).toBe(true);
+    expect(result.metrics).toHaveLength(24);
+    const sleep = result.metrics.find((row) => row.metric === 'sleep_minutes')!;
+    expect(sleep.evidence.windows).toEqual([{ start: result.day, end: result.day }]);
+    expect(sleep.evidence.sufficient).toBe(false);
+    expect(sleep.evidence.stats).toEqual({});
+    await expect(mockClient.getDailyTeamMetrics(id, '2099-01-01')).rejects.toMatchObject({
+      code: 'future_day',
+    });
+  });
+
   it('has no figures for a week without a report, whose roster is not on record', async () => {
     const id = await teamId();
     const week = await mockClient.getTeamMetrics(id, '2020-01-06');

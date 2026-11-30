@@ -759,6 +759,23 @@ export function useTeamEvidence(teamId?: string, week?: ISODate, evidenceId?: st
   });
 }
 
+export function useRenewTeamAgreement() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, version }: { id: string; version: string }) =>
+      api.renewTeamAgreement(id, version),
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.myTeams }),
+  });
+}
+
+export function useDailyTeamMetrics(team?: string, day?: ISODate) {
+  return useQuery({
+    queryKey: [...keys.teams, team, 'daily-metrics', day ?? 'today'],
+    queryFn: () => api.getDailyTeamMetrics(team!, day),
+    enabled: !!team,
+  });
+}
+
 export function useTeamMetrics(teamId?: string, week?: ISODate) {
   return useQuery({
     queryKey: [...keys.teams, teamId, 'metrics', week ?? 'latest'],

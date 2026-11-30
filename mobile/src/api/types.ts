@@ -504,7 +504,16 @@ export interface TeamPreview {
 }
 
 /** A team the person is in. Sharing their own weekly levels is a second, separate consent. */
+export interface DailyTeamMetrics {
+  day: ISODate;
+  partial: boolean;
+  minimumMembers: number;
+  metrics: { metric: string; label: string; unit: string; evidence: Evidence }[];
+}
+
 export interface Membership {
+  agreementUpdate?: string | null;
+  agreementVersion?: string | null;
   teamId: string;
   team: string;
   supervisor: string;
@@ -1058,6 +1067,8 @@ export interface ApiClient {
   getTeamReports(teamId: string): Promise<TeamReportSummary[]>; // newest first
   getTeamReport(teamId: string, week: ISODate): Promise<TeamReport>;
   getTeamEvidence(teamId: string, week: ISODate, evidenceId: string): Promise<TeamFindingEvidence>;
+  getDailyTeamMetrics(teamId: string, day?: ISODate): Promise<DailyTeamMetrics>;
+  renewTeamAgreement(teamId: string, consentVersion: string): Promise<Membership>;
   getTeamMetrics(teamId: string, week?: ISODate): Promise<TeamMetrics>; // the last full week
   getTeamMetric(teamId: string, week: ISODate, metric: string): Promise<TeamMetricEvidence>;
   makeTeamReport(teamId: string, week?: ISODate): Promise<TeamReport>; // the last full week
