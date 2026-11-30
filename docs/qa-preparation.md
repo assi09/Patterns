@@ -21,6 +21,7 @@ explicit. This PR's own changes are documentation.
 | [Team note policy proposal](team-note-policy-proposal.md) | Structured-event recommendation, alternatives, legacy transition and six proposed acceptance cases | Policy pending; no runtime change or risk acceptance |
 | [Supervisor answer QA plan](supervisor-answer-qa-plan.md) | Seven requirement groups mapped from proposed #280, with per-answer evidence and task outcomes | Not run; requirements review and candidate selection pending |
 | [Doctor feedback record](doctor-feedback-record.md) | Blank packet, independence, original feedback and follow-up records | No review conducted or feedback invented |
+| [Demo failure stories](jad-demo-failure-script.md) | Withholding, unavailable backend and pending human approval, with recovery and evidence slots | Planned; no new rehearsal or production action |
 
 Case ids make each future result traceable. `TM` identifies a threat, `FM` a failure mode and
 `SEC`, `CHAOS`, `LOAD`, `CONTRACT`, `QA` and `EVAL` their planned verification records. Counts
