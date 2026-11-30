@@ -25,7 +25,8 @@ helped, without seeing or asking about anyone's own data. Each member wears a Fi
 what to share. The app gives the supervisor team-level figures from at least 5 people, each with
 its evidence, a Monday briefing and a playbook of team changes. When one member who opted in shows
 a sustained, extreme change, the supervisor and HR are asked to check in, with the member told
-first and able to stop it ([escalation.md](escalation.md)).
+first and able to stop it ([escalation.md](escalation.md)). Why this problem matters, with
+published evidence and the frequencies from our real-data runs: [problem.md](problem.md).
 
 **The individual app (until 2026-11-25).** The user wears a Fitbit (Fitbit Air) and has months of data. The Fitbit app shows daily scores and
 simple charts, but answering *"why was my recovery low this week?"* or *"did training more change
