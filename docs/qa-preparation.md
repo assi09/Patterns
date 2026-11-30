@@ -23,6 +23,7 @@ explicit. This PR's own changes are documentation.
 | [Doctor feedback record](doctor-feedback-record.md) | Blank packet, independence, original feedback and follow-up records | No review conducted or feedback invented |
 | [Demo failure stories](jad-demo-failure-script.md) | Withholding, unavailable backend and pending human approval, with recovery and evidence slots | Planned; no new rehearsal or production action |
 | [Saved-trace desk review](mcp-trace-desk-review-2026-11-30.md) | Two published exports checked against their tool results and newer requirements | Retrospective review recorded; old grades preserved; conclusion concern flagged |
+| [Decision sheet](jad-release-decision-sheet.md) | Note policy, workload definitions, final candidate and review slots | All agreement fields pending; no load run or policy approval |
 
 Case ids make each future result traceable. `TM` identifies a threat, `FM` a failure mode and
 `SEC`, `CHAOS`, `LOAD`, `CONTRACT`, `QA` and `EVAL` their planned verification records. Counts
