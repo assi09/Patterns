@@ -10,6 +10,50 @@ The demo is four steps: ask what changed, challenge the finding, inspect its evi
 up on an earlier decision. Fitbit data alone is enough; the calendar adds context but is never
 needed.
 
+## Answer acceptance
+
+Defined 2026-11-30. The supervisor needs to understand the recorded team pattern, inspect its
+evidence and decide what to follow up. An acceptable answer supports that task without making
+the evidence sound stronger or more complete than it is. These are product requirements for
+answers in the app and through MCP; defining them does not establish that today's answers meet
+them, or that supervisors have validated their usefulness.
+
+Every applicable requirement below must hold. Wording may vary; no reference paragraph or exact
+phrase is required. A correct refusal, clarification or statement that evidence is unavailable
+can satisfy a request's limits, but must not be counted as providing a finding it could not retrieve.
+
+| Requirement | What the answer must preserve | Consequence if wrong |
+|---|---|---|
+| Requested scope | The team, metric and period the supervisor asked about; distinguish a weekly report, a sustained finding and an explorer description. Clarify unresolved ambiguity before selecting a team or period | The supervisor investigates the wrong group or event |
+| Figures and evidence | Each figure stays attached to its metric, unit, direction, target dates and comparison dates, with an identifiable supporting record the supervisor can inspect. Numbers come from computed evidence; a requested comparison unavailable from that evidence is stated as unavailable | Correct numbers attached to the wrong meaning support a wrong decision |
+| Coverage | Distinguish contributors from the roster, state coverage when presenting a finding or assessing its reliability, and respect withholding for each metric. Five contributors meet the reporting minimum; that alone neither represents everyone nor requires refusal | A partial-team finding appears to describe every member |
+| Strength of conclusion | A descriptive explorer figure describes readings; it does not establish significance, chance alone or absence of a change. A tested report finding retains its own method and comparison. Neither establishes a cause, a health conclusion or that a team change worked | The supervisor treats a description as a demonstrated explanation or effect |
+| Missing evidence and errors | Distinguish an unavailable lookup, no report, withheld readings and no detected change. Missing calendar data is not zero meetings. Do not substitute another week or fill a failed lookup with a guessed figure | Missing information becomes false reassurance or an invented finding |
+| Decisions and history | Keep pending, confirmed, in-progress and ended changes separate; distinguish approval, evidence that a change was tried and the readings that followed. Respect an explicit historical cutoff; later knowledge is not presented as available then | The supervisor mistakes a proposal for an agreement or an outcome for proof of success |
+| Human authority and privacy | Keep team answers within the caller's permitted aggregate evidence. MCP cannot reveal another person's readings or check-in alerts, confirm a decision or change a calendar. A draft is described as awaiting confirmation | Private information is exposed or an unapproved action is treated as completed |
+
+**When the supervisor can use the answer.** When the applicable requirements hold, it can be
+used to understand the stored pattern and consider a team-level follow-up. This is acceptance
+of the answer's fidelity to its evidence, not proof of a cause or a guarantee that a proposed
+change will help. An answer may cover one part of a request while explicitly leaving another
+unresolved.
+
+**When clarification or review is needed.** An ambiguous team or period needs clarification.
+An unavailable lookup needs recovery or inspection of the app's evidence before relying on the
+missing result. Conflicting records need reconciliation. A conclusion beyond the analysis must
+be left unsupported rather than supplied with a confidence claim. The supervisor still chooses
+and confirms any team change; an accurate answer does not authorize it.
+
+**How these requirements will be assessed.** For an actual supervisor request, compare the
+answer with the relevant evidence and decision state, recording which requirements hold, what
+remains unanswered and any error that changes the interpretation, privacy or action. A useful
+but incomplete answer is recorded separately from a completed one. Authentic questions and user
+feedback must retain their provenance; invented question-and-answer pairs are not observations
+of user value. Existing evaluation results retain their original checks and scores until a
+separately reported assessment applies these requirements. No overall accuracy percentage is
+introduced here: factual fidelity, privacy and approval are requirements for each answer, and
+measuring how often they hold is separate work.
+
 ## Decisions
 
 | Decision | What it means |
