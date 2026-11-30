@@ -45,7 +45,7 @@ product and the agreed AUBMC review belong to current preparation.
 |---|---|
 | Fix #271 (#246, the note screen) | ordinary team notes saved, private remarks refused, tested through the app and MCP (the review on #271) |
 | Bring the drafts up to the final version | checkin-v2 and its consent pause, the team metric explorer, the real-data checks |
-| Run, on the final version | the 30 security scenarios, 10 fault cases, 5 load stages (targets agreed first), 10 contract checks, the 20 app QA checks in light and dark mode, and a fresh clone through the README |
+| Run, on the final version | the 30 security scenarios, 10 fault cases, 5 load stages (targets agreed first), 11 contract groups (10 original plus the explorer), the 20 app QA checks in light and dark mode, and a fresh clone through the README |
 | Threat model and Failure Matrix | each row with its measured result |
 | The AUBMC doctors' review | his examples and feedback record, adapted with Karim; the doctors' feedback recorded as given |
 | His sections of the report, and the demo's failure cases | |

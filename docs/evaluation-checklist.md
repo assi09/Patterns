@@ -21,6 +21,8 @@ original IDs and protocol are retained below as history, as in
   expected evidence and any unavailable result; missing evidence is not a pass.
 - [ ] Prepare the feedback record now; leave actual feedback and grading fields empty until
   the review happens. Engineering tests do not supply doctors' feedback or medical validation.
+  Use [the blank feedback record](doctor-feedback-record.md); preserve original ratings before
+  recording adjudication or proposed changes.
 
 | ID | Current assignment | Status |
 |---|---|---|
