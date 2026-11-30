@@ -5,7 +5,7 @@
 > and [escalation.md](escalation.md). Results for the individual side stand for the code they were
 > measured on and are kept below, after the team's.
 
-**The one page for what is true now.** As of `main` at `b71a8df` (2026-11-30), with the end-to-end MCP evaluation of `test/mcp-real-teams` (2026-11-29). The app code on
+**The one page for what is true now.** As of `main` at `af1fd77` (2026-11-30, the end-to-end MCP evaluation, #277). The app code on
 production is `667536d` (#269, deployed 2026-11-28); #268 changed only evaluation scripts and
 documents. Every result below names the revision it was measured on and whether it still describes
 today's code. The history (audits, plans, negative results, superseded numbers) is kept as it was
