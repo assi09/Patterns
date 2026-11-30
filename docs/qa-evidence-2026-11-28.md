@@ -38,6 +38,21 @@ not rerun the baseline capture or final acceptance. The runners still refuse cha
 code rather than silently relabelling old measurements. Use **`ab807ac`** to reproduce the
 recorded baseline application with these runners; adapt and review them before a new capture.
 
+On November 30, merge **`fccf607`** integrated main **`a04db4a`** (#273–#279: team monitoring,
+metric-name schema and attributed evaluation/report additions). The recovery/observability
+compatibility selection passed **11/11 in 4.57 seconds** on that tree, with backend lint and
+format checks passing. Artifact: ignored `data/qa-2026-11-30/main-compatibility.xml` and its log.
+This does not retarget the capture, run the load profile or sign off a final candidate.
+The preparation refresh in [#265](https://github.com/assi09/Patterns/pull/265) maps the newer
+features, proposes a note policy and prepares report/feedback records. Proposed answer
+requirements in [#280](https://github.com/assi09/Patterns/pull/280) still need their reviewed
+version and a separate assessment; historical assistant scores are not rescored here.
+
+Draft [#271](https://github.com/assi09/Patterns/pull/271) is on hold: accepting a guessed name
+before someone joins but refusing it afterward can confirm hidden membership, contrary to
+the current consent promise. Emails are not verified names. Passing CI does not accept that
+policy or close #246. Use synthetic non-personal notes while the policy remains unresolved.
+
 ## Work before the final candidate and doctors' review
 
 This revision is an engineering baseline, not the final app. The agreed scope is work that can

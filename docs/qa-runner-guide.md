@@ -6,11 +6,18 @@ planned AUBMC review. They use synthetic data and target application baseline
 validity or record doctors' approval. See the [dated evidence](qa-evidence-2026-11-28.md) for
 actual results, failures and coverage limits.
 
-Main `ada719c` was integrated on November 29 for compatibility and the current team-only
-scope. It does not replace the baseline revision above. To replay these pinned tools with the
+Main `a04db4a` was integrated on November 30 for compatibility, following the earlier November
+29 integration. It does not replace the baseline revision above. To replay these pinned tools with the
 recorded application code, use a separate checkout at **`ab807ac`**. On newer application code,
 the setup and fault runners intentionally refuse the mismatch; review and adapt them before
 capturing a new candidate. No personal-app evaluation is scheduled by this guide.
+
+The current preparation in [PR #265](https://github.com/assi09/Patterns/pull/265) adds the explorer
+contract extension, checkin-v2 consent variants and scheduled-run/AgentOps monitoring checks.
+Its note-policy proposal, report section and blank doctor-feedback sheet are drafts. Keep
+#271 on hold pending the membership-confidentiality policy; a roster-dependent refusal is not
+a general privacy safeguard. Proposed #280 answer requirements need review and a separate
+assessment before being applied to old scores. None of these documents runs the frozen tools.
 
 ## Fault regressions
 
