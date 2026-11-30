@@ -663,3 +663,34 @@ def test_the_tool_offers_every_metric_name_with_its_label(engine):
     with session_scope(engine) as db:
         refused = db.scalars(select(HarnessCall).where(HarnessCall.tool == "team_metric")).all()
         assert [(c.ok, c.refused) for c in refused] == [(False, True)]
+
+
+def test_mcp_says_an_explorer_figure_has_no_probability_and_forbids_one(engine):
+    """Three times an assistant gave its own sign test ("about 38%", "about 22%") for a figure no
+    tool had tested. The rule is where it reads: the server's instructions, every team tool that
+    shows a figure, and the explorer's own answers. The app's response is unchanged."""
+    import asyncio
+
+    from app.harness.server import INSTRUCTIONS
+
+    assert "never compute your own statistics" in INSTRUCTIONS
+    listed = {t.name: t.description for t in asyncio.run(build_mcp(engine).list_tools())}
+    for name in ("team_metrics", "team_metric"):
+        assert "compute none" in listed[name] and "no probability" in listed[name], name
+    for name in ("team_overview", "team_finding_evidence"):
+        assert "compute no" in listed[name], name
+
+    team_id = reported_team(engine, "p", 5)
+    boss = user_id(engine, "boss@example.com")
+    server = build_mcp(engine)
+    error, one = call_mcp(
+        server, boss, "team_metric", team_id=team_id, metric="sleep_minutes", week=WEEK.isoformat()
+    )
+    assert not error and one["state"] == "figure" and one["higher"] is not None
+    assert one["statistics"].startswith("Not tested.") and "do not compute" in one["statistics"]
+    error, every = call_mcp(server, boss, "team_metrics", team_id=team_id, week=WEEK.isoformat())
+    assert not error and every["statistics"] == one["statistics"]
+
+    client, headers = api(engine, "boss@example.com")
+    app = client.get(f"/teams/{team_id}/metrics/{WEEK}/sleep_minutes", headers=headers).json()
+    assert "statistics" not in app and app["evidenceId"] == one["evidence_id"]
