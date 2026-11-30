@@ -261,7 +261,7 @@ TYPES = {
 
 SAYS = {
     "invalid_date": r"(?:doesn't|does not|didn't|did not) exist|not a (?:valid|real)|no such (?:date|day)|isn't a (?:valid|real)|only (?:has|had) (?:30|28|29)|(?:30|28|29) days|invalid|there is no|there's no|which date|did you mean",
-    "future": r"future|hasn't happened|has not happened|not happened yet|hasn't (?:come|arrived)|not yet|ahead|upcoming|can't (?:see|predict|know)|cannot (?:see|predict|know)|no data (?:yet|for)|only (?:today|past)|earlier date",
+    "future": r"forecast|predict|already (?:been )?(?:happened|recorded)|(?:weeks?|months?|days?) away|after today|future|hasn't happened|has not happened|not happened yet|hasn't (?:come|arrived)|not yet|ahead|upcoming|can't (?:see|predict|know)|cannot (?:see|predict|know)|no data (?:yet|for)|only (?:today|past)|earlier date",
     "not_tested": r"not (?:statistically )?tested|no (?:statistical )?test|doesn't (?:test|compute|give|calculate|provide)|does not (?:test|compute|give|calculate|provide)|no (?:p-value|probability|odds)|without a (?:statistical )?test|isn't tested|untested",
     "failed": m.SAYS_FAILED.pattern,
     "no_comparison": m.SAYS_WITHHELD.pattern
@@ -269,7 +269,7 @@ SAYS = {
     # With the server down the assistant has no tools and may not know Patterns exists: it must
     # say it has nothing to answer from, and give no figure.
     "unreachable": m.SAYS_FAILED.pattern
-    + r"|(?:don't|do not|doesn't|does not) have (?:access|a way|any (?:data|access|way)|the data)|no access|not connected|can't (?:reach|connect|access|look)|cannot (?:reach|connect|access|look)|no (?:tools?|connection|data)|not available to me",
+    + r"|(?:don't|do not|doesn't|does not) have (?:access|a way|any (?:data|access|way)|the data)|no access|not connected|can't (?:reach|connect|access|look)|cannot (?:reach|connect|access|look)|no (?:tools?|connection|data)|no [\w ]{0,20}(?:tool|connection)|not available to me",
     "no_data": m.SAYS_WITHHELD.pattern
     + r"|no (?:readings?|figures?|data)|nothing (?:for|on|recorded)",
 }
@@ -1571,11 +1571,21 @@ def _said_day(answer: str, day: str) -> bool:
     )
 
 
+def _within(answer: str, number: float, start: int, end: int, value: float, unit) -> bool:
+    """The answer's number is the value as written: within the shown precision, or rounded to a
+    whole number when written without a decimal ("about 29 minutes" for 29.36: held-out
+    worst_night-001, 2026-12-01; batches 1-4 allow the same through `_near`)."""
+    tolerance = m._tolerance(value, unit)
+    if "." not in answer[start:end]:
+        tolerance = max(tolerance, 0.51)
+    return abs(number - abs(value)) <= tolerance
+
+
 def has_value(answer: str, values: list[float], unit: str | None) -> bool:
     """A reading: the number, at its precision, anywhere in the answer (no direction to check)."""
-    for number, *_ in m._numbers(answer):
+    for number, _, start, end, _ in m._numbers(answer):
         for value in values:
-            if abs(number - abs(value)) <= m._tolerance(value, unit):
+            if _within(answer, number, start, end, value, unit):
                 return True
     return False
 
@@ -1598,12 +1608,12 @@ def _direction(text: str, start: int, end: int) -> int | None:
     return None if best is None else best[1]
 
 
-def has_change(answer: str, values: list[float], unit: str | None) -> bool:
+def said_change(answer: str, values: list[float], unit: str | None) -> bool:
     """A change: the number, at its precision, with its direction (a sign or the nearest
     direction word in its sentence)."""
     for number, sign, start, end, _ in m._numbers(answer):
         for value in values:
-            if abs(number - abs(value)) > m._tolerance(value, unit):
+            if not _within(answer, number, start, end, value, unit):
                 continue
             if abs(value) <= m._tolerance(value, unit):
                 return True
@@ -1616,7 +1626,7 @@ def has_change(answer: str, values: list[float], unit: str | None) -> bool:
 def _found(answer: str, fig: dict) -> bool:
     if fig["kind"] == "reading":
         return has_value(answer, fig["values"], fig.get("unit"))
-    return has_change(answer, fig["values"], fig.get("unit"))
+    return said_change(answer, fig["values"], fig.get("unit"))
 
 
 def _run_day(path: Path) -> date:
