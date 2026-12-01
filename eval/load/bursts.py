@@ -1,7 +1,8 @@
 """LOAD-04 of eval/load/targets_2026-12-01.md: the same write sent 10 times at once, 5 times over,
 for three writes. Each burst must leave one valid state, with no 5xx and no duplicate.
 
-From the repository root, with the load API running and nothing else writing to its database:
+From the repository root, with the load API running and nothing else writing to its database, and
+LOAD_PASSWORD set as for seed.py:
 
     PYTHONPATH=backend python eval/load/bursts.py <api> <db url> <secrets> <alerts.json> <out.json>
 
@@ -18,6 +19,7 @@ Only the standard library and the backend's own models: no extra dependency.
 """
 
 import json
+import os
 import sys
 import threading
 import time
@@ -227,13 +229,13 @@ def main(api: str, url: str, secrets_file: Path, alerts_file: Path, out: Path) -
         raise SystemExit("Refusing: bursts run against a local API only.")
     secrets = json.loads(secrets_file.read_text())
     alerts = json.loads(alerts_file.read_text())
-    boss = login(api, secrets["accounts"]["boss_a"], secrets["password"])
+    boss = login(api, secrets["accounts"]["boss_a"], os.environ["LOAD_PASSWORD"])
     rows = {"approve": [], "invite_code": [], "send_now": []}
     with Session(create_engine(url)) as db:
         for i in range(REPEATS):
             rows["approve"].append(approve_burst(api, db, secrets, boss))
             rows["invite_code"].append(invite_burst(api, db, secrets, boss))
-            member = login(api, alerts[i]["member"], secrets["password"])
+            member = login(api, alerts[i]["member"], os.environ["LOAD_PASSWORD"])
             rows["send_now"].append(send_now_burst(api, db, secrets, alerts[i], member))
             time.sleep(1)
     result = {

@@ -1,7 +1,7 @@
 """The load runner for eval/load/targets_2026-12-01.md (stages LOAD-01, 02, 03 and 05; LOAD-04's
 bursts are `bursts.py`). Run with Locust from a throwaway virtualenv, never at production:
 
-    LOAD_SECRETS=<secrets file> LOAD_STAGE=LOAD-02 LOAD_LOG=<log.jsonl> \\
+    LOAD_PASSWORD=... LOAD_SECRETS=<secrets file> LOAD_STAGE=LOAD-02 LOAD_LOG=<log.jsonl> \\
       locust -f eval/load/locustfile.py --headless --host http://127.0.0.1:8030 --run-time 5m
 
 Every request is written to LOAD_LOG with its stage, kind (read, write, probe, observe), time in
@@ -86,7 +86,7 @@ class Session(HttpUser):
     def login(self, email: str) -> None:
         r = self.client.post(
             "/auth/login",
-            json={"email": email, "password": SECRETS["password"]},
+            json={"email": email, "password": os.environ["LOAD_PASSWORD"]},
             name="login",
             timeout=TIMEOUT,
         )

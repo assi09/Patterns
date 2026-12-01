@@ -10,8 +10,9 @@ From the repository root, on a fresh database at migration head:
 - Team B: supervisor A again, 3 members: under the floor of 5, so its figures are withheld.
 - Team C: supervisor C, HR contact C, 6 members: the other supervisor, for isolation probes.
 
-The secrets file (kept out of git, in the scratch folder) holds the made-up accounts' password,
-the two supervisors' MCP tokens, the teams' ids and every member's email, so the runner can check
+The made-up accounts' password comes from LOAD_PASSWORD and is never written down. The secrets
+file (owner-only, kept out of git, in the scratch folder) holds the supervisors' MCP tokens for
+this disposable database, the teams' ids and every member's email, so the runner can check
 that no response names another team's people. Then make the reports with
 `python -m app.teams weekly --no-email` on the same database.
 
@@ -22,7 +23,7 @@ user its own (LOAD_OWN_TOKENS).
 """
 
 import json
-import secrets
+import os
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -38,15 +39,21 @@ from sqlalchemy.orm import Session
 DOMAIN = "example.com"
 
 
+def write_private(out: Path, result: dict) -> None:
+    """Owner-only from the start: the file holds this disposable database's MCP tokens."""
+    fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        json.dump(result, f, indent=1)
+
+
 def main(url: str, out: Path) -> None:
     if "load" not in url:
         raise SystemExit("Refusing: the database name must contain 'load' (a disposable one).")
     engine = create_engine(url)
     now = datetime.now(UTC)
     today = now.date()
-    password = secrets.token_urlsafe(18)
-    hashed = hash_password(password)
-    result: dict = {"password": password, "teams": {}, "tokens": {}, "members": {}}
+    hashed = hash_password(os.environ["LOAD_PASSWORD"])
+    result: dict = {"teams": {}, "tokens": {}, "members": {}}
     with Session(engine) as db:
 
         def account(email: str, role: str) -> User:
@@ -89,7 +96,7 @@ def main(url: str, out: Path) -> None:
             "hr_c": hr_c.email,
         }
         db.commit()
-    out.write_text(json.dumps(result, indent=1))
+    write_private(out, result)
     print(
         "seeded:",
         {k: len(v) for k, v in result["members"].items() if not k.endswith("_ids")},
@@ -110,7 +117,7 @@ def more_tokens(url: str, out: Path, each: int) -> None:
                 tokens.make(db, boss, f"load test user {i}", now)[1] for i in range(each)
             ]
         db.commit()
-    out.write_text(json.dumps(result, indent=1))
+    write_private(out, result)
     print(f"{each} more tokens per supervisor")
 
 
