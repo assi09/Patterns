@@ -44,9 +44,7 @@ def _members(db: Session, names) -> list[tuple[Team, object]]:
     return out
 
 
-def _alert(
-    db: Session, team: Team, user_id, send_after: datetime, now: datetime
-) -> CheckinAlert:
+def _alert(db: Session, team: Team, user_id, send_after: datetime, now: datetime) -> CheckinAlert:
     alert = CheckinAlert(
         team_id=team.id,
         user_id=user_id,
@@ -108,15 +106,9 @@ def verify(url: str, alerts_file: Path) -> dict:
                 .select_from(CheckinEvent)
                 .where(CheckinEvent.alert_id == alert.id, CheckinEvent.event == "sent")
             )
-            marks = db.scalars(
-                select(CheckinMark).where(CheckinMark.alert_id == alert.id)
-            ).all()
+            marks = db.scalars(select(CheckinMark).where(CheckinMark.alert_id == alert.id)).all()
             by_person = Counter(m.user_id for m in marks)
-            ok = (
-                alert.status == "sent"
-                and sent == 1
-                and all(v == 1 for v in by_person.values())
-            )
+            ok = alert.status == "sent" and sent == 1 and all(v == 1 for v in by_person.values())
             if ok and marks:
                 result["delivered_once"] += 1
             else:
@@ -133,9 +125,7 @@ def verify(url: str, alerts_file: Path) -> dict:
         recipients = Counter()
         for row in alerts:
             for m in db.scalars(
-                select(CheckinMark).where(
-                    CheckinMark.alert_id == uuid.UUID(row["alert"])
-                )
+                select(CheckinMark).where(CheckinMark.alert_id == uuid.UUID(row["alert"]))
             ):
                 recipients[m.user_id] += 1
         inbox = {
@@ -149,9 +139,7 @@ def verify(url: str, alerts_file: Path) -> dict:
             )
             for uid in recipients
         }
-        result["inbox_matches_marks"] = all(
-            inbox[u] >= recipients[u] for u in recipients
-        )
+        result["inbox_matches_marks"] = all(inbox[u] >= recipients[u] for u in recipients)
         result["inbox_messages"] = sum(inbox.values())
         result["marks"] = sum(recipients.values())
     alerts_file.write_text(json.dumps(alerts, indent=1))

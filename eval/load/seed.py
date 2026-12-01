@@ -17,7 +17,8 @@ that no response names another team's people. Then make the reports with
 
     PYTHONPATH=backend python eval/load/seed.py tokens <database url> <secrets file> <n>
 
-adds n MCP tokens per supervisor (at most 4: a person holds 5), for runs that give each simulated user its own (LOAD_OWN_TOKENS).
+adds n MCP tokens per supervisor (at most 4: a person holds 5), for runs that give each simulated
+user its own (LOAD_OWN_TOKENS).
 """
 
 import json
@@ -39,9 +40,7 @@ DOMAIN = "example.com"
 
 def main(url: str, out: Path) -> None:
     if "load" not in url:
-        raise SystemExit(
-            "Refusing: the database name must contain 'load' (a disposable one)."
-        )
+        raise SystemExit("Refusing: the database name must contain 'load' (a disposable one).")
     engine = create_engine(url)
     now = datetime.now(UTC)
     today = now.date()
@@ -77,13 +76,9 @@ def main(url: str, out: Path) -> None:
             for membership in members:
                 person = db.get(User, membership.user_id)
                 person.password_hash = hashed  # members sign in for the check-in bursts
-                checkin.set_consent(
-                    db, membership, team, True, now - timedelta(days=20)
-                )
+                checkin.set_consent(db, membership, team, True, now - timedelta(days=20))
             result["teams"][key] = str(team.id)
-            result["members"][key] = sorted(
-                db.get(User, m.user_id).email for m in members
-            )
+            result["members"][key] = sorted(db.get(User, m.user_id).email for m in members)
             result["members"][f"{key}_ids"] = sorted(str(m.user_id) for m in members)
         for key, boss in (("A", boss_a), ("C", boss_c)):
             result["tokens"][key] = tokens.make(db, boss, "load test", now)[1]
@@ -110,12 +105,9 @@ def more_tokens(url: str, out: Path, each: int) -> None:
     now = datetime.now(UTC)
     with Session(create_engine(url)) as db:
         for key, account in (("A", "boss_a"), ("C", "boss_c")):
-            boss = db.scalar(
-                select(User).where(User.email == result["accounts"][account])
-            )
+            boss = db.scalar(select(User).where(User.email == result["accounts"][account]))
             result["tokens"][f"{key}_each"] = [
-                tokens.make(db, boss, f"load test user {i}", now)[1]
-                for i in range(each)
+                tokens.make(db, boss, f"load test user {i}", now)[1] for i in range(each)
             ]
         db.commit()
     out.write_text(json.dumps(result, indent=1))

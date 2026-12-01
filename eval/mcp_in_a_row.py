@@ -27,8 +27,8 @@ from pathlib import Path
 # The batches' instance, not batch 5's: importing mcp_batch5 would otherwise point it there.
 os.environ["FA_MCP_MODEL_INSTANCE"] = "data/eval/mcp_model"
 
-import mcp_batch5 as b5  # noqa: E402  (only its session-chaining call is used)
-import mcp_model_eval as m  # noqa: E402
+import mcp_batch5 as b5  # only its session-chaining call is used
+import mcp_model_eval as m
 
 HERE = Path(__file__).parent
 OUT = m.PRIVATE / "in_a_row"

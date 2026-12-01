@@ -75,7 +75,7 @@ def tool_seconds(path: Path) -> float:
         content = (m.get("message") or {}).get("content")
         if not stamp or not isinstance(content, list):
             continue
-        at = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+        at = datetime.fromisoformat(stamp)  # Python 3.11+ reads a trailing Z
         for c in content:
             if not isinstance(c, dict):
                 continue

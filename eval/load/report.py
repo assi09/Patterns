@@ -24,18 +24,12 @@ def pct(values: list[float], p: float) -> float | None:
 
 def rows(folder: Path, stage: str) -> list[dict]:
     path = folder / f"load_{stage}.jsonl"
-    return (
-        [json.loads(line) for line in path.read_text().splitlines()]
-        if path.exists()
-        else []
-    )
+    return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
 
 
 def worst_30s_5xx(stage_rows: list[dict]) -> float:
     """The highest share of 5xx (or no reply) in any 30-second window."""
-    calls = sorted(
-        (r for r in stage_rows if r["name"] != "first seen"), key=lambda r: r["t"]
-    )
+    calls = sorted((r for r in stage_rows if r["name"] != "first seen"), key=lambda r: r["t"])
     if not calls:
         return 0.0
     worst, start = 0.0, 0
@@ -66,9 +60,7 @@ def stage(stage_rows: list[dict]) -> dict:
         "p50_ms": pct(ms, 50),
         "p95_ms": pct(ms, 95),
         "p99_ms": pct(ms, 99),
-        "unexpected_share": round(outcomes["unexpected"] / len(calls), 4)
-        if calls
-        else None,
+        "unexpected_share": round(outcomes["unexpected"] / len(calls), 4) if calls else None,
         "leaks": outcomes["leak"],
         "worst_30s_5xx_share": worst_30s_5xx(stage_rows),
         "by_request": by_name,
@@ -89,9 +81,7 @@ def main(folder, due_file, verify_file, bursts_file, api_log, out) -> None:
         t0 = min(r["t"] for r in r2)
         for label, lo, hi in (("5_users", 0, 150), ("10_users", 150, 400)):
             part = [r for r in r2 if lo <= r["t"] - t0 < hi]
-            s["LOAD-02"][label] = {
-                k: v for k, v in stage(part).items() if k != "by_request"
-            }
+            s["LOAD-02"][label] = {k: v for k, v in stage(part).items() if k != "by_request"}
 
     # LOAD-03: every due alert visible to its HR contact within 120 s of its deadline.
     due = json.loads(Path(due_file).read_text())
@@ -137,20 +127,14 @@ def main(folder, due_file, verify_file, bursts_file, api_log, out) -> None:
 
     markers = ('" 500', '" 503', "Traceback", "A database operation failed")
     errors = [
-        line
-        for line in Path(api_log).read_text().splitlines()
-        if any(m in line for m in markers)
+        line for line in Path(api_log).read_text().splitlines() if any(m in line for m in markers)
     ]
     result["api_log"] = {
         "server_errors_or_tracebacks": len(errors),
         "first": errors[:5],
     }
 
-    p95 = {
-        k: v.get("p95_ms")
-        for k, v in s.items()
-        if isinstance(v, dict) and "p95_ms" in v
-    }
+    p95 = {k: v.get("p95_ms") for k, v in s.items() if isinstance(v, dict) and "p95_ms" in v}
     verdict = {
         "LOAD-01": s.get("LOAD-01", {}).get("unexpected_share") == 0
         and s.get("LOAD-01", {}).get("leaks") == 0,

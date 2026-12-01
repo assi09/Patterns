@@ -3,7 +3,7 @@ for three writes. Each burst must leave one valid state, with no 5xx and no dupl
 
 From the repository root, with the load API running and nothing else writing to its database:
 
-    PYTHONPATH=backend python eval/load/bursts.py <api url> <db url> <secrets> <alerts.json> <out.json>
+    PYTHONPATH=backend python eval/load/bursts.py <api> <db url> <secrets> <alerts.json> <out.json>
 
 with <alerts.json> from `checkins.py waiting ... 5` (one waiting alert per repeat).
 
@@ -57,9 +57,7 @@ def request(api: str, method: str, path: str, token: str, body=None, accept=None
             status, text = r.status, r.read().decode()
     except urllib.error.HTTPError as e:
         status, text = e.code, e.read().decode()
-    except (
-        OSError
-    ) as e:  # a connection error or timeout: counted as a failure, never hidden
+    except OSError as e:  # a connection error or timeout: counted as a failure, never hidden
         status, text = None, str(e)
     ms = (time.perf_counter() - started) * 1000
     try:
@@ -129,21 +127,15 @@ def approve_burst(api, db, secrets, boss_token) -> dict:
     )
     change_id = json.loads(parsed["result"]["content"][0]["text"])["change_id"]
     told_before = db.scalar(
-        select(func.count())
-        .select_from(Notification)
-        .where(Notification.kind == "team_challenge")
+        select(func.count()).select_from(Notification).where(Notification.kind == "team_challenge")
     )
     results = burst(
-        lambda: request(
-            api, "POST", f"/teams/{team}/actions/{change_id}/approve", boss_token, {}
-        )
+        lambda: request(api, "POST", f"/teams/{team}/actions/{change_id}/approve", boss_token, {})
     )
     db.expire_all()
     action = db.get(TeamAction, uuid.UUID(change_id))
     told_after = db.scalar(
-        select(func.count())
-        .select_from(Notification)
-        .where(Notification.kind == "team_challenge")
+        select(func.count()).select_from(Notification).where(Notification.kind == "team_challenge")
     )
     members = len(secrets["members"]["A"])
     s = summary(results)
@@ -161,15 +153,11 @@ def approve_burst(api, db, secrets, boss_token) -> dict:
 
 def invite_burst(api, db, secrets, boss_token) -> dict:
     team_id = secrets["teams"]["A"]
-    results = burst(
-        lambda: request(api, "POST", f"/teams/{team_id}/invite-code", boss_token, {})
-    )
+    results = burst(lambda: request(api, "POST", f"/teams/{team_id}/invite-code", boss_token, {}))
     db.expire_all()
     stored = db.get(Team, uuid.UUID(team_id)).invite_code
     returned = [
-        p.get("inviteCode") or p.get("invite_code")
-        for s, p, _ in results
-        if s == 200 and p
+        p.get("inviteCode") or p.get("invite_code") for s, p, _ in results if s == 200 and p
     ]
     teams_with_returned = db.scalar(
         select(func.count()).select_from(Team).where(Team.invite_code.in_(returned))
@@ -190,9 +178,7 @@ def invite_burst(api, db, secrets, boss_token) -> dict:
 
 def send_now_burst(api, db, secrets, alert_row, member_token) -> dict:
     alert_id = uuid.UUID(alert_row["alert"])
-    results = burst(
-        lambda: request(api, "POST", f"/me/checkins/{alert_id}/send", member_token, {})
-    )
+    results = burst(lambda: request(api, "POST", f"/me/checkins/{alert_id}/send", member_token, {}))
     db.expire_all()
     alert = db.get(CheckinAlert, alert_id)
     sent = db.scalar(
@@ -200,9 +186,7 @@ def send_now_burst(api, db, secrets, alert_row, member_token) -> dict:
         .select_from(CheckinEvent)
         .where(CheckinEvent.alert_id == alert_id, CheckinEvent.event == "sent")
     )
-    marks = db.scalars(
-        select(CheckinMark).where(CheckinMark.alert_id == alert_id)
-    ).all()
+    marks = db.scalars(select(CheckinMark).where(CheckinMark.alert_id == alert_id)).all()
     per_person = Counter(m.user_id for m in marks)
     inbox = (
         db.scalar(

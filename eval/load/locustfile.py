@@ -52,8 +52,7 @@ side_cycle = itertools.cycle("AC")
 # assistant connections would; otherwise every user of a side shares its supervisor's one token.
 OWN_TOKENS = os.environ.get("LOAD_OWN_TOKENS") == "1"
 own_tokens = {
-    k: iter([SECRETS["tokens"][k], *SECRETS["tokens"].get(f"{k}_each", [])])
-    for k in ("A", "C")
+    k: iter([SECRETS["tokens"][k], *SECRETS["tokens"].get(f"{k}_each", [])]) for k in ("A", "C")
 }
 
 
@@ -61,9 +60,7 @@ def token(side: str) -> str:
     return next(own_tokens[side]) if OWN_TOKENS else SECRETS["tokens"][side]
 
 
-def log(
-    kind: str, name: str, ms: float, outcome: str, status: int | None, **extra
-) -> None:
+def log(kind: str, name: str, ms: float, outcome: str, status: int | None, **extra) -> None:
     LOG.write(
         json.dumps(
             {
@@ -138,9 +135,7 @@ class Session(HttpUser):
             content = result.get("content") if isinstance(result, dict) else None
             reason = content[0].get("text") if content else (r.error or r.text)
             extra["detail"] = str(reason)[:160]
-        log(
-            kind, name, (time.perf_counter() - started) * 1000, outcome, status, **extra
-        )
+        log(kind, name, (time.perf_counter() - started) * 1000, outcome, status, **extra)
         if outcome == "leak":
             self.environment.runner.quit()  # a leak fails the stage at once
         return parsed if outcome == "ok" else None
@@ -160,23 +155,15 @@ class Supervisor(Session):
             "Authorization": f"Bearer {token(cfg['token'])}",
             "Accept": "application/json, text/event-stream",
         }
-        reports = (
-            self.call("read", "reports", "GET", f"/teams/{self.team}/reports") or []
-        )
+        reports = self.call("read", "reports", "GET", f"/teams/{self.team}/reports") or []
         self.week = reports[0]["week"]["start"] if reports else None
         report = self.week and self.call(
             "read", "report", "GET", f"/teams/{self.team}/reports/{self.week}"
         )
         evidence = (report or {}).get("evidence") or {}
-        ids = (
-            list(evidence)
-            if isinstance(evidence, dict)
-            else [e["id"] for e in evidence]
-        )
+        ids = list(evidence) if isinstance(evidence, dict) else [e["id"] for e in evidence]
         self.evidence = ids[:6]
-        metrics = (
-            self.call("read", "explorer", "GET", f"/teams/{self.team}/metrics") or {}
-        )
+        metrics = self.call("read", "explorer", "GET", f"/teams/{self.team}/metrics") or {}
         self.metric_week = (metrics.get("week") or {}).get("start") or self.week
         # Metrics with a figure that week; a withheld one is refused by design, not measured here.
         self.metrics = [
@@ -196,9 +183,7 @@ class Supervisor(Session):
 
     @task(2)
     def reports(self):
-        self.call(
-            "read", "reports", "GET", f"/teams/{self.team}/reports", check=self.clean
-        )
+        self.call("read", "reports", "GET", f"/teams/{self.team}/reports", check=self.clean)
 
     @task(3)
     def report(self):
@@ -219,15 +204,11 @@ class Supervisor(Session):
 
     @task(2)
     def calendar(self):
-        self.call(
-            "read", "calendar", "GET", f"/teams/{self.team}/calendar", check=self.clean
-        )
+        self.call("read", "calendar", "GET", f"/teams/{self.team}/calendar", check=self.clean)
 
     @task(2)
     def explorer(self):
-        self.call(
-            "read", "explorer", "GET", f"/teams/{self.team}/metrics", check=self.clean
-        )
+        self.call("read", "explorer", "GET", f"/teams/{self.team}/metrics", check=self.clean)
 
     @task(2)
     def explorer_metric(self):
@@ -285,9 +266,7 @@ class Supervisor(Session):
                 check=lambda t, p: "denied",
             )
         else:
-            self.mcp_call(
-                "probe", "probe mcp", "team_overview", {"team_id": other}, refused=True
-            )
+            self.mcp_call("probe", "probe mcp", "team_overview", {"team_id": other}, refused=True)
 
     def mcp_read(self, tool: str, arguments: dict) -> None:
         self.mcp_call("read", f"mcp {tool}", tool, arguments)
@@ -308,9 +287,7 @@ class Supervisor(Session):
                 return "unexpected"
             return self.clean(text, parsed)
 
-        return self.call(
-            kind, name, "POST", "/mcp/", body=body, check=check, headers=self.mcp
-        )
+        return self.call(kind, name, "POST", "/mcp/", body=body, check=check, headers=self.mcp)
 
 
 class Writer(Supervisor):
@@ -369,9 +346,7 @@ class Writer(Supervisor):
             "POST",
             f"/teams/{TEAMS['A']}/actions",
             body={
-                "play": random.choice(
-                    ["evening_boundary", "meeting_breaks", "step_goal"]
-                ),
+                "play": random.choice(["evening_boundary", "meeting_breaks", "step_goal"]),
                 "starts_on": start.isoformat(),
                 "days": 7,
             },
