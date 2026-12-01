@@ -706,3 +706,72 @@ on the held-out rate is 98.1% after reading (93.6% as first graded).
 - The teams are formed by us, not real teams, and have no calendars. "Today" has no data for any
   of them, so today's partial figures were only tested for a day with no readings.
 - A local instance, not production.
+
+## The one-night message: two frozen plans, the first failed (2026-12-01)
+
+D4b of [decisions-2026-12-01.md](decisions-2026-12-01.md): a message **to the person only**, the
+morning after a night when their own readings look unusual for them. Signals, each against the
+person's own 28 nights before: resting heart rate up, HRV down, breathing rate up, skin
+temperature variation up. Code only (`backend/app/teams/unusual_night.py`). Data: PMData and
+LifeSnaps (only LifeSnaps has breathing rate and skin temperature), tuning = PMData and LifeSnaps'
+30 of `real_data.choose_lifesnaps`, held out = the other 21. Free, no model:
+`FA_SENTRY_DSN= PYTHONPATH=backend:eval python eval/unusual_night.py`. The fast tally was checked
+against the module night by night (1,200 nights agreed).
+
+**First plan** (`eval/plan_alerts_2026-12-01.md`, section B, frozen in `b6d930e` before the script
+was written): fire when **2 of 4** signals are far; candidates `FAR` 0.5, 1, 1.5, 2; budget at most
+1 in 30 ordinary eligible nights; resting heart rate +8 alone at most 1 in 100 ("one signal must
+not be enough"). Run on the tuning set only (`unusual_night_unusual-night-v1_tuning_2026-12-01.json`):
+
+| FAR | Ordinary nights fired | Medium plant found | Resting HR +8 alone |
+|---|---|---|---|
+| 0.5 | 29/1,015 (2.9%) | 374/986 | 64/979 (6.5%) |
+| 1.0 | 17/1,015 (1.7%) | 322/998 | 46/991 (4.6%) |
+| 1.5 | 9/1,015 (0.9%) | 216/1,006 | 32/999 (3.2%) |
+| 2.0 | 5/1,015 (0.5%) | 110/1,010 | 20/1,003 (2.0%) |
+
+**It failed.** Every candidate met the budget and every one broke the alone limit: with 2 of 4, a
+resting heart rate jump fires whenever any other signal happens to be far. No rule from it ships,
+and the held-out people were not looked at. Loosening the alone limit after seeing this was
+rejected, because it would change the plan to pass it.
+
+**Second plan** (`eval/plan_alerts_v2_2026-12-01.md`, written after the failure and labelled so,
+committed in `dc6b7c2` before it ran): one change, **3 of 4** signals far and at least 3 readable;
+everything else the same. Three conditions fixed in advance: admissible on tuning; **it can fire
+at all** (at least 10 eligible people and 10% of medium plants found, since three signals on one
+night may be rare); held out within both limits. One attempt only; a failure meant shipping
+nothing. Result (`unusual_night_unusual-night-v2_2026-12-01.json`):
+
+| | Ordinary nights fired | Small / medium / large plant found | Resting HR +8 alone | People eligible |
+|---|---|---|---|---|
+| Tuning, FAR 0.5 (chosen) | 5/987 (0.5%) | 17 / **123** / 481 of 982 | 6/982 (0.6%) | 20 |
+| Tuning, FAR 1.0 | 1/987 | 14 / 87 / 388 of 986 | 8/986 | 20 |
+| Tuning, FAR 1.5 | 0/987 | 7 / 43 / 204 of 987 | 6/987 | 20 |
+| Tuning, FAR 2.0 | 0/987 | 1 / 9 / 102 of 987 | 5/987 | 20 |
+| **Held out, FAR 0.5, run once** | **4/760 (0.5%)** | 21 / **106** / 382 of 756 | **4/756 (0.5%)** | 16 |
+
+All four were admissible; 0.5 found the most medium plants. **All three conditions held**, so it
+ships with `FAR = 0.5`. The most a person fired was 3.5 times per 30 nights on tuning and 2.2 held
+out; the median person never fired.
+
+**Delivery**, design choices fixed by the plan and tested by unit tests, not by data
+(`backend/tests/test_unusual_night.py`, 28 tests): an inbox message to the person and no one else,
+with no email and no code path to a team, supervisor or HR; off until they turn it on in Settings;
+at most once per 3 days, even across overlapping syncs (the person's row is locked); checked
+after a successful sync, about the night just ended in their own time zone, never an older night
+synced late. The wording: "Your readings last night look unusual for you: …" with the signals
+that moved; the tests refuse illness, diagnosis, care or stress words.
+
+**What it shows.** On 2021 Fitbit data from real people, the chosen rule fires on about 1 night in
+190, a resting heart rate jump alone fires about as rarely, and a medium change in all four signals
+on one night is found about 1 time in 8 (large: about half).
+
+**What it does not show.**
+- No night in either dataset is labelled ill, so neither firing rate is a false-alarm rate, and
+  nothing here shows the message helps anyone.
+- The planted changes move all four signals; a real change that moves two is missed by design.
+- The readings are from 2021 devices, not today's Google API, and LifeSnaps' temperature column
+  is not centred like the API's (each night is compared with the person's own, so an offset does
+  not matter, but its scale is unverified).
+- The second plan was written knowing the first had failed; only the held-out run is untouched by
+  that knowledge.
