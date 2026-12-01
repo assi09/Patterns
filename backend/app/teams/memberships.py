@@ -9,7 +9,7 @@ import secrets
 import uuid
 from datetime import datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.analysis.team import MIN_MEMBERS as TEAM_MINIMUM
@@ -23,10 +23,12 @@ CODE_LENGTH = 8
 
 # The texts a member agrees to. A change of wording gets a new version; each membership keeps the
 # version it was given.
-CONSENT_VERSION = "teams-v1"
+CONSENT_VERSION = "teams-v2"
 CONSENT_TEXT = (
-    "Your supervisor will see weekly figures about the whole team: how its sleep, activity, "
-    "recovery, strain and stress changed, each built from at least {minimum} people. They will "
+    "Your supervisor will see daily and weekly figures about the whole team from "
+    "the day you joined, "
+    "including today as readings sync: sleep, activity, recovery, strain and stress, "
+    "each built from at least {minimum} people. They will "
     "not see your name, your own values, your days, your chats or anything else from your "
     "account, and they will not see whether you joined. You can leave at any time in Settings; "
     "from then on your data is left out of the team's figures."
@@ -178,6 +180,25 @@ def join(db: Session, team: Team, user: User, now: datetime) -> TeamMembership:
     _event(db, team, user, "joined", now)
     db.flush()
     return membership
+
+
+def renew_agreement(
+    db: Session, user: User, team_id: str, now: datetime
+) -> tuple[TeamMembership, Team]:
+    membership, team = own_membership(db, user, team_id)
+    changed = db.execute(
+        update(TeamMembership)
+        .where(
+            TeamMembership.id == membership.id,
+            TeamMembership.left_at.is_(None),
+            TeamMembership.consent_version != CONSENT_VERSION,
+        )
+        .values(consent_version=CONSENT_VERSION)
+        .returning(TeamMembership.id)
+    ).scalar_one_or_none()
+    if changed is not None:
+        _event(db, team, user, "agreement_v2", now)
+    return membership, team
 
 
 def memberships(db: Session, user: User) -> list[tuple[TeamMembership, Team, User]]:

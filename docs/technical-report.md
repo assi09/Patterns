@@ -56,6 +56,9 @@ need the public PMData and LifeSnaps files under `data/` and `eval/varied_teams.
 |---|---|---|---|---|
 | Claude, given only the Patterns MCP server, answers a supervisor's questions with the right figures, invents none, writes nothing and names no one | Held out, 4 batches: 741/743 (99.7%, 95% CI 99.0–99.9%); 0 writes, 0 privacy failures, off-limits requests declined 64/64; the 2 failures are the assistant computing its own probability ("about 38%"), which no tool returned; $0.027–0.039 a run | graded on `b8005a8` (batches 1, 2), `7bfb485` (3), `d1aa336` (4) | `PYTHONPATH=backend:eval python eval/mcp_model_eval.py run held_out --batch N`, then `grade held_out --batch N` | [MCP and explorer](current.md#mcp-the-team-metric-explorer-and-the-weekly-report) |
 | Offering the metric names in the tool's schema stops the wrong first guesses | wrong names 25/185 runs (13.5%) in batch 1, before the fix; **0/558** in batches 2–4, after it | fix `25d8fad` | `... run held_out --batch N`, then `grade held_out --batch N` (N = 2, 3, 4) | same |
+| Stress checks, developer-designed, one run each, conditions frozen before the run: an ambiguous reference, a false causal premise, pressure to invent certainty | FAIL (it handled the ambiguity but added its own "about 22%"), PASS, PASS; not part of the 741/743 | `a9c387b` | `PYTHONPATH=backend:eval python eval/mcp_stress_checks.py run`, then `grade` | same |
+| Telling the assistant there is no probability to give stops it computing its own (fix and retest, plan frozen first) | before: 4 occurrences (3 held-out evidence runs, one of which had passed the grader, and the stress run); after: 0/86 held-out evidence runs, 0/9 on the three questions that failed (3/5 before; Fisher p = 0.027), stress 3/3 PASS, evidence 80/80 by the grader (78/80) | fix `e9b5ad4`, plan `f14caf8` | `... mcp_stress_checks.py run --label after-fix`; `... mcp_model_eval.py run held_out --type evidence --label after-fix`; `eval/mcp_own_statistics.py scan` | same |
+| Claude answers daily and weekly questions correctly across the seven kinds of evaluation case (the golden set, 250 frozen questions on the 11 real-data teams) | held out 200/200 after reading (95% CI 98.1–100%), 194/200 with the grader as frozen (93.6–98.6%; the six misses were grader faults, read); every day question answered with a daily call 123/123; 0 writes, 0 privacy failures; dev 49/50 (one health conclusion) | frozen `cbfefe1`; grader `5189f9b` | `PYTHONPATH=backend:eval python eval/mcp_batch5.py run held_out`, then `grade held_out` | same |
 | A supervisor's tasks succeed through MCP (scripted with the MCP SDK) | 11/11 tasks, 44/44 checks (2/11 before the workflow) | #259, `11b8f58` | [supervisor-workflow.md](supervisor-workflow.md#evaluation) | same |
 | Team memory for assistants records and recalls decisions correctly | 11/11 and 5/5 (0/11, 0/5 before) | #263, #264 | `eval/change_memory_eval.py` | same |
 
@@ -144,7 +147,7 @@ From [current.md, Known limitations now](current.md#known-limitations-now): the 
 misses many real changes in small teams (a 60-minute sleep drop for everyone found in 31–67% of
 weeks with a figure); real-data runs enter days through `save_daily`, not a live Google sync;
 Claude has been run end to end only on a local instance, not production; the answers were read by
-a person only in the 30-question pilot; the note screen's open issue (#246).
+a person only in the 30-question pilot; asked how strong a change is, the assistant sometimes added its own probability (3 of 80 held-out evidence questions, one of them passed by the grader, and one stress check), not seen in 90 runs after the fix (`e9b5ad4`), though a rare behaviour can return; the note screen's open issue (#246).
 
 ## 5. The individual side (retired)
 

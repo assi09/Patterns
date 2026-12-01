@@ -74,14 +74,27 @@ refused by the schema.
 | **HR** | nothing through MCP | nothing |
 | **Anyone** | **never** another person's data, another team, a figure from fewer than 5 people, or any check-in alert | |
 
+**Weekly and daily are separate tools (2026-11-30)**, so a harness cannot answer a question about
+one day with a weekly figure. `team_overview`, `team_metrics` and `team_metric` are weekly; their
+descriptions begin "WEEKLY" and point to the daily tool, and none takes a date. A question about
+one date ("how did my team sleep last night?", "how is recovery today?") goes to
+`team_daily_metrics` (`day`: `YYYY-MM-DD` or `today`, the default; optional `metric`), whose
+description begins "DAILY". For each metric it gives the median reading that date and the median
+of members' changes from their own 28 days before (`usual`), each from at least 5 members who
+accepted the daily-and-weekly agreement (`teams-v2`). Today is `partial`; its running totals
+(movement, heart zones, strain, stress) carry no change and a `change_note`, so a half-finished
+day is never read as a drop. The same figures and evidence ids as the app's daily view
+([team-metrics.md](team-metrics.md#5-daily-figures-including-today-2026-11-30)). The server's
+instructions say the same.
+
 Check-in alerts never pass through MCP, for any role ([escalation.md](escalation.md)).
 
-The server registers **13 tools**, each refused for a role it is not meant for:
+The server registers **14 tools**, each refused for a role it is not meant for:
 
 | For | Tools |
 |---|---|
 | everyone | `who_am_i` (whose token it is, their role and what they may do) |
-| supervisors | `team_overview`, `team_finding_evidence`, `team_metrics`, `team_metric`, `team_meeting_load`, `team_history`, `team_case`, `send_team_event`, `record_team_change` |
+| supervisors | `team_overview`, `team_finding_evidence`, `team_metrics`, `team_metric` (weekly), `team_daily_metrics` (one date, today included), `team_meeting_load`, `team_history`, `team_case`, `send_team_event`, `record_team_change` |
 | members and supervisors, for their own days only | `my_recent_days`, `my_calendar_days` |
 | members | `send_calendar_days` |
 
@@ -93,6 +106,17 @@ HR and admin accounts can call `who_am_i` and nothing else.
 (`hrv`, `time_asleep_minutes`) and needed a second call (`eval/mcp_model_eval.py`). The names are
 offered, not enforced by the schema: any other name still reaches the tool, which refuses it with
 the list, recorded as a refusal.
+
+**No statistics of the assistant's own (2026-11-30).** Asked how solid or how likely by chance a
+figure is, an assistant four times computed its own sign test from the higher and lower counts
+and gave it as a probability no tool had returned. The server's instructions now say every number
+must be one a tool returned and forbid computing a probability, p-value, odds or interval; the
+descriptions of `team_overview`, `team_finding_evidence`, `team_metrics` and `team_metric` say
+the same; and every `team_metrics` and `team_metric` answer carries a `statistics` line: the
+figure is not tested and none should be given or computed. A report's own p-value can still be
+quoted as returned. The explorer stays untested on purpose (many metrics are browsed, so some
+move by chance). Retested with the plan frozen first: 0 of 90 runs after the fix against 4 before
+([current.md](current.md#mcp-the-team-metric-explorer-and-the-weekly-report)).
 
 ## What a harness sends in
 

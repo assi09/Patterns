@@ -28,6 +28,8 @@ from app.db.models import (
     TeamNote,
     User,
 )
+from app.reminders import store
+from app.reminders.schedule import zone
 from app.sync import calendar
 from app.teams import agent as team_agent
 from app.teams import explorer, playbook, reports, view
@@ -237,6 +239,18 @@ def team_finding_evidence(
         raise HarnessError("No such evidence for this team's report.") from None
 
 
+# Three times an assistant answered "how solid is this?" with a sign test of its own ("about 38%",
+# "about 22%") that no tool returned (eval/mcp_stress_checks.py). Each explorer answer now says,
+# where the assistant reads the figure, that there is no probability to give.
+NOT_TESTED = (
+    "Not tested. Patterns computes no probability, p-value, odds or confidence for this figure, "
+    "and none should be given for it: do not compute one from the counts of people higher and "
+    "lower or from the change. Asked how solid or how likely by chance it is, give the "
+    "contributors, the split higher and lower, the comparison dates and these limits, and say "
+    "that Patterns does not test this figure."
+)
+
+
 def team_metrics(
     db: Session,
     user: User,
@@ -250,7 +264,8 @@ def team_metrics(
     "View all team metrics": each with its median change, contributors and evidence id, or why
     it has none."""
     team = _supervised(db, user, team_id)
-    return explorer.metrics_view(db, team, _week(week), now, _date(as_of, "as_of"), today)
+    out = explorer.metrics_view(db, team, _week(week), now, _date(as_of, "as_of"), today)
+    return out | {"statistics": NOT_TESTED}
 
 
 def team_metric(
@@ -266,12 +281,31 @@ def team_metric(
     """One explorer metric's evidence for one week, with the evidence id the app shows."""
     team = _supervised(db, user, team_id)
     try:
-        return explorer.metric_view(
-            db, team, _week(week), metric, now, _date(as_of, "as_of"), today
-        )
+        out = explorer.metric_view(db, team, _week(week), metric, now, _date(as_of, "as_of"), today)
+        return out | {"statistics": NOT_TESTED}
     except explorer.NotFound:
         known = ", ".join(m.key for m in explorer.CATALOG)
         raise HarnessError(f"No such team metric. Metrics: {known}.") from None
+
+
+def team_daily_metrics(
+    db: Session,
+    user: User,
+    team_id: str,
+    today: date,
+    day: str = "today",
+    metric: str | None = None,
+) -> dict:
+    """The explorer's metrics on one calendar date, today included (partial), as the app's daily
+    figures show them: each median reading and its change from members' own 28 days before."""
+    team = _supervised(db, user, team_id)
+    selected = today if day == "today" else _date(day, "day")
+    if selected is None or selected > today:
+        raise HarnessError("Choose today or an earlier date, as YYYY-MM-DD or 'today'.")
+    if metric is not None and metric not in explorer.BY_KEY:
+        raise HarnessError("No such team metric.")
+    out = explorer.daily_metrics(db, team, selected, today, zone(store.timezone_of(user)), metric)
+    return out | {"statistics": NOT_TESTED}
 
 
 def team_meeting_load(

@@ -52,7 +52,12 @@ INSTRUCTIONS = (
     "figures only. Call who_am_i first. Supervisors read their own teams' figures, built from at "
     "least 5 people, and may send team events. Members read their own days and may send their "
     "own calendar days. Anything sent is held until the person approves it in the app. There is "
-    "no way to read another person's data or any check-in alert."
+    "no way to read another person's data or any check-in alert. Team figures come per week "
+    "(team_overview, team_metrics, team_metric) or per calendar date (team_daily_metrics); "
+    "never answer a question about one day with a weekly figure. Every number in an answer "
+    "must be one a tool returned: never compute your own statistics (a probability, p-value, "
+    "odds, chance percentage, sign test or confidence interval) from the figures or counts. "
+    "When asked for one that no tool returned, say Patterns does not compute it."
 )
 
 
@@ -194,7 +199,8 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "covers and the day it was made (made_on) apart. `as_of`: what was known by that day, "
         "for the whole answer: only a report made by then ('No report was available by that "
         "date.' otherwise), decisions and outcomes as recorded by then. Aggregates from at least "
-        "5 people; never a person's value."
+        "5 people; never a person's value. A p-value appears only where the report tested "
+        "something; quote it as returned and compute none of your own."
     )
     def team_overview(team_id: str, week: str | None = None, as_of: str | None = None) -> dict:
         return use(
@@ -207,7 +213,8 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
     @server.tool(
         description="The evidence behind one finding of one team report: what was measured, the "
         "target and comparison dates, the method, the team figure and its coverage, and limits. "
-        "Use the report_id and evidence_id from team_overview."
+        "Use the report_id and evidence_id from team_overview. Quote the p-value it returns, "
+        "with what it tested; compute no other probability."
     )
     def team_finding_evidence(team_id: str, report_id: str, evidence_id: str) -> dict:
         return use(
@@ -218,15 +225,18 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         )
 
     @server.tool(
-        description="Every team metric for one finished week, beyond the briefing's few: "
-        "sleep (time asleep, time in bed, bedtime, stages, Patterns-calculated efficiency), "
-        "movement (totals, activity intensity), heart (actual minutes in each heart-rate zone, "
-        "weighted Active Zone Minutes, resting heart rate, HRV) and Patterns' scores. Each is "
-        "the median of eligible members' changes from their own 28 days before, with its unit, "
-        "contributors and evidence id, or why it is withheld (fewer than 5 people) or "
-        "unavailable. Descriptive, not tested; not a briefing headline. Live Google Health data "
-        "only. `week`: any date in the week; left out, the last full week. `as_of`: only "
-        "figures stored by that day."
+        description="WEEKLY team metrics: every metric for one finished Monday-Sunday week, "
+        "beyond the briefing's few: sleep (time asleep, time in bed, bedtime, stages, "
+        "Patterns-calculated efficiency), movement (totals, activity intensity), heart (actual "
+        "minutes in each heart-rate zone, weighted Active Zone Minutes, resting heart rate, HRV) "
+        "and Patterns' scores. Each is the median of eligible members' changes over the week "
+        "from their own 28 days before, with its unit, contributors and evidence id, or why it "
+        "is withheld (fewer than 5 people) or unavailable. Descriptive, not tested: no "
+        "probability, p-value or odds exists for these figures, so give none and compute none "
+        "from the counts. Not a briefing headline. Live Google Health data only. `week`: any "
+        "date in the week; left out, the last full week. `as_of`: only figures stored by that "
+        "day. A weekly figure is never one day's value: for one date, last night or today, use "
+        "team_daily_metrics."
     )
     def team_metrics(team_id: str, week: str | None = None, as_of: str | None = None) -> dict:
         return use(
@@ -237,10 +247,13 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         )
 
     @server.tool(
-        description="The evidence behind one team metric of one week, by its name from "
-        "team_metrics (e.g. rem_sleep_minutes): what was measured, the week and comparison "
+        description="WEEKLY evidence behind one team metric of one finished week, by its name "
+        "from team_metrics (e.g. rem_sleep_minutes): what was measured, the week and comparison "
         "dates, the method, the median change and its coverage, how zero and missing days are "
-        "treated, and limits. The same evidence id the app shows."
+        "treated, and limits. The same evidence id the app shows. Not tested: no probability, "
+        "p-value or odds exists for it, so give none and compute none from the higher and lower "
+        "counts; asked how solid it is, give the coverage, dates and limits instead. For one "
+        "date, use team_daily_metrics with `metric`."
     )
     def team_metric(
         team_id: str, metric: MetricName, week: str | None = None, as_of: str | None = None
@@ -249,6 +262,30 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
             "team_metric",
             lambda db, user, _: tools.team_metric(
                 db, user, team_id, metric, datetime.now(UTC), _today(user, timezone), week, as_of
+            ),
+        )
+
+    @server.tool(
+        description="DAILY team metrics: the same metrics as team_metrics on ONE calendar date, "
+        "for questions such as 'how did my team sleep last night?' or 'how is recovery today?'. "
+        "`day`: YYYY-MM-DD or 'today' (the default; the supervisor's timezone). Sleep and HRV "
+        "belong to the morning the night ended, so today's are last night's. Each metric gives "
+        "`evidence`, the median reading that day, and `change`, the median of members' changes "
+        "from their own 28 days before (`usual`), each from at least 5 members, or withheld "
+        "with its count. `partial` is true for today: figures change as devices sync, and "
+        "today's movement, heart-zone, strain and stress figures are unfinished running totals, "
+        "so they carry no `change` (see `change_note`) and must not be read as a drop. One day "
+        "is noisy: descriptive, not tested: no probability, p-value or odds exists for these "
+        "figures, so give none and compute none from the counts. `metric`: one name from "
+        "team_metrics, or all."
+    )
+    def team_daily_metrics(
+        team_id: str, day: str = "today", metric: MetricName | None = None
+    ) -> dict:
+        return use(
+            "team_daily_metrics",
+            lambda db, user, _: tools.team_daily_metrics(
+                db, user, team_id, _today(user, timezone), day, metric
             ),
         )
 

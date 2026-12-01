@@ -1003,8 +1003,8 @@ function transition(id: string, version: number, from: string[], to: HealthActio
 const MOCK_TEAM = { id: 't1', name: 'Design', code: 'DEMO2345', supervisor: 'lead@patterns.app' };
 const MOCK_CONSENT = {
   consent:
-    "Your supervisor will see weekly figures about the whole team: how its sleep, activity, recovery, strain and stress changed, each built from at least 5 people. They will not see your name, your own values, your days, your chats or anything else from your account, and they will not see whether you joined. You can leave at any time in Settings; from then on your data is left out of the team's figures.",
-  consentVersion: 'teams-v1',
+    "Your supervisor will see daily and weekly figures about the whole team from the day you joined, including today as readings sync: sleep, activity, recovery, strain and stress, each built from at least 5 people. They will not see your name, your own values, your days, your chats or anything else from your account, and they will not see whether you joined. You can leave at any time in Settings; from then on your data is left out of the team's figures.",
+  consentVersion: 'teams-v2',
   levelsConsent:
     "Your supervisor will also see your name with your own weekly recovery, sleep, strain and stress, each as below, within or above your own usual range and as the week's average. Nothing else: no days, no other metrics, no chats. You can turn this off at any time; your row then disappears, including from past weeks.",
   levelsConsentVersion: 'team-levels-v1',
@@ -1994,6 +1994,74 @@ export const mockClient: ApiClient = {
       );
       if (!found) throw new ApiError('There is no such evidence in that report.', 'not_found', 404);
       return mockTeamEvidence(found, evidenceId);
+    }),
+  renewTeamAgreement: (id, version) =>
+    later(() => {
+      const member = myTeams.find((m) => m.teamId === id);
+      if (!member) throw new ApiError('You are not in this team.', 'not_found', 404);
+      if (version !== MOCK_CONSENT.consentVersion)
+        throw new ApiError('Read the updated agreement.', 'consent_changed', 409);
+      member.agreementUpdate = null;
+      member.agreementVersion = version;
+      return member;
+    }),
+  getDailyTeamMetrics: (id, day) =>
+    later(() => {
+      const today = new Date();
+      const local = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
+        .toISOString()
+        .slice(0, 10);
+      const selected = day ?? local;
+      if (selected > local)
+        throw new ApiError('Choose today or an earlier date.', 'future_day', 422);
+      const team = ownTeam(id);
+      if (team.paused) throw new ApiError(team.paused, 'paused', 409);
+      const partial = selected === local;
+      const shift = (days: number) => {
+        const [y, m, d] = selected.split('-').map(Number);
+        return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+      };
+      const usual = { start: shift(-28), end: shift(-1) };
+      // As the server: today compares only what is complete once the night is over.
+      const night = (metric: string, category: string) =>
+        category === 'Sleep' || ['hrv_ms', 'resting_hr', 'recovery_score'].includes(metric);
+      const metrics = MOCK_METRICS.map(([metric, category, , label, unit]) => {
+        const compared = !partial || night(metric, category);
+        return {
+          metric,
+          category,
+          label,
+          unit:
+            metric === 'bedtime_hour'
+              ? 'hours relative to midnight'
+              : metric === 'sleep_efficiency'
+                ? '%'
+                : unit,
+          evidence: {
+            id: `demo-day-${selected}-${metric}`,
+            tool: 'team_daily_median',
+            metrics: [metric],
+            windows: [{ start: selected, end: selected }],
+            n: 0,
+            sufficient: false,
+            stats: {},
+          },
+          changeUnit: unit,
+          change: compared
+            ? {
+                id: `demo-day-change-${selected}-${metric}`,
+                tool: 'team_daily_change',
+                metrics: [metric],
+                windows: [{ start: selected, end: selected }, usual],
+                n: 0,
+                sufficient: false,
+                stats: {},
+              }
+            : null,
+          changeNote: compared ? null : 'Today is not over, so this is not compared with usual yet.',
+        };
+      });
+      return { day: selected, partial, minimumMembers: 5, usual, metrics };
     }),
   getTeamMetrics: (teamId, week) => later(() => mockTeamMetrics(teamId, week)),
   getTeamMetric: (teamId, week, metric) => later(() => mockTeamMetric(teamId, week, metric)),

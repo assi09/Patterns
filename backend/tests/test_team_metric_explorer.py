@@ -663,3 +663,201 @@ def test_the_tool_offers_every_metric_name_with_its_label(engine):
     with session_scope(engine) as db:
         refused = db.scalars(select(HarnessCall).where(HarnessCall.tool == "team_metric")).all()
         assert [(c.ok, c.refused) for c in refused] == [(False, True)]
+
+
+def test_daily_explorer_uses_one_day_and_current_agreement(teams, engine):
+    from app.db.models import TeamEvent, TeamMembership
+
+    a, _, _ = teams
+    client, headers = api(engine, "boss@example.com")
+    path = f"/teams/{a}/daily-metrics"
+    result = client.get(path, headers=headers).json()
+    assert result["partial"] and result["day"] == TODAY.isoformat()
+    assert client.get(path, params={"day": "2099-01-01"}, headers=headers).status_code == 422
+    selected = client.get(path, params={"day": WEEK.isoformat()}, headers=headers).json()
+    assert not selected["partial"]
+    rem = next(m["evidence"] for m in selected["metrics"] if m["metric"] == "rem_sleep_minutes")
+    assert rem["n"] == 5 and rem["stats"]["median"] == 120
+    error, response = call_mcp(
+        build_mcp(engine),
+        user_id(engine, "boss@example.com"),
+        "team_daily_metrics",
+        team_id=a,
+        metric="rem_sleep_minutes",
+        day=WEEK.isoformat(),
+    )
+    assert not error and response["metrics"][0]["evidence"] == rem
+    with session_scope(engine) as db:
+        person = db.scalar(select(User).where(User.email == "a0@example.com"))
+        membership = db.scalar(select(TeamMembership).where(TeamMembership.user_id == person.id))
+        membership.consent_version = "teams-v1"
+    selected = client.get(path, params={"day": WEEK.isoformat()}, headers=headers).json()
+    rem = next(m["evidence"] for m in selected["metrics"] if m["metric"] == "rem_sleep_minutes")
+    assert rem["n"] == 4 and not rem["sufficient"] and rem["stats"] == {}
+    member_client, member_headers = api(engine, "a0@example.com")
+    member = member_client.get("/me/teams", headers=member_headers).json()[0]
+    assert "daily and weekly" in member["agreementUpdate"]
+    renew = f"/me/teams/{a}/agreement"
+    assert (
+        member_client.post(
+            renew, headers=member_headers, json={"consentVersion": "teams-v1"}
+        ).status_code
+        == 409
+    )
+    renewed = member_client.post(
+        renew, headers=member_headers, json={"consentVersion": member["agreementVersion"]}
+    )
+    assert renewed.status_code == 200 and renewed.json()["agreementUpdate"] is None
+    assert (
+        member_client.post(
+            renew, headers=member_headers, json={"consentVersion": member["agreementVersion"]}
+        ).status_code
+        == 200
+    )
+    with session_scope(engine) as db:
+        assert (
+            db.scalar(
+                select(func.count())
+                .select_from(TeamEvent)
+                .where(TeamEvent.team_id == uuid.UUID(a), TeamEvent.event == "agreement_v2")
+            )
+            == 1
+        )
+    selected = client.get(path, params={"day": WEEK.isoformat()}, headers=headers).json()
+    rem = next(m["evidence"] for m in selected["metrics"] if m["metric"] == "rem_sleep_minutes")
+    assert rem["sufficient"] and rem["stats"]["median"] == 120
+    assert member_client.get(path, headers=member_headers).status_code == 403
+    server = build_mcp(engine)
+    boss = user_id(engine, "boss@example.com")
+    error, live = call_mcp(server, boss, "team_daily_metrics", team_id=a)  # today by default
+    assert not error and live["partial"] and len(live["metrics"]) == len(explorer.CATALOG)
+    # As for the weekly figures: no probability to give, and none to compute (fix/mcp-own-stats).
+    assert live["statistics"].startswith("Not tested.")
+    assert [m["category"] for m in live["metrics"]] == [m.category for m in explorer.CATALOG]
+    for bad in ("2099-01-01", "yesterday"):
+        error, text = call_mcp(server, boss, "team_daily_metrics", team_id=a, day=bad)
+        assert error, bad
+
+
+def test_daily_figures_compare_each_member_with_their_own_usual(teams, engine):
+    a, _, _ = teams
+    client, headers = api(engine, "boss@example.com")
+    path = f"/teams/{a}/daily-metrics"
+    monday = client.get(path, params={"day": WEEK.isoformat()}, headers=headers).json()
+    by = {m["metric"]: m for m in monday["metrics"]}
+    usual = {"start": BASELINE[0].isoformat(), "end": BASELINE[1].isoformat()}
+    assert monday["usual"] == usual
+    # The Monday's night is 450 - drop for each of the 7, against a usual of exactly 450: the
+    # median reading is 390 and the median change -60 (the Takeout 999 never enters either).
+    sleep = by["sleep_minutes"]
+    assert sleep["evidence"]["stats"] == {"median": 390} and sleep["changeUnit"] == "min"
+    assert sleep["change"]["n"] == 7 and sleep["change"]["stats"] == {"median_change": -60}
+    assert sleep["change"]["windows"] == [
+        {"start": WEEK.isoformat(), "end": WEEK.isoformat()},
+        usual,
+    ]
+    assert sleep["change"]["tool"] == "team_daily_change" and sleep["changeNote"] is None
+    # REM 100 + rise against 100, from the 5 with stages; steps 9000 against 8000, from all 7.
+    rem = by["rem_sleep_minutes"]["change"]
+    assert rem["n"] == 5 and rem["stats"] == {"median_change": 20}
+    assert by["steps"]["change"]["stats"] == {"median_change": 1000}
+    # Cardio zone 20 against 10; weighted AZM 60 against 40.
+    assert by["hr_zone_vigorous_minutes"]["change"]["stats"] == {"median_change": 10}
+    assert by["active_zone_minutes"]["change"]["stats"] == {"median_change": 20}
+
+    # Today (Oct 20, a synced day): only metrics complete once the night is over are compared;
+    # running totals carry a note instead, never a change that would read as a drop.
+    today = client.get(path, headers=headers).json()
+    assert today["partial"]
+    for row in today["metrics"]:
+        night = row["metric"] in explorer.NIGHT_METRICS
+        assert (row["change"] is not None) == night, row["metric"]
+        assert (row["changeNote"] is None) == night, row["metric"]
+    assert {"sleep_minutes", "hrv_ms", "resting_hr", "recovery_score"} <= explorer.NIGHT_METRICS
+    assert not {"steps", "strain", "stress_score"} & explorer.NIGHT_METRICS
+
+    # MCP gives the same comparison, with the same evidence id.
+    boss = user_id(engine, "boss@example.com")
+    error, out = call_mcp(
+        build_mcp(engine),
+        boss,
+        "team_daily_metrics",
+        team_id=a,
+        day=WEEK.isoformat(),
+        metric="sleep_minutes",
+    )
+    assert not error and out["metrics"][0]["change"] == sleep["change"]
+    assert out["metrics"][0]["evidence"] == sleep["evidence"]
+
+
+def test_daily_change_needs_five_members_each_with_fourteen_days_before(engine):
+    # Five members, but one has only 13 nights in the 28 days before the Monday: 4 compared.
+    health = [api_responses(SLEEP_DROPS[i], None) for i in range(5)]
+    short = health[4].points["sleep"]
+    health[4].points["sleep"] = [
+        n for n in short if not (date(2026, 9, 14) <= _night_day(n) <= date(2026, 9, 28))
+    ]
+    team_id = team_with(
+        engine,
+        "boss@example.com",
+        "Short",
+        [(f"s{i}@example.com", h) for i, h in enumerate(health)],
+    )
+    client, headers = api(engine, "boss@example.com")
+    out = client.get(
+        f"/teams/{team_id}/daily-metrics", params={"day": WEEK.isoformat()}, headers=headers
+    ).json()
+    sleep = next(m for m in out["metrics"] if m["metric"] == "sleep_minutes")
+    assert sleep["evidence"]["n"] == 5 and sleep["evidence"]["sufficient"]
+    assert sleep["change"]["n"] == 4 and not sleep["change"]["sufficient"]
+    assert sleep["change"]["stats"] == {}
+
+
+def _night_day(point: dict) -> date:
+    """The local day a made-up night ended on (it ends at 04:00 UTC, 07:00 local)."""
+    return date.fromisoformat(point["sleep"]["interval"]["endTime"][:10])
+
+
+def test_weekly_and_daily_tools_say_which_they_are(engine):
+    import asyncio
+
+    listed = {t.name: t for t in asyncio.run(build_mcp(engine).list_tools())}
+    for name in ("team_metrics", "team_metric"):
+        assert listed[name].description.startswith("WEEKLY"), name
+        assert "team_daily_metrics" in listed[name].description, name
+        assert "day" not in listed[name].input_schema["properties"], name
+    daily = listed["team_daily_metrics"]
+    assert daily.description.startswith("DAILY") and "last night" in daily.description
+    assert set(daily.input_schema["properties"]) == {"team_id", "day", "metric"}
+    assert daily.input_schema["required"] == ["team_id"]
+
+
+def test_mcp_says_an_explorer_figure_has_no_probability_and_forbids_one(engine):
+    """Three times an assistant gave its own sign test ("about 38%", "about 22%") for a figure no
+    tool had tested. The rule is where it reads: the server's instructions, every team tool that
+    shows a figure, and the explorer's own answers. The app's response is unchanged."""
+    import asyncio
+
+    from app.harness.server import INSTRUCTIONS
+
+    assert "never compute your own statistics" in INSTRUCTIONS
+    listed = {t.name: t.description for t in asyncio.run(build_mcp(engine).list_tools())}
+    for name in ("team_metrics", "team_metric", "team_daily_metrics"):
+        assert "compute none" in listed[name] and "no probability" in listed[name], name
+    for name in ("team_overview", "team_finding_evidence"):
+        assert "compute no" in listed[name], name
+
+    team_id = reported_team(engine, "p", 5)
+    boss = user_id(engine, "boss@example.com")
+    server = build_mcp(engine)
+    error, one = call_mcp(
+        server, boss, "team_metric", team_id=team_id, metric="sleep_minutes", week=WEEK.isoformat()
+    )
+    assert not error and one["state"] == "figure" and one["higher"] is not None
+    assert one["statistics"].startswith("Not tested.") and "do not compute" in one["statistics"]
+    error, every = call_mcp(server, boss, "team_metrics", team_id=team_id, week=WEEK.isoformat())
+    assert not error and every["statistics"] == one["statistics"]
+
+    client, headers = api(engine, "boss@example.com")
+    app = client.get(f"/teams/{team_id}/metrics/{WEEK}/sleep_minutes", headers=headers).json()
+    assert "statistics" not in app and app["evidenceId"] == one["evidence_id"]
