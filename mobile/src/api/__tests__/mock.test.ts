@@ -202,6 +202,14 @@ describe('mock API', () => {
     ).rejects.toThrow('between 1 and 10');
   });
 
+  it('keeps the one-night message off until the person turns it on', async () => {
+    expect(await mockClient.getUnusualNight()).toEqual({ enabled: false });
+    expect(await mockClient.setUnusualNight({ enabled: true })).toEqual({ enabled: true });
+    expect(await mockClient.getUnusualNight()).toEqual({ enabled: true });
+    await mockClient.setUnusualNight({ enabled: false });
+    expect(await mockClient.getUnusualNight()).toEqual({ enabled: false });
+  });
+
   it('remembers answers to context questions', async () => {
     await mockClient.answerQuestion('q_shift', 'Exams');
     const report = await mockClient.getLatestReport();

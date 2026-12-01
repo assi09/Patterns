@@ -40,6 +40,7 @@ import type {
   ReceivedCheckin,
   MetricSeries,
   NotificationSettings,
+  UnusualNight,
   Reminder,
   Report,
   SignedIn,
@@ -205,6 +206,12 @@ export function httpClient(baseUrl: string, fallback: ApiClient): ApiClient {
       request<void>(baseUrl, `/memory/episodes/${encodeURIComponent(id)}`, { method: 'DELETE' }),
     setTimezone: (timezone) =>
       request<void>(baseUrl, '/me/timezone', { method: 'PUT', body: JSON.stringify({ timezone }) }),
+    getUnusualNight: () => request<UnusualNight>(baseUrl, '/me/unusual-night'),
+    setUnusualNight: (setting) =>
+      request<UnusualNight>(baseUrl, '/me/unusual-night', {
+        method: 'PUT',
+        body: JSON.stringify(setting),
+      }),
     previewTeam: (code) => post<TeamPreview>(baseUrl, '/teams/preview', { code }),
     joinTeam: (code, consentVersion) =>
       post<Membership>(baseUrl, '/teams/join', { code, consentVersion }),

@@ -1,8 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
 
-import { useDataStatus, useNoData } from '@/api/hooks';
+import { useDataStatus, useNoData, useSetUnusualNight, useUnusualNight } from '@/api/hooks';
 import type { DataStatus, MetricCoverage } from '@/api/types';
 import { CalendarCard } from '@/components/CalendarCard';
 import { GoogleHealthCard } from '@/components/GoogleHealthCard';
@@ -96,6 +96,8 @@ export default function SettingsScreen() {
       )}
 
       <YourData />
+
+      <UnusualNightSection />
 
       <Section title="Teams">
         <Row
@@ -213,6 +215,38 @@ function CoverageRow({ coverage }: { coverage: MetricCoverage }) {
         {percent}%
       </Text>
     </View>
+  );
+}
+
+// Only the person gets it: the backend has no path to a supervisor, HR or email for it.
+const UNUSUAL_NIGHT_DETAIL =
+  'A note in your inbox, the morning after a night when at least three of your resting heart ' +
+  'rate, heart rate variability, breathing rate and skin temperature are far outside your usual ' +
+  'range. Only you get it, at most once every three days.';
+
+function UnusualNightSection() {
+  const colors = useColors();
+  const setting = useUnusualNight();
+  const change = useSetUnusualNight();
+  return (
+    <Section title="Your nights">
+      <Row
+        icon="moon-outline"
+        title="Tell me when a night looks unusual for me"
+        detail={setting.isError ? 'Could not load this setting.' : UNUSUAL_NIGHT_DETAIL}
+        accessory={
+          <Switch
+            accessibilityLabel="Tell me when a night looks unusual for me"
+            value={setting.data?.enabled ?? false} // off until the person turns it on
+            disabled={!setting.data || change.isPending}
+            onValueChange={(on) => change.mutate(on)}
+            trackColor={{ true: colors.accent, false: colors.track }}
+            thumbColor="#FFFFFF"
+            {...({ activeThumbColor: '#FFFFFF' } as object)}
+          />
+        }
+      />
+    </Section>
   );
 }
 

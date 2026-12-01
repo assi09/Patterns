@@ -36,6 +36,7 @@ import type {
   ISODate,
   MetricSeries,
   NotificationSettings,
+  UnusualNight,
   Point,
   Reminder,
   Usual,
@@ -616,6 +617,8 @@ function factWith(id: string): MemoryFact {
 let alarmSettings: AlarmSettings = { enabled: true, mutedKinds: [], sensitivity: 'normal' };
 
 let chat: ChatMessage[] = [];
+
+let unusualNight: UnusualNight = { enabled: false }; // off until the person turns it on
 
 let notificationSettings: NotificationSettings = {
   quietHours: { start: '22:00', end: '07:00' },
@@ -2898,6 +2901,13 @@ export const mockClient: ApiClient = {
     }),
 
   setTimezone: () => delay(undefined),
+
+  getUnusualNight: () => delay(unusualNight),
+
+  setUnusualNight: (setting) => {
+    unusualNight = { enabled: setting.enabled };
+    return delay(unusualNight);
+  },
 
   getAlarmSettings: () => delay(alarmSettings),
 

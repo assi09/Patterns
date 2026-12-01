@@ -395,6 +395,12 @@ export interface NotificationSettings {
   email: boolean; // also send by email, where a reminder asks for it
 }
 
+/** The one-night message (backend app/teams/unusual_night.py): to the person only, off until
+ * they turn it on, at most once every three days. */
+export interface UnusualNight {
+  enabled: boolean;
+}
+
 /** One entry in the app's inbox: a reminder that came due (later, smart alarms too). */
 export interface AppNotification {
   id: string;
@@ -1038,6 +1044,8 @@ export interface ApiClient {
   readNotification(id: string): Promise<AppNotification>;
   readAllNotifications(): Promise<void>;
   setTimezone(timezone: string): Promise<void>; // the device's IANA zone; reminders follow it
+  getUnusualNight(): Promise<UnusualNight>;
+  setUnusualNight(setting: UnusualNight): Promise<UnusualNight>;
   getAlarmSettings(): Promise<AlarmSettings>;
   updateAlarmSettings(settings: AlarmSettings): Promise<AlarmSettings>;
   sendAlarmFeedback(alarmId: string, useful: boolean): Promise<void>;
