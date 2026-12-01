@@ -207,3 +207,15 @@ def test_the_wrong_metric_name_fails_even_with_the_right_unit(built):
     }
     # The label right but the metadata pointing at another metric fails too.
     assert "metric_named" in failed_checks(grade({**item, "metric": "bedtime_hour"}, report))
+
+
+def test_breathing_rate_grading_checks_its_unit_and_label(built):
+    report = built["this"]
+    item = section_item(report, "respiratory_rate")
+    assert failed_checks(grade(item, report)) == set()
+    assert failed_checks(grade(corrupt(item, "breaths/min", "bpm"), report)) == {
+        "figure_value_sign_unit"
+    }
+    assert failed_checks(grade(corrupt(item, "Breathing rate", "Resting heart rate"), report)) == {
+        "metric_named"
+    }

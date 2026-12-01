@@ -166,6 +166,11 @@ def test_the_supervisor_reads_the_report_with_only_shared_levels(client, engine)
     assert body["week"] == {"start": "2026-10-19", "end": "2026-10-25"}
     assert body["minimumMembers"] == MIN_MEMBERS and body["generatedBy"] == "template"
     assert all(s["evidenceId"] in body["evidence"] for s in body["sections"])
+    breathing = next(row for row in body["sections"] if row["metric"] == "respiratory_rate")
+    record = body["evidence"][breathing["evidenceId"]]
+    assert record["metrics"] == ["respiratory_rate"] and record["n"] == 6
+    assert "breaths/min" in breathing["text"]
+    assert "p_value_adjusted" in record["stats"]
     # Only the two who share, alphabetically, each with the four levels.
     assert [row["member"] for row in body["levels"]] == [
         "member01@example.com",

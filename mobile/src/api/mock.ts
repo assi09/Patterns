@@ -1258,6 +1258,7 @@ const TEAM_METRICS = [
   'active_zone_minutes',
   'resting_hr',
   'hrv_ms',
+  'respiratory_rate',
   'recovery_score',
   'strain',
   'stress_score',
@@ -1810,7 +1811,7 @@ function mockReport(team: SupervisedTeam, start: ISODate): TeamReport {
       },
     },
   };
-  return {
+  const report: TeamReport = {
     week: { start, end },
     status: 'ready',
     headline: 'Needs attention: Time asleep has been lower for 3 weeks running (2 more below).',
@@ -1850,7 +1851,7 @@ function mockReport(team: SupervisedTeam, start: ISODate): TeamReport {
       week: { start, end },
       baseline: { start: dayShift(start, -28), end: dayShift(start, -1) },
       summary:
-        '3 of 9 reportable metrics changed this week vs. the previous four weeks; 0 had fewer than 5 people with data.',
+        '3 of 10 reportable metrics changed this week vs. the previous four weeks; 0 had fewer than 5 people with data.',
     },
     membersIncluded: 8,
     membersTotal: 8,
@@ -1858,18 +1859,8 @@ function mockReport(team: SupervisedTeam, start: ISODate): TeamReport {
     createdAt: new Date().toISOString(),
     generatedBy: 'model',
     briefing: {
-      summary:
-        "Time asleep has been lower for 3 weeks running. Steps rose this week. In the same week, the team's calendars were busier than usual. For the typical person, against their own usual week: time in meetings up 6 h 30 min (6 of 8 people), meetings after hours up 1 h 15 min (5 of 8).",
+      summary: '', // filled from the fixed metric slots below
       items: [
-        { text: 'Time asleep has been lower for 3 weeks running.', kind: 'change',
-          metric: 'sleep_minutes', evidenceIds: ['e_sleep_minutes'] },
-        { text: 'Steps rose this week.', kind: 'change', metric: 'steps', evidenceIds: ['e_steps'] },
-        {
-          text: 'Release 2.0 is on Thu Dec 3. In the two weeks after the last release, time asleep changed by a median -38 min (7 of 8 people). Watch for a similar pattern this time.',
-          kind: 'ahead',
-          metric: null,
-          evidenceIds: [],
-        },
         {
           text: "In the same week, the team's calendars were busier than usual. For the typical person, against their own usual week: time in meetings up 6 h 30 min (6 of 8 people), meetings after hours up 1 h 15 min (5 of 8).",
           kind: 'calendar',
@@ -1901,6 +1892,7 @@ function mockReport(team: SupervisedTeam, start: ISODate): TeamReport {
       change('active_zone_minutes', 'Active Zone Minutes', 2.5, '+2.5 min', 5, 3),
       change('resting_hr', 'Resting heart rate', 0.4, '+0.4 bpm', 4, 4),
       change('hrv_ms', 'Heart rate variability', -1.8, '-1.8 ms', 3, 5),
+      change('respiratory_rate', 'Breathing rate', 0.2, '+0.2 breaths/min', 5, 3),
       change('recovery_score', 'Recovery', -9, '-9.0', 2, 6, true),
       change('strain', 'Strain', 0.4, '+0.4', 5, 3),
       change('stress_score', 'Stress', 3, '+3.0', 5, 3),
@@ -1948,6 +1940,26 @@ function mockReport(team: SupervisedTeam, start: ISODate): TeamReport {
       },
     ],
   };
+  const previous = report.briefing!;
+  const items: NonNullable<TeamReport['briefing']>['items'] = [
+    'hrv_ms',
+    'sleep_minutes',
+    'resting_hr',
+    'steps',
+    'respiratory_rate',
+  ].map((metric) => {
+    const section = report.sections.find((row) => row.metric === metric)!;
+    const priority = report.priorities?.find((row) => row.metric === metric);
+    return {
+      metric,
+      text: priority?.text ?? section.text,
+      kind: priority || section.status === 'changed' ? 'change' : (section.status ?? 'steady'),
+      evidenceIds: [priority?.evidenceId ?? section.evidenceId],
+    };
+  });
+  items.push(...previous.items.filter((item) => item.kind === 'calendar'));
+  report.briefing = { ...previous, items, summary: items.map((item) => item.text).join(' ') };
+  return report;
 }
 
 export const mockClient: ApiClient = {
