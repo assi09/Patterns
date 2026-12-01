@@ -33,7 +33,7 @@ from app.sync import calendar, connections
 from app.sync.client import HealthClient
 from app.sync.connections import OAuth, SignIns, Syncs, TokenBox
 from app.sync.google_auth import SCOPES, OAuthClient, SyncError
-from app.teams import checkin
+from app.teams import checkin, unusual_night
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/google", tags=["google"])
@@ -99,7 +99,9 @@ def sync_calendar(google: GoogleParts, sessions: Sessions, user_id, today: date)
 
 def sync_health(google: GoogleParts, sessions: Sessions, user_id, today: date) -> None:
     """Google Health; then, if that sync succeeded, the check-in rule for every team the person
-    agreed to it for (app/teams/checkin.py)."""
+    agreed to it for (app/teams/checkin.py), and the one-night message if they turned it on
+    (app/teams/unusual_night.py). Each check runs on its own, so one failing never stops the
+    other."""
     started = connections.now_utc()
     try:
         connections.sync(sessions, google.box, user_id, google.health_for, today)
@@ -111,6 +113,12 @@ def sync_health(google: GoogleParts, sessions: Sessions, user_id, today: date) -
                 checkin.after_sync(db, user_id, connections.now_utc())
     except Exception:
         logger.exception("Checking the check-in rule after a sync failed")
+    try:
+        with sessions() as db:
+            if connections.succeeded_since(db, user_id, started):
+                unusual_night.after_sync(db, user_id, connections.now_utc())
+    except Exception:
+        logger.exception("Checking the one-night rule after a sync failed")
 
 
 @router.get("/status", response_model=schemas.GoogleStatus)

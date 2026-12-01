@@ -30,6 +30,7 @@ export const keys = {
   reminders: ['reminders'] as const,
   dataStatus: ['data-status'] as const,
   notificationSettings: ['settings', 'notifications'] as const,
+  unusualNight: ['settings', 'unusual-night'] as const,
   notifications: ['notifications'] as const,
   memory: ['memory'] as const,
   alarmSettings: ['settings', 'alarms'] as const,
@@ -427,6 +428,18 @@ export function useUpdateNotificationSettings() {
   return useMutation({
     mutationFn: (settings: NotificationSettings) => api.updateNotificationSettings(settings),
     onSuccess: (saved) => client.setQueryData(keys.notificationSettings, saved),
+  });
+}
+
+export function useUnusualNight() {
+  return useQuery({ queryKey: keys.unusualNight, queryFn: api.getUnusualNight });
+}
+
+export function useSetUnusualNight() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (enabled: boolean) => api.setUnusualNight({ enabled }),
+    onSuccess: (saved) => client.setQueryData(keys.unusualNight, saved),
   });
 }
 

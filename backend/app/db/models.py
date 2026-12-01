@@ -1044,6 +1044,20 @@ class NotificationSetting(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
+class UnusualNightSetting(Base):
+    """The one-night message (app/teams/unusual_night.py): off until the person turns it on, and
+    when it last went out, so it goes at most once per GAP even when two syncs overlap."""
+
+    __tablename__ = "unusual_night_settings"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    enabled: Mapped[bool] = mapped_column(default=False)
+    last_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
 class ReminderDelivery(Base):
     """One send of a reminder on one channel. Unique per due time, so it happens once even when
     two copies of the API overlap during a deploy."""

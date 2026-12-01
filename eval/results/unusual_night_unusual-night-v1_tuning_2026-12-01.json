@@ -1,0 +1,71 @@
+{
+ "ran": "2026-12-01",
+ "plan": "eval/plan_alerts_2026-12-01.md (section B)",
+ "rule": "unusual-night-v1",
+ "people": {
+  "tuning": 46,
+  "held_out": 21
+ },
+ "checked_against_module": 1200,
+ "tuning": {
+  "0.5": {
+   "eligible_nights": 1015,
+   "fired": 29,
+   "fired_rate": 0.0286,
+   "per_person_per_30_nights_max": 3.33,
+   "per_person_per_30_nights_median": 0.32,
+   "people_eligible": 20,
+   "planted_found": {
+    "small": "95/986",
+    "medium": "374/986",
+    "large": "796/986"
+   },
+   "resting_hr_alone": "64/979"
+  },
+  "1.0": {
+   "eligible_nights": 1015,
+   "fired": 17,
+   "fired_rate": 0.0167,
+   "per_person_per_30_nights_max": 2.0,
+   "per_person_per_30_nights_median": 0.0,
+   "people_eligible": 20,
+   "planted_found": {
+    "small": "78/998",
+    "medium": "322/998",
+    "large": "744/998"
+   },
+   "resting_hr_alone": "46/991"
+  },
+  "1.5": {
+   "eligible_nights": 1015,
+   "fired": 9,
+   "fired_rate": 0.0089,
+   "per_person_per_30_nights_max": 1.67,
+   "per_person_per_30_nights_median": 0.0,
+   "people_eligible": 20,
+   "planted_found": {
+    "small": "33/1006",
+    "medium": "216/1006",
+    "large": "581/1006"
+   },
+   "resting_hr_alone": "32/999"
+  },
+  "2.0": {
+   "eligible_nights": 1015,
+   "fired": 5,
+   "fired_rate": 0.0049,
+   "per_person_per_30_nights_max": 0.97,
+   "per_person_per_30_nights_median": 0.0,
+   "people_eligible": 20,
+   "planted_found": {
+    "small": "11/1010",
+    "medium": "110/1010",
+    "large": "382/1010"
+   },
+   "resting_hr_alone": "20/1003"
+  }
+ },
+ "admissible": [],
+ "chosen": null,
+ "held_out": "not run (--tuning-only)"
+}

@@ -177,3 +177,13 @@ when, and no health data.
   alerts, for a supervisor or anyone else.
 - Not in team reports, the briefing, team evidence or emails beyond "you have a check-in alert,
   open the app".
+
+## 8. The one-night message is a different thing
+
+Since 2026-12-01 a person can also turn on a message about **one night** whose resting heart rate,
+HRV, breathing rate and skin temperature look unusual for them (`app/teams/unusual_night.py`,
+D4b). It is not a check-in alert: it goes to **that person's inbox only**, never a supervisor or
+HR, by no email, and nobody else can see that it exists. It is off until they turn it on in
+Settings, comes at most once every 3 days, and says only that their readings look unusual for
+them, with the signals that moved. Its rule, both frozen plans and both results:
+[evaluation.md](evaluation.md#the-one-night-message-two-frozen-plans-the-first-failed-2026-12-01).

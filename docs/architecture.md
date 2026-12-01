@@ -41,7 +41,7 @@ results and can only propose records a person then confirms in the app.
 | Google Health sign-in | `backend/app/sync/google_auth.py`, `connections.py` | the owner's CLI (loopback OAuth, token file `0600`), and each person's web sign-in from the app (PKCE, token encrypted in `google_connections`) |
 | Google Health API client | `backend/app/sync/client.py` | done: paging, roll-up windows, retries |
 | API data → daily table | `backend/app/sync/daily.py` | done, verified against Takeout ([metrics.md](metrics.md#from-the-google-health-api)) |
-| Database | `backend/app/db/`, `backend/migrations/` | users and roles, Google Health and Calendar connections, daily metrics, sync runs, teams and memberships, team reports and stored team figures, notes, team changes and decisions, check-in alerts and their log, MCP tokens and held submissions; the individual side's chat, evidence, findings and memory tables stay |
+| Database | `backend/app/db/`, `backend/migrations/` | users and roles, Google Health and Calendar connections, daily metrics, sync runs, teams and memberships, team reports and stored team figures, notes, team changes and decisions, check-in alerts and their log, the one-night message setting, MCP tokens and held submissions; the individual side's chat, evidence, findings and memory tables stay |
 | Live data → database | `backend/app/sync/pull.py`, `connections.py` | `python -m app.sync pull`, and background syncs started from the app (whole history first, then the last 3 days) |
 | Analysis tools and `Evidence` | `backend/app/analysis/` | describe, coverage, compare_windows, trend, correlate |
 | Screen and templated report (the no-LLM baseline) | `backend/app/analysis/screen.py`, `report.py` | done |
@@ -52,7 +52,7 @@ results and can only propose records a person then confirms in the app.
 | Router and the ask flow | `backend/app/agent/router.py`, `ask.py` | Jev with keyword fallback; LLM router for the evaluation |
 | Context builder | `backend/app/agent/context.py` | conversation history, attachments, cited evidence and selected memory |
 | Accounts | `backend/app/auth/`, `backend/app/api/auth.py` | email and password (scrypt), sessions as hashed tokens, owner approval or a configured pilot invitation, `python -m app.auth` |
-| API | `backend/app/api/` | auth, `/teams/*` (reports, metrics, evidence, notes, changes, HR invitation), `/checkins/*`, `/google/*`, calendar, MCP tokens; a person's own data only to that person, a team's only as aggregates from at least 5 people ([api.md](api.md)) |
+| API | `backend/app/api/` | auth, `/teams/*` (reports, metrics, evidence, notes, changes, HR invitation), `/checkins/*`, `/me/unusual-night`, `/google/*`, calendar, MCP tokens; a person's own data only to that person, a team's only as aggregates from at least 5 people ([api.md](api.md)) |
 | Mobile app | `mobile/` | landing, sign-up and sign-in, waiting for approval, Access requests (owner); Today (members), Team, its metric explorer and evidence (supervisors), Check-ins (supervisors and HR), Inbox, Settings (teams, consent, connections, MCP tokens) |
 | Advice guard and the Jev client | `backend/app/agent/guard.py`, `jev.py` | checks shown text by meaning |
 | Evaluation suite | `eval/` | PHIA and baselines, planted-effect tests, router, RAG, verifier, team and conversation evaluations; [results](evaluation.md) |

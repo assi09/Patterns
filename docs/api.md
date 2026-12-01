@@ -105,7 +105,7 @@ that the deployed server keeps them off.
 
 ## Endpoints
 
-113 operations, grouped by area.
+115 operations, grouped by area.
 
 ### meta
 
@@ -251,6 +251,8 @@ that the deployed server keeps them off.
 | `DELETE` | `/reminders/{reminder_id}` | approved | `reminder_id` |  | 204, no body |  |
 | `GET` | `/notification-settings` | approved |  |  | [NotificationSettings](#notificationsettings) |  |
 | `PUT` | `/notification-settings` | approved |  | [NotificationSettings](#notificationsettings) | [NotificationSettings](#notificationsettings) |  |
+| `GET` | `/me/unusual-night` | approved |  |  | [UnusualNight](#unusualnight) |  |
+| `PUT` | `/me/unusual-night` | approved |  | [UnusualNight](#unusualnight) | [UnusualNight](#unusualnight) |  |
 | `PUT` | `/me/timezone` | approved |  | [TimeZone](#timezone) | 204, no body |  |
 
 ### reports
@@ -1727,6 +1729,14 @@ The weekly comparison's own label, dates and scoped summary.
 | `tool` | string | yes |  |
 | `calls` | integer | yes |  |
 | `failed` | integer | yes |  |
+
+### UnusualNight
+
+The one-night message to the person only (app/teams/unusual_night.py); off by default.
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `enabled` | boolean | yes |  |
 
 ### Usual
 
