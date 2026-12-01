@@ -503,8 +503,33 @@ export interface TeamPreview {
   consentVersion: string;
 }
 
+/** One team metric's median on one date (sleep on the morning it ended), or why it is withheld. */
+export interface DailyTeamMetric {
+  metric: string;
+  category: string; // Sleep, Movement, Heart or Scores, as the weekly explorer groups them
+  label: string;
+  unit: string;
+  evidence: Evidence; // stats.median only when sufficient (at least minimumMembers readings)
+  changeUnit: string; // the unit of the change, e.g. "min" for bedtime
+  // The median of members' changes from their own usual (stats.median_change when sufficient);
+  // null when not compared: today's unfinished totals, with changeNote saying so.
+  change: Evidence | null;
+  changeNote: string | null;
+}
+
+/** Every team metric on one date; today's are partial and change as devices sync. */
+export interface DailyTeamMetrics {
+  day: ISODate;
+  partial: boolean;
+  minimumMembers: number;
+  usual: Window; // the 28 days before: each member's own usual
+  metrics: DailyTeamMetric[];
+}
+
 /** A team the person is in. Sharing their own weekly levels is a second, separate consent. */
 export interface Membership {
+  agreementUpdate?: string | null;
+  agreementVersion?: string | null;
   teamId: string;
   team: string;
   supervisor: string;
@@ -1058,6 +1083,8 @@ export interface ApiClient {
   getTeamReports(teamId: string): Promise<TeamReportSummary[]>; // newest first
   getTeamReport(teamId: string, week: ISODate): Promise<TeamReport>;
   getTeamEvidence(teamId: string, week: ISODate, evidenceId: string): Promise<TeamFindingEvidence>;
+  getDailyTeamMetrics(teamId: string, day?: ISODate): Promise<DailyTeamMetrics>;
+  renewTeamAgreement(teamId: string, consentVersion: string): Promise<Membership>;
   getTeamMetrics(teamId: string, week?: ISODate): Promise<TeamMetrics>; // the last full week
   getTeamMetric(teamId: string, week: ISODate, metric: string): Promise<TeamMetricEvidence>;
   makeTeamReport(teamId: string, week?: ISODate): Promise<TeamReport>; // the last full week

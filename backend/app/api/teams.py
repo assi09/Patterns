@@ -69,6 +69,10 @@ def _membership(membership: TeamMembership, team: Team, supervisor: User) -> sch
         team=team.name,
         supervisor=supervisor.email,
         joined_at=membership.joined_at,
+        agreement_update=teams.consent_text()
+        if membership.consent_version != teams.CONSENT_VERSION
+        else None,
+        agreement_version=teams.CONSENT_VERSION,
         share_levels=membership.share_levels,
         levels_consent=teams.LEVELS_CONSENT_TEXT,
         levels_consent_version=teams.LEVELS_CONSENT_VERSION,
@@ -278,6 +282,21 @@ def get_report_evidence(
         return schemas.TeamFindingEvidence(**view.evidence_of(report, evidence_id))
     except view.NotFound:
         raise ApiError(404, "not_found", "There is no such evidence in that report.") from None
+
+
+@router.get("/teams/{team_id}/daily-metrics", response_model=schemas.DailyTeamMetrics)
+def get_daily_metrics(
+    team_id: str, db: Db, clock: Now, user: Supervisor, day: date | None = None
+) -> dict:
+    """Daily team medians for the selected date, defaulting to today in the supervisor’s zone."""
+    team = teams.supervised_team(db, user, team_id)
+    if paused := teams.overlap_problem(db, team):
+        raise ApiError(409, "paused", paused)
+    tz = zone(store.timezone_of(user))
+    today = clock.astimezone(tz).date()
+    if day and day > today:
+        raise ApiError(422, "future_day", "Choose today or an earlier date.")
+    return explorer.daily_metrics(db, team, day or today, today, tz)
 
 
 @router.get("/teams/{team_id}/metrics", response_model=schemas.TeamMetrics)
@@ -631,6 +650,17 @@ def join(body: schemas.JoinTeam, db: Db, clock: Now, user: Person) -> schemas.Me
     if body.consent_version != teams.CONSENT_VERSION:
         raise ApiError(409, "consent_changed", "What joining means has changed. Read it again.")
     membership = teams.join(db, team, user, clock)
+    return _membership(membership, team, db.get(User, team.supervisor_id))
+
+
+@router.post("/me/teams/{team_id}/agreement", response_model=schemas.Membership)
+def renew_agreement(
+    team_id: str, body: schemas.TeamAgreement, db: Db, user: Person, clock: Now
+) -> schemas.Membership:
+    """Accept the current daily and weekly aggregate agreement for an active membership."""
+    if body.consent_version != teams.CONSENT_VERSION:
+        raise ApiError(409, "consent_changed", "Read the updated team agreement first.")
+    membership, team = teams.renew_agreement(db, user, team_id, clock)
     return _membership(membership, team, db.get(User, team.supervisor_id))
 
 

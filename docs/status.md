@@ -4,6 +4,14 @@ The working log of the project, with [plan.md](plan.md) for what is left (the te
 **For what is true now, with the revision behind every result, read [current.md](current.md)
 first**; the sections below are dated and kept as they were written.
 
+## 2026-11-30: daily figures, and no statistics of an assistant's own
+
+| PR | Change |
+|---|---|
+| #283 | Three MCP stress checks on real data, conditions frozen first: one failure, the assistant's own probability, the third time it appeared |
+| #285 | The fix: the server's instructions, the team tools and every explorer answer say no probability exists and none may be computed; retested with the plan frozen first, 0 of 90 runs after against 4 before ([current.md](current.md#mcp-the-team-metric-explorer-and-the-weekly-report)) |
+| #284 | Daily team figures for any date, today included, compared with each member's own usual, in the app and through MCP as a separate daily tool; one updated team agreement for everyone (`teams-v2`, migration 0045); the same no-own-statistics rule on the daily tool. **Production needs approval** for the agreement change and the demo teams rebuilt |
+
 ## 2026-11-27 to 29: supervisor workflow, team memory, metric explorer, checkin-v2
 
 All merged and deployed (the last app change, #269, on 2026-11-28 as `667536d`); results with their

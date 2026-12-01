@@ -28,6 +28,8 @@ from app.db.models import (
     TeamNote,
     User,
 )
+from app.reminders import store
+from app.reminders.schedule import zone
 from app.sync import calendar
 from app.teams import agent as team_agent
 from app.teams import explorer, playbook, reports, view
@@ -284,6 +286,26 @@ def team_metric(
     except explorer.NotFound:
         known = ", ".join(m.key for m in explorer.CATALOG)
         raise HarnessError(f"No such team metric. Metrics: {known}.") from None
+
+
+def team_daily_metrics(
+    db: Session,
+    user: User,
+    team_id: str,
+    today: date,
+    day: str = "today",
+    metric: str | None = None,
+) -> dict:
+    """The explorer's metrics on one calendar date, today included (partial), as the app's daily
+    figures show them: each median reading and its change from members' own 28 days before."""
+    team = _supervised(db, user, team_id)
+    selected = today if day == "today" else _date(day, "day")
+    if selected is None or selected > today:
+        raise HarnessError("Choose today or an earlier date, as YYYY-MM-DD or 'today'.")
+    if metric is not None and metric not in explorer.BY_KEY:
+        raise HarnessError("No such team metric.")
+    out = explorer.daily_metrics(db, team, selected, today, zone(store.timezone_of(user)), metric)
+    return out | {"statistics": NOT_TESTED}
 
 
 def team_meeting_load(

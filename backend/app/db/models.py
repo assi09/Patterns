@@ -50,6 +50,7 @@ TEAM_EVENTS = (
     "left",
     "levels_shared",
     "levels_unshared",
+    "agreement_v2",  # existing member accepted daily and weekly aggregates
     "levels_viewed",  # the supervisor opened a report's named levels
 )
 REMINDER_STATUSES = ("proposed", "active", "paused", "declined", "cancelled", "done")

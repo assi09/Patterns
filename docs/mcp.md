@@ -74,14 +74,27 @@ refused by the schema.
 | **HR** | nothing through MCP | nothing |
 | **Anyone** | **never** another person's data, another team, a figure from fewer than 5 people, or any check-in alert | |
 
+**Weekly and daily are separate tools (2026-11-30)**, so a harness cannot answer a question about
+one day with a weekly figure. `team_overview`, `team_metrics` and `team_metric` are weekly; their
+descriptions begin "WEEKLY" and point to the daily tool, and none takes a date. A question about
+one date ("how did my team sleep last night?", "how is recovery today?") goes to
+`team_daily_metrics` (`day`: `YYYY-MM-DD` or `today`, the default; optional `metric`), whose
+description begins "DAILY". For each metric it gives the median reading that date and the median
+of members' changes from their own 28 days before (`usual`), each from at least 5 members who
+accepted the daily-and-weekly agreement (`teams-v2`). Today is `partial`; its running totals
+(movement, heart zones, strain, stress) carry no change and a `change_note`, so a half-finished
+day is never read as a drop. The same figures and evidence ids as the app's daily view
+([team-metrics.md](team-metrics.md#5-daily-figures-including-today-2026-11-30)). The server's
+instructions say the same.
+
 Check-in alerts never pass through MCP, for any role ([escalation.md](escalation.md)).
 
-The server registers **13 tools**, each refused for a role it is not meant for:
+The server registers **14 tools**, each refused for a role it is not meant for:
 
 | For | Tools |
 |---|---|
 | everyone | `who_am_i` (whose token it is, their role and what they may do) |
-| supervisors | `team_overview`, `team_finding_evidence`, `team_metrics`, `team_metric`, `team_meeting_load`, `team_history`, `team_case`, `send_team_event`, `record_team_change` |
+| supervisors | `team_overview`, `team_finding_evidence`, `team_metrics`, `team_metric` (weekly), `team_daily_metrics` (one date, today included), `team_meeting_load`, `team_history`, `team_case`, `send_team_event`, `record_team_change` |
 | members and supervisors, for their own days only | `my_recent_days`, `my_calendar_days` |
 | members | `send_calendar_days` |
 
