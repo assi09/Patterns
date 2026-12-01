@@ -1,7 +1,9 @@
 """The one-night rule (`app.teams.unusual_night`) on real people. Free, no model.
 
 Run from the repository root: `PYTHONPATH=backend:eval python eval/unusual_night.py`.
-Follows the plan frozen before this script was written (eval/plan_alerts_2026-12-01.md, section B):
+Follows the plan frozen before this script was written (eval/plan_alerts_2026-12-01.md, section B),
+and, after that failed on tuning, the second plan (eval/plan_alerts_v2_2026-12-01.md: 3 of 4
+signals, three conditions, one attempt):
 
 - Data: PMData and LifeSnaps from the git-ignored `data/eval/`. LifeSnaps' temperature column
   (`daily_temperature_variation`) is read here as the skin temperature variation; its definition
@@ -9,14 +11,14 @@ Follows the plan frozen before this script was written (eval/plan_alerts_2026-12
   person's own nights, so a constant offset does not matter.
 - Tuning set: PMData and the 30 LifeSnaps people of `real_data.choose_lifesnaps`. Held out: the
   other LifeSnaps people, run once after the choice.
-- Candidates: FAR in `unusual_night.CANDIDATES`; floors and 2 signals fixed.
+- Candidates: FAR in `unusual_night.CANDIDATES`; floors and `unusual_night.MIN_SIGNALS` fixed.
 - Per candidate, on eligible nights: firing on ordinary nights; planted changes of three sizes on
   nights that did not fire; resting heart rate +8 alone.
 - Admissible: at most 1 firing in 30 eligible ordinary nights, and resting heart rate alone firing
   on at most 1 in 100 (the plan: "one signal must not be enough"). Chosen: the most medium plants
   found; ties to the fewer firings. No admissible candidate: no rule ships.
 
-Prints and writes counts only (eval/results/unusual_night_<date>.json); no person's values.
+Prints and writes counts only (eval/results/unusual_night_<rule>_<date>.json); no person's values.
 """
 
 import json
@@ -39,6 +41,9 @@ SIZES = {
 ALONE = {"resting_hr": 8}
 BUDGET = 1 / 30
 ALONE_BUDGET = 1 / 100
+# Second plan only (eval/plan_alerts_v2_2026-12-01.md): it must be able to fire at all.
+MIN_PEOPLE = 10
+MIN_MEDIUM = 0.10
 CHECKS = 300  # nights checked against the module, per run
 
 
@@ -144,7 +149,9 @@ def check_against_module(people: dict[str, pd.DataFrame], far: float) -> int:
         base = far_matrix(ranges, far)
         stamp = pd.Timestamp(night)
         row = base.loc[stamp]
-        fast = bool(row.notna().sum() >= rule.MIN_SIGNALS and row.fillna(False).sum() >= 2)
+        fast = bool(
+            row.notna().sum() >= rule.MIN_SIGNALS and row.fillna(False).sum() >= rule.MIN_SIGNALS
+        )
         assert fast == expected, (night, far)
         assert rule.eligible(frame, night) == bool(row.notna().sum() >= rule.MIN_SIGNALS)
         checked += 1
@@ -180,7 +187,9 @@ def main() -> None:
     )
     out = {
         "ran": date.today().isoformat(),
-        "plan": "eval/plan_alerts_2026-12-01.md (section B)",
+        "plan": "eval/plan_alerts_2026-12-01.md (section B)"
+        if rule.MIN_SIGNALS == 2
+        else "eval/plan_alerts_v2_2026-12-01.md (second plan, after the first failed on tuning)",
         "rule": rule.RULE,
         "people": {"tuning": len(tuning), "held_out": len(held_out)},
         "checked_against_module": checked,
@@ -195,8 +204,22 @@ def main() -> None:
         path.write_text(json.dumps(out, indent=1) + "\n")
         print(json.dumps(out, indent=1))
         return
-    out["held_out"] = None if choice is None else public(tally(held_out, choice))
-    path = HERE / "results" / f"unusual_night_{out['ran']}.json"
+    held = None if choice is None else tally(held_out, choice)
+    out["held_out"] = None if held is None else public(held)
+    if rule.MIN_SIGNALS == 3:  # the second plan's conditions, fixed before this ran
+        chosen = results.get(choice) if choice is not None else None
+        hit, of = chosen["_medium"] if chosen else (0, 0)
+        usable = bool(
+            chosen and chosen["people_eligible"] >= MIN_PEOPLE and of and hit / of >= MIN_MEDIUM
+        )
+        held_ok = bool(held and admissible(held))
+        out["conditions"] = {
+            "1_admissible_on_tuning": bool(ok),
+            "2_can_fire_at_all": usable,
+            "3_held_out_within_limits": held_ok,
+        }
+        out["ships"] = bool(ok) and usable and held_ok
+    path = HERE / "results" / f"unusual_night_{out['rule']}_{out['ran']}.json"
     path.write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps(out, indent=1))
 

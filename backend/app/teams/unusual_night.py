@@ -12,6 +12,11 @@ population cut-off: each signal is compared with the person's own previous 28 ni
   floor when the range is narrow.
 - **Fires** when at least `MIN_SIGNALS` signals are far on that one night.
 
+The first plan (2 of 4 signals) failed on the tuning set: a resting heart rate jump alone fired on
+2-6% of nights. A second plan, written after that and frozen before it ran
+(eval/plan_alerts_v2_2026-12-01.md), asked for 3 of 4 and passed all three of its conditions,
+held out included (eval/results/unusual_night_unusual-night-v2_2026-12-01.json).
+
 Every cut-off here is a design choice, measured on our own data, not validated. Studies of these
 signals found many healthy nights flagged (the best multimodal model: 82% sensitivity, 63%
 specificity), which is why the message goes to the person and never to a supervisor or HR.
@@ -22,10 +27,10 @@ from datetime import date
 
 import pandas as pd
 
-RULE = "unusual-night-v1"
+RULE = "unusual-night-v2"
 BASELINE_NIGHTS = 28
 MIN_BASELINE = 14  # nights with a reading in the 28 before
-MIN_SIGNALS = 2
+MIN_SIGNALS = 3  # v1 needed 2 and failed its frozen plan (eval/plan_alerts_v2_2026-12-01.md)
 # signal -> (the worse direction, the smallest gap that counts when the usual range is narrow)
 SIGNALS = {
     "resting_hr": ("up", 3.0),
@@ -34,7 +39,7 @@ SIGNALS = {
     "skin_temp_variation_c": ("up", 0.5),
 }
 CANDIDATES = (0.5, 1.0, 1.5, 2.0)  # widths of the usual range, compared in the frozen plan
-FAR: float | None = None  # set from the plan's choice; None until it has been measured
+FAR: float | None = 0.5  # the second plan's choice on the tuning set, then held out once
 
 
 @dataclass(frozen=True)
