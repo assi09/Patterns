@@ -280,7 +280,7 @@ def test_a_run_without_its_settings_is_recorded_as_crashed(engine, monkeypatch, 
             LLMError("No OpenAI key: set FA_OPENAI_API_KEY in .env.")
         ),
     )
-    code = job(engine, monkeypatch, tmp_path, "--scheduled", "--agent", at=NOW.replace(hour=6))
+    code = job(engine, monkeypatch, tmp_path, "--scheduled", "--narrate", at=NOW.replace(hour=6))
     assert code == 1
     text = exposition(engine)
     assert run_state(text) == "crashed"
