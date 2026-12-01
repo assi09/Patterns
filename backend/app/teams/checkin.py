@@ -361,8 +361,12 @@ def _email(db: Session, user_id: uuid.UUID, mailer: Mailer | None, app_url: str)
 def send_due(db: Session, now: datetime, mailer: Mailer | None = None, app_url: str = "") -> int:
     """Sends every alert whose wait is over, if the person still agrees; returns how many."""
     sent = 0
+    # Locked, skipping any a person is sending or stopping now; PostgreSQL rechecks "waiting" on
+    # rows it waited for, so one sent meanwhile is not delivered twice.
     due = db.scalars(
-        select(CheckinAlert).where(CheckinAlert.status == "waiting", CheckinAlert.send_after <= now)
+        select(CheckinAlert)
+        .where(CheckinAlert.status == "waiting", CheckinAlert.send_after <= now)
+        .with_for_update(skip_locked=True)
     ).all()
     for alert in due:
         team = db.get(Team, alert.team_id)
@@ -551,7 +555,10 @@ def _own_waiting(db: Session, user: User, alert_id: str) -> tuple[CheckinAlert, 
         key = uuid.UUID(alert_id)
     except ValueError:
         raise ApiError(404, "not_found", "No such check-in alert.") from None
-    alert = db.get(CheckinAlert, key)
+    # Locked and read again: a second "send now" or "stop" sent at the same time waits, then sees
+    # the alert sent and gets a 409. Without it, the losers reached the marks' unique constraint
+    # and got a 503 (LOAD-04, 2026-12-01).
+    alert = db.get(CheckinAlert, key, with_for_update=True, populate_existing=True)
     if alert is None or alert.user_id != user.id:
         raise ApiError(404, "not_found", "No such check-in alert.")
     if alert.status != "waiting":

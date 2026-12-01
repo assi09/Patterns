@@ -39,7 +39,12 @@ def mark_implementation(db: Session, action: TeamAction, tried: bool | None, now
 
 
 def decide(db: Session, team: Team, action: TeamAction, approve: bool, now: datetime) -> int:
-    """Approves or declines a proposal once; returns how many members were told."""
+    """Approves or declines a proposal once; returns how many members were told.
+
+    The row is locked and read again first: requests deciding the same proposal at once take
+    turns, and each later one sees it decided. Without it, ten approvals sent together passed the
+    check five to nine times and told the team that many times (LOAD-04, 2026-12-01)."""
+    db.refresh(action, with_for_update=True)
     if action.status != "proposed":
         raise ApiError(409, "already_decided", "This proposal was already decided.")
     action.decided_at = now
