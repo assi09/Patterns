@@ -1009,8 +1009,8 @@ const MOCK_CONSENT = {
     "Your supervisor will also see your name with your own weekly recovery, sleep, strain and stress, each as below, within or above your own usual range and as the week's average. Nothing else: no days, no other metrics, no chats. You can turn this off at any time; your row then disappears, including from past weeks.",
   levelsConsentVersion: 'team-levels-v1',
   checkinConsent:
-    "If your own data shows a sustained, extreme change, at least two signals (such as sleep and resting heart rate) far outside your usual range on at least 4 days of a week, your supervisor and the team's HR contact will get a message asking them to check in with you. A few bad days in a row, such as a cold, can occasionally be enough. The message itself has no name; they see your name when they open Check-ins, and nothing else: no values, no metrics, no reason. You are told first, at once, and see what raised it. It goes out one hour later unless you stop it; you can also send it straight away. You can turn check-in alerts off at any time. These are roles: if someone else takes one on, they receive alerts from then on, and whoever leaves it loses access at once.",
-  checkinConsentVersion: 'checkin-v2',
+    "If your own data shows a sustained, extreme change, at least two of time asleep, heart rate variability and resting heart rate far outside your usual range on at least 4 days of a week, your supervisor and the team's HR contact will be asked to check in with you, by name. A few bad days in a row, such as a cold, can occasionally be enough. The inbox message and email do not include your name; they see it when they open Check-ins, with nothing else: no values, no metrics, no reason. You are told first, at once, and see what raised it. It goes out one hour later unless you stop it; you can also send it straight away. You can turn check-in alerts off at any time. These are roles: if someone else takes one on, they receive alerts from then on, and whoever leaves it loses access at once.",
+  checkinConsentVersion: 'checkin-v3',
 };
 let myTeams: Membership[] = [];
 
