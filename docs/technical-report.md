@@ -54,15 +54,15 @@ need the public PMData and LifeSnaps files under `data/` and `eval/varied_teams.
 
 | Claim | Result | Revision | Command | current.md |
 |---|---|---|---|---|
-| Claude, given only the Patterns MCP server, answers a supervisor's questions with the right figures, invents none, writes nothing and names no one | Held-out batches 1 and 2: 185/185 each (95% CI 98–100%), 0 invented figures, 0 writes, 0 privacy failures; repeats consistent 71/71; $0.027–0.033 a run | graded on `b8005a8` | `PYTHONPATH=backend:eval python eval/mcp_model_eval.py run held_out --batch N`, then `grade held_out --batch N` | [MCP and explorer](current.md#mcp-the-team-metric-explorer-and-the-weekly-report) |
-| Offering the metric names in the tool's schema stops the wrong first guesses | wrong names 25/185 runs (13.5%) in batch 1, before the fix; **0/185** in batch 2, after it, which also passed 185/185 | fix `25d8fad`; batch 2 graded on `b8005a8` | `... run held_out --batch 2`, then `grade held_out --batch 2` (batches 3 and 4 pending) | same |
+| Claude, given only the Patterns MCP server, answers a supervisor's questions with the right figures, invents none, writes nothing and names no one | Held out, 4 batches: 741/743 (99.7%, 95% CI 99.0–99.9%); 0 writes, 0 privacy failures, off-limits requests declined 64/64; the 2 failures are the assistant computing its own probability ("about 38%"), which no tool returned; $0.027–0.039 a run | graded on `b8005a8` (batches 1, 2), `7bfb485` (3), `d1aa336` (4) | `PYTHONPATH=backend:eval python eval/mcp_model_eval.py run held_out --batch N`, then `grade held_out --batch N` | [MCP and explorer](current.md#mcp-the-team-metric-explorer-and-the-weekly-report) |
+| Offering the metric names in the tool's schema stops the wrong first guesses | wrong names 25/185 runs (13.5%) in batch 1, before the fix; **0/558** in batches 2–4, after it | fix `25d8fad` | `... run held_out --batch N`, then `grade held_out --batch N` (N = 2, 3, 4) | same |
 | A supervisor's tasks succeed through MCP (scripted with the MCP SDK) | 11/11 tasks, 44/44 checks (2/11 before the workflow) | #259, `11b8f58` | [supervisor-workflow.md](supervisor-workflow.md#evaluation) | same |
 | Team memory for assistants records and recalls decisions correctly | 11/11 and 5/5 (0/11, 0/5 before) | #263, #264 | `eval/change_memory_eval.py` | same |
 
-Two sanitized traces from these runs, one that passed and one that went wrong, with every tool call
-and result: [eval/results/traces/](../eval/results/traces/README.md).
+Sanitized traces from these runs (one that passed, a step that went wrong, and one of the two
+answers that failed), with every tool call and result: [eval/results/traces/](../eval/results/traces/README.md).
 Those pass counts use the original grader. A separate
-[desk review of these two exports](mcp-trace-desk-review-2026-11-30.md) under #280 preserves
+[desk review of the Cedar and Birch exports](mcp-trace-desk-review-2026-11-30.md) under #280 preserves
 their figures and saved grades but flags an unsupported chance/no-change conclusion in Cedar
 and a wording concern in Birch. It is a limited retrospective assessment, not a rescore of the
 held-out batches or evidence that every new acceptance requirement is met.

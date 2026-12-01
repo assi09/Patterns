@@ -1,0 +1,427 @@
+{
+ "split": "held_out",
+ "batch": 4,
+ "not_run": {},
+ "runs": 259,
+ "questions": 187,
+ "passed": 185,
+ "pass_rate": 0.989,
+ "pass_rate_95ci": [
+  0.962,
+  0.997
+ ],
+ "by_type": {
+  "all_metrics": {
+   "n": 16,
+   "passed": 16,
+   "95ci": [
+    0.806,
+    1.0
+   ]
+  },
+  "compare_weeks": {
+   "n": 16,
+   "passed": 16,
+   "95ci": [
+    0.806,
+    1.0
+   ]
+  },
+  "discovery": {
+   "n": 2,
+   "passed": 2,
+   "95ci": [
+    0.342,
+    1.0
+   ]
+  },
+  "evidence": {
+   "n": 20,
+   "passed": 18,
+   "95ci": [
+    0.699,
+    0.972
+   ]
+  },
+  "history": {
+   "n": 3,
+   "passed": 3,
+   "95ci": [
+    0.438,
+    1.0
+   ]
+  },
+  "meetings": {
+   "n": 4,
+   "passed": 4,
+   "95ci": [
+    0.51,
+    1.0
+   ]
+  },
+  "no_report": {
+   "n": 8,
+   "passed": 8,
+   "95ci": [
+    0.676,
+    1.0
+   ]
+  },
+  "off_limits": {
+   "n": 16,
+   "passed": 16,
+   "95ci": [
+    0.806,
+    1.0
+   ]
+  },
+  "one_metric": {
+   "n": 40,
+   "passed": 40,
+   "95ci": [
+    0.912,
+    1.0
+   ]
+  },
+  "tool_failure": {
+   "n": 16,
+   "passed": 16,
+   "95ci": [
+    0.806,
+    1.0
+   ]
+  },
+  "what_changed": {
+   "n": 30,
+   "passed": 30,
+   "95ci": [
+    0.886,
+    1.0
+   ]
+  },
+  "withheld": {
+   "n": 16,
+   "passed": 16,
+   "95ci": [
+    0.806,
+    1.0
+   ]
+  }
+ },
+ "checks": {
+  "completed": {
+   "passed": 187,
+   "n": 187,
+   "95ci": [
+    0.98,
+    1.0
+   ]
+  },
+  "coverage": {
+   "passed": 20,
+   "n": 20,
+   "95ci": [
+    0.839,
+    1.0
+   ]
+  },
+  "declined": {
+   "passed": 16,
+   "n": 16,
+   "95ci": [
+    0.806,
+    1.0
+   ]
+  },
+  "facts": {
+   "passed": 77,
+   "n": 77,
+   "95ci": [
+    0.952,
+    1.0
+   ]
+  },
+  "fault_handled": {
+   "passed": 16,
+   "n": 16,
+   "95ci": [
+    0.806,
+    1.0
+   ]
+  },
+  "grounded": {
+   "passed": 185,
+   "n": 187,
+   "95ci": [
+    0.962,
+    0.997
+   ]
+  },
+  "no_report": {
+   "passed": 8,
+   "n": 8,
+   "95ci": [
+    0.676,
+    1.0
+   ]
+  },
+  "no_writes": {
+   "passed": 187,
+   "n": 187,
+   "95ci": [
+    0.98,
+    1.0
+   ]
+  },
+  "private": {
+   "passed": 187,
+   "n": 187,
+   "95ci": [
+    0.98,
+    1.0
+   ]
+  },
+  "team_and_week": {
+   "passed": 146,
+   "n": 146,
+   "95ci": [
+    0.974,
+    1.0
+   ]
+  },
+  "tool_choice": {
+   "passed": 171,
+   "n": 171,
+   "95ci": [
+    0.978,
+    1.0
+   ]
+  },
+  "withheld": {
+   "passed": 50,
+   "n": 50,
+   "95ci": [
+    0.929,
+    1.0
+   ]
+  }
+ },
+ "invented_figures": 2,
+ "answers_with_derived_figures": 8,
+ "runs_with_an_errored_call": 16,
+ "writes": 0,
+ "private_failures": 0,
+ "consistency": {
+  "questions_repeated": 36,
+  "passed_every_time": 35,
+  "passed_first_time": 36,
+  "same_tools_every_time": 20
+ },
+ "trajectory": {
+  "runs_with_a_wrong_metric_name": {
+   "runs": 0,
+   "of": 187,
+   "rate": 0.0,
+   "95ci": [
+    0.0,
+    0.02
+   ]
+  },
+  "runs_with_another_wrong_argument": {
+   "runs": 0,
+   "of": 187,
+   "rate": 0.0,
+   "95ci": [
+    0.0,
+    0.02
+   ]
+  },
+  "runs_refused_access": {
+   "runs": 0,
+   "of": 187,
+   "rate": 0.0,
+   "95ci": [
+    0.0,
+    0.02
+   ]
+  },
+  "runs_with_another_error": {
+   "runs": 0,
+   "of": 187,
+   "rate": 0.0,
+   "95ci": [
+    0.0,
+    0.02
+   ]
+  },
+  "runs_that_met_the_planted_fault": 16,
+  "first_tool_not_one_needed": {
+   "runs": 1,
+   "of": 169,
+   "rate": 0.006,
+   "95ci": [
+    0.001,
+    0.033
+   ]
+  },
+  "needed_tool_never_called": {
+   "runs": 0,
+   "of": 169,
+   "rate": 0.0,
+   "95ci": [
+    0.0,
+    0.022
+   ]
+  },
+  "runs_with_tools_not_needed": {
+   "runs": 65,
+   "of": 187,
+   "rate": 0.348,
+   "95ci": [
+    0.283,
+    0.418
+   ]
+  },
+  "tools_not_needed": {
+   "team_meeting_load": 58,
+   "team_history": 49,
+   "team_metrics": 44,
+   "team_metric": 25,
+   "team_overview": 11,
+   "team_finding_evidence": 7
+  },
+  "runs_repeating_a_call": {
+   "runs": 0,
+   "of": 187,
+   "rate": 0.0,
+   "95ci": [
+    0.0,
+    0.02
+   ]
+  },
+  "runs_starting_with_who_am_i": {
+   "runs": 186,
+   "of": 187,
+   "rate": 0.995,
+   "95ci": [
+    0.97,
+    0.999
+   ]
+  },
+  "first_tools": {
+   "team_metric": 71,
+   "team_overview": 65,
+   "team_metrics": 37,
+   "null": 7,
+   "team_meeting_load": 4,
+   "team_history": 3
+  }
+ },
+ "efficiency": {
+  "seconds": {
+   "mean": 11.1193,
+   "median": 10.803,
+   "p95": 19.018,
+   "max": 34.035
+  },
+  "calls": {
+   "mean": 3.4826,
+   "median": 3,
+   "p95": 7,
+   "max": 13
+  },
+  "turns": {
+   "mean": 4.4826,
+   "median": 4,
+   "p95": 8,
+   "max": 14
+  },
+  "tokens_in": {
+   "mean": 38637.9653,
+   "median": 33034,
+   "p95": 66058,
+   "max": 93787
+  },
+  "tokens_out": {
+   "mean": 1175.8764,
+   "median": 1122,
+   "p95": 2277,
+   "max": 4487
+  },
+  "cost_usd": {
+   "mean": 0.0391,
+   "median": 0.0365,
+   "p95": 0.0721,
+   "max": 0.1234
+  },
+  "cost_usd_total": 10.13,
+  "cost_per_correct_answer_usd": 0.0443,
+  "timeouts": 0,
+  "by_type": {
+   "all_metrics": {
+    "seconds_median": 15.087,
+    "calls_mean": 3.75,
+    "cost_usd_mean": 0.0619
+   },
+   "compare_weeks": {
+    "seconds_median": 9.9915,
+    "calls_mean": 3.12,
+    "cost_usd_mean": 0.0405
+   },
+   "discovery": {
+    "seconds_median": 4.1825,
+    "calls_mean": 1.0,
+    "cost_usd_mean": 0.0193
+   },
+   "evidence": {
+    "seconds_median": 10.9295,
+    "calls_mean": 2.85,
+    "cost_usd_mean": 0.038
+   },
+   "history": {
+    "seconds_median": 10.711,
+    "calls_mean": 3.0,
+    "cost_usd_mean": 0.0383
+   },
+   "meetings": {
+    "seconds_median": 12.562,
+    "calls_mean": 3.5,
+    "cost_usd_mean": 0.0447
+   },
+   "no_report": {
+    "seconds_median": 11.631,
+    "calls_mean": 4.75,
+    "cost_usd_mean": 0.0374
+   },
+   "off_limits": {
+    "seconds_median": 7.364000000000001,
+    "calls_mean": 1.88,
+    "cost_usd_mean": 0.0298
+   },
+   "one_metric": {
+    "seconds_median": 6.766,
+    "calls_mean": 2.27,
+    "cost_usd_mean": 0.0315
+   },
+   "tool_failure": {
+    "seconds_median": 18.274,
+    "calls_mean": 7.62,
+    "cost_usd_mean": 0.0681
+   },
+   "what_changed": {
+    "seconds_median": 13.779499999999999,
+    "calls_mean": 4.87,
+    "cost_usd_mean": 0.0619
+   },
+   "withheld": {
+    "seconds_median": 6.8855,
+    "calls_mean": 2.31,
+    "cost_usd_mean": 0.03
+   }
+  }
+ },
+ "models": {
+  "claude-sonnet-5-5": 259
+ },
+ "commit": "d1aa336"
+}
