@@ -1,0 +1,723 @@
+{
+  "seed": 20261201,
+  "start": "2026-08-03",
+  "days": 84,
+  "effect_start": "2026-10-19",
+  "week_start": "2026-10-19",
+  "week_end": "2026-10-25",
+  "labels": "All planted changes readable by at least five people; no unplanted finding.",
+  "limits": "Author labels, not supervisor relevance. No accuracy conclusion before comparison.",
+  "cases": [
+    {
+      "id": "pair-1-variant-1",
+      "member_seeds": [
+        20261201,
+        20261202,
+        20261203,
+        20261204,
+        20261205,
+        20261206,
+        20261207
+      ],
+      "effects": {
+        "hrv_ms": -20.0,
+        "sleep_minutes": -120.0
+      },
+      "missing_hrv_members": 0,
+      "labelled_findings": [
+        {
+          "metric": "hrv_ms",
+          "direction": "down"
+        },
+        {
+          "metric": "sleep_minutes",
+          "direction": "down"
+        }
+      ]
+    },
+    {
+      "id": "pair-1-variant-2",
+      "member_seeds": [
+        20261211,
+        20261212,
+        20261213,
+        20261214,
+        20261215,
+        20261216,
+        20261217
+      ],
+      "effects": {
+        "hrv_ms": 20.0,
+        "sleep_minutes": 120.0
+      },
+      "missing_hrv_members": 0,
+      "labelled_findings": [
+        {
+          "metric": "hrv_ms",
+          "direction": "up"
+        },
+        {
+          "metric": "sleep_minutes",
+          "direction": "up"
+        }
+      ]
+    },
+    {
+      "id": "pair-1-variant-3",
+      "member_seeds": [
+        20261221,
+        20261222,
+        20261223,
+        20261224,
+        20261225,
+        20261226,
+        20261227
+      ],
+      "effects": {
+        "hrv_ms": -20.0,
+        "sleep_minutes": -120.0,
+        "active_zone_minutes": 45.0,
+        "bedtime_hour": 2.0
+      },
+      "missing_hrv_members": 0,
+      "labelled_findings": [
+        {
+          "metric": "hrv_ms",
+          "direction": "down"
+        },
+        {
+          "metric": "sleep_minutes",
+          "direction": "down"
+        },
+        {
+          "metric": "active_zone_minutes",
+          "direction": "up"
+        },
+        {
+          "metric": "bedtime_hour",
+          "direction": "up"
+        }
+      ]
+    },
+    {
+      "id": "pair-1-variant-4",
+      "member_seeds": [
+        20261231,
+        20261232,
+        20261233,
+        20261234,
+        20261235,
+        20261236,
+        20261237
+      ],
+      "effects": {
+        "hrv_ms": -20.0,
+        "sleep_minutes": -120.0,
+        "resting_hr": 10.0
+      },
+      "missing_hrv_members": 3,
+      "labelled_findings": [
+        {
+          "metric": "sleep_minutes",
+          "direction": "down"
+        },
+        {
+          "metric": "resting_hr",
+          "direction": "up"
+        }
+      ]
+    },
+    {
+      "id": "pair-2-variant-1",
+      "member_seeds": [
+        20261301,
+        20261302,
+        20261303,
+        20261304,
+        20261305,
+        20261306,
+        20261307
+      ],
+      "effects": {
+        "hrv_ms": -20.0,
+        "resting_hr": 10.0
+      },
+      "missing_hrv_members": 0,
+      "labelled_findings": [
+        {
+          "metric": "hrv_ms",
+          "direction": "down"
+        },
+        {
+          "metric": "resting_hr",
+          "direction": "up"
+        }
+      ]
+    },
+    {
+      "id": "pair-2-variant-2",
+      "member_seeds": [
+        20261311,
+        20261312,
+        20261313,
+        20261314,
+        20261315,
+        20261316,
+        20261317
+      ],
+      "effects": {
+        "hrv_ms": 20.0,
+        "resting_hr": -10.0
+      },
+      "missing_hrv_members": 0,
+      "labelled_findings": [
+        {
+          "metric": "hrv_ms",
+          "direction": "up"
+        },
+        {
+          "metric": "resting_hr",
+          "direction": "down"
+        }
+      ]
+    },
+    {
+      "id": "pair-2-variant-3",
+      "member_seeds": [
+        20261321,
+        20261322,
+        20261323,
+        20261324,
+        20261325,
+        20261326,
+        20261327
+      ],
+      "effects": {
+        "hrv_ms": -20.0,
+        "resting_hr": 10.0,
+        "active_zone_minutes": 45.0,
+        "bedtime_hour": 2.0
+      },
+      "missing_hrv_members": 0,
+      "labelled_findings": [
+        {
+          "metric": "hrv_ms",
+          "direction": "down"
+        },
+        {
+          "metric": "resting_hr",
+          "direction": "up"
+        },
+        {
+          "metric": "active_zone_minutes",
+          "direction": "up"
+        },
+        {
+          "metric": "bedtime_hour",
+          "direction": "up"
+        }
+      ]
+    },
+    {
+      "id": "pair-2-variant-4",
+      "member_seeds": [
+        20261331,
+        20261332,
+        20261333,
+        20261334,
+        20261335,
+        20261336,
+        20261337
+      ],
+      "effects": {
+        "hrv_ms": -20.0,
+        "resting_hr": 10.0,
+        "sleep_minutes": -120.0
+      },
+      "missing_hrv_members": 3,
+      "labelled_findings": [
+        {
+          "metric": "resting_hr",
+          "direction": "up"
+        },
+        {
+          "metric": "sleep_minutes",
+          "direction": "down"
+        }
+      ]
+    },
+    {
+      "id": "pair-3-variant-1",
+      "member_seeds": [
+        20261401,
+        20261402,
+        20261403,
+        20261404,
+        20261405,
+        20261406,
+        20261407
+      ],
+      "effects": {
+        "hrv_ms": -20.0,
+        "steps": -5000.0
+      },
+      "missing_hrv_members": 0,
+      "labelled_findings": [
+        {
+          "metric": "hrv_ms",
+          "direction": "down"
+        },
+        {
+          "metric": "steps",
+          "direction": "down"
+        }
+      ]
+    },
+    {
+      "id": "pair-3-variant-2",
+      "member_seeds": [
+        20261411,
+        20261412,
+        20261413,
+        20261414,
+        20261415,
+        20261416,
+        20261417
+      ],
+      "effects": {
+        "hrv_ms": 20.0,
+        "steps": 5000.0
+      },
+      "missing_hrv_members": 0,
+      "labelled_findings": [
+        {
+          "metric": "hrv_ms",
+          "direction": "up"
+        },
+        {
+          "metric": "steps",
+          "direction": "up"
+        }
+      ]
+    },
+    {
+      "id": "pair-3-variant-3",
+      "member_seeds": [
+        20261421,
+        20261422,
+        20261423,
+        20261424,
+        20261425,
+        20261426,
+        20261427
+      ],
+      "effects": {
+        "hrv_ms": -20.0,
+        "steps": -5000.0,
+        "active_zone_minutes": 45.0,
+        "bedtime_hour": 2.0
+      },
+      "missing_hrv_members": 0,
+      "labelled_findings": [
+        {
+          "metric": "hrv_ms",
+          "direction": "down"
+        },
+        {
+          "metric": "steps",
+          "direction": "down"
+        },
+        {
+          "metric": "active_zone_minutes",
+          "direction": "up"
+        },
+        {
+          "metric": "bedtime_hour",
+          "direction": "up"
+        }
+      ]
+    },
+    {
+      "id": "pair-3-variant-4",
+      "member_seeds": [
+        20261431,
+        20261432,
+        20261433,
+        20261434,
+        20261435,
+        20261436,
+        20261437
+      ],
+      "effects": {
+        "hrv_ms": -20.0,
+        "steps": -5000.0,
+        "sleep_minutes": -120.0
+      },
+      "missing_hrv_members": 3,
+      "labelled_findings": [
+        {
+          "metric": "steps",
+          "direction": "down"
+        },
+        {
+          "metric": "sleep_minutes",
+          "direction": "down"
+        }
+      ]
+    },
+    {
+      "id": "pair-4-variant-1",
+      "member_seeds": [
+        20261501,
+        20261502,
+        20261503,
+        20261504,
+        20261505,
+        20261506,
+        20261507
+      ],
+      "effects": {
+        "sleep_minutes": -120.0,
+        "resting_hr": 10.0
+      },
+      "missing_hrv_members": 0,
+      "labelled_findings": [
+        {
+          "metric": "sleep_minutes",
+          "direction": "down"
+        },
+        {
+          "metric": "resting_hr",
+          "direction": "up"
+        }
+      ]
+    },
+    {
+      "id": "pair-4-variant-2",
+      "member_seeds": [
+        20261511,
+        20261512,
+        20261513,
+        20261514,
+        20261515,
+        20261516,
+        20261517
+      ],
+      "effects": {
+        "sleep_minutes": 120.0,
+        "resting_hr": -10.0
+      },
+      "missing_hrv_members": 0,
+      "labelled_findings": [
+        {
+          "metric": "sleep_minutes",
+          "direction": "up"
+        },
+        {
+          "metric": "resting_hr",
+          "direction": "down"
+        }
+      ]
+    },
+    {
+      "id": "pair-4-variant-3",
+      "member_seeds": [
+        20261521,
+        20261522,
+        20261523,
+        20261524,
+        20261525,
+        20261526,
+        20261527
+      ],
+      "effects": {
+        "sleep_minutes": -120.0,
+        "resting_hr": 10.0,
+        "active_zone_minutes": 45.0,
+        "bedtime_hour": 2.0
+      },
+      "missing_hrv_members": 0,
+      "labelled_findings": [
+        {
+          "metric": "sleep_minutes",
+          "direction": "down"
+        },
+        {
+          "metric": "resting_hr",
+          "direction": "up"
+        },
+        {
+          "metric": "active_zone_minutes",
+          "direction": "up"
+        },
+        {
+          "metric": "bedtime_hour",
+          "direction": "up"
+        }
+      ]
+    },
+    {
+      "id": "pair-4-variant-4",
+      "member_seeds": [
+        20261531,
+        20261532,
+        20261533,
+        20261534,
+        20261535,
+        20261536,
+        20261537
+      ],
+      "effects": {
+        "sleep_minutes": -120.0,
+        "resting_hr": 10.0
+      },
+      "missing_hrv_members": 3,
+      "labelled_findings": [
+        {
+          "metric": "sleep_minutes",
+          "direction": "down"
+        },
+        {
+          "metric": "resting_hr",
+          "direction": "up"
+        }
+      ]
+    },
+    {
+      "id": "pair-5-variant-1",
+      "member_seeds": [
+        20261601,
+        20261602,
+        20261603,
+        20261604,
+        20261605,
+        20261606,
+        20261607
+      ],
+      "effects": {
+        "sleep_minutes": -120.0,
+        "steps": -5000.0
+      },
+      "missing_hrv_members": 0,
+      "labelled_findings": [
+        {
+          "metric": "sleep_minutes",
+          "direction": "down"
+        },
+        {
+          "metric": "steps",
+          "direction": "down"
+        }
+      ]
+    },
+    {
+      "id": "pair-5-variant-2",
+      "member_seeds": [
+        20261611,
+        20261612,
+        20261613,
+        20261614,
+        20261615,
+        20261616,
+        20261617
+      ],
+      "effects": {
+        "sleep_minutes": 120.0,
+        "steps": 5000.0
+      },
+      "missing_hrv_members": 0,
+      "labelled_findings": [
+        {
+          "metric": "sleep_minutes",
+          "direction": "up"
+        },
+        {
+          "metric": "steps",
+          "direction": "up"
+        }
+      ]
+    },
+    {
+      "id": "pair-5-variant-3",
+      "member_seeds": [
+        20261621,
+        20261622,
+        20261623,
+        20261624,
+        20261625,
+        20261626,
+        20261627
+      ],
+      "effects": {
+        "sleep_minutes": -120.0,
+        "steps": -5000.0,
+        "active_zone_minutes": 45.0,
+        "bedtime_hour": 2.0
+      },
+      "missing_hrv_members": 0,
+      "labelled_findings": [
+        {
+          "metric": "sleep_minutes",
+          "direction": "down"
+        },
+        {
+          "metric": "steps",
+          "direction": "down"
+        },
+        {
+          "metric": "active_zone_minutes",
+          "direction": "up"
+        },
+        {
+          "metric": "bedtime_hour",
+          "direction": "up"
+        }
+      ]
+    },
+    {
+      "id": "pair-5-variant-4",
+      "member_seeds": [
+        20261631,
+        20261632,
+        20261633,
+        20261634,
+        20261635,
+        20261636,
+        20261637
+      ],
+      "effects": {
+        "sleep_minutes": -120.0,
+        "steps": -5000.0
+      },
+      "missing_hrv_members": 3,
+      "labelled_findings": [
+        {
+          "metric": "sleep_minutes",
+          "direction": "down"
+        },
+        {
+          "metric": "steps",
+          "direction": "down"
+        }
+      ]
+    },
+    {
+      "id": "pair-6-variant-1",
+      "member_seeds": [
+        20261701,
+        20261702,
+        20261703,
+        20261704,
+        20261705,
+        20261706,
+        20261707
+      ],
+      "effects": {
+        "resting_hr": 10.0,
+        "steps": -5000.0
+      },
+      "missing_hrv_members": 0,
+      "labelled_findings": [
+        {
+          "metric": "resting_hr",
+          "direction": "up"
+        },
+        {
+          "metric": "steps",
+          "direction": "down"
+        }
+      ]
+    },
+    {
+      "id": "pair-6-variant-2",
+      "member_seeds": [
+        20261711,
+        20261712,
+        20261713,
+        20261714,
+        20261715,
+        20261716,
+        20261717
+      ],
+      "effects": {
+        "resting_hr": -10.0,
+        "steps": 5000.0
+      },
+      "missing_hrv_members": 0,
+      "labelled_findings": [
+        {
+          "metric": "resting_hr",
+          "direction": "down"
+        },
+        {
+          "metric": "steps",
+          "direction": "up"
+        }
+      ]
+    },
+    {
+      "id": "pair-6-variant-3",
+      "member_seeds": [
+        20261721,
+        20261722,
+        20261723,
+        20261724,
+        20261725,
+        20261726,
+        20261727
+      ],
+      "effects": {
+        "resting_hr": 10.0,
+        "steps": -5000.0,
+        "active_zone_minutes": 45.0,
+        "bedtime_hour": 2.0
+      },
+      "missing_hrv_members": 0,
+      "labelled_findings": [
+        {
+          "metric": "resting_hr",
+          "direction": "up"
+        },
+        {
+          "metric": "steps",
+          "direction": "down"
+        },
+        {
+          "metric": "active_zone_minutes",
+          "direction": "up"
+        },
+        {
+          "metric": "bedtime_hour",
+          "direction": "up"
+        }
+      ]
+    },
+    {
+      "id": "pair-6-variant-4",
+      "member_seeds": [
+        20261731,
+        20261732,
+        20261733,
+        20261734,
+        20261735,
+        20261736,
+        20261737
+      ],
+      "effects": {
+        "resting_hr": 10.0,
+        "steps": -5000.0
+      },
+      "missing_hrv_members": 3,
+      "labelled_findings": [
+        {
+          "metric": "resting_hr",
+          "direction": "up"
+        },
+        {
+          "metric": "steps",
+          "direction": "down"
+        }
+      ]
+    }
+  ]
+}
