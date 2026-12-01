@@ -157,6 +157,7 @@ Larger evaluation and user-testing runs in the final week need a top-up, decided
 | 2026-11-30 | End-to-end MCP evaluation, held-out batches 3 (260 runs, $8.79) and 4 (259 runs, $10.13), on two Claude subscriptions after the first reached its usage limit; list price | $18.92 (subscription). All four held-out batches: 1,031 runs, $34.43 |
 | 2026-11-30 | MCP stress checks (`eval/mcp_stress_checks.py`): 3 cases, 4 turns, Claude subscription, list price | $0.26 (subscription) |
 | 2026-11-30 | Retest after the own-probability fix: the 3 stress cases (4 turns, $0.19) and 86 held-out evidence runs ($2.26), Claude subscription, list price | $2.45 (subscription) |
+| 2026-12-01 | The golden set, batch 5 (`eval/mcp_batch5.py`): dev 50 questions, 55 turns ($1.98), and held out 200 questions, 218 turns ($9.38: 69 questions, $1.92, on the first Claude subscription before its usage limit, then 131, $7.45, on the second); list price | $11.36 (subscription) |
 
 These implementation checks total **$0.254653954** (OpenAI $0.232608700, Jev $0.022045254).
 Including the earlier independently requested audits (about $0.4588 and $1.330020434), the shared

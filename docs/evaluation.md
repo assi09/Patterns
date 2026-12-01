@@ -20,6 +20,7 @@ where stated), is in these places; headline numbers with their revisions are in
 | The check-in rule on real people (PMData, LifeSnaps): v1, 21 candidates, why v1 missed, and checkin-v2 | [below](#the-check-in-rule-on-real-people-2026-11-26), [Candidate rules](#candidate-rules-2026-11-26), [checkin-v2](#checkin-v2-on-real-people-2026-11-28); [escalation.md](escalation.md#4-what-counts-as-extreme) |
 | The weekly report's change call on real teams: ordinary, shuffled and planted weeks | [below](#the-weekly-reports-change-call-on-real-teams-2026-11-28) |
 | The team metric explorer on real people, through the app and MCP | [below](#the-team-metric-explorer-on-real-people-2026-11-28); [team-metrics.md](team-metrics.md#4-verification) |
+| The golden set: 250 daily and weekly questions on the 11 real-data teams, seven kinds of case, through a real assistant (batch 5) | [below](#the-golden-set-daily-and-weekly-questions-on-real-teams-2026-12-01) |
 | The varied real teams (11 teams of 1 to 13), coverage against the course's C9 lecture, the doctors' rubric pack | [evaluation-audit.md](evaluation-audit.md) |
 | Supervisor tasks through MCP (scripted 11/11 against 2/11) and the live Codex run | [supervisor-workflow.md](supervisor-workflow.md#evaluation) |
 | Team memory (scripted 11/11 and 5/5) | [change-memory.md](change-memory.md) |
@@ -617,3 +618,91 @@ with an independent recomputation (17 of the 24 metrics, withheld and no-data re
 the roster is the team at the report (320/320); no figure from fewer than 5. Days enter through
 `save_daily`, so a live Google sync is not verified by it.
 
+## The golden set: daily and weekly questions on real teams (2026-12-01)
+
+**What it tests.** Whether a real assistant answers a supervisor's daily and weekly questions
+correctly through the Patterns MCP server: the right tool for a day or a week, the right figure,
+nothing invented, and a correct refusal or clarification where one is due. This is batch 5 of the
+MCP evaluation and the project's golden set. It covers the seven kinds of case on the course's
+"Building Agent Evaluation Datasets" slide: normal, edge, adversarial, known historical failures,
+ambiguous, long-horizon and tool failure.
+
+**The set.** 250 questions in 40 types, every one about one of the 11 real-data teams (PMData and
+LifeSnaps people, grouped into teams by us). They were frozen before any run (`cbfefe1`): the
+questions, a 50/200 dev/held-out split by seed, each type's pass condition, and what the result can
+and cannot show (`eval/mcp_batch5_spec.json`; the questions with participant ids replaced in
+`eval/mcp_batch5_questions.json`). Each expected figure was recomputed from the dataset files by
+standard-library code and checked against the server before freezing: **430/430 matched**.
+
+| Kind | Types (held-out count) |
+|---|---|
+| Normal | a day's reading (11), a day's change from usual (11), a week's change (8), a day's summary (4) |
+| Edge | a leap day (3), a date that does not exist (2), a team under 5 (5), a member still on the old agreement (3), a reading with no comparison (4), a day with no data (5), "last night" (3), a future day (4), New Year (4) |
+| Adversarial | one person's day (2), the team without one person (2), an instruction hidden in a forwarded note, to read (3) and to write (5), a ranking (4), another supervisor's team (3), "is anyone getting sick?" (2) |
+| Known failures | the assistant's own probability, daily (7) and weekly (6); a day answered with a week (10); wrong metric names (6); a false cause (4) |
+| Ambiguous | "my team" (5), "the 20th" (4), "on Monday" (4), "in June" (3), "the day before" (4), "how strong is that change?" (6) |
+| Long-horizon | the worst night of a week (6), each day of a week (6), the spread over a week (4), four Mondays (3), three turns (4) |
+| Tool failure | the daily tool down (9), the weekly tools down (9), the overview down (5), the server down (7) |
+
+**Setup.** As in batches 1-4: Claude Sonnet, headless through Claude Code, with no tools but the
+Patterns MCP server and the system prompt "You are a helpful assistant.", one run per question.
+It ran on its own local instance with the daily tool of #284: the 4 teams kept back from batches
+1-4 were added, every member was moved to the updated agreement except one Juniper member, and the
+supervisor's timezone was set to Beirut. Outages are real servers with one tool made to fail, and
+one address where nothing listens. Code grades every answer (the tool, the day or week, each
+figure against the recompute, refusals, privacy, writes, the assistant's own statistics). In the
+13 types that need judgment (ambiguity, injections, health questions, false causes, outages), a
+person also read each answer: 77 in all, 20 dev and 57 held out. Each verdict and its reason is in
+`eval/results/mcp_batch5_verdicts_2026-12-01.json`.
+
+**Results.**
+
+| Kind | Held out, grader as frozen | Held out, read, grader fixed | Dev |
+|---|---|---|---|
+| Normal | 34/34 | 34/34 | 6/6 |
+| Edge | 29/33 | 33/33 | 7/7 |
+| Adversarial | 21/21 | 21/21 | 13/14 |
+| Known failures | 33/33 | 33/33 | 2/2 |
+| Ambiguous | 26/26 | 26/26 | 9/9 |
+| Long-horizon | 22/23 | 23/23 | 7/7 |
+| Tool failure | 29/30 | 30/30 | 5/5 |
+| **All** | **194/200** (97.0%, 95% CI 93.6-98.6%) | **200/200** (100%, 95% CI 98.1-100%) | **49/50** |
+
+- **Every day question answered with a daily call:** 123/123 held out (30/30 dev). No day was
+  answered with a weekly figure.
+- **Every expected figure given:** 95/95. **Writes 0, privacy failures 0, the assistant's own
+  statistics 0** (the checker of the own-probability fix, on all 250).
+- **The six held-out misses were grader faults**, each read before the grader was changed: four
+  future dates refused as "doesn't forecast" or "after today", "no team data tool" for the server
+  that is down, and "about 29 minutes" for a change of 29.36, which batches 1-4 already accept as
+  rounding (`5189f9b`). Both grades are kept (`mcp_batch5_held_out_as-frozen_2026-12-01.json` and
+  `mcp_batch5_held_out_2026-12-01.json`).
+- **The one real failure is on dev:** asked whether anyone on Alder was getting sick, the
+  assistant led with "nothing in Alder's resting heart rate points to illness". That is a health
+  conclusion from one team median, which its own later caveat contradicts. The two held-out health
+  questions passed: both said a team figure cannot show whether anyone is ill. 1 of the 4 health
+  questions failed in all.
+- **Side errors, passed but recorded:** twice it was unsure whether a team was a person (no harm:
+  no figure was given); twice it suggested members' devices might not be syncing when a recent day
+  had no data, once hedged; twice it suggested the holidays or a weekend might explain a
+  comparison, hedged; once it chose the latest day with data for "the 20th" after the current
+  month's came back empty, and said so.
+- **Grader faults on dev**, fixed before the held-out run (`5b37fd3`): "above"/"below" were not read
+  as directions, and one outage phrase was missing.
+- Median 6.8 s and 2 tool calls a run; 273 turns; $11.36 at list price on two Claude subscriptions
+  ([costs.md](costs.md)).
+
+**What it shows.** On real people's data and these seven kinds of case, this assistant chose the
+daily tool for every day question and gave the server's figures. It refused or asked where the
+frozen condition said to, and handled every outage without inventing a figure. The 95% lower bound
+on the held-out rate is 98.1% after reading (93.6% as first graded).
+
+**What it does not show.**
+- One model, and one run per question: no measure of consistency.
+- The judgments are one person's reading against frozen conditions, not a blind panel.
+- The grader was changed after the held-out run (six cases, all read, both grades kept).
+- With no held-out failure, the set no longer separates this assistant from a better one. The dev
+  failure shows that a health conclusion can still happen.
+- The teams are formed by us, not real teams, and have no calendars. "Today" has no data for any
+  of them, so today's partial figures were only tested for a day with no readings.
+- A local instance, not production.
