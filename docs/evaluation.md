@@ -947,10 +947,53 @@ code one of those returned, the others gone):
   constraint's IntegrityError reaches the generic database-error handler. Same fix: lock the
   alert row in `checkin._own_waiting`.
 
-Neither is fixed in this branch: a product change goes in its own pull request.
+Both were fixed in their own pull request and retested; see below.
 
 **Limits.** One laptop ran both the client and the server, so the times are relative, not a
 capacity figure for Railway. There was one API worker and one seeded fixture, and no run longer
 than 5 minutes or larger than 10 users. Email delivery was not counted: the outbox names a file
 after its subject, so a repeat would overwrite the first. Duplicates were counted in the database
 instead.
+
+### The fix, and LOAD-04 run again
+
+`teams/actions.decide` and `checkin._own_waiting` now lock the row (`SELECT … FOR UPDATE`) and
+read it again before checking its status, so requests for the same proposal or alert take turns
+and the later ones get a 409. The minute timer locks the due alerts and skips any that a person
+is sending or stopping, so the timer and "send now" cannot both deliver one alert.
+
+**Tests on PostgreSQL** (`backend/tests/test_concurrent_writes_postgres.py`, run in CI):
+- Five bursts of ten: approve ×10, approve and decline mixed, send now ×10, send and stop
+  mixed, and the timer with send now.
+- Three deterministic checks: the second request arrives while the first holds its transaction
+  open, and must wait and then be refused. The timer must skip an alert being sent.
+
+Bursts race only when threads happen to overlap. Without the fix, they failed on some runs only
+(the timer burst failed 3 of 10 runs, the approval burst on the first run only). The
+deterministic checks failed on every run without the fix (5 of 5) and passed every run with it
+(5 of 5, all 8 tests). A lock timeout turns a regression into a failure instead of a hang.
+
+**LOAD-04, rerun unchanged** on the same database and settings, with the API at the fix
+(`ddc7877`): **15/15 valid**.
+
+| Write | Before the fix | After |
+|---|---|---|
+| Approve one change ×10 | 0/5 valid: 5-9 successes; 40-72 messages to 8 members | **5/5**: one 200 and nine 409s each time; 8 messages |
+| Send one alert now ×10 | 0/5 valid: one delivery, but 45 replies of 503 | **5/5**: one 200 and nine 409s; one delivery, 2 marks, 2 messages; no 5xx |
+| Rotate the invite code ×10 | 5/5 | 5/5 |
+
+The API log has no server error after the restart.
+
+**LOAD-03 again on the fix**, because the timer changed, with the same setup as its passing
+third run: 1,898 requests, 0 unexpected, 0 leaks, 14/14 check-ins delivered once and seen by HR
+within 58 s. **LOAD-05 again: p95 868 ms, over its limit of 1.5 × LOAD-01 (828 ms).**
+
+Every request type was slower than in the first day's runs, including requests the fix does not
+touch (the report read's median went from 556 to 867 ms with one user). The same report read,
+timed on the old code (`55e0a3c`) and on the fix against the same database, took the same time
+(833 and 826 ms). So the slowdown comes from the data the load runs wrote, not from the fix: by
+then team A had 506 recorded changes, where a real team has a few a month. The report read
+getting slower as a team's changes pile up is a finding of its own. It is not investigated
+further here.
+
+Results: `eval/results/load_retest_2026-12-01.json`.

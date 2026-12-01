@@ -1,0 +1,380 @@
+{
+ "ran": "2026-12-01",
+ "targets": "eval/load/targets_2026-12-01.md",
+ "server": "ddc7877 (the row-lock fix, on main ff047d0 with #293's ten-metric report); same database and settings as load_2026-12-01.json",
+ "LOAD-04": {
+  "ran": "2026-12-01T21:01:35+00:00",
+  "burst": 10,
+  "repeats": 5,
+  "writes": {
+   "approve": {
+    "valid": 5,
+    "of": 5,
+    "runs": [
+     {
+      "statuses": {
+       "409": 9,
+       "200": 1
+      },
+      "five_xx": 0,
+      "max_ms": 96.6,
+      "valid": true,
+      "state": {
+       "status": "approved",
+       "members_told": 8
+      }
+     },
+     {
+      "statuses": {
+       "409": 9,
+       "200": 1
+      },
+      "five_xx": 0,
+      "max_ms": 95.3,
+      "valid": true,
+      "state": {
+       "status": "approved",
+       "members_told": 8
+      }
+     },
+     {
+      "statuses": {
+       "409": 9,
+       "200": 1
+      },
+      "five_xx": 0,
+      "max_ms": 85.6,
+      "valid": true,
+      "state": {
+       "status": "approved",
+       "members_told": 8
+      }
+     },
+     {
+      "statuses": {
+       "409": 9,
+       "200": 1
+      },
+      "five_xx": 0,
+      "max_ms": 201.9,
+      "valid": true,
+      "state": {
+       "status": "approved",
+       "members_told": 8
+      }
+     },
+     {
+      "statuses": {
+       "200": 1,
+       "409": 9
+      },
+      "five_xx": 0,
+      "max_ms": 105.0,
+      "valid": true,
+      "state": {
+       "status": "approved",
+       "members_told": 8
+      }
+     }
+    ]
+   },
+   "invite_code": {
+    "valid": 5,
+    "of": 5,
+    "runs": [
+     {
+      "statuses": {
+       "200": 10
+      },
+      "five_xx": 0,
+      "max_ms": 87.5,
+      "valid": true,
+      "state": {
+       "distinct_codes_returned": 10,
+       "stored_is_one": true
+      }
+     },
+     {
+      "statuses": {
+       "200": 10
+      },
+      "five_xx": 0,
+      "max_ms": 81.2,
+      "valid": true,
+      "state": {
+       "distinct_codes_returned": 10,
+       "stored_is_one": true
+      }
+     },
+     {
+      "statuses": {
+       "200": 10
+      },
+      "five_xx": 0,
+      "max_ms": 90.8,
+      "valid": true,
+      "state": {
+       "distinct_codes_returned": 10,
+       "stored_is_one": true
+      }
+     },
+     {
+      "statuses": {
+       "200": 10
+      },
+      "five_xx": 0,
+      "max_ms": 83.9,
+      "valid": true,
+      "state": {
+       "distinct_codes_returned": 10,
+       "stored_is_one": true
+      }
+     },
+     {
+      "statuses": {
+       "200": 10
+      },
+      "five_xx": 0,
+      "max_ms": 83.6,
+      "valid": true,
+      "state": {
+       "distinct_codes_returned": 10,
+       "stored_is_one": true
+      }
+     }
+    ]
+   },
+   "send_now": {
+    "valid": 5,
+    "of": 5,
+    "runs": [
+     {
+      "statuses": {
+       "409": 9,
+       "200": 1
+      },
+      "five_xx": 0,
+      "max_ms": 44.0,
+      "valid": true,
+      "state": {
+       "status": "sent",
+       "sent_events": 1,
+       "marks": 2,
+       "inbox": 2
+      }
+     },
+     {
+      "statuses": {
+       "200": 1,
+       "409": 9
+      },
+      "five_xx": 0,
+      "max_ms": 38.9,
+      "valid": true,
+      "state": {
+       "status": "sent",
+       "sent_events": 1,
+       "marks": 2,
+       "inbox": 2
+      }
+     },
+     {
+      "statuses": {
+       "409": 9,
+       "200": 1
+      },
+      "five_xx": 0,
+      "max_ms": 47.4,
+      "valid": true,
+      "state": {
+       "status": "sent",
+       "sent_events": 1,
+       "marks": 2,
+       "inbox": 2
+      }
+     },
+     {
+      "statuses": {
+       "409": 9,
+       "200": 1
+      },
+      "five_xx": 0,
+      "max_ms": 38.8,
+      "valid": true,
+      "state": {
+       "status": "sent",
+       "sent_events": 1,
+       "marks": 2,
+       "inbox": 2
+      }
+     },
+     {
+      "statuses": {
+       "409": 9,
+       "200": 1
+      },
+      "five_xx": 0,
+      "max_ms": 39.5,
+      "valid": true,
+      "state": {
+       "status": "sent",
+       "sent_events": 1,
+       "marks": 2,
+       "inbox": 2
+      }
+     }
+    ]
+   }
+  },
+  "passed": true
+ },
+ "LOAD-03": {
+  "requests": 1898,
+  "per_second": 6.33,
+  "outcomes": {
+   "ok": 1814,
+   "denied": 84
+  },
+  "by_kind": {
+   "read": 1453,
+   "observe": 157,
+   "probe": 84,
+   "write": 204
+  },
+  "p50_ms": 172.0,
+  "p95_ms": 1292.3,
+  "p99_ms": 2025.3,
+  "unexpected_share": 0.0,
+  "leaks": 0,
+  "worst_30s_5xx_share": 0.0,
+  "checkins": {
+   "due": 14,
+   "seen_by_hr": 14,
+   "max_lag_s": 58.3,
+   "median_lag_s": 30.6,
+   "delivered_once": 14,
+   "problems": [],
+   "inbox_matches_marks": true
+  },
+  "setup": "one MCP token per simulated user; HR polls every 3-4 s (as the first file's passing run)",
+  "by_request": {
+   "approve change": {
+    "n": 91,
+    "p50": 40.6,
+    "p95": 606.2
+   },
+   "calendar": {
+    "n": 150,
+    "p50": 93.3,
+    "p95": 921.9
+   },
+   "checkins": {
+    "n": 157,
+    "p50": 166.0,
+    "p95": 1174.1
+   },
+   "daily": {
+    "n": 152,
+    "p50": 187.0,
+    "p95": 1261.7
+   },
+   "evidence": {
+    "n": 114,
+    "p50": 28.1,
+    "p95": 449.9
+   },
+   "explorer": {
+    "n": 152,
+    "p50": 147.2,
+    "p95": 628.7
+   },
+   "explorer metric": {
+    "n": 130,
+    "p50": 128.8,
+    "p95": 578.0
+   },
+   "mcp record_team_change": {
+    "n": 91,
+    "p50": 168.8,
+    "p95": 768.8
+   },
+   "mcp team_metrics": {
+    "n": 55,
+    "p50": 246.3,
+    "p95": 770.9
+   },
+   "mcp team_overview": {
+    "n": 157,
+    "p50": 334.5,
+    "p95": 1214.4
+   },
+   "plan change": {
+    "n": 22,
+    "p50": 136.4,
+    "p95": 613.1
+   },
+   "probe app": {
+    "n": 44,
+    "p50": 32.5,
+    "p95": 405.5
+   },
+   "probe mcp": {
+    "n": 40,
+    "p50": 105.1,
+    "p95": 554.8
+   },
+   "report": {
+    "n": 213,
+    "p50": 1092.9,
+    "p95": 2375.7
+   },
+   "reports": {
+    "n": 207,
+    "p50": 38.7,
+    "p95": 480.3
+   },
+   "teams": {
+    "n": 77,
+    "p50": 46.8,
+    "p95": 621.2
+   },
+   "withheld reports": {
+    "n": 46,
+    "p50": 23.1,
+    "p95": 457.6
+   }
+  }
+ },
+ "LOAD-05": {
+  "requests": 101,
+  "per_second": 0.84,
+  "outcomes": {
+   "ok": 97,
+   "denied": 4
+  },
+  "by_kind": {
+   "read": 97,
+   "probe": 4
+  },
+  "p50_ms": 36.9,
+  "p95_ms": 867.9,
+  "p99_ms": 877.2,
+  "unexpected_share": 0.0,
+  "leaks": 0,
+  "worst_30s_5xx_share": 0.0
+ },
+ "slower_reads": {
+  "finding": "Every request type was slower than on the first day's runs, the fix untouched ones included. The same report read timed on the old code (55e0a3c) and the fix against today's database took the same time, so the cause is the data the load runs wrote, not the fix: team A had 506 recorded changes by then.",
+  "report_read_median_ms_now": {
+   "old code 55e0a3c": 833,
+   "fix ddc7877": 826
+  },
+  "report_read_median_ms_first_baseline": 556,
+  "team_a_changes_now": 506
+ },
+ "passed": {
+  "LOAD-03": true,
+  "LOAD-04": true,
+  "LOAD-05_against_LOAD-01": false
+ }
+}
