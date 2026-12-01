@@ -274,7 +274,8 @@ baseline as the weekly figures), in the weekly explorer's units (bedtime in minu
 in percentage points). A member counts with at least 14 of those 28 days; the comparison needs 5
 such members, or it is withheld with its count (evidence tool `team_daily_change`, its two
 windows the day and the 28 days). **Today compares only what is complete once the night is
-over** (`NIGHT_METRICS`: the sleep metrics, HRV, resting heart rate and recovery); movement,
+over** (`NIGHT_METRICS`: the sleep metrics, HRV, resting heart rate, breathing rate, skin temperature
+variation and recovery); movement,
 heart zones, Active Zone Minutes, strain and stress are running totals or cover the waking day, so
 today's carry no comparison and a `change_note`, and a half-finished day never reads as a drop.
 One day is noisy and 26 metrics are shown every day, so some move by chance: these describe the
