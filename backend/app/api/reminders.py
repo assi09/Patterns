@@ -17,6 +17,7 @@ from app.api.schemas import ApiModel
 from app.db.models import Reminder, User
 from app.reminders import store
 from app.reminders.schedule import Schedule, describe
+from app.teams import unusual_night
 
 router = APIRouter(tags=["reminders"])
 Person = Annotated[User, Depends(approved_user)]
@@ -66,6 +67,12 @@ class NotificationSettings(ApiModel):
     quiet_hours: QuietHours | None  # for suggestions and alarms; your own reminders still come
     max_per_day: int = Field(ge=1, le=10)
     email: bool
+
+
+class UnusualNight(ApiModel):
+    """The one-night message to the person only (app/teams/unusual_night.py); off by default."""
+
+    enabled: bool
 
 
 class TimeZone(ApiModel):
@@ -168,6 +175,16 @@ def put_notification_settings(
         db, user.id, quiet=quiet, max_per_day=body.max_per_day, email=body.email, now=now
     )
     return _settings_response(row)
+
+
+@router.get("/me/unusual-night", response_model=UnusualNight)
+def get_unusual_night(db: Db, user: Person) -> UnusualNight:
+    return UnusualNight(enabled=unusual_night.setting(db, user.id).enabled)
+
+
+@router.put("/me/unusual-night", response_model=UnusualNight)
+def put_unusual_night(body: UnusualNight, db: Db, user: Person, now: Now) -> UnusualNight:
+    return UnusualNight(enabled=unusual_night.set_enabled(db, user.id, body.enabled, now).enabled)
 
 
 @router.put("/me/timezone", status_code=204)
