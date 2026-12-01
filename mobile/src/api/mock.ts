@@ -1503,6 +1503,16 @@ const MOCK_METRICS: [string, string, string, string, string, number | null, numb
   ],
   ['resting_hr', 'Heart', 'Resting and overnight', 'Resting heart rate', 'bpm', 0.8, 0],
   ['hrv_ms', 'Heart', 'Resting and overnight', 'Heart rate variability', 'ms', -2.1, 0],
+  ['respiratory_rate', 'Heart', 'Resting and overnight', 'Breathing rate', 'breaths/min', 0.2, 0],
+  [
+    'skin_temp_variation_c',
+    'Heart',
+    'Resting and overnight',
+    'Skin temperature variation',
+    '°C',
+    0.1,
+    0,
+  ],
   ['recovery_score', 'Scores', 'Patterns scores', 'Recovery', 'points', -4, 0],
   ['strain', 'Scores', 'Patterns scores', 'Strain', 'points', -0.6, 1],
   ['stress_score', 'Scores', 'Patterns scores', 'Stress', 'points', null, 99],
@@ -2024,7 +2034,14 @@ export const mockClient: ApiClient = {
       const usual = { start: shift(-28), end: shift(-1) };
       // As the server: today compares only what is complete once the night is over.
       const night = (metric: string, category: string) =>
-        category === 'Sleep' || ['hrv_ms', 'resting_hr', 'recovery_score'].includes(metric);
+        category === 'Sleep' ||
+        [
+          'hrv_ms',
+          'resting_hr',
+          'respiratory_rate',
+          'skin_temp_variation_c',
+          'recovery_score',
+        ].includes(metric);
       const metrics = MOCK_METRICS.map(([metric, category, , label, unit]) => {
         const compared = !partial || night(metric, category);
         return {

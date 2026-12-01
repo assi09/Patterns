@@ -459,6 +459,8 @@ def load_daily_columns() -> list[str]:
     return list(live_daily(api_responses(60, 20), SYNC_START, SYNC_END).frame.columns) + [
         "resting_hr",
         "hrv_ms",
+        "respiratory_rate",
+        "skin_temp_variation_c",
     ]  # daily values this fake does not send; their parsing is tested in test_api_daily
 
 
@@ -861,3 +863,94 @@ def test_mcp_says_an_explorer_figure_has_no_probability_and_forbids_one(engine):
     client, headers = api(engine, "boss@example.com")
     app = client.get(f"/teams/{team_id}/metrics/{WEEK}/sleep_minutes", headers=headers).json()
     assert "statistics" not in app and app["evidenceId"] == one["evidence_id"]
+
+
+# Breathing rate and skin temperature (D5 of docs/decisions-2026-12-01.md)
+
+BREATHING_RISES = [0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4]  # median 0.8 breaths/min above a usual 15
+TEMPERATURE_RISES = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]  # median 0.4 °C above a usual 0
+
+
+def add_night_signals(engine, team_letter: str = "a", members: int = 7) -> None:
+    """Every member's synced days gain a breathing rate of 15 and a skin temperature variation of
+    0, except on the test week's Monday, where member i is up by BREATHING_RISES[i] and
+    TEMPERATURE_RISES[i]. The whole stored day is written back, as `save_daily` replaces days."""
+    with session_scope(engine) as db:
+        for i in range(members):
+            person = db.scalar(select(User).where(User.email == f"{team_letter}{i}@example.com"))
+            frame = load_daily(db, person.id, "google_health")
+            monday = frame.index == pd.Timestamp(WEEK)
+            frame["respiratory_rate"] = 15.0
+            frame["skin_temp_variation_c"] = 0.0
+            frame.loc[monday, "respiratory_rate"] = 15.0 + BREATHING_RISES[i]
+            frame.loc[monday, "skin_temp_variation_c"] = TEMPERATURE_RISES[i]
+            save_daily(db, person.id, "google_health", frame)
+
+
+def test_breathing_rate_and_skin_temperature_are_nightly_explorer_metrics():
+    for key in ("respiratory_rate", "skin_temp_variation_c"):
+        assert explorer.BY_KEY[key].category == "Heart"
+        assert key in explorer.NIGHT_METRICS  # compared on today's partial day, like HRV
+    assert explorer.BY_KEY["respiratory_rate"].unit == "breaths/min"
+    assert explorer.BY_KEY["skin_temp_variation_c"].unit == "°C"
+    # Shown in the explorer only; the briefing's metrics are not changed by adding them.
+    assert "respiratory_rate" not in TEAM_METRICS and "skin_temp_variation_c" not in TEAM_METRICS
+
+
+def test_daily_breathing_and_temperature_against_each_members_usual(teams, engine):
+    a, _, _ = teams
+    add_night_signals(engine)
+    client, headers = api(engine, "boss@example.com")
+    monday = client.get(
+        f"/teams/{a}/daily-metrics", params={"day": WEEK.isoformat()}, headers=headers
+    ).json()
+    by = {m["metric"]: m for m in monday["metrics"]}
+    breathing, temperature = by["respiratory_rate"], by["skin_temp_variation_c"]
+    assert breathing["evidence"]["n"] == 7 and breathing["evidence"]["stats"] == {"median": 15.8}
+    assert breathing["change"]["stats"] == {"median_change": 0.8} and breathing["changeUnit"] == (
+        "breaths/min"
+    )
+    assert temperature["evidence"]["stats"] == {"median": 0.4}
+    assert temperature["change"]["n"] == 7 and temperature["change"]["stats"] == {
+        "median_change": 0.4
+    }
+    # The same figures through MCP, with the same evidence ids.
+    error, out = call_mcp(
+        build_mcp(engine),
+        user_id(engine, "boss@example.com"),
+        "team_daily_metrics",
+        team_id=a,
+        day=WEEK.isoformat(),
+        metric="respiratory_rate",
+    )
+    assert not error and out["metrics"][0]["evidence"] == breathing["evidence"]
+
+
+def test_a_week_stored_before_a_metric_was_added_never_computes_it_late(teams, engine):
+    """A stored week is never recomputed, so a metric added to the catalogue later is left out of
+    it, in the app and MCP alike, with a reason instead of 'no such metric'."""
+    a, _, _ = teams
+    explorer_view(engine, a)  # the week is stored now, with every metric
+    with session_scope(engine) as db:
+        row = db.scalar(select(TeamMetricWeek).where(TeamMetricWeek.team_id == uuid.UUID(a)))
+        row.results = {
+            key: record
+            for key, record in row.results.items()
+            if key not in ("respiratory_rate", "skin_temp_variation_c")
+        }
+    listing = explorer_view(engine, a)
+    assert listing["state"] == "ready"
+    shown = rows_of(listing)
+    assert "respiratory_rate" not in shown and "hrv_ms" in shown
+    client, headers = api(engine, "boss@example.com")
+    one = client.get(f"/teams/{a}/metrics/{WEEK.isoformat()}/respiratory_rate", headers=headers)
+    assert one.status_code == 404
+    error, text = call_mcp(
+        build_mcp(engine),
+        user_id(engine, "boss@example.com"),
+        "team_metric",
+        team_id=a,
+        metric="respiratory_rate",
+        week=WEEK.isoformat(),
+    )
+    assert error and "never recomputed" in text and "team_daily_metrics" in text

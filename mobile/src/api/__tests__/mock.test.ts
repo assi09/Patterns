@@ -636,7 +636,7 @@ describe('the team metric explorer in the mock', () => {
     const id = await teamId();
     const result = await mockClient.getDailyTeamMetrics(id);
     expect(result.partial).toBe(true);
-    expect(result.metrics).toHaveLength(24);
+    expect(result.metrics).toHaveLength(26);
     const sleep = result.metrics.find((row) => row.metric === 'sleep_minutes')!;
     expect(sleep.evidence.windows).toEqual([{ start: result.day, end: result.day }]);
     expect(sleep.evidence.sufficient).toBe(false);

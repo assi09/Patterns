@@ -283,6 +283,12 @@ def team_metric(
     try:
         out = explorer.metric_view(db, team, _week(week), metric, now, _date(as_of, "as_of"), today)
         return out | {"statistics": NOT_TESTED}
+    except explorer.NotRecorded:
+        raise HarnessError(
+            f"{metric} was added to the metrics after this week's figures were stored, and a "
+            "stored week is never recomputed, so it has no weekly figure. Its daily figures are "
+            "in team_daily_metrics."
+        ) from None
     except explorer.NotFound:
         known = ", ".join(m.key for m in explorer.CATALOG)
         raise HarnessError(f"No such team metric. Metrics: {known}.") from None
