@@ -117,7 +117,6 @@ def _weekly(args, week, now: datetime) -> tuple[int, dict]:
     missing, said in our own words). Returns the counts the run record keeps."""
     try:
         writer = OpenAILLM.from_settings(settings) if args.narrate else None
-        agent = OpenAILLM.from_settings(settings) if args.agent else None
         mailer = None if args.no_email else mailer_from_settings(settings)
     except (LLMError, MailError) as error:
         print(error, file=sys.stderr)
@@ -149,11 +148,11 @@ def _weekly(args, week, now: datetime) -> tuple[int, dict]:
                         explorer.week_figures(session, team, week, now)
                 except Exception as error:  # noqa: BLE001
                     _failed("metric figures", error)
-            if agent is not None and report.status == "ready":
+            if args.agent and report.status == "ready":
                 try:
                     briefed += (
                         brief(
-                            agent,
+                            None,
                             session,
                             team,
                             report,
@@ -178,7 +177,7 @@ def _weekly(args, week, now: datetime) -> tuple[int, dict]:
     )
     if writer:
         print(f"{written} written by the model, the rest templated; ${cost:.4f}.")
-    if agent:
+    if args.agent:
         print(f"{briefed} briefed by the team agent; ${cost:.4f} in all.")
     if mailer is not None:
         where = "sent" if settings.email_backend == "resend" else "written to data/outbox/"

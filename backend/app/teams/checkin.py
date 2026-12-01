@@ -60,8 +60,11 @@ logger = logging.getLogger(__name__)
 # Stored on each alert; a change of the rule below gets a new name. checkin-v2 (2026-11-28) halved
 # the margin, needs 4 days not 5, and dropped recovery as a signal (it is partly computed from
 # sleep): on 21 held-out real people it found 79 of 111 planted weeks (v1: 41) and fired on none
-# of 150 ordinary ones (docs/evaluation.md).
-RULE = "checkin-v2"
+# of 150 ordinary ones (docs/evaluation.md). checkin-v3 (2026-12-01, docs/decisions-2026-12-01.md
+# D4a) drops the stress score: no study backs it, and it showed no link with self-reported stress
+# in our own data. Neither research dataset has a stress score, so v2's numbers were measured
+# without it and v3 reproduces them exactly (eval/plan_alerts_2026-12-01.md).
+RULE = "checkin-v3"
 SOURCE = "google_health"
 WINDOW_DAYS = 7
 BASELINE_DAYS = 28
@@ -75,7 +78,6 @@ SIGNALS = {
     "sleep_minutes": ("down", 45.0),
     "hrv_ms": ("down", 8.0),
     "resting_hr": ("up", 5.0),
-    "stress_score": ("up", 15.0),
 }
 FRESH_DAYS = 1  # the window ends yesterday or today, not on old data
 WAIT = timedelta(hours=1)  # the person's time to send it themselves or stop it
@@ -85,14 +87,14 @@ REMIND_AFTER = timedelta(days=3)
 # Consent is given to roles, not people: whoever holds them when an alert is sent receives it, so
 # a new supervisor or HR contact needs no fresh consent (docs/escalation.md).
 RECIPIENTS = "your supervisor and the team's HR contact"
-CONSENT_VERSION = "checkin-v2"  # must match the stored one for the rule to run for someone
+CONSENT_VERSION = "checkin-v3"  # must match the stored one for the rule to run for someone
 CONSENT_TEXT = (
-    "If your own data shows a sustained, extreme change, at least two signals (such as sleep and "
-    "resting heart rate) far outside your usual range on at least 4 days of a week, "
-    f"{RECIPIENTS} will get a message asking them to check in with you. A few bad days in a row, "
-    "such as a cold, can occasionally be enough. The message itself has no name; they see your "
-    "name when they open Check-ins, and nothing else: no values, no metrics, no reason. You are "
-    "told first, at once, and see what raised it. "
+    "If your own data shows a sustained, extreme change, at least two of time asleep, heart rate "
+    "variability and resting heart rate far outside your usual range on at least 4 days of a "
+    f"week, {RECIPIENTS} will be asked to check in with you, by name. A few bad days in a row, "
+    "such as a cold, can occasionally be enough. The inbox message and email do not include your "
+    "name; they see it when they open Check-ins, with nothing else: no values, no metrics, no "
+    "reason. You are told first, at once, and see what raised it. "
     "It goes out one hour later unless you stop it; you can also send it straight away. You can "
     "turn check-in alerts off at any time. These are roles: if someone else takes one on, they "
     "receive alerts from then on, and whoever leaves it loses access at once."

@@ -65,6 +65,7 @@ CHECKIN_OVERDUE = timedelta(minutes=10)  # the send pass runs every minute
 BRIEFING_WINDOW = timedelta(days=28)  # four Monday runs
 # How each Monday briefing chose its highlights (`app.teams.briefing.brief`'s stop reason).
 BRIEFING_RESULTS = {
+    "fixed_metrics": "code_only",  # the same five weekly sections, no model selection
     "selected": "model_chose",  # the model picked from several priority findings
     "ranked": "code_only",  # one finding or none: no model call was needed
     "ranked_fallback": "fell_back",  # the model failed or answered out of bounds: code's order

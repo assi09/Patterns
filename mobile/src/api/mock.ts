@@ -1012,8 +1012,8 @@ const MOCK_CONSENT = {
     "Your supervisor will also see your name with your own weekly recovery, sleep, strain and stress, each as below, within or above your own usual range and as the week's average. Nothing else: no days, no other metrics, no chats. You can turn this off at any time; your row then disappears, including from past weeks.",
   levelsConsentVersion: 'team-levels-v1',
   checkinConsent:
-    "If your own data shows a sustained, extreme change, at least two signals (such as sleep and resting heart rate) far outside your usual range on at least 4 days of a week, your supervisor and the team's HR contact will get a message asking them to check in with you. A few bad days in a row, such as a cold, can occasionally be enough. The message itself has no name; they see your name when they open Check-ins, and nothing else: no values, no metrics, no reason. You are told first, at once, and see what raised it. It goes out one hour later unless you stop it; you can also send it straight away. You can turn check-in alerts off at any time. These are roles: if someone else takes one on, they receive alerts from then on, and whoever leaves it loses access at once.",
-  checkinConsentVersion: 'checkin-v2',
+    "If your own data shows a sustained, extreme change, at least two of time asleep, heart rate variability and resting heart rate far outside your usual range on at least 4 days of a week, your supervisor and the team's HR contact will be asked to check in with you, by name. A few bad days in a row, such as a cold, can occasionally be enough. The inbox message and email do not include your name; they see it when they open Check-ins, with nothing else: no values, no metrics, no reason. You are told first, at once, and see what raised it. It goes out one hour later unless you stop it; you can also send it straight away. You can turn check-in alerts off at any time. These are roles: if someone else takes one on, they receive alerts from then on, and whoever leaves it loses access at once.",
+  checkinConsentVersion: 'checkin-v3',
 };
 let myTeams: Membership[] = [];
 
@@ -1506,6 +1506,16 @@ const MOCK_METRICS: [string, string, string, string, string, number | null, numb
   ],
   ['resting_hr', 'Heart', 'Resting and overnight', 'Resting heart rate', 'bpm', 0.8, 0],
   ['hrv_ms', 'Heart', 'Resting and overnight', 'Heart rate variability', 'ms', -2.1, 0],
+  ['respiratory_rate', 'Heart', 'Resting and overnight', 'Breathing rate', 'breaths/min', 0.2, 0],
+  [
+    'skin_temp_variation_c',
+    'Heart',
+    'Resting and overnight',
+    'Skin temperature variation',
+    '°C',
+    0.1,
+    0,
+  ],
   ['recovery_score', 'Scores', 'Patterns scores', 'Recovery', 'points', -4, 0],
   ['strain', 'Scores', 'Patterns scores', 'Strain', 'points', -0.6, 1],
   ['stress_score', 'Scores', 'Patterns scores', 'Stress', 'points', null, 99],
@@ -2027,7 +2037,14 @@ export const mockClient: ApiClient = {
       const usual = { start: shift(-28), end: shift(-1) };
       // As the server: today compares only what is complete once the night is over.
       const night = (metric: string, category: string) =>
-        category === 'Sleep' || ['hrv_ms', 'resting_hr', 'recovery_score'].includes(metric);
+        category === 'Sleep' ||
+        [
+          'hrv_ms',
+          'resting_hr',
+          'respiratory_rate',
+          'skin_temp_variation_c',
+          'recovery_score',
+        ].includes(metric);
       const metrics = MOCK_METRICS.map(([metric, category, , label, unit]) => {
         const compared = !partial || night(metric, category);
         return {

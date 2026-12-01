@@ -14,7 +14,7 @@
   ([team-metrics.md](team-metrics.md));
 - team memory for assistants: decisions, events and past cases with dated evidence
   ([change-memory.md](change-memory.md), milestone 1);
-- the MCP server ([mcp.md](mcp.md)) and check-in alerts, rule `checkin-v2`
+- the MCP server ([mcp.md](mcp.md)) and check-in alerts, rule `checkin-v3`
   ([escalation.md](escalation.md)).
 
 Results with their revisions are in [current.md](current.md); what is left in [plan.md](plan.md).

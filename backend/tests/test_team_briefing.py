@@ -36,7 +36,7 @@ def engine(tmp_path):
     return create_engine(url)
 
 
-def make_team(engine, size: int = 7, effects=LATE) -> str:
+def make_team(engine, size: int = 7, effects=LATE, missing_hrv: int = 0) -> str:
     start = TODAY - timedelta(days=90)
     with session_scope(engine) as db:
         boss = User(email="boss@example.com", status="approved", role="supervisor")
@@ -47,17 +47,20 @@ def make_team(engine, size: int = 7, effects=LATE) -> str:
             person = User(email=f"member{i:02d}@example.com", status="approved")
             db.add(person)
             db.flush()
-            save_daily(db, person.id, "google_health", generate(start, 89, effects, seed=i).frame)
+            frame = generate(start, 89, effects, seed=i).frame
+            if i < missing_hrv:
+                frame["hrv_ms"] = float("nan")
+            save_daily(db, person.id, "google_health", frame)
             memberships.join(db, team, person, NOW)
         return str(team.id)
 
 
-def run(engine, team_id: str, turns: list):
+def run(engine, team_id: str, turns: list, legacy: bool = True):
     llm = ScriptedLLM(turns)
     with session_scope(engine) as db:
         team = db.get(Team, uuid.UUID(team_id))
         report = reports.build_report(db, team, WEEK, NOW)
-        found = brief(llm, db, team, report, TODAY, NOW, 0.1)
+        found = brief(llm, db, team, report, TODAY, NOW, 0.1, legacy=legacy)
         db.expunge_all()
     return found, llm
 
@@ -155,17 +158,20 @@ def test_the_agent_can_find_a_challenge_that_ended_and_how_it_went(engine):
         assert result["result"][0]["tool"] == "team_change"
 
 
-def test_the_weekly_command_briefs_and_still_emails_when_the_agent_fails(
+def test_the_weekly_command_briefs_and_emails_without_model_credentials(
     engine, monkeypatch, capsys, tmp_path
 ):
     import app.teams.__main__ as cli
 
     make_team(engine)
-    turns = []
     monkeypatch.setattr(cli, "session_scope", lambda: session_scope(engine))
     monkeypatch.setattr(cli.settings, "data_dir", tmp_path)
     monkeypatch.setattr(cli.settings, "email_backend", "outbox")
-    monkeypatch.setattr(cli.OpenAILLM, "from_settings", lambda *a, **k: ScriptedLLM(turns))
+
+    def no_model(*args, **kwargs):
+        raise AssertionError("Fixed briefing must not require model credentials")
+
+    monkeypatch.setattr(cli.OpenAILLM, "from_settings", no_model)
     assert cli.main(["weekly", "--week", WEEK.start.isoformat(), "--agent"]) == 0
     out = capsys.readouterr()
     assert "1 briefed by the team agent" in out.out
@@ -181,7 +187,7 @@ def test_the_supervisor_reads_the_briefing_with_the_report(engine, monkeypatch):
     from app.auth import accounts
 
     team_id = make_team(engine)
-    run(engine, team_id, [])
+    run(engine, team_id, [], legacy=False)
     app = create_app()
 
     def db():
@@ -200,8 +206,8 @@ def test_the_supervisor_reads_the_briefing_with_the_report(engine, monkeypatch):
     body = client.get(
         f"/teams/{team_id}/reports/{WEEK.start}", headers={"Authorization": f"Bearer {token}"}
     ).json()
-    assert body["briefing"]["summary"].startswith("Time asleep has been lower")
-    assert body["briefing"]["items"][0]["metric"] == "sleep_minutes"
+    assert body["briefing"]["items"][0]["metric"] == "hrv_ms"
+    assert len(body["briefing"]["items"]) == 5
     assert body["briefing"]["proposals"] == 0  # reported, never a change of its own (Nov 27)
     for item in body["briefing"]["items"]:
         assert item["evidenceIds"] and all(key in body["evidence"] for key in item["evidenceIds"])
@@ -313,3 +319,80 @@ def test_completed_event_warning_survives_a_later_matcher_outage(engine):
         assert sum(e["tool"] == "team_note" for e in cited) == 2
         assert any(e["tool"] == "team_change" for e in cited)
         assert any(step.get("error") == "LLMError" for step in found.trace)
+
+
+@pytest.mark.parametrize(
+    "effects", [(), LATE, LATE + (Step("steps", TODAY - timedelta(days=22), -5000),)]
+)
+def test_fixed_brief_keeps_five_evidenced_slots_without_model_calls(engine, effects):
+    team_id = make_team(engine, effects=effects)
+    llm = ScriptedLLM([])
+    with session_scope(engine) as db:
+        team = db.get(Team, uuid.UUID(team_id))
+        report = reports.build_report(db, team, WEEK, NOW)
+        found = brief(llm, db, team, report, TODAY, NOW, 0.1)
+        assert found.stop == "fixed_metrics"
+        assert found.cost_usd == 0 and llm.requests == []
+        items = report.body["briefing"]["items"][:5]
+        assert [item["metric"] for item in items] == [
+            "hrv_ms",
+            "sleep_minutes",
+            "resting_hr",
+            "steps",
+            "recovery_score",
+        ]
+        assert all(item["evidence_ids"] for item in items)
+        assert all(key in report.evidence for item in items for key in item["evidence_ids"])
+        assert brief(llm, db, team, report, TODAY, NOW, 0.1) is None
+
+
+def test_fixed_brief_keeps_missing_slot_without_inventing_a_figure():
+    from app.teams.briefing import fixed_sections
+
+    report = TeamReport(body={"sections": []}, evidence={})
+    items = fixed_sections(report)
+    assert len(items) == 5
+    assert all(item["kind"] == "not_enough_data" for item in items)
+    assert all(item["evidence_ids"] == [] for item in items)
+
+
+def test_fixed_brief_withholds_metric_with_only_four_contributors(engine):
+    team_id = make_team(engine, missing_hrv=3)
+    llm = ScriptedLLM([])
+    with session_scope(engine) as db:
+        team = db.get(Team, uuid.UUID(team_id))
+        report = reports.build_report(db, team, WEEK, NOW)
+        brief(llm, db, team, report, TODAY, NOW, 0.1)
+        item = report.body["briefing"]["items"][0]
+        assert item["metric"] == "hrv_ms"
+        assert item["kind"] == "not_enough_data"
+        assert "not enough data" in item["text"]
+        assert "median" not in item["text"]
+        assert not llm.requests
+
+
+def test_fixed_brief_rejects_missing_evidence():
+    from app.teams.briefing import fixed_sections
+
+    report = TeamReport(
+        body={"sections": [{"metric": "hrv_ms", "evidence_id": "absent"}]}, evidence={}
+    )
+    with pytest.raises(ValueError, match="missing its report evidence"):
+        fixed_sections(report)
+
+
+def test_fixed_brief_switches_fifth_slot_when_breathing_is_a_team_metric(monkeypatch):
+    from app.teams import briefing
+
+    monkeypatch.setattr(briefing, "TEAM_METRICS", (*briefing.TEAM_METRICS, "respiratory_rate"))
+    items = briefing.fixed_sections(TeamReport(body={"sections": []}, evidence={}))
+    assert items[-1]["metric"] == "respiratory_rate"
+    assert all(item["metric"] != "recovery_score" for item in items)
+
+
+def test_fixed_brief_does_not_ask_a_model_to_match_events(engine):
+    team_id = _crunch_team(engine, moved=True)
+    found, llm = run(engine, team_id, [], legacy=False)
+    assert found.stop == "fixed_metrics"
+    assert not llm.requests
+    assert "Release 2.0" not in found.text
