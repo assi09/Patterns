@@ -10,7 +10,7 @@ from app.agent.llm import LLM, Budget, LLMError
 from app.agent.trace import team_trace
 from app.analysis.evidence import Evidence
 from app.analysis.report import change_text
-from app.analysis.team import kind_of, team_info
+from app.analysis.team import TEAM_METRICS, kind_of, team_info
 from app.analysis.team_calendar import LOAD
 from app.db.chat import add_trace
 from app.db.models import Team, TeamChatMessage, TeamReport
@@ -96,8 +96,57 @@ def heads_up(llm: LLM, box: TeamTools, budget: Budget, trace: list[dict]) -> lis
     return warnings
 
 
+def fixed_sections(report: TeamReport) -> list[dict]:
+    """Keep the same slots, including withheld metrics, using only report evidence."""
+    fifth = "respiratory_rate" if "respiratory_rate" in TEAM_METRICS else "recovery_score"
+    metrics = ("hrv_ms", "sleep_minutes", "resting_hr", "steps", fifth)
+    sections = {row["metric"]: row for row in report.body.get("sections", [])}
+    result = []
+    for metric in metrics:
+        row = sections.get(metric)
+        if row is None:
+            result.append(
+                {
+                    "text": f"{team_info(metric).label}: not enough data.",
+                    "kind": "not_enough_data",
+                    "metric": metric,
+                    "evidence_ids": [],
+                }
+            )
+            continue
+        evidence = report.evidence.get(row["evidence_id"])
+        if evidence is None:
+            raise ValueError("Brief section is missing its report evidence")
+        # Keep a sustained finding visible within its fixed slot. A weekly comparison can
+        # look steady after several weeks at a changed level; it must not hide that finding.
+        priority = next(
+            (p for p in report.body.get("priorities", []) if p["metric"] == metric), None
+        )
+        if priority is not None and row["status"] != "not_enough_data":
+            if priority["evidence_id"] not in report.evidence:
+                raise ValueError("Brief priority is missing its report evidence")
+            result.append(
+                {
+                    "text": priority["text"],
+                    "kind": "change",
+                    "metric": metric,
+                    "evidence_ids": [priority["evidence_id"]],
+                }
+            )
+            continue
+        result.append(
+            {
+                "text": row["text"],
+                "kind": "change" if row["status"] == "changed" else row["status"],
+                "metric": metric,
+                "evidence_ids": [row["evidence_id"]],
+            }
+        )
+    return result
+
+
 def brief(
-    llm: LLM,
+    llm: LLM | None,
     db: Session,
     team: Team,
     report: TeamReport,
@@ -105,22 +154,27 @@ def brief(
     now: datetime,
     cap: float,
     suggest_changes: bool = False,
+    legacy: bool = False,
 ) -> TeamReply | None:
     """Use only this report and eligible event pairs. Old team conversations are never inputs.
 
     Since 2026-11-27 the briefing suggests no change of its own (docs/supervisor-workflow.md):
     calendar figures are reported, and a change is started by the supervisor. `suggest_changes`
     keeps the earlier behaviour for its tests and for re-running old evaluations; nothing in the
-    app passes it. Changes already proposed or approved are left exactly as they are."""
+    app passes it. `legacy` retains model selection and event matching for historical
+    comparisons only; production uses fixed sections and makes no model calls.
+    Changes already proposed or approved are left exactly as they are."""
     if report.status != "ready" or overlap_problem(db, team) or report.body.get("briefing"):
         return None
+    if legacy and llm is None:
+        raise ValueError("Historical briefing requires a model")
     started = time.monotonic()
     candidates = report.body.get("priorities", [])
-    selected = candidates[:3]
+    selected = candidates[:3] if legacy else []
     budget = Budget(max_calls=1, max_cost_usd=cap)
     trace = []
     stop = "ranked"
-    if len(candidates) > 1:
+    if legacy and len(candidates) > 1:
         stop = "ranked_fallback"
         ids = [row["evidence_id"] for row in candidates]
         try:
@@ -147,7 +201,7 @@ def brief(
             trace.append({"error": type(error).__name__, "stage": "highlights"})
     box = TeamTools(db, team, today, now)
     ahead_budget = Budget(max_calls=4, max_cost_usd=0.01)
-    ahead = heads_up(llm, box, ahead_budget, trace)
+    ahead = heads_up(llm, box, ahead_budget, trace) if legacy else []
     claims = [
         TeamClaim(
             text=row["text"].split(" It lined up with your note:", 1)[0],
@@ -167,6 +221,10 @@ def brief(
         }
         for row in selected
     ]
+    if not legacy:
+        items = fixed_sections(report)
+        claims = []
+        stop = "fixed_metrics"
     items.extend(
         {"text": w["text"], "kind": "ahead", "metric": None, "evidence_ids": w["evidence_ids"]}
         for w in ahead
@@ -174,7 +232,11 @@ def brief(
     # The coach (docs/pivot.md): what the team's calendars did in the report's week, written by
     # code beside the wellbeing findings, or, with none, as no clear change found.
     load = coach.week_load(db, team, coach.report_week(report))
-    calendar_line = coach.line(load, report.body.get("sections", []), findings=bool(selected))
+    calendar_line = coach.line(
+        load,
+        report.body.get("sections", []),
+        findings=bool(selected) if legacy else any(item["kind"] == "change" for item in items),
+    )
     if calendar_line:
         items.append(calendar_line)
         for evidence in load:
