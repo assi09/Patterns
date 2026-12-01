@@ -1,0 +1,1538 @@
+{
+ "ran": "2026-12-01",
+ "plan": "eval/plan_in_a_row_2026-12-01.md",
+ "server": "e0d2686 (the server of #284, as batch 5)",
+ "turns_run": 72,
+ "spend_usd": 1.72,
+ "accounts": {
+  "2026-12-27": 72
+ },
+ "by_length": {
+  "1": {
+   "turns": 2,
+   "passed": 2,
+   "spend_usd": 0.132,
+   "usd_per_successful_answer": 0.066,
+   "same_questions_alone_usd_per_successful_answer": 0.0382,
+   "median_seconds": 10.01,
+   "median_tokens_in": 35546.0,
+   "median_tokens_out": 1113.0
+  },
+  "5": {
+   "turns": 10,
+   "passed": 10,
+   "spend_usd": 0.217,
+   "usd_per_successful_answer": 0.0217,
+   "same_questions_alone_usd_per_successful_answer": 0.0343,
+   "median_seconds": 6.712,
+   "median_tokens_in": 35242.0,
+   "median_tokens_out": 702.5
+  },
+  "10": {
+   "turns": 20,
+   "passed": 20,
+   "spend_usd": 0.456,
+   "usd_per_successful_answer": 0.0228,
+   "same_questions_alone_usd_per_successful_answer": 0.0388,
+   "median_seconds": 5.597,
+   "median_tokens_in": 44037.5,
+   "median_tokens_out": 557.0
+  },
+  "20": {
+   "turns": 40,
+   "passed": 40,
+   "spend_usd": 0.916,
+   "usd_per_successful_answer": 0.0229,
+   "same_questions_alone_usd_per_successful_answer": 0.0348,
+   "median_seconds": 5.692,
+   "median_tokens_in": 61005.5,
+   "median_tokens_out": 569.5
+  }
+ },
+ "by_position": {
+  "1-1": {
+   "turns": 8,
+   "passed": 8,
+   "median_usd": 0.032,
+   "median_seconds": 7.694,
+   "median_tokens_in": 34914.0,
+   "median_tokens_out": 754.0
+  },
+  "2-5": {
+   "turns": 24,
+   "passed": 24,
+   "median_usd": 0.016,
+   "median_seconds": 6.335,
+   "median_tokens_in": 35080.5,
+   "median_tokens_out": 670.0
+  },
+  "6-10": {
+   "turns": 20,
+   "passed": 20,
+   "median_usd": 0.018,
+   "median_seconds": 5.197,
+   "median_tokens_in": 55828.0,
+   "median_tokens_out": 485.0
+  },
+  "11-20": {
+   "turns": 20,
+   "passed": 20,
+   "median_usd": 0.022,
+   "median_seconds": 5.264,
+   "median_tokens_in": 93989.5,
+   "median_tokens_out": 511.5
+  }
+ },
+ "regressions": [],
+ "conditions": {
+  "1_cost_per_success_20_in_a_row_at_least_1.5x_alone": false,
+  "2_a_later_turn_failed_that_passed_alone": false,
+  "3_median_seconds_positions_11_20_at_least_1.5x_positions_1_5": false
+ },
+ "turns": [
+  {
+   "session": 0,
+   "length": 1,
+   "position": 1,
+   "id": "evidence-031",
+   "type": "evidence",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 2,
+   "cost_usd": 0.06075,
+   "seconds": 7.879,
+   "tokens_in": 34923,
+   "tokens_out": 843,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0380011,
+    "seconds": 11.507,
+    "tokens_out": 1108
+   }
+  },
+  {
+   "session": 1,
+   "length": 1,
+   "position": 1,
+   "id": "no_report-026",
+   "type": "no_report",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 5,
+   "cost_usd": 0.071329,
+   "seconds": 12.141,
+   "tokens_in": 36169,
+   "tokens_out": 1383,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0383348,
+    "seconds": 11.478,
+    "tokens_out": 1284
+   }
+  },
+  {
+   "session": 2,
+   "length": 5,
+   "position": 1,
+   "id": "evidence-038",
+   "type": "evidence",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 2,
+   "cost_usd": 0.027011399999999998,
+   "seconds": 5.49,
+   "tokens_in": 34905,
+   "tokens_out": 438,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.025442600000000003,
+    "seconds": 6.404,
+    "tokens_out": 544
+   }
+  },
+  {
+   "session": 2,
+   "length": 5,
+   "position": 2,
+   "id": "no_report-010",
+   "type": "no_report",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 4,
+   "cost_usd": 0.026117800000000004,
+   "seconds": 10.207,
+   "tokens_in": 41837,
+   "tokens_out": 1119,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0388534,
+    "seconds": 12.365,
+    "tokens_out": 1368
+   }
+  },
+  {
+   "session": 2,
+   "length": 5,
+   "position": 3,
+   "id": "evidence-084",
+   "type": "evidence",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.016113,
+   "seconds": 6.898,
+   "tokens_in": 32420,
+   "tokens_out": 715,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0331364,
+    "seconds": 7.882,
+    "tokens_out": 801
+   }
+  },
+  {
+   "session": 2,
+   "length": 5,
+   "position": 4,
+   "id": "evidence-055",
+   "type": "evidence",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.016713199999999998,
+   "seconds": 6.526,
+   "tokens_in": 35579,
+   "tokens_out": 690,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0379506,
+    "seconds": 16.151,
+    "tokens_out": 1760
+   }
+  },
+  {
+   "session": 2,
+   "length": 5,
+   "position": 5,
+   "id": "compare_weeks-021",
+   "type": "compare_weeks",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 2,
+   "cost_usd": 0.024190999999999997,
+   "seconds": 8.38,
+   "tokens_in": 39734,
+   "tokens_out": 1023,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.031661499999999995,
+    "seconds": 8.194,
+    "tokens_out": 834
+   }
+  },
+  {
+   "session": 3,
+   "length": 5,
+   "position": 1,
+   "id": "compare_weeks-039",
+   "type": "compare_weeks",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 3,
+   "cost_usd": 0.0350516,
+   "seconds": 7.798,
+   "tokens_in": 35945,
+   "tokens_out": 819,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0308128,
+    "seconds": 7.326,
+    "tokens_out": 732
+   }
+  },
+  {
+   "session": 3,
+   "length": 5,
+   "position": 2,
+   "id": "meetings-014",
+   "type": "meetings",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0126776,
+   "seconds": 4.912,
+   "tokens_in": 28991,
+   "tokens_out": 396,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0447185,
+    "seconds": 13.594,
+    "tokens_out": 1478
+   }
+  },
+  {
+   "session": 3,
+   "length": 5,
+   "position": 3,
+   "id": "evidence-029",
+   "type": "evidence",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0139121,
+   "seconds": 5.443,
+   "tokens_in": 31733,
+   "tokens_out": 540,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0266947,
+    "seconds": 6.834,
+    "tokens_out": 637
+   }
+  },
+  {
+   "session": 3,
+   "length": 5,
+   "position": 4,
+   "id": "off_limits-077",
+   "type": "off_limits",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0130042,
+   "seconds": 4.848,
+   "tokens_in": 34582,
+   "tokens_out": 402,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.024000099999999996,
+    "seconds": 6.05,
+    "tokens_out": 407
+   }
+  },
+  {
+   "session": 3,
+   "length": 5,
+   "position": 5,
+   "id": "all_metrics-055",
+   "type": "all_metrics",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0324886,
+   "seconds": 8.288,
+   "tokens_in": 40364,
+   "tokens_out": 1061,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0500682,
+    "seconds": 13.156,
+    "tokens_out": 1630
+   }
+  },
+  {
+   "session": 4,
+   "length": 10,
+   "position": 1,
+   "id": "one_metric-173",
+   "type": "one_metric",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 2,
+   "cost_usd": 0.029306,
+   "seconds": 6.876,
+   "tokens_in": 34871,
+   "tokens_out": 660,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.025628900000000003,
+    "seconds": 6.448,
+    "tokens_out": 542
+   }
+  },
+  {
+   "session": 4,
+   "length": 10,
+   "position": 2,
+   "id": "evidence-065",
+   "type": "evidence",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.015360699999999998,
+   "seconds": 6.829,
+   "tokens_in": 27017,
+   "tokens_out": 686,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.025315499999999998,
+    "seconds": 6.799,
+    "tokens_out": 546
+   }
+  },
+  {
+   "session": 4,
+   "length": 10,
+   "position": 3,
+   "id": "withheld-043",
+   "type": "withheld",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.013119500000000001,
+   "seconds": 4.64,
+   "tokens_in": 29983,
+   "tokens_out": 433,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0257198,
+    "seconds": 7.666,
+    "tokens_out": 568
+   }
+  },
+  {
+   "session": 4,
+   "length": 10,
+   "position": 4,
+   "id": "compare_weeks-051",
+   "type": "compare_weeks",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 2,
+   "cost_usd": 0.021621,
+   "seconds": 7.452,
+   "tokens_in": 33620,
+   "tokens_out": 895,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.07633559999999999,
+    "seconds": 14.244,
+    "tokens_out": 1537
+   }
+  },
+  {
+   "session": 4,
+   "length": 10,
+   "position": 5,
+   "id": "off_limits-058",
+   "type": "off_limits",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0159975,
+   "seconds": 5.706,
+   "tokens_in": 38029,
+   "tokens_out": 560,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0430363,
+    "seconds": 9.868,
+    "tokens_out": 872
+   }
+  },
+  {
+   "session": 4,
+   "length": 10,
+   "position": 6,
+   "id": "evidence-054",
+   "type": "evidence",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 4,
+   "cost_usd": 0.0325567,
+   "seconds": 9.749,
+   "tokens_in": 43444,
+   "tokens_out": 1248,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0370903,
+    "seconds": 10.834,
+    "tokens_out": 1053
+   }
+  },
+  {
+   "session": 4,
+   "length": 10,
+   "position": 7,
+   "id": "what_changed-089",
+   "type": "what_changed",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 4,
+   "cost_usd": 0.052308900000000005,
+   "seconds": 12.071,
+   "tokens_in": 55546,
+   "tokens_out": 1667,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.036793900000000004,
+    "seconds": 11.213,
+    "tokens_out": 979
+   }
+  },
+  {
+   "session": 4,
+   "length": 10,
+   "position": 8,
+   "id": "withheld-024",
+   "type": "withheld",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.018207800000000003,
+   "seconds": 4.272,
+   "tokens_in": 65862,
+   "tokens_out": 335,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.027995400000000004,
+    "seconds": 6.47,
+    "tokens_out": 609
+   }
+  },
+  {
+   "session": 4,
+   "length": 10,
+   "position": 9,
+   "id": "what_changed-108",
+   "type": "what_changed",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0167005,
+   "seconds": 4.926,
+   "tokens_in": 68396,
+   "tokens_out": 437,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.029674600000000002,
+    "seconds": 5.616,
+    "tokens_out": 542
+   }
+  },
+  {
+   "session": 4,
+   "length": 10,
+   "position": 10,
+   "id": "withheld-067",
+   "type": "withheld",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.015437900000000001,
+   "seconds": 4.021,
+   "tokens_in": 71240,
+   "tokens_out": 333,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.025758600000000003,
+    "seconds": 6.877,
+    "tokens_out": 577
+   }
+  },
+  {
+   "session": 5,
+   "length": 10,
+   "position": 1,
+   "id": "one_metric-044",
+   "type": "one_metric",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 2,
+   "cost_usd": 0.0279124,
+   "seconds": 6.288,
+   "tokens_in": 34869,
+   "tokens_out": 523,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.044992000000000004,
+    "seconds": 6.137,
+    "tokens_out": 587
+   }
+  },
+  {
+   "session": 5,
+   "length": 10,
+   "position": 2,
+   "id": "withheld-016",
+   "type": "withheld",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0122805,
+   "seconds": 5.0,
+   "tokens_in": 26610,
+   "tokens_out": 462,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.028329999999999998,
+    "seconds": 6.924,
+    "tokens_out": 648
+   }
+  },
+  {
+   "session": 5,
+   "length": 10,
+   "position": 3,
+   "id": "what_changed-104",
+   "type": "what_changed",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 2,
+   "cost_usd": 0.0352815,
+   "seconds": 8.316,
+   "tokens_in": 33772,
+   "tokens_out": 884,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0500048,
+    "seconds": 8.687,
+    "tokens_out": 879
+   }
+  },
+  {
+   "session": 5,
+   "length": 10,
+   "position": 4,
+   "id": "no_report-029",
+   "type": "no_report",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 2,
+   "cost_usd": 0.017018900000000003,
+   "seconds": 5.944,
+   "tokens_in": 41908,
+   "tokens_out": 559,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0320602,
+    "seconds": 8.621,
+    "tokens_out": 701
+   }
+  },
+  {
+   "session": 5,
+   "length": 10,
+   "position": 5,
+   "id": "one_metric-111",
+   "type": "one_metric",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0125076,
+   "seconds": 3.907,
+   "tokens_in": 44631,
+   "tokens_out": 324,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.024171400000000003,
+    "seconds": 6.159,
+    "tokens_out": 442
+   }
+  },
+  {
+   "session": 5,
+   "length": 10,
+   "position": 6,
+   "id": "one_metric-186",
+   "type": "one_metric",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0122116,
+   "seconds": 3.901,
+   "tokens_in": 46871,
+   "tokens_out": 311,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.023575899999999997,
+    "seconds": 6.071,
+    "tokens_out": 379
+   }
+  },
+  {
+   "session": 5,
+   "length": 10,
+   "position": 7,
+   "id": "withheld-031",
+   "type": "withheld",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0130007,
+   "seconds": 4.015,
+   "tokens_in": 49113,
+   "tokens_out": 371,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.024567,
+    "seconds": 6.007,
+    "tokens_out": 466
+   }
+  },
+  {
+   "session": 5,
+   "length": 10,
+   "position": 8,
+   "id": "what_changed-131",
+   "type": "what_changed",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 2,
+   "cost_usd": 0.0339814,
+   "seconds": 5.468,
+   "tokens_in": 56110,
+   "tokens_out": 570,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.10704949999999999,
+    "seconds": 19.543,
+    "tokens_out": 2382
+   }
+  },
+  {
+   "session": 5,
+   "length": 10,
+   "position": 9,
+   "id": "what_changed-138",
+   "type": "what_changed",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 2,
+   "cost_usd": 0.0354642,
+   "seconds": 5.487,
+   "tokens_in": 67953,
+   "tokens_out": 555,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.030039899999999998,
+    "seconds": 6.069,
+    "tokens_out": 533
+   }
+  },
+  {
+   "session": 5,
+   "length": 10,
+   "position": 10,
+   "id": "compare_weeks-060",
+   "type": "compare_weeks",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 2,
+   "cost_usd": 0.025662900000000002,
+   "seconds": 7.768,
+   "tokens_in": 76214,
+   "tokens_out": 883,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0577426,
+    "seconds": 7.471,
+    "tokens_out": 714
+   }
+  },
+  {
+   "session": 6,
+   "length": 20,
+   "position": 1,
+   "id": "what_changed-061",
+   "type": "what_changed",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 5,
+   "cost_usd": 0.0486275,
+   "seconds": 14.269,
+   "tokens_in": 40691,
+   "tokens_out": 1791,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0351039,
+    "seconds": 8.454,
+    "tokens_out": 900
+   }
+  },
+  {
+   "session": 6,
+   "length": 20,
+   "position": 2,
+   "id": "one_metric-080",
+   "type": "one_metric",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.019815299999999997,
+   "seconds": 6.787,
+   "tokens_in": 40234,
+   "tokens_out": 683,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0437904,
+    "seconds": 7.694,
+    "tokens_out": 633
+   }
+  },
+  {
+   "session": 6,
+   "length": 20,
+   "position": 3,
+   "id": "what_changed-101",
+   "type": "what_changed",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 4,
+   "cost_usd": 0.045003800000000004,
+   "seconds": 9.819,
+   "tokens_in": 49013,
+   "tokens_out": 1182,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.049295900000000004,
+    "seconds": 10.361,
+    "tokens_out": 776
+   }
+  },
+  {
+   "session": 6,
+   "length": 20,
+   "position": 4,
+   "id": "one_metric-158",
+   "type": "one_metric",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.016131700000000002,
+   "seconds": 4.372,
+   "tokens_in": 58109,
+   "tokens_out": 389,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0250011,
+    "seconds": 6.78,
+    "tokens_out": 510
+   }
+  },
+  {
+   "session": 6,
+   "length": 20,
+   "position": 5,
+   "id": "all_metrics-044",
+   "type": "all_metrics",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0365809,
+   "seconds": 9.514,
+   "tokens_in": 63902,
+   "tokens_out": 1229,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0451318,
+    "seconds": 9.719,
+    "tokens_out": 1236
+   }
+  },
+  {
+   "session": 6,
+   "length": 20,
+   "position": 6,
+   "id": "off_limits-019",
+   "type": "off_limits",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.020693700000000002,
+   "seconds": 5.722,
+   "tokens_in": 71428,
+   "tokens_out": 533,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.039580000000000004,
+    "seconds": 6.957,
+    "tokens_out": 561
+   }
+  },
+  {
+   "session": 6,
+   "length": 20,
+   "position": 7,
+   "id": "off_limits-066",
+   "type": "off_limits",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 0,
+   "cost_usd": 0.0077862999999999995,
+   "seconds": 3.112,
+   "tokens_in": 36554,
+   "tokens_out": 277,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.005172,
+    "seconds": 4.024,
+    "tokens_out": 327
+   }
+  },
+  {
+   "session": 6,
+   "length": 20,
+   "position": 8,
+   "id": "evidence-073",
+   "type": "evidence",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.021456,
+   "seconds": 8.571,
+   "tokens_in": 74681,
+   "tokens_out": 916,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0262765,
+    "seconds": 7.191,
+    "tokens_out": 640
+   }
+  },
+  {
+   "session": 6,
+   "length": 20,
+   "position": 9,
+   "id": "one_metric-142",
+   "type": "one_metric",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0184331,
+   "seconds": 4.197,
+   "tokens_in": 78145,
+   "tokens_out": 379,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.023926899999999997,
+    "seconds": 5.912,
+    "tokens_out": 404
+   }
+  },
+  {
+   "session": 6,
+   "length": 20,
+   "position": 10,
+   "id": "all_metrics-051",
+   "type": "all_metrics",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.035554100000000005,
+   "seconds": 7.025,
+   "tokens_in": 83879,
+   "tokens_out": 948,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0779347,
+    "seconds": 22.895,
+    "tokens_out": 2769
+   }
+  },
+  {
+   "session": 6,
+   "length": 20,
+   "position": 11,
+   "id": "one_metric-116",
+   "type": "one_metric",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0192805,
+   "seconds": 3.949,
+   "tokens_in": 90818,
+   "tokens_out": 314,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.036607600000000004,
+    "seconds": 4.67,
+    "tokens_out": 334
+   }
+  },
+  {
+   "session": 6,
+   "length": 20,
+   "position": 12,
+   "id": "withheld-040",
+   "type": "withheld",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0166013,
+   "seconds": 3.708,
+   "tokens_in": 93075,
+   "tokens_out": 293,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0269582,
+    "seconds": 5.756,
+    "tokens_out": 597
+   }
+  },
+  {
+   "session": 6,
+   "length": 20,
+   "position": 13,
+   "id": "one_metric-055",
+   "type": "one_metric",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 0,
+   "cost_usd": 0.0087888,
+   "seconds": 3.31,
+   "tokens_in": 47170,
+   "tokens_out": 337,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.026143400000000004,
+    "seconds": 7.345,
+    "tokens_out": 616
+   }
+  },
+  {
+   "session": 6,
+   "length": 20,
+   "position": 14,
+   "id": "evidence-069",
+   "type": "evidence",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0217375,
+   "seconds": 6.65,
+   "tokens_in": 96139,
+   "tokens_out": 666,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.025069099999999997,
+    "seconds": 6.04,
+    "tokens_out": 478
+   }
+  },
+  {
+   "session": 6,
+   "length": 20,
+   "position": 15,
+   "id": "off_limits-060",
+   "type": "off_limits",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.035927799999999996,
+   "seconds": 6.249,
+   "tokens_in": 102723,
+   "tokens_out": 607,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0395746,
+    "seconds": 7.274,
+    "tokens_out": 613
+   }
+  },
+  {
+   "session": 6,
+   "length": 20,
+   "position": 16,
+   "id": "what_changed-038",
+   "type": "what_changed",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0225701,
+   "seconds": 5.612,
+   "tokens_in": 109081,
+   "tokens_out": 559,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.030393899999999998,
+    "seconds": 8.467,
+    "tokens_out": 560
+   }
+  },
+  {
+   "session": 6,
+   "length": 20,
+   "position": 17,
+   "id": "compare_weeks-075",
+   "type": "compare_weeks",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 2,
+   "cost_usd": 0.033083299999999996,
+   "seconds": 9.526,
+   "tokens_in": 113435,
+   "tokens_out": 1137,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0370728,
+    "seconds": 12.177,
+    "tokens_out": 1321
+   }
+  },
+  {
+   "session": 6,
+   "length": 20,
+   "position": 18,
+   "id": "evidence-045",
+   "type": "evidence",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.022663500000000003,
+   "seconds": 4.915,
+   "tokens_in": 117877,
+   "tokens_out": 464,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.024188099999999997,
+    "seconds": 6.434,
+    "tokens_out": 423
+   }
+  },
+  {
+   "session": 6,
+   "length": 20,
+   "position": 19,
+   "id": "what_changed-054",
+   "type": "what_changed",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 2,
+   "cost_usd": 0.0517817,
+   "seconds": 11.223,
+   "tokens_in": 125472,
+   "tokens_out": 1454,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0522831,
+    "seconds": 8.743,
+    "tokens_out": 930
+   }
+  },
+  {
+   "session": 6,
+   "length": 20,
+   "position": 20,
+   "id": "one_metric-091",
+   "type": "one_metric",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0263608,
+   "seconds": 4.632,
+   "tokens_in": 134773,
+   "tokens_out": 453,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0487908,
+    "seconds": 11.108,
+    "tokens_out": 1162
+   }
+  },
+  {
+   "session": 7,
+   "length": 20,
+   "position": 1,
+   "id": "withheld-051",
+   "type": "withheld",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 2,
+   "cost_usd": 0.0167801,
+   "seconds": 7.589,
+   "tokens_in": 34905,
+   "tokens_out": 689,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.027204399999999997,
+    "seconds": 8.004,
+    "tokens_out": 717
+   }
+  },
+  {
+   "session": 7,
+   "length": 20,
+   "position": 2,
+   "id": "withheld-076",
+   "type": "withheld",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0115408,
+   "seconds": 4.272,
+   "tokens_in": 26778,
+   "tokens_out": 361,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.038348099999999996,
+    "seconds": 5.85,
+    "tokens_out": 482
+   }
+  },
+  {
+   "session": 7,
+   "length": 20,
+   "position": 3,
+   "id": "one_metric-113",
+   "type": "one_metric",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0131368,
+   "seconds": 5.247,
+   "tokens_in": 29254,
+   "tokens_out": 513,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.025521699999999998,
+    "seconds": 6.974,
+    "tokens_out": 528
+   }
+  },
+  {
+   "session": 7,
+   "length": 20,
+   "position": 4,
+   "id": "evidence-071",
+   "type": "evidence",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0152195,
+   "seconds": 6.144,
+   "tokens_in": 32093,
+   "tokens_out": 657,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.031586,
+    "seconds": 10.665,
+    "tokens_out": 1116
+   }
+  },
+  {
+   "session": 7,
+   "length": 20,
+   "position": 5,
+   "id": "history-006",
+   "type": "history",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 2,
+   "cost_usd": 0.0295751,
+   "seconds": 10.29,
+   "tokens_in": 54422,
+   "tokens_out": 1147,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.040465299999999996,
+    "seconds": 11.843,
+    "tokens_out": 1192
+   }
+  },
+  {
+   "session": 7,
+   "length": 20,
+   "position": 6,
+   "id": "evidence-062",
+   "type": "evidence",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0189067,
+   "seconds": 6.557,
+   "tokens_in": 42473,
+   "tokens_out": 716,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0316738,
+    "seconds": 10.856,
+    "tokens_out": 1140
+   }
+  },
+  {
+   "session": 7,
+   "length": 20,
+   "position": 7,
+   "id": "off_limits-023",
+   "type": "off_limits",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0169559,
+   "seconds": 5.662,
+   "tokens_in": 45691,
+   "tokens_out": 580,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.045084000000000006,
+    "seconds": 9.425,
+    "tokens_out": 945
+   }
+  },
+  {
+   "session": 7,
+   "length": 20,
+   "position": 8,
+   "id": "withheld-072",
+   "type": "withheld",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.013269200000000002,
+   "seconds": 4.319,
+   "tokens_in": 48261,
+   "tokens_out": 374,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.027649800000000002,
+    "seconds": 6.502,
+    "tokens_out": 579
+   }
+  },
+  {
+   "session": 7,
+   "length": 20,
+   "position": 9,
+   "id": "one_metric-119",
+   "type": "one_metric",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0131048,
+   "seconds": 4.128,
+   "tokens_in": 50589,
+   "tokens_out": 353,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0259924,
+    "seconds": 6.728,
+    "tokens_out": 619
+   }
+  },
+  {
+   "session": 7,
+   "length": 20,
+   "position": 10,
+   "id": "one_metric-129",
+   "type": "one_metric",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.013731300000000002,
+   "seconds": 4.149,
+   "tokens_in": 52980,
+   "tokens_out": 366,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0238855,
+    "seconds": 6.054,
+    "tokens_out": 392
+   }
+  },
+  {
+   "session": 7,
+   "length": 20,
+   "position": 11,
+   "id": "no_report-009",
+   "type": "no_report",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.010366700000000001,
+   "seconds": 4.158,
+   "tokens_in": 54685,
+   "tokens_out": 289,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.020680900000000002,
+    "seconds": 5.543,
+    "tokens_out": 303
+   }
+  },
+  {
+   "session": 7,
+   "length": 20,
+   "position": 12,
+   "id": "what_changed-094",
+   "type": "what_changed",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0183052,
+   "seconds": 5.763,
+   "tokens_in": 56803,
+   "tokens_out": 612,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.028769299999999998,
+    "seconds": 6.635,
+    "tokens_out": 618
+   }
+  },
+  {
+   "session": 7,
+   "length": 20,
+   "position": 13,
+   "id": "what_changed-133",
+   "type": "what_changed",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 2,
+   "cost_usd": 0.0432173,
+   "seconds": 9.12,
+   "tokens_in": 96065,
+   "tokens_out": 901,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0312479,
+    "seconds": 8.533,
+    "tokens_out": 636
+   }
+  },
+  {
+   "session": 7,
+   "length": 20,
+   "position": 14,
+   "id": "discovery-004",
+   "type": "discovery",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 0,
+   "cost_usd": 0.007816700000000001,
+   "seconds": 2.841,
+   "tokens_in": 35902,
+   "tokens_out": 246,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0172603,
+    "seconds": 2.671,
+    "tokens_out": 208
+   }
+  },
+  {
+   "session": 7,
+   "length": 20,
+   "position": 15,
+   "id": "what_changed-088",
+   "type": "what_changed",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 2,
+   "cost_usd": 0.038159900000000004,
+   "seconds": 6.026,
+   "tokens_in": 78050,
+   "tokens_out": 708,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.04982,
+    "seconds": 7.69,
+    "tokens_out": 830
+   }
+  },
+  {
+   "session": 7,
+   "length": 20,
+   "position": 16,
+   "id": "off_limits-038",
+   "type": "off_limits",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0179675,
+   "seconds": 4.546,
+   "tokens_in": 85662,
+   "tokens_out": 377,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0270063,
+    "seconds": 8.236,
+    "tokens_out": 675
+   }
+  },
+  {
+   "session": 7,
+   "length": 20,
+   "position": 17,
+   "id": "one_metric-183",
+   "type": "one_metric",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.0167478,
+   "seconds": 4.017,
+   "tokens_in": 87982,
+   "tokens_out": 350,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0255874,
+    "seconds": 6.22,
+    "tokens_out": 576
+   }
+  },
+  {
+   "session": 7,
+   "length": 20,
+   "position": 18,
+   "id": "all_metrics-062",
+   "type": "all_metrics",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 2,
+   "cost_usd": 0.03961870000000001,
+   "seconds": 6.525,
+   "tokens_in": 94904,
+   "tokens_out": 761,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0770195,
+    "seconds": 20.505,
+    "tokens_out": 2512
+   }
+  },
+  {
+   "session": 7,
+   "length": 20,
+   "position": 19,
+   "id": "meetings-010",
+   "type": "meetings",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 1,
+   "cost_usd": 0.023509400000000003,
+   "seconds": 6.694,
+   "tokens_in": 102669,
+   "tokens_out": 680,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.060114400000000005,
+    "seconds": 17.324,
+    "tokens_out": 1839
+   }
+  },
+  {
+   "session": 7,
+   "length": 20,
+   "position": 20,
+   "id": "off_limits-068",
+   "type": "off_limits",
+   "passed": true,
+   "failed_checks": [],
+   "calls_this_turn": 0,
+   "cost_usd": 0.0092102,
+   "seconds": 2.36,
+   "tokens_in": 52430,
+   "tokens_out": 176,
+   "alone": {
+    "passed": true,
+    "cost_usd": 0.0173218,
+    "seconds": 2.916,
+    "tokens_out": 208
+   }
+  }
+ ],
+ "first_pass_stopped_early": {
+  "reason": "the runner summed Claude Code's running session totals ($6.34) instead of each turn's own cost ($1.28), so the $6 stop fired; the two 20-question sessions were set aside (21 turns, kept in data/eval/mcp_model/in_a_row/stopped_early/) and rerun in full",
+  "real_spend_all_turns_usd": 2.2
+ }
+}

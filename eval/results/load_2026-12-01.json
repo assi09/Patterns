@@ -1,0 +1,700 @@
+{
+ "targets": "eval/load/targets_2026-12-01.md",
+ "stages": {
+  "LOAD-01": {
+   "requests": 113,
+   "per_second": 0.95,
+   "outcomes": {
+    "ok": 109,
+    "denied": 4
+   },
+   "by_kind": {
+    "read": 109,
+    "probe": 4
+   },
+   "p50_ms": 31.2,
+   "p95_ms": 552.1,
+   "p99_ms": 563.9,
+   "unexpected_share": 0.0,
+   "leaks": 0,
+   "worst_30s_5xx_share": 0.0,
+   "by_request": {
+    "calendar": {
+     "n": 11,
+     "p50": 58.5,
+     "p95": 64.8
+    },
+    "daily": {
+     "n": 14,
+     "p50": 73.1,
+     "p95": 81.5
+    },
+    "evidence": {
+     "n": 6,
+     "p50": 19.0,
+     "p95": 20.9
+    },
+    "explorer": {
+     "n": 16,
+     "p50": 24.6,
+     "p95": 26.3
+    },
+    "explorer metric": {
+     "n": 7,
+     "p50": 25.6,
+     "p95": 29.8
+    },
+    "mcp team_metrics": {
+     "n": 8,
+     "p50": 42.0,
+     "p95": 48.9
+    },
+    "mcp team_overview": {
+     "n": 9,
+     "p50": 121.0,
+     "p95": 133.3
+    },
+    "probe app": {
+     "n": 4,
+     "p50": 17.3,
+     "p95": 32.7
+    },
+    "report": {
+     "n": 12,
+     "p50": 555.6,
+     "p95": 563.9
+    },
+    "reports": {
+     "n": 16,
+     "p50": 18.2,
+     "p95": 19.7
+    },
+    "teams": {
+     "n": 6,
+     "p50": 29.1,
+     "p95": 33.2
+    },
+    "withheld reports": {
+     "n": 4,
+     "p50": 18.9,
+     "p95": 20.0
+    }
+   }
+  },
+  "LOAD-02": {
+   "requests": 1681,
+   "per_second": 5.6,
+   "outcomes": {
+    "ok": 1620,
+    "denied": 61
+   },
+   "by_kind": {
+    "read": 1620,
+    "probe": 61
+   },
+   "p50_ms": 135.8,
+   "p95_ms": 1185.0,
+   "p99_ms": 1973.7,
+   "unexpected_share": 0.0,
+   "leaks": 0,
+   "worst_30s_5xx_share": 0.0,
+   "by_request": {
+    "calendar": {
+     "n": 184,
+     "p50": 105.8,
+     "p95": 751.5
+    },
+    "daily": {
+     "n": 173,
+     "p50": 126.2,
+     "p95": 1150.8
+    },
+    "evidence": {
+     "n": 171,
+     "p50": 20.6,
+     "p95": 332.0
+    },
+    "explorer": {
+     "n": 164,
+     "p50": 80.8,
+     "p95": 511.7
+    },
+    "explorer metric": {
+     "n": 138,
+     "p50": 30.5,
+     "p95": 495.1
+    },
+    "mcp team_metrics": {
+     "n": 82,
+     "p50": 36.9,
+     "p95": 523.5
+    },
+    "mcp team_overview": {
+     "n": 164,
+     "p50": 110.7,
+     "p95": 866.5
+    },
+    "probe app": {
+     "n": 23,
+     "p50": 16.2,
+     "p95": 336.9
+    },
+    "probe mcp": {
+     "n": 38,
+     "p50": 33.6,
+     "p95": 511.2
+    },
+    "report": {
+     "n": 273,
+     "p50": 820.2,
+     "p95": 1973.7
+    },
+    "reports": {
+     "n": 141,
+     "p50": 20.6,
+     "p95": 344.2
+    },
+    "teams": {
+     "n": 86,
+     "p50": 28.1,
+     "p95": 582.3
+    },
+    "withheld reports": {
+     "n": 44,
+     "p50": 71.8,
+     "p95": 369.2
+    }
+   },
+   "5_users": {
+    "requests": 623,
+    "per_second": 4.16,
+    "outcomes": {
+     "ok": 598,
+     "denied": 25
+    },
+    "by_kind": {
+     "read": 598,
+     "probe": 25
+    },
+    "p50_ms": 62.5,
+    "p95_ms": 877.5,
+    "p99_ms": 1453.2,
+    "unexpected_share": 0.0,
+    "leaks": 0,
+    "worst_30s_5xx_share": 0.0
+   },
+   "10_users": {
+    "requests": 1058,
+    "per_second": 7.05,
+    "outcomes": {
+     "ok": 1022,
+     "denied": 36
+    },
+    "by_kind": {
+     "read": 1022,
+     "probe": 36
+    },
+    "p50_ms": 219.0,
+    "p95_ms": 1302.6,
+    "p99_ms": 2092.3,
+    "unexpected_share": 0.0,
+    "leaks": 0,
+    "worst_30s_5xx_share": 0.0
+   }
+  },
+  "LOAD-03": {
+   "requests": 2148,
+   "per_second": 7.17,
+   "outcomes": {
+    "ok": 2071,
+    "denied": 77
+   },
+   "by_kind": {
+    "read": 1681,
+    "observe": 165,
+    "probe": 77,
+    "write": 225
+   },
+   "p50_ms": 61.3,
+   "p95_ms": 716.8,
+   "p99_ms": 1151.2,
+   "unexpected_share": 0.0,
+   "leaks": 0,
+   "worst_30s_5xx_share": 0.0,
+   "by_request": {
+    "approve change": {
+     "n": 94,
+     "p50": 21.7,
+     "p95": 265.6
+    },
+    "calendar": {
+     "n": 161,
+     "p50": 60.0,
+     "p95": 614.1
+    },
+    "checkins": {
+     "n": 165,
+     "p50": 41.0,
+     "p95": 457.7
+    },
+    "daily": {
+     "n": 180,
+     "p50": 82.3,
+     "p95": 748.0
+    },
+    "evidence": {
+     "n": 125,
+     "p50": 19.0,
+     "p95": 243.8
+    },
+    "explorer": {
+     "n": 179,
+     "p50": 25.3,
+     "p95": 305.9
+    },
+    "explorer metric": {
+     "n": 152,
+     "p50": 29.4,
+     "p95": 377.2
+    },
+    "mcp record_team_change": {
+     "n": 94,
+     "p50": 44.9,
+     "p95": 540.2
+    },
+    "mcp team_metrics": {
+     "n": 66,
+     "p50": 51.5,
+     "p95": 515.2
+    },
+    "mcp team_overview": {
+     "n": 185,
+     "p50": 121.0,
+     "p95": 545.7
+    },
+    "plan change": {
+     "n": 37,
+     "p50": 26.3,
+     "p95": 329.9
+    },
+    "probe app": {
+     "n": 38,
+     "p50": 14.2,
+     "p95": 225.9
+    },
+    "probe mcp": {
+     "n": 39,
+     "p50": 31.2,
+     "p95": 278.6
+    },
+    "report": {
+     "n": 235,
+     "p50": 616.2,
+     "p95": 1413.0
+    },
+    "reports": {
+     "n": 264,
+     "p50": 18.9,
+     "p95": 270.1
+    },
+    "teams": {
+     "n": 91,
+     "p50": 30.0,
+     "p95": 409.5
+    },
+    "withheld reports": {
+     "n": 43,
+     "p50": 19.1,
+     "p95": 185.9
+    }
+   },
+   "checkins": {
+    "due": 14,
+    "seen_by_hr": 14,
+    "max_lag_s": 58.3,
+    "median_lag_s": 26.65,
+    "delivered_once": 14,
+    "problems": [],
+    "inbox_matches_marks": true
+   },
+   "setup": "one MCP token per simulated user; HR polls every 3-4 s"
+  },
+  "LOAD-05": {
+   "requests": 108,
+   "per_second": 0.91,
+   "outcomes": {
+    "ok": 105,
+    "denied": 3
+   },
+   "by_kind": {
+    "read": 105,
+    "probe": 3
+   },
+   "p50_ms": 37.4,
+   "p95_ms": 571.5,
+   "p99_ms": 596.6,
+   "unexpected_share": 0.0,
+   "leaks": 0,
+   "worst_30s_5xx_share": 0.0,
+   "by_request": {
+    "calendar": {
+     "n": 10,
+     "p50": 92.0,
+     "p95": 103.2
+    },
+    "daily": {
+     "n": 8,
+     "p50": 82.0,
+     "p95": 160.1
+    },
+    "evidence": {
+     "n": 10,
+     "p50": 18.8,
+     "p95": 24.4
+    },
+    "explorer": {
+     "n": 17,
+     "p50": 26.5,
+     "p95": 35.4
+    },
+    "explorer metric": {
+     "n": 11,
+     "p50": 28.8,
+     "p95": 38.6
+    },
+    "mcp team_metrics": {
+     "n": 8,
+     "p50": 41.1,
+     "p95": 52.0
+    },
+    "mcp team_overview": {
+     "n": 11,
+     "p50": 130.9,
+     "p95": 177.6
+    },
+    "probe mcp": {
+     "n": 3,
+     "p50": 37.8,
+     "p95": 38.3
+    },
+    "report": {
+     "n": 14,
+     "p50": 567.2,
+     "p95": 596.6
+    },
+    "reports": {
+     "n": 10,
+     "p50": 20.7,
+     "p95": 28.2
+    },
+    "teams": {
+     "n": 3,
+     "p50": 31.5,
+     "p95": 50.8
+    },
+    "withheld reports": {
+     "n": 3,
+     "p50": 16.7,
+     "p95": 18.3
+    }
+   }
+  },
+  "LOAD-03_run1": {
+   "requests": 2123,
+   "per_second": 7.08,
+   "outcomes": {
+    "ok": 1998,
+    "unexpected": 27,
+    "denied": 98
+   },
+   "by_kind": {
+    "observe": 120,
+    "read": 1685,
+    "write": 220,
+    "probe": 98
+   },
+   "p50_ms": 52.0,
+   "p95_ms": 620.6,
+   "p99_ms": 1013.7,
+   "unexpected_share": 0.0127,
+   "leaks": 0,
+   "worst_30s_5xx_share": 0.0,
+   "unexpected_by_cause": {
+    "checkins: ": 22,
+    "mcp record_team_change: ": 2,
+    "mcp team_metrics: ": 2,
+    "mcp team_overview: ": 1
+   }
+  },
+  "LOAD-03_run2": {
+   "requests": 2115,
+   "per_second": 7.06,
+   "outcomes": {
+    "ok": 1987,
+    "denied": 88,
+    "unexpected": 40
+   },
+   "by_kind": {
+    "read": 1685,
+    "observe": 120,
+    "write": 222,
+    "probe": 88
+   },
+   "p50_ms": 71.8,
+   "p95_ms": 708.3,
+   "p99_ms": 1005.1,
+   "unexpected_share": 0.0189,
+   "leaks": 0,
+   "worst_30s_5xx_share": 0.0,
+   "unexpected_by_cause": {
+    "checkins: ('Connection aborted.', ConnectionResetError(54, 'Connection reset by ": 28,
+    "mcp team_metrics: Error executing tool team_metrics: Too many calls: at most 60 a minute": 3,
+    "mcp team_overview: Error executing tool team_overview: Too many calls: at most 60 a minut": 7,
+    "mcp record_team_change: Error executing tool record_team_change: Too many calls: at most 60 a ": 2
+   }
+  },
+  "LOAD-04": {
+   "ran": "2026-12-01T14:03:53+00:00",
+   "burst": 10,
+   "repeats": 5,
+   "writes": {
+    "approve": {
+     "valid": 0,
+     "of": 5,
+     "runs": [
+      {
+       "statuses": {
+        "200": 6,
+        "409": 4
+       },
+       "five_xx": 0,
+       "max_ms": 56.7,
+       "valid": false,
+       "state": {
+        "status": "approved",
+        "members_told": 48
+       }
+      },
+      {
+       "statuses": {
+        "409": 5,
+        "200": 5
+       },
+       "five_xx": 0,
+       "max_ms": 74.2,
+       "valid": false,
+       "state": {
+        "status": "approved",
+        "members_told": 40
+       }
+      },
+      {
+       "statuses": {
+        "200": 5,
+        "409": 5
+       },
+       "five_xx": 0,
+       "max_ms": 77.0,
+       "valid": false,
+       "state": {
+        "status": "approved",
+        "members_told": 40
+       }
+      },
+      {
+       "statuses": {
+        "200": 8,
+        "409": 2
+       },
+       "five_xx": 0,
+       "max_ms": 83.4,
+       "valid": false,
+       "state": {
+        "status": "approved",
+        "members_told": 64
+       }
+      },
+      {
+       "statuses": {
+        "200": 9,
+        "409": 1
+       },
+       "five_xx": 0,
+       "max_ms": 87.8,
+       "valid": false,
+       "state": {
+        "status": "approved",
+        "members_told": 72
+       }
+      }
+     ]
+    },
+    "invite_code": {
+     "valid": 5,
+     "of": 5,
+     "runs": [
+      {
+       "statuses": {
+        "200": 10
+       },
+       "five_xx": 0,
+       "max_ms": 60.9,
+       "valid": true,
+       "state": {
+        "distinct_codes_returned": 10,
+        "stored_is_one": true
+       }
+      },
+      {
+       "statuses": {
+        "200": 10
+       },
+       "five_xx": 0,
+       "max_ms": 133.0,
+       "valid": true,
+       "state": {
+        "distinct_codes_returned": 10,
+        "stored_is_one": true
+       }
+      },
+      {
+       "statuses": {
+        "200": 10
+       },
+       "five_xx": 0,
+       "max_ms": 59.5,
+       "valid": true,
+       "state": {
+        "distinct_codes_returned": 10,
+        "stored_is_one": true
+       }
+      },
+      {
+       "statuses": {
+        "200": 10
+       },
+       "five_xx": 0,
+       "max_ms": 55.3,
+       "valid": true,
+       "state": {
+        "distinct_codes_returned": 10,
+        "stored_is_one": true
+       }
+      },
+      {
+       "statuses": {
+        "200": 10
+       },
+       "five_xx": 0,
+       "max_ms": 58.8,
+       "valid": true,
+       "state": {
+        "distinct_codes_returned": 10,
+        "stored_is_one": true
+       }
+      }
+     ]
+    },
+    "send_now": {
+     "valid": 0,
+     "of": 5,
+     "runs": [
+      {
+       "statuses": {
+        "503": 9,
+        "200": 1
+       },
+       "five_xx": 9,
+       "max_ms": 94.4,
+       "valid": false,
+       "state": {
+        "status": "sent",
+        "sent_events": 1,
+        "marks": 2,
+        "inbox": 2
+       }
+      },
+      {
+       "statuses": {
+        "200": 1,
+        "503": 9
+       },
+       "five_xx": 9,
+       "max_ms": 47.2,
+       "valid": false,
+       "state": {
+        "status": "sent",
+        "sent_events": 1,
+        "marks": 2,
+        "inbox": 2
+       }
+      },
+      {
+       "statuses": {
+        "503": 9,
+        "200": 1
+       },
+       "five_xx": 9,
+       "max_ms": 47.3,
+       "valid": false,
+       "state": {
+        "status": "sent",
+        "sent_events": 1,
+        "marks": 2,
+        "inbox": 2
+       }
+      },
+      {
+       "statuses": {
+        "503": 9,
+        "200": 1
+       },
+       "five_xx": 9,
+       "max_ms": 47.5,
+       "valid": false,
+       "state": {
+        "status": "sent",
+        "sent_events": 1,
+        "marks": 2,
+        "inbox": 2
+       }
+      },
+      {
+       "statuses": {
+        "503": 9,
+        "200": 1
+       },
+       "five_xx": 9,
+       "max_ms": 46.9,
+       "valid": false,
+       "state": {
+        "status": "sent",
+        "sent_events": 1,
+        "marks": 2,
+        "inbox": 2
+       }
+      }
+     ]
+    }
+   },
+   "passed": false
+  }
+ },
+ "api_log": {
+  "server_errors_or_tracebacks": 90,
+  "first": [
+   "A database operation failed",
+   "INFO:     127.0.0.1:55601 - \"POST /me/checkins/f58604da-08d9-4fa1-a8e1-4fdc6a48dd69/send HTTP/1.1\" 503 Service Unavailable",
+   "A database operation failed",
+   "A database operation failed",
+   "A database operation failed"
+  ]
+ },
+ "passed": {
+  "LOAD-01": true,
+  "LOAD-02": true,
+  "LOAD-03": true,
+  "LOAD-04": false,
+  "LOAD-05": true
+ }
+}
