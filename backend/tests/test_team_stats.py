@@ -157,3 +157,55 @@ def test_a_metric_is_reported_at_five_people_and_withheld_at_four_on_its_own():
     assert found["sleep_minutes"].sufficient and found["sleep_minutes"].n == 5
     assert found["sleep_minutes"].stats["median_change"] == -30.0
     assert found["sleep_minutes"].stats["members_down"] == 5
+
+
+@pytest.mark.parametrize("contributors", [0, 4, 5])
+def test_weekly_breathing_uses_its_own_contributor_gate_and_evidence(contributors):
+    frames = []
+    for i in range(5):
+        steps = _fixed((7000.0, 9000.0), 9000.0 + i * 100, "steps")
+        breathing = _fixed((14.0, 16.0), 15.0 + (i + 1) * 0.2, "respiratory_rate")
+        if i >= contributors:
+            breathing[:] = np.nan
+        frames.append(pd.concat([steps, breathing], axis=1))
+    result = team_statistics(frames, WEEK)
+    evidence = next(e for e in result.changes if e.metrics == ("respiratory_rate",))
+    assert evidence.n == contributors
+    assert evidence.sufficient == (contributors >= MIN_MEMBERS)
+    assert evidence.windows == (WEEK, team.baseline_of(WEEK))
+    if contributors < MIN_MEMBERS:
+        assert evidence.stats == {"members": contributors, "minimum_members": MIN_MEMBERS}
+    else:
+        assert evidence.stats["median_change"] == pytest.approx(0.6)
+        assert evidence.stats["members_up"] == 5
+        assert evidence.stats["members_down"] == 0
+        assert evidence.stats["metrics_tested"] == 2  # steps and breathing corrected together
+        assert "p_value_adjusted" in evidence.stats
+
+
+def test_breathing_does_not_change_the_group_alert_family_or_add_a_cutoff():
+    frames = synthetic_team(
+        7, (Step("respiratory_rate", WEEK.start, 4.0), Step("sleep_minutes", WEEK.start, -120.0))
+    )
+    with_breathing = team._rolling([team.prepare(frame) for frame in frames], WEEK.end)
+    without_breathing = team._rolling(
+        [team.prepare(frame.drop(columns="respiratory_rate")) for frame in frames], WEEK.end
+    )
+    assert "respiratory_rate" not in with_breathing
+    assert "sleep_minutes" in with_breathing  # the equality below checks an actual alert
+    assert {metric: e.stats for metric, e in with_breathing.items()} == {
+        metric: e.stats for metric, e in without_breathing.items()
+    }
+    assert not team.worthwhile(
+        "respiratory_rate",
+        {
+            "median_change": 4.0,
+            "median_standardized_change": 3.0,
+            "members_up": 7,
+            "members_down": 0,
+            "members": 7,
+        },
+        "up",
+    )
+    assert team.kind_of("respiratory_rate", "up") == "change"
+    assert team.kind_of("respiratory_rate", "down") == "change"

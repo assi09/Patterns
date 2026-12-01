@@ -893,8 +893,8 @@ def test_breathing_rate_and_skin_temperature_are_nightly_explorer_metrics():
         assert key in explorer.NIGHT_METRICS  # compared on today's partial day, like HRV
     assert explorer.BY_KEY["respiratory_rate"].unit == "breaths/min"
     assert explorer.BY_KEY["skin_temp_variation_c"].unit == "°C"
-    # Shown in the explorer only; the briefing's metrics are not changed by adding them.
-    assert "respiratory_rate" not in TEAM_METRICS and "skin_temp_variation_c" not in TEAM_METRICS
+    # Breathing also belongs to weekly reports; skin temperature remains explorer-only.
+    assert "respiratory_rate" in TEAM_METRICS and "skin_temp_variation_c" not in TEAM_METRICS
 
 
 def test_daily_breathing_and_temperature_against_each_members_usual(teams, engine):

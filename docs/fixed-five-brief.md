@@ -1,10 +1,18 @@
 # Fixed weekly briefing (2026-12-01)
 
 Implements D1 and D3 of [the decisions](decisions-2026-12-01.md). Every ready report's
-briefing starts with HRV, time asleep, resting heart rate, steps, and Recovery, in that order.
-Recovery is the temporary fifth metric specified by D1: when `respiratory_rate` joins
-`TEAM_METRICS`, breathing rate takes that slot. Adding it to the explorer alone does not
-change the weekly report's metric set.
+briefing starts with HRV, time asleep, resting heart rate, steps, and breathing rate, in that
+order. Breathing rate is now in `TEAM_METRICS`: new weekly reports compute its comparison with
+each member's own preceding 28 days and include it in the same multiple-testing correction.
+The report now has ten metrics in its weekly test family; historical nine-metric evaluation
+results still describe the revisions where they were measured. The temporary Recovery slot is
+removed. With fewer than five eligible breathing-rate contributors, the fifth slot says "not enough data"; it never substitutes Recovery.
+
+Breathing rate is a weekly report metric only: no new group-alert cutoff or direction labelled
+good or bad is introduced. Rolling group alerts keep their previous metric family and
+correction. Without a chosen floor, breathing rate stays in weekly sections and scan evidence
+rather than the alert-qualified priority list. A future alert or priority would need an explicit,
+separately evaluated floor. Existing stored reports and briefings are not rewritten.
 
 Within each slot, the briefing retains that metric's existing priority finding when available
 and the weekly section has enough contributors. Otherwise it reuses the weekly section's fixed

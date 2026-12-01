@@ -27,7 +27,7 @@ BASELINE_DAYS = 28
 MIN_WEEK_DAYS = 4  # a member counts for a metric with at least this many days of the week
 MIN_BASELINE_DAYS = 14  # and this many of the 28 days before
 
-# What a team report covers: sleep, activity and the app's scores.
+# What a team report covers: sleep, activity, overnight readings and the app's scores.
 TEAM_METRICS = (
     "sleep_minutes",
     "bedtime_hour",
@@ -35,6 +35,7 @@ TEAM_METRICS = (
     "active_zone_minutes",
     "resting_hr",
     "hrv_ms",
+    "respiratory_rate",
     "recovery_score",
     "strain",
     "stress_score",
@@ -43,7 +44,7 @@ WEEKDAY_METRICS = ("sleep_minutes", "steps", "stress_score")
 AREAS = {
     "sleep": ("sleep_minutes", "bedtime_hour"),
     "activity": ("steps", "active_zone_minutes"),
-    "recovery": ("resting_hr", "hrv_ms", "recovery_score"),
+    "recovery": ("resting_hr", "hrv_ms", "respiratory_rate", "recovery_score"),
     "load": ("strain",),
     "stress": ("stress_score",),
 }
@@ -74,8 +75,11 @@ WORTHWHILE_FLOOR = {
     "strain": 1.0,  # of 21
     "stress_score": 5.0,  # of 100
 }
+# Report-only metrics need an explicitly chosen floor before they can raise group alerts.
+ALERT_METRICS = tuple(WORTHWHILE_FLOOR)
 BREADTH = 0.6
-# Which way is good, for telling a concern from good news; load and bedtime are neither.
+# Which way is good, for telling a concern from good news; load, bedtime and breathing
+# rate have no good/bad direction assigned here.
 GOOD_WAY = {
     "sleep_minutes": "up",
     "steps": "up",
@@ -458,7 +462,7 @@ def _rolling(prepared: list[pd.DataFrame], end: date) -> dict[str, Evidence]:
     """Each metric's team change over the 7 days ending `end`, flagged after correction."""
     window = Window(start=end - timedelta(days=WEEK_DAYS - 1), end=end)
     found = {}
-    for metric in TEAM_METRICS:
+    for metric in ALERT_METRICS:
         changes = [member_change(frame, metric, window) for frame in prepared]
         found[metric] = team_change([c for c in changes if c is not None], metric, window)
     tested = [metric for metric, evidence in found.items() if evidence.sufficient]
@@ -513,7 +517,7 @@ def worthwhile(metric: str, stats_: dict, direction: str) -> bool:
     median, typical = stats_["median_change"], stats_.get("median_standardized_change", 0.0)
     moved = stats_["members_up"] if direction == "up" else stats_["members_down"]
     return (
-        abs(median) >= WORTHWHILE_FLOOR.get(metric, 0.0)
+        abs(median) >= WORTHWHILE_FLOOR.get(metric, float("inf"))
         and abs(typical) >= WORTHWHILE_SD
         and (median > 0) == (direction == "up")
         and moved >= BREADTH * stats_["members"]
@@ -521,7 +525,7 @@ def worthwhile(metric: str, stats_: dict, direction: str) -> bool:
 
 
 def kind_of(metric: str, direction: str) -> str:
-    """concern, improvement, or change (for load and bedtime, which are neither good nor bad)."""
+    """Concern, improvement, or a neutral change when no good/bad direction is assigned."""
     good = GOOD_WAY.get(metric)
     if good is None:
         return "change"

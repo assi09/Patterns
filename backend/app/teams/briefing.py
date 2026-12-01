@@ -10,7 +10,7 @@ from app.agent.llm import LLM, Budget, LLMError
 from app.agent.trace import team_trace
 from app.analysis.evidence import Evidence
 from app.analysis.report import change_text
-from app.analysis.team import TEAM_METRICS, kind_of, team_info
+from app.analysis.team import kind_of, team_info
 from app.analysis.team_calendar import LOAD
 from app.db.chat import add_trace
 from app.db.models import Team, TeamChatMessage, TeamReport
@@ -98,8 +98,7 @@ def heads_up(llm: LLM, box: TeamTools, budget: Budget, trace: list[dict]) -> lis
 
 def fixed_sections(report: TeamReport) -> list[dict]:
     """Keep the same slots, including withheld metrics, using only report evidence."""
-    fifth = "respiratory_rate" if "respiratory_rate" in TEAM_METRICS else "recovery_score"
-    metrics = ("hrv_ms", "sleep_minutes", "resting_hr", "steps", fifth)
+    metrics = ("hrv_ms", "sleep_minutes", "resting_hr", "steps", "respiratory_rate")
     sections = {row["metric"]: row for row in report.body.get("sections", [])}
     result = []
     for metric in metrics:
