@@ -39,6 +39,22 @@ comparison. The full [Failure Matrix](failure-matrix.md) awaits the agreed appli
 
    Each command should report `1 passed`. A passing second command means the report correctly withheld figures.
 
+## Reference run on December 1, 2026
+
+Both commands ran from a fresh GitHub clone at the commit above with a new Python 3.12.16
+virtual environment on macOS 27.2.1 (arm64). The README's backend development dependencies
+installed successfully. The measurements below cover the SQLite fixtures. The browser
+walkthrough, sign-in and restart are still pending independent execution.
+
+| Case | Observed pytest result | Comparison with expectation |
+|---|---|---|
+| Normal weekly report | `1 passed, 14 warnings in 21.51s`; all warnings concerned pandas deprecating `DatetimeIndex.dayofweek` | Matched. The test verified the ready report, its contributor count and its figures against stored evidence. |
+| Below the reporting threshold | `1 passed in 2.67s` | Matched. The test verified withholding, the four-of-five explanation and the empty report fields. |
+
+FM-18 also covers the exact five-person boundary, sparse metrics and other views. Its full
+release result is pending. The separate team-note privacy [issue #246](https://github.com/assi09/Patterns/issues/246)
+was open on the date of this run.
+
 ## Independent result
 
 Tester, date, commit, OS, Python and Node versions: pending.
