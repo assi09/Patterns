@@ -39,6 +39,16 @@ spent = 0.0
 lock = threading.Lock()
 
 
+def turn_cost(final: dict) -> float:
+    """This turn's own cost. After --resume, Claude Code's total_cost_usd is the session's running
+    total; the turn's cost is in model_usage_since_last_result. (Found in this run: the first pass
+    summed running totals, $6.34 for $1.28 spent, so the budget stop fired early.)"""
+    since = final.get("model_usage_since_last_result")
+    if since:
+        return sum(v.get("costUSD", 0) for v in since.values())
+    return final.get("total_cost_usd") or 0
+
+
 def pool() -> list[dict]:
     """Held-out questions of batches 1-4 that passed on every run, without tool failures."""
     passed: dict[str, bool] = {}
@@ -87,12 +97,16 @@ def run_session(s: int, items: list[dict]) -> str:
         if why:
             return f"not run at turn {n + 1}: {why}"
         with lock:
-            spent += m.transcript(path(s, n))["final"].get("total_cost_usd") or 0
+            spent += turn_cost(m.transcript(path(s, n))["final"])
     return "ran"
 
 
 def run() -> None:
+    global spent
     OUT.mkdir(parents=True, exist_ok=True)
+    # The budget covers every turn ever run, including sessions set aside after stopping early.
+    spent = sum(turn_cost(m.transcript(p)["final"]) for p in OUT.rglob("s*.t*.jsonl"))
+    print(f"already spent ${spent:.2f}")
     plan = sessions()
     (OUT / "sessions.json").write_text(json.dumps([[q["id"] for q in s] for s in plan], indent=1))
     print(f"{len(plan)} sessions, {sum(map(len, plan))} turns, 2 at a time")
@@ -143,7 +157,7 @@ def grade() -> None:
                     "passed": g["passed"],
                     "failed_checks": [k for k, v in g["checks"].items() if not v],
                     "calls_this_turn": len(run["calls"]),
-                    "cost_usd": final.get("total_cost_usd") or 0,
+                    "cost_usd": turn_cost(final),
                     "seconds": (final.get("duration_ms") or 0) / 1000,
                     "tokens_in": (usage.get("input_tokens") or 0)
                     + (usage.get("cache_read_input_tokens") or 0)
