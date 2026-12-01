@@ -194,6 +194,28 @@ CATALOG: tuple[ExplorerMetric, ...] = (
     ExplorerMetric(
         "hrv_ms", "Heart", "Resting and overnight", "Heart rate variability", "ms", NIGHTLY
     ),
+    # Added 2026-12-01 (D5 of docs/decisions-2026-12-01.md) so every collected metric is visible
+    # here; neither ranks high for well-being, and neither is in the briefing.
+    ExplorerMetric(
+        "respiratory_rate",
+        "Heart",
+        "Resting and overnight",
+        "Breathing rate",
+        "breaths/min",
+        NIGHTLY,
+        "Fitbit's average breathing rate during the night's sleep.",
+    ),
+    ExplorerMetric(
+        "skin_temp_variation_c",
+        "Heart",
+        "Resting and overnight",
+        "Skin temperature variation",
+        "°C",
+        "A night without a reading is missing; never 0. Missing until Fitbit has the person's own "
+        "baseline.",
+        "Fitbit's nightly skin temperature minus the person's own baseline, as Google reports "
+        "both; already relative to the person.",
+    ),
     ExplorerMetric(
         "recovery_score",
         "Scores",
@@ -251,6 +273,11 @@ ROSTER_UNAVAILABLE = (
 
 class NotFound(LookupError):
     """No such metric or evidence for this team's week; says no more than that."""
+
+
+class NotRecorded(NotFound):
+    """A catalogue metric added after this team's week was stored: the week is never recomputed,
+    so it has no figure for it. Its daily figures exist."""
 
 
 def compute(frames: list, week: Window) -> dict[str, Evidence]:
@@ -435,6 +462,8 @@ def metrics_view(
             return head | {"state": "roster_unavailable", "message": ROSTER_UNAVAILABLE}
     categories: list[dict] = []
     for metric in CATALOG:
+        if metric.key not in row.results:
+            continue  # added to the catalogue after this week was stored; never computed late
         if not categories or categories[-1]["name"] != metric.category:
             categories.append({"name": metric.category, "subgroups": []})
         groups = categories[-1]["subgroups"]
@@ -476,7 +505,9 @@ def metric_view(
     if listed["state"] != "ready":
         return listed | {"metric": metric, "label": info.label}
     asked = week_of(date.fromisoformat(listed["week"]["start"]))
-    record = _stored(db, team, asked).results[metric]
+    record = _stored(db, team, asked).results.get(metric)
+    if record is None:  # added to the catalogue after this week was stored
+        raise NotRecorded
     out = {
         "state": _state(record),
         "evidence_id": record["id"],
@@ -526,7 +557,8 @@ def metric_view(
 # metric is a running total or covers the waking day, so today's is unfinished and a comparison
 # would read as a drop.
 NIGHT_METRICS = frozenset(
-    {m.key for m in CATALOG if m.category == "Sleep"} | {"hrv_ms", "resting_hr", "recovery_score"}
+    {m.key for m in CATALOG if m.category == "Sleep"}
+    | {"hrv_ms", "resting_hr", "respiratory_rate", "skin_temp_variation_c", "recovery_score"}
 )
 UNFINISHED = "Today is not over, so this is not compared with usual yet."
 

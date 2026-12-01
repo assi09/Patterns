@@ -61,7 +61,7 @@ results and can only propose records a person then confirms in the app.
 | Google Calendar | `backend/app/sync/calendar.py`, `backend/app/analysis/team_calendar.py` | done (#238–#243): daily meeting counts under the source `google_calendar`, its own sign-in, the team's meeting load from at least 5 people |
 | Team statistics and the weekly report | `backend/app/analysis/team.py`, `backend/app/teams/reports.py` | done: per-metric medians and change calls from at least 5 members, stored per team and week ([teams.md](teams.md)) |
 | Monday briefing, coach and playbook | `backend/app/teams/briefing.py`, `coach.py`, `playbook.py`, `agent.py` | done: priorities chosen by code, calendar beside wellbeing, team changes started by the supervisor, outcomes as what followed |
-| Team metric explorer | `backend/app/teams/explorer.py` | done (#267): 24 metrics a week, figures made once per team-week and kept ([team-metrics.md](team-metrics.md)) |
+| Team metric explorer | `backend/app/teams/explorer.py` | done (#267): 24 metrics a week, 26 since 2026-12-01 (breathing rate and skin temperature), figures made once per team-week and kept ([team-metrics.md](team-metrics.md)) |
 | Team memory | `backend/app/teams/history.py`, `outcome.py` | done (#263, #264): decisions, events and past cases with dated evidence ([change-memory.md](change-memory.md)) |
 | MCP server | `backend/app/harness/` | done (#242, #244): OAuth and hashed personal tokens, role-scoped tools, held submissions ([mcp.md](mcp.md)) |
 

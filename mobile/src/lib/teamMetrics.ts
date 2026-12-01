@@ -101,6 +101,9 @@ export function dailyValue(row: DailyTeamMetric): string {
   if (row.metric in SCALES) return `${formatValue(row.metric, median)} of ${SCALES[row.metric]}`;
   if (row.metric === 'steps') return `${formatValue(row.metric, median)} steps`;
   if (row.metric.startsWith('hr_zone_')) return `${formatValue(row.metric, median)} min`;
+  // Already a difference from the person's own baseline, so its sign is part of the reading.
+  if (row.metric === 'skin_temp_variation_c' && median > 0)
+    return `+${formatWithUnit(row.metric, median)}`;
   return formatWithUnit(row.metric, median);
 }
 

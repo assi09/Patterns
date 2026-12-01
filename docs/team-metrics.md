@@ -64,8 +64,8 @@ metric is in the explorer's first version.
 | Active Zone Minutes | Active Zone Minutes, weighted (`active_zone_minutes`) | `active-zone-minutes` roll-up: fat burn + cardio + peak sums; the API's cardio and peak sums already count double | stored | 0 when any sum is present; a point with **no** sum is missing (see gaps) | yes | yes |
 | Resting and overnight | Resting heart rate (`resting_hr`) | `daily-resting-heart-rate.beatsPerMinute`, bpm | stored | missing without a reading | yes | yes |
 | Resting and overnight | Heart rate variability (`hrv_ms`) | `daily-heart-rate-variability` (RMSSD during sleep), ms | stored | as above | yes | yes |
-| Resting and overnight | Breathing rate (`respiratory_rate`) | `daily-respiratory-rate`, breaths/min | stored | as above | yes | **no**: not in the first set |
-| Resting and overnight | Skin temperature (`skin_temp_variation_c`) | `daily-sleep-temperature-derivations`: nightly − baseline, °C | derived | missing until a baseline exists | yes | **no**: not in the first set |
+| Resting and overnight | Breathing rate (`respiratory_rate`) | `daily-respiratory-rate`, breaths/min | stored | as above | yes | yes, since 2026-12-01 (D5 of [decisions-2026-12-01.md](decisions-2026-12-01.md)) |
+| Resting and overnight | Skin temperature (`skin_temp_variation_c`) | `daily-sleep-temperature-derivations`: nightly − baseline, °C | derived | missing until a baseline exists | yes | yes, since 2026-12-01 (as above) |
 
 **Scores.** These are existing team metrics, each computed by Patterns from live inputs.
 
@@ -88,7 +88,6 @@ metric is in the explorer's first version.
 | Fitbit's own sleep efficiency | Takeout only; the live figure is Patterns' own |
 | Nutrition, water, weight, logged food and workouts | manual logs, not live device data; workouts are not daily metrics |
 | SpO2, intraday heart rate as a metric, `sedentary-period`, floors, exercise sessions | advertised by Google but not ingested by the production sync (no new endpoints in this PR) |
-| Breathing rate, skin temperature | synced and verified, but outside the first set asked for; candidates for a follow-up |
 
 ### Gaps, flagged separately
 
@@ -136,6 +135,11 @@ Evidence ids are random, so the app and MCP can share one only by reading one st
 - A team week's figures are computed once and stored in `team_metric_weeks` (migration 0042),
   with `made_at`. They are made by the weekly job right after the report, or on the first request
   for a finished week.
+- **A metric added later is not computed for weeks already stored.** Breathing rate and skin
+  temperature variation joined the catalogue on 2026-12-01. A week stored before then lists the
+  metrics it was made with. Asked for one of the new ones, the app answers 404, and MCP says the
+  metric was added after the week was stored and points to `team_daily_metrics`. Computing it late
+  would read days synced since, which a stored week never does.
 - **Whose figures.** A week's figures describe the people in the team when that week's report
   was made (`TeamReport.created_at`, the cutoff), less anyone who has left since. Membership rows
   keep their join and leave times (a rejoin is a new row), so that roster is on record. Someone
@@ -258,7 +262,7 @@ harness never mixes it up with the weekly `team_metrics` and `team_metric`, whic
 ([mcp.md](mcp.md#what-each-role-may-do)). A future date is refused (`future_day`, 422).
 
 **Each figure** (`explorer.daily_metrics`, evidence tool `team_daily_median`) is the median of
-eligible members' readings on that one date, for each of the 24 explorer metrics, grouped by the
+eligible members' readings on that one date, for each of the 26 explorer metrics, grouped by the
 same categories. It needs at least 5 members with a reading of that metric; otherwise it is
 withheld with its count. A missing reading never counts as 0. Sleep and HRV belong to the date
 the night ended, so today's are last night's; resting heart rate is Fitbit's value for the date;
@@ -273,7 +277,7 @@ windows the day and the 28 days). **Today compares only what is complete once th
 over** (`NIGHT_METRICS`: the sleep metrics, HRV, resting heart rate and recovery); movement,
 heart zones, Active Zone Minutes, strain and stress are running totals or cover the waking day, so
 today's carry no comparison and a `change_note`, and a half-finished day never reads as a drop.
-One day is noisy and 24 metrics are shown every day, so some move by chance: these describe the
+One day is noisy and 26 metrics are shown every day, so some move by chance: these describe the
 day and are never tested.
 
 **Whose readings.** Members whose membership is active, began on or before that date (supervisor's

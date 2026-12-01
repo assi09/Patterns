@@ -155,6 +155,9 @@ describe('daily team figures', () => {
     expect(dailyValue(daily('hr_zone_moderate_minutes', 14.5))).toBe('14.5 min');
     expect(dailyValue(daily('recovery_score', 40))).toBe('40 of 100');
     expect(dailyValue(daily('strain', 4.85))).toBe('4.9 of 21');
+    expect(dailyValue(daily('respiratory_rate', 15.8))).toBe('15.8 breaths/min');
+    expect(dailyValue(daily('skin_temp_variation_c', 0.4))).toBe('+0.4 °C');
+    expect(dailyValue(daily('skin_temp_variation_c', -0.3))).toBe('-0.3 °C');
   });
 
   it('withholds a metric below the minimum and says how short it is', () => {
@@ -200,6 +203,12 @@ describe('daily team figures', () => {
     );
     expect(dailyChange(compared('recovery_score', -4.5, 6, 'points'), 5)).toBe(
       '4.5 points below usual · 6 people',
+    );
+    expect(dailyChange(compared('respiratory_rate', 0.8, 7, 'breaths/min'), 5)).toBe(
+      '0.8 breaths/min above usual · 7 people',
+    );
+    expect(dailyChange(compared('skin_temp_variation_c', -0.4, 7, '°C'), 5)).toBe(
+      '0.4 °C below usual · 7 people',
     );
     expect(dailyChange(compared('hrv_ms', 0, 5, 'ms'), 5)).toBe('Same as usual · 5 people');
     expect(dailyChange(compared('hrv_ms', null, 3, 'ms'), 5)).toBe(
