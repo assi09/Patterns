@@ -132,7 +132,11 @@ export type AreaState = 'steady' | 'concern' | 'change' | 'improvement';
 export const TEAM_AREAS: { key: TeamArea; label: string; metrics: string[] }[] = [
   { key: 'sleep', label: 'Sleep', metrics: ['sleep_minutes', 'bedtime_hour'] },
   { key: 'activity', label: 'Activity', metrics: ['steps', 'active_zone_minutes'] },
-  { key: 'recovery', label: 'Recovery', metrics: ['resting_hr', 'hrv_ms', 'recovery_score'] },
+  {
+    key: 'recovery',
+    label: 'Recovery',
+    metrics: ['resting_hr', 'hrv_ms', 'respiratory_rate', 'recovery_score'],
+  },
   { key: 'load', label: 'Load', metrics: ['strain'] },
   { key: 'stress', label: 'Physical stress signs', metrics: ['stress_score'] },
 ];

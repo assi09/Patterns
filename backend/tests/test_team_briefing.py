@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, delete, select
 
 from app.agent.llm import ScriptedLLM
 from app.analysis.team import team_info
@@ -339,7 +339,7 @@ def test_fixed_brief_keeps_five_evidenced_slots_without_model_calls(engine, effe
             "sleep_minutes",
             "resting_hr",
             "steps",
-            "recovery_score",
+            "respiratory_rate",
         ]
         assert all(item["evidence_ids"] for item in items)
         assert all(key in report.evidence for item in items for key in item["evidence_ids"])
@@ -381,10 +381,9 @@ def test_fixed_brief_rejects_missing_evidence():
         fixed_sections(report)
 
 
-def test_fixed_brief_switches_fifth_slot_when_breathing_is_a_team_metric(monkeypatch):
+def test_fixed_brief_keeps_breathing_slot_when_an_old_report_has_no_readings():
     from app.teams import briefing
 
-    monkeypatch.setattr(briefing, "TEAM_METRICS", (*briefing.TEAM_METRICS, "respiratory_rate"))
     items = briefing.fixed_sections(TeamReport(body={"sections": []}, evidence={}))
     assert items[-1]["metric"] == "respiratory_rate"
     assert all(item["metric"] != "recovery_score" for item in items)
@@ -396,3 +395,30 @@ def test_fixed_brief_does_not_ask_a_model_to_match_events(engine):
     assert found.stop == "fixed_metrics"
     assert not llm.requests
     assert "Release 2.0" not in found.text
+
+
+def test_fixed_brief_withholds_breathing_at_four_people_without_recovery_fallback(engine):
+    team_id = make_team(engine)
+    with session_scope(engine) as db:
+        from app.db.models import DailyMetric
+
+        people = db.scalars(select(User).where(User.email.like("member%"))).all()
+        db.execute(
+            delete(DailyMetric).where(
+                DailyMetric.user_id.in_([person.id for person in people[:3]]),
+                DailyMetric.metric == "respiratory_rate",
+            )
+        )
+        db.flush()
+        team = db.get(Team, uuid.UUID(team_id))
+        report = reports.build_report(db, team, WEEK, NOW)
+        brief(None, db, team, report, TODAY, NOW, 0.1)
+        items = report.body["briefing"]["items"]
+        breathing = items[4]
+        assert breathing["metric"] == "respiratory_rate"
+        assert "not enough data" in breathing["text"]
+        assert report.evidence[breathing["evidence_ids"][0]]["stats"] == {
+            "members": 4,
+            "minimum_members": 5,
+        }
+        assert all(item["metric"] != "recovery_score" for item in items)

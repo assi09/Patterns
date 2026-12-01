@@ -308,11 +308,12 @@ UNITS = {
     "steps": "steps",
     "resting_hr": "bpm",
     "hrv_ms": "ms",
+    "respiratory_rate": "breaths/min",
     "recovery_score": None,
     "strain": None,
     "stress_score": None,
 }
-FIGURE = re.compile(r"median(?: change)? ([+-][\d,]+(?:\.\d+)?)(?: (min|steps|bpm|ms)\b)?")
+FIGURE = re.compile(r"median(?: change)? ([+-][\d,]+(?:\.\d+)?)(?: (min|steps|bpm|ms|breaths/min)\b)?")
 # What the supervisor reads as the metric's name; written out here, not taken from the app.
 LABELS = {
     "sleep_minutes": "Time asleep",
@@ -321,6 +322,7 @@ LABELS = {
     "active_zone_minutes": "Active Zone Minutes",
     "resting_hr": "Resting heart rate",
     "hrv_ms": "Heart rate variability",
+    "respiratory_rate": "Breathing rate",
     "recovery_score": "Recovery",
     "strain": "Strain",
     "stress_score": "Physical stress signs",
