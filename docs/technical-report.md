@@ -64,6 +64,11 @@ need the public PMData and LifeSnaps files under `data/` and `eval/varied_teams.
 
 Sanitized traces from these runs (one that passed, a step that went wrong, and one of the two
 answers that failed), with every tool call and result: [eval/results/traces/](../eval/results/traces/README.md).
+Those pass counts use the original grader. A separate
+[desk review of the Cedar and Birch exports](mcp-trace-desk-review-2026-11-30.md) under #280 preserves
+their figures and saved grades but flags an unsupported chance/no-change conclusion in Cedar
+and a wording concern in Birch. It is a limited retrospective assessment, not a rescore of the
+held-out batches or evidence that every new acceptance requirement is met.
 
 ### 3.3 The check-in alert fires when it should, and rarely otherwise
 
@@ -101,6 +106,40 @@ The threat model and Failure Matrix are Jad's ([PR #265](https://github.com/assi
 - Paid model runs are budgeted and logged with their cost: [costs.md](costs.md).
 - Every real run is logged with what it tested and changed: [experiments.md](experiments.md);
   the working log: [status.md](status.md).
+
+### 3.7 Jad's reliability, security and QA evidence
+
+Prepared 2026-11-30 against main `a04db4a`; final-candidate acceptance remains open. The
+[preparation index](qa-preparation.md) links the threat model, Failure Matrix and planned cases.
+Their case counts describe planned coverage, not executed release tests. Baseline details and
+reproduction limits are recorded in [PR #270](https://github.com/assi09/Patterns/pull/270).
+
+| Evidence | Measured revision / source | What it supports and what remains open |
+|---|---|---|
+| Baseline backend: 3,214 passed and six known privacy expected failures | Application `4eea6c0`; #270 evidence record | Regression baseline; the six expected failures remain requirement failures, not privacy passes |
+| Ten fault-fixture groups: 55 selected tests passed | Application `4eea6c0`; #270 runner and record | Bounded fake-provider/worker tests; incomplete scenario variants and live recovery are not thereby passed |
+| 44 actual local synthetic API bodies: 43 type matches and one boolean-statistics mismatch | Application `4eea6c0`; #270 captures | Sampled response shapes, not complete API/MCP parity. Proposed type repair `dc9ba85` matches those same 44 frozen bodies; it is not a new capture or validation of current types |
+| README installation: dependencies and local stack prepared | Application `4eea6c0`; #270 record | No independent frontend sign-in/request/restart walkthrough is claimed |
+| Load stages and final app checklist | Not run; candidate and workload thresholds not agreed | No release performance or final acceptance result |
+
+The newer team monitoring, checkin-v2 consent and explorer/schema changes are mapped into
+[failure variants](failure-matrix.md#variants-added-for-the-current-team-product) and the
+[reliability plan](reliability-test-plan.md). Existing teammate evaluations above keep their
+own revisions; they do not execute Jad's new final-candidate cases. App/MCP answer fidelity has
+a [separate preparation plan](supervisor-answer-qa-plan.md) based on proposed #280; the older
+assistant scores have not been rescored against those requirements.
+
+Issue #246 remains open. Draft [#271](https://github.com/assi09/Patterns/pull/271) fixes tested
+phrase cases and proposes a roster identity check, but that check can confirm hidden membership
+and emails do not provide every member's verified name. The
+[note-policy proposal](team-note-policy-proposal.md) makes the alternatives and legacy transition
+reviewable. Passing CI on a draft does not accept this consent conflict or establish general
+privacy. The implementation remains on hold.
+
+The [AUBMC feedback record](doctor-feedback-record.md) is blank: the independent rubric-design
+review and any later app scoring have not been carried out here. Their absence cannot be filled
+by engineering results. The report still needs final-candidate results, reviewed defects and
+limitations, any agreed exclusions, and the doctors' actual feedback when obtained.
 
 ## 4. What is not shown
 
