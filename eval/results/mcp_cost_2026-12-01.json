@@ -1,5 +1,19 @@
 {
  "ran": "2026-12-01",
+ "recorded_vs_real_usd": {
+  "batch 5 (dev and held out)": [
+   11.36,
+   10.01
+  ],
+  "stress checks, first run": [
+   0.26,
+   0.19
+  ],
+  "stress checks, retest": [
+   0.19,
+   0.14
+  ]
+ },
  "sets": [
   {
    "set": "dev pilot (2026-11-29)",
@@ -32,9 +46,9 @@
    "runs_passed": 2,
    "tasks": 3,
    "tasks_succeeded": 2,
-   "spend_usd": 0.26,
-   "usd_per_attempt": 0.088,
-   "usd_per_successful_task": 0.132,
+   "spend_usd": 0.19,
+   "usd_per_attempt": 0.0639,
+   "usd_per_successful_task": 0.0958,
    "note": ""
   },
   {
@@ -44,9 +58,9 @@
    "runs_passed": 89,
    "tasks": 83,
    "tasks_succeeded": 83,
-   "spend_usd": 2.45,
-   "usd_per_attempt": 0.0276,
-   "usd_per_successful_task": 0.0296,
+   "spend_usd": 2.39,
+   "usd_per_attempt": 0.0269,
+   "usd_per_successful_task": 0.0288,
    "note": ""
   },
   {
@@ -56,9 +70,9 @@
    "runs_passed": 49,
    "tasks": 50,
    "tasks_succeeded": 49,
-   "spend_usd": 1.98,
-   "usd_per_attempt": 0.0359,
-   "usd_per_successful_task": 0.0403,
+   "spend_usd": 1.79,
+   "usd_per_attempt": 0.0325,
+   "usd_per_successful_task": 0.0365,
    "note": "attempts are turns"
   },
   {
@@ -68,9 +82,9 @@
    "runs_passed": 200,
    "tasks": 200,
    "tasks_succeeded": 200,
-   "spend_usd": 9.38,
-   "usd_per_attempt": 0.043,
-   "usd_per_successful_task": 0.0469,
+   "spend_usd": 8.22,
+   "usd_per_attempt": 0.0377,
+   "usd_per_successful_task": 0.0411,
    "note": "attempts are turns; after reading every case"
   },
   {
@@ -80,19 +94,19 @@
    "runs_passed": 200,
    "tasks": 200,
    "tasks_succeeded": 194,
-   "spend_usd": 9.38,
-   "usd_per_attempt": 0.043,
-   "usd_per_successful_task": 0.0483,
+   "spend_usd": 8.22,
+   "usd_per_attempt": 0.0377,
+   "usd_per_successful_task": 0.0424,
    "note": "the six misses were right answers the grader missed"
   }
  ],
  "all": {
-  "spend_usd": 50.19,
+  "spend_usd": 48.71,
   "attempts": 1686,
   "tasks": 1109,
   "tasks_succeeded": 1104,
-  "usd_per_successful_task": 0.0455,
-  "spend_on_no_success_usd": 0.78
+  "usd_per_successful_task": 0.0441,
+  "spend_on_no_success_usd": 0.71
  },
  "held_out_by_type": {
   "all_metrics": {
@@ -405,13 +419,13 @@
   "2": {
    "questions": 13,
    "passed": 13,
-   "median_usd": 0.06,
+   "median_usd": 0.04,
    "median_seconds": 11.13
   },
   "3": {
    "questions": 5,
    "passed": 5,
-   "median_usd": 0.27,
+   "median_usd": 0.11,
    "median_seconds": 28.91
   }
  }

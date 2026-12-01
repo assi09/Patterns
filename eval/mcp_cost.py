@@ -11,6 +11,10 @@ Writes `eval/results/mcp_cost_<date>.json`: counts, dollars and seconds only, no
 - **A task** is one question. It succeeds when every run of it passed (one question in five of
   batches 1-4 was asked three times). Per-run rates are given too.
 - **Cost per successful task** = everything spent on a set / the tasks in it that succeeded.
+- **A turn's cost.** After `--resume`, Claude Code's `total_cost_usd` is the session's running
+  total, so a later turn's own cost is `model_usage_since_last_result`. Batch 5's multi-turn
+  questions and the stress checks were recorded by summing running totals; their real spend is
+  recomputed here from the transcripts. Single-turn runs (batches 1-4) are unaffected.
 - **The account** of a run is told apart by its sign-in's expiry (`credential_expires_at`),
   without naming it: account A was used first, account B after A's usage limit on 2026-11-30.
 """
@@ -45,6 +49,21 @@ def final(path: Path) -> dict:
         if m.get("type") == "result":
             found = m
     return found
+
+
+def turn_cost(found: dict) -> float:
+    since = found.get("model_usage_since_last_result")
+    if since:
+        return sum(v.get("costUSD", 0) for v in since.values())
+    return found.get("total_cost_usd") or 0
+
+
+def spent(paths) -> float:
+    return sum(turn_cost(final(p)) for p in paths)
+
+
+def question_cost(folder: Path, qid: str) -> float:
+    return spent(folder.glob(f"{qid}.t*.jsonl"))
 
 
 def tool_seconds(path: Path) -> float:
@@ -160,7 +179,7 @@ def main() -> None:
     sets.append(
         summary(
             "stress checks (first run)",
-            sum(c["cost_usd"] for c in stress),
+            spent((MODEL / "stress").glob("*.jsonl")),
             len(stress),
             stress_rows(stress, "s"),
         )
@@ -168,7 +187,7 @@ def main() -> None:
     sets.append(
         summary(
             "retest after the own-probability fix",
-            sum(r["cost_usd"] for r in fix) + sum(c["cost_usd"] for c in stress_fix),
+            sum(r["cost_usd"] for r in fix) + spent((MODEL / "stress_after-fix").glob("*.jsonl")),
             len(fix) + len(stress_fix),
             fix + stress_rows(stress_fix, "sf"),
         )
@@ -178,6 +197,9 @@ def main() -> None:
     )["overall"]["passed"]
     for split in ("dev", "held_out"):
         rows = graded(BATCH5 / f"graded_{split}.jsonl")
+        for r in rows:
+            r["recorded_usd"] = r["cost_usd"]
+            r["cost_usd"] = question_cost(BATCH5 / "runs", r["id"])
         spend = sum(r["cost_usd"] for r in rows)
         sets.append(
             summary(
@@ -199,6 +221,14 @@ def main() -> None:
                     "note": "the six misses were right answers the grader missed",
                 }
             )
+    out["recorded_vs_real_usd"] = {
+        "batch 5 (dev and held out)": [11.36, round(spent((BATCH5 / "runs").glob("*.jsonl")), 2)],
+        "stress checks, first run": [0.26, round(spent((MODEL / "stress").glob("*.jsonl")), 2)],
+        "stress checks, retest": [
+            0.19,
+            round(spent((MODEL / "stress_after-fix").glob("*.jsonl")), 2),
+        ],
+    }
     everything = [s for s in sets if s["set"] != "batch 5 held out, grader as frozen"]
     spend = sum(s["spend_usd"] for s in everything)
     ok = sum(s["tasks_succeeded"] for s in everything)
@@ -212,7 +242,11 @@ def main() -> None:
         "spend_on_no_success_usd": round(
             aborted_spend
             + sum(r["cost_usd"] for r in held if not r["passed"])
-            + sum(c["cost_usd"] for c in stress if c["verdict"]["verdict"] != "PASS"),
+            + sum(
+                spent((MODEL / "stress").glob(f"{c['id']}.*.jsonl"))
+                for c in stress
+                if c["verdict"]["verdict"] != "PASS"
+            ),
             2,
         ),
     }
@@ -309,6 +343,8 @@ def main() -> None:
 
     # --- batch 5: questions with more than one turn ---------------------------------------------
     rows = graded(BATCH5 / "graded_dev.jsonl") + graded(BATCH5 / "graded_held_out.jsonl")
+    for r in rows:
+        r["cost_usd"] = question_cost(BATCH5 / "runs", r["id"])
     out["batch5_by_turns"] = {
         str(n): {
             "questions": len(v),
