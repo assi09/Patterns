@@ -716,8 +716,9 @@ person also read each answer: 77 in all, 20 dev and 57 held out. Each verdict an
   month's came back empty, and said so.
 - **Grader faults on dev**, fixed before the held-out run (`5b37fd3`): "above"/"below" were not read
   as directions, and one outage phrase was missing.
-- Median 6.8 s and 2 tool calls a run; 273 turns; $11.36 at list price on two Claude subscriptions
-  ([costs.md](costs.md)).
+- Median 6.8 s and 2 tool calls a run; 273 turns; $10.01 at list price on two Claude subscriptions
+  (first recorded as $11.36 by summing resumed sessions' running totals; corrected in
+  [costs.md](costs.md) and [below](#cost-per-successful-task-counting-every-failed-attempt)).
 
 **What it shows.** On real people's data and these seven kinds of case, this assistant chose the
 daily tool for every day question and gave the server's figures. It refused or asked where the
@@ -802,3 +803,154 @@ on one night is found about 1 time in 8 (large: about half).
   not matter, but its scale is unverified).
 - The second plan was written knowing the first had failed; only the held-out run is untouched by
   that knowledge.
+
+## Cost per successful task, questions in a row, and load (2026-12-01)
+
+Three questions, from the same assistant setup as the golden set (Claude Sonnet through headless
+Claude Code on the MCP server, list price as Claude Code reports it). Scripts:
+`eval/mcp_cost.py` (no new runs), `eval/mcp_in_a_row.py` (plan frozen first,
+`eval/plan_in_a_row_2026-12-01.md`) and `eval/load/` (targets agreed and frozen first,
+`eval/load/targets_2026-12-01.md`). Results: `eval/results/mcp_cost_2026-12-01.json`,
+`mcp_in_a_row_2026-12-01.json`, `load_2026-12-01.json`.
+
+### Cost per successful task, counting every failed attempt
+
+Every transcript ever run was counted, including attempts that stopped early, were set aside or
+never got graded. A task succeeds if any graded run of it passed.
+
+| Set | Attempts | Tasks succeeded | Spend | Per successful task |
+|---|---|---|---|---|
+| Dev pilot (2026-11-29) | 30 | 30/30 | $1.14 | $0.038 |
+| Held out, batches 1-4 (with the aborted first batch 2: 260 attempts, $0.54, none graded) | 1,291 | 740/743 | $34.98 | $0.047 |
+| Stress checks, first run | 3 | 2/3 | $0.19 | $0.096 |
+| Retest after the own-probability fix | 89 | 83/83 | $2.39 | $0.029 |
+| Batch 5 dev (attempts are turns) | 55 | 49/50 | $1.79 | $0.037 |
+| Batch 5 held out | 218 | 200/200 (194 as frozen) | $8.22 | $0.041 ($0.042 as frozen) |
+| **All** | **1,686** | **1,104/1,109** | **$48.71** | **$0.044** |
+
+"Succeeded" means a pass by the frozen grader of each set. That is not the same as meeting
+the later answer requirements of #280: a [desk review](mcp-trace-desk-review-2026-11-30.md) of two passed traces found one with an
+unsupported conclusion ("chance alone", "nothing suggests a change", with no test behind
+either) and a wording concern in the other. So these are costs per grader pass, and two traces
+give no rate to discount them by.
+
+$0.71 went on attempts with no success. **A correction:** batch 5 and the stress checks were
+first recorded at $11.36, $0.26 and $0.19 (costs.md). After `--resume`, Claude Code's
+`total_cost_usd` is the session's running total, so summing it over turns double-counts; each
+turn's own cost is in `model_usage_since_last_result`. The real figures are $10.01, $0.19 and
+$0.14. Single-turn runs (batches 1-4) were unaffected.
+
+### Why answers slowed from 6.5 s to 10.8 s across batches
+
+| Batch | Runs | Median seconds | Median output tokens | Account |
+|---|---|---|---|---|
+| 1 | 253 | 6.54 | 633 | A |
+| 2 | 259 | 7.16 | 573 | A |
+| 3 | 260 | 8.26 | 757 | A 102, B 158 |
+| 4 | 259 | 10.80 | 1,122 | B |
+
+The server is not the cause: tool time stays at 0.06-0.09 s. Seconds follow output tokens
+(seconds = 2.38 + 6.70 per 1,000 output tokens + 0.22 per tool call, R² 0.951 over 1,031 runs),
+and output tokens follow the Claude account the runs used. The first subscription hit its usage
+limit during batch 3, and the rest ran on a second one. Account A: 614 runs, 6.95 s, 589 tokens,
+0 failed. Account B: 417 runs, 10.82 s, 1,131 tokens, 3 failed. The batch mix and concurrency (4
+workers) were the same throughout. A natural experiment confirms it: the retest of 2026-11-30
+asked 86 held-out evidence questions again. The 46 first asked on B fell from 1,128 to 602 tokens
+and from 11.0 to 6.9 s; the 40 first asked on A stayed the same (613 to 602 tokens, 6.8 s). So
+the rise is how verbose the model was on that account, not the product. Which setting differs
+between the accounts is not known.
+
+### The limiting condition varied: team size, then questions in a row
+
+**Team size** (5, 9 and 11 people, within one question type) barely moves the cost. A single
+metric costs about $0.025 at all three sizes; across all metrics it is $0.043-0.050. Size matters
+only at the floor of 5, where figures are withheld rather than slower.
+
+**Questions in a row** (one Claude session, 1 to 20 questions): 72 held-out questions that had
+passed every earlier run, drawn with a fixed seed into sessions of 1, 1, 5, 5, 10, 10, 20 and 20.
+They were graded with the session's earlier calls in view. The plan named three conditions that
+would change the picture; **none held**:
+
+| Length | Turns passed | Per successful answer | Same questions asked alone |
+|---|---|---|---|
+| 1 | 2/2 | $0.066 | n/a |
+| 5 | 10/10 | $0.022 | $0.034 |
+| 10 | 20/20 | $0.023 | $0.039 |
+| 20 | 40/40 | $0.023 | $0.035 |
+
+| Position in the session | Median cost | Median seconds | Median input tokens |
+|---|---|---|---|
+| 1 | $0.032 | 7.7 | 35k |
+| 2-5 | $0.016 | 6.3 | n/a |
+| 6-10 | $0.018 | 5.2 | 56k |
+| 11-20 | $0.022 | 5.3 | 94k |
+
+The answers came out cheaper and faster in a row, because the prompt cache carries the
+instructions and earlier results. Context nearly triples by question 20, but the cost per answer
+rises only from $0.016 to $0.022, and no later turn failed that had passed alone. Spend: $1.72
+graded, $2.20 with the first pass's cut sessions. The first pass stopped early because of the
+same running-total bug: it summed $6.34 for $1.28 actually spent, so the $6 budget fired falsely.
+After the fix, the two cut sessions were rerun in full, and their first transcripts are kept
+aside. Not tested: sessions longer than 20 questions, or sessions mixing teams. The passes are the
+frozen grader's, as above.
+
+### Load, five stages on a disposable database
+
+These ran with Locust on the same laptop as the API (one uvicorn worker, as deployed, on
+Postgres 16 in Docker). The API ran at `55e0a3c`, main before #293, so its weekly reports had
+nine metrics; the ten-metric report with breathing rate was not load-tested. The fixture was seeded by `eval/load/seed.py` with made-up people only:
+team A (8 people), team B (3, so its figures are withheld) and team C (6, another supervisor).
+Nothing was aimed at production. Every reply was checked: another team's ids, emails or member
+ids in a reply would count as a leak and stop the stage.
+
+| Stage | Load | Requests | p95 | Unexpected | Leaks | Target | Result |
+|---|---|---|---|---|---|---|---|
+| LOAD-01 baseline | 1 user, 2 min | 114 | 552 ms | 0 | 0 | none (sets the baseline) | **pass** |
+| LOAD-02 reads | 5 then 10 users, 5 min | 1,681 (61 probes denied) | 1,185 ms (5 users 878, 10 users 1,303) | 0 | 0 | p95 < 2 s, < 1% unexpected | **pass** |
+| LOAD-03 mixed with writes and check-ins | 10 users (6 supervisors, 2 writers, 2 HR), 5 min | 2,190 | 717 ms | 0 | 0 | 14 due check-ins seen by HR within 120 s, each once | **pass** (third run, see below) |
+| LOAD-04 bursts | 10 at once, 5 repeats, 3 writes | 150 | n/a | 45 replies 503 | 0 | one valid state, no 5xx, no duplicate | **fail** |
+| LOAD-05 recovery | 1 user, 2 min | 109 | 572 ms | 0 | 0 | p95 ≤ 1.5 × LOAD-01 | **pass** |
+
+The slowest read is the full weekly report (p95 about 0.6 s alone, 2.0 s at 10 users). In
+LOAD-03 every one of the 14 due check-ins was delivered once (one "sent" event, one mark and
+one inbox message per recipient) and seen by HR 5-58 s after its deadline (median 27 s). The
+background pass runs once a minute.
+
+**LOAD-03's first two runs did not meet the target as written** (27 and 40 unexpected replies,
+1.3% and 1.9%). The second run logged the reason for every unexpected reply, which showed two
+causes, both in the test's setup and neither a server error:
+
+- 12 MCP calls were refused by the server's limit of 60 calls a minute per token, because five
+  simulated users shared supervisor A's one token. The limit is working as designed.
+- 28 HR polls got "connection reset by peer". HR polled exactly every 5 s, which is also
+  uvicorn's default keep-alive timeout, so a poll could reuse a connection the server was
+  closing. Supervisors waiting 0.5-1.5 s between requests never hit it. Production runs with the
+  same default behind Railway's proxy, and the app refreshes every 15-20 s, never every 5 s.
+  Raising `--timeout-keep-alive` above the proxy's idle timeout is the usual guard; it is noted,
+  not changed.
+
+The third run changed only those two things: one token per simulated user (a person may hold 5)
+and HR polling every 3-4 s. All three runs are in the results file.
+
+**LOAD-04 found two races** (invite-code rotation passed 5/5: every reply a 200, the stored
+code one of those returned, the others gone):
+
+- **Approving one change 10 times at once succeeded 5 to 9 times, and every success told the
+  team again.** The 8 members got 40 to 72 "new challenge" messages instead of 8, in all 5
+  repeats. `teams/actions.decide` checks `status != "proposed"` and then writes, with no row
+  lock, so every request that reads before the first commit passes. This is a duplicate, the
+  targets' stop condition. Fix: lock the row (`SELECT … FOR UPDATE`) before the check, as the
+  one-night message does.
+- **Sending one check-in alert 10 times at once delivered it exactly once**: one "sent" event,
+  2 marks and 2 inbox messages in all 5 repeats. The marks' unique constraint holds. But the 9
+  losers got a 503 "data is temporarily unavailable" instead of a 409 "already sent", because the
+  constraint's IntegrityError reaches the generic database-error handler. Same fix: lock the
+  alert row in `checkin._own_waiting`.
+
+Neither is fixed in this branch: a product change goes in its own pull request.
+
+**Limits.** One laptop ran both the client and the server, so the times are relative, not a
+capacity figure for Railway. There was one API worker and one seeded fixture, and no run longer
+than 5 minutes or larger than 10 users. Email delivery was not counted: the outbox names a file
+after its subject, so a repeat would overwrite the first. Duplicates were counted in the database
+instead.
