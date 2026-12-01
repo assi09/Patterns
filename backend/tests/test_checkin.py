@@ -88,7 +88,7 @@ def test_one_signal_or_one_bad_night_is_not_enough(effects):
 
 
 def test_three_bad_days_only_occasionally_raise_one():
-    """checkin-v2 needs 4 far days, so 3 bad days plus one ordinary bad night can meet it. The
+    """checkin-v2 and v3 need 4 far days, so 3 bad days plus one ordinary bad night can meet it. The
     consent says a few bad days "can occasionally be enough"; measured 9 of 200 when the rule was
     chosen (2026-11-28). The bound, fixed then, keeps it occasional: at most 7.5%."""
     start = TODAY - timedelta(days=2)
@@ -97,12 +97,29 @@ def test_three_bad_days_only_occasionally_raise_one():
     assert found <= 15, found
 
 
+@pytest.mark.parametrize("with_sleep", [False, True])
+def test_the_stress_score_is_never_a_signal(with_sleep):
+    """checkin-v3: a stress score far above usual all week counts for nothing, alone or as the
+    second signal next to time asleep (docs/decisions-2026-12-01.md, D4a)."""
+    found = 0
+    for seed in range(30):
+        data = frame((Step("sleep_minutes", WEEK_START, -180.0),) if with_sleep else (), seed)
+        data.loc[data.index >= pd.Timestamp(WEEK_START), "stress_score"] = 100.0
+        evidence = checkin.detect(data, TODAY)
+        assert all(e.metrics != ("stress_score",) for e in evidence)
+        found += bool(evidence)
+    assert found <= 1, found
+
+
 def test_the_rule_and_its_consent_change_together():
-    assert checkin.RULE == checkin.CONSENT_VERSION == "checkin-v2"
+    assert checkin.RULE == checkin.CONSENT_VERSION == "checkin-v3"
     assert checkin.DAYS_FAR == 4 and checkin.FAR == 0.5
     assert "recovery_score" not in checkin.SIGNALS
+    # D4a of docs/decisions-2026-12-01.md: nothing backs the stress score as a signal.
+    assert set(checkin.SIGNALS) == {"sleep_minutes", "hrv_ms", "resting_hr"}
+    assert "by name" in checkin.CONSENT_TEXT and "stress" not in checkin.CONSENT_TEXT
     assert "at least 4 days" in checkin.CONSENT_TEXT and "occasionally" in checkin.CONSENT_TEXT
-    # The notification itself is nameless (RECIPIENT_BODY); the name is shown in Check-ins only.
+    # The inbox message carries no name (RECIPIENT_BODY); the name is shown in Check-ins only.
     assert "message has your name" not in checkin.CONSENT_TEXT
     assert "when they open Check-ins" in checkin.CONSENT_TEXT
 
@@ -480,11 +497,11 @@ def test_consent_needs_the_current_text(engine, client):
 
 
 def agreed_to_the_old_rule(engine, email: str) -> None:
-    """As a pilot member who turned alerts on before checkin-v2."""
+    """As a pilot member who turned alerts on under an earlier rule."""
     with session_scope(engine) as db:
         user = db.scalar(select(User).where(User.email == email))
         membership = db.scalar(select(TeamMembership).where(TeamMembership.user_id == user.id))
-        membership.checkin_alerts, membership.checkin_consent_version = True, "checkin-v1"
+        membership.checkin_alerts, membership.checkin_consent_version = True, "checkin-v2"
 
 
 def test_a_rule_change_pauses_whoever_agreed_to_the_old_one_until_they_agree_again(engine, client):
@@ -494,12 +511,12 @@ def test_a_rule_change_pauses_whoever_agreed_to_the_old_one_until_they_agree_aga
     me = signed_in(client, engine, "member00@example.com")
     [membership] = client.get("/me/teams", headers=me).json()
     assert membership["checkinAlerts"] is False and membership["checkinRuleChanged"] is True
-    assert membership["checkinConsentVersion"] == "checkin-v2"
+    assert membership["checkinConsentVersion"] == "checkin-v3"
 
     on = client.post(
         f"/me/teams/{team_id}/checkin",
         headers=me,
-        json={"share": True, "consentVersion": "checkin-v2"},
+        json={"share": True, "consentVersion": "checkin-v3"},
     ).json()
     assert on["checkinAlerts"] is True and on["checkinRuleChanged"] is False
     assert raise_now(engine, team_id) == 1  # agreed again: checked under the new rule

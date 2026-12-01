@@ -1,0 +1,21 @@
+{
+ "ran": "2026-12-01",
+ "plan": "eval/plan_alerts_2026-12-01.md (section A)",
+ "change": "checkin-v3 = checkin-v2 without stress_score as a signal",
+ "stress_score_in_research_data": "0 of 67 people (PMData 16, LifeSnaps 51)",
+ "expectation": "identical counts to checkin-v2; any difference is a bug",
+ "checkin_real": "identical to eval/results/checkin_real_2026-11-28.json apart from rule name, commit and date",
+ "checkin_why": "identical to checkin-v2's code (main at 9fc167a) rerun the same day",
+ "checkin_variants": "identical to checkin-v2's code rerun the same day (output not kept: the script labels the live rule 'checkin-v1 (today)', so rerun today it compares v2 or v3 with itself)",
+ "stored_files_differ_and_why": "checkin_why_2026-11-28 and checkin_variants_2026-11-26 were run while v1 was live: 'observable' takes the live rule's DAYS_FAR (5 then, 4 now), so today's denominators are larger (held-out observable weeks 118, not 111). Those files stand for their revision.",
+ "v3_held_out_lifesnaps_21": {
+  "fired": "0/150",
+  "30min_3bpm": "1/118",
+  "60min_5bpm": "5/118",
+  "90min_8bpm": "46/118",
+  "120min_10bpm": "80/118",
+  "sleep_only_120min": "1/118"
+ },
+ "v3_three_bad_days": "9/200 (the same as v2)",
+ "pass": true
+}

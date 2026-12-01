@@ -17,7 +17,7 @@ where stated), is in these places; headline numbers with their revisions are in
 
 | What | Where |
 |---|---|
-| The check-in rule on real people (PMData, LifeSnaps): v1, 21 candidates, why v1 missed, and checkin-v2 | [below](#the-check-in-rule-on-real-people-2026-11-26), [Candidate rules](#candidate-rules-2026-11-26), [checkin-v2](#checkin-v2-on-real-people-2026-11-28); [escalation.md](escalation.md#4-what-counts-as-extreme) |
+| The check-in rule on real people (PMData, LifeSnaps): v1, 21 candidates, why v1 missed, checkin-v2, and checkin-v3 without the stress score | [below](#the-check-in-rule-on-real-people-2026-11-26), [Candidate rules](#candidate-rules-2026-11-26), [checkin-v2](#checkin-v2-on-real-people-2026-11-28); [escalation.md](escalation.md#4-what-counts-as-extreme) |
 | The weekly report's change call on real teams: ordinary, shuffled and planted weeks | [below](#the-weekly-reports-change-call-on-real-teams-2026-11-28) |
 | The team metric explorer on real people, through the app and MCP | [below](#the-team-metric-explorer-on-real-people-2026-11-28); [team-metrics.md](team-metrics.md#4-verification) |
 | The golden set: 250 daily and weekly questions on the 11 real-data teams, seven kinds of case, through a real assistant (batch 5) | [below](#the-golden-set-daily-and-weekly-questions-on-real-teams-2026-12-01) |
@@ -587,6 +587,33 @@ night.
 denominators differ. The ordinary weeks are unlabelled: these are firing rates, not false-alarm
 rates. The three-bad-days cost is stated in the consent. **Decided** the same day and deployed
 (#269): consents given to v1 are paused until the member agrees again.
+
+## checkin-v3: without the stress score (2026-12-01)
+
+Plan frozen first in `eval/plan_alerts_2026-12-01.md` (section A); summary in
+`eval/results/checkin_v3_2026-12-01.json`.
+
+**Change.** The stress score is no longer one of the signals (D4a of
+[decisions-2026-12-01.md](decisions-2026-12-01.md)). Everything else in v2 stays the same.
+
+**Expectation, fixed before running.** No one in PMData or LifeSnaps has a stress score (0 of 67
+people): it needs the daytime heart rate while still, which neither dataset records. So v3 must
+give exactly v2's counts, and any difference would be a bug.
+
+**Result: identical.**
+- `eval/checkin_real.py` matches `checkin_real_2026-11-28.json` apart from the rule's name.
+- `eval/checkin_why.py` and `eval/checkin_variants.py` match v2's code rerun the same day.
+- Held out (LifeSnaps 21): 0/150 ordinary weeks fired, and 80/118 planted weeks (2 h less sleep,
+  10 more beats) found. Three bad days: 9 of 200 made-up people.
+
+**The two stored files that differ, and why.** `checkin_why_2026-11-28.json` and
+`checkin_variants_2026-11-26.json` were run while v1 was live. Their "observable" weeks use the
+live rule's `DAYS_FAR`, which was 5 then and is 4 now. Rerun today, the held-out denominator is 118
+rather than 111 (80/118 rather than 79/111), for v2 and v3 alike. The stored files stand for
+their revision.
+
+**What it cannot show.** How often v3 fires in production, where the stress score exists.
+Removing a signal can only lower firing there.
 
 ## The weekly report's change call on real teams (2026-11-28)
 

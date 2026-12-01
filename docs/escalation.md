@@ -85,15 +85,15 @@ signal never raises it, and a few bad days (a cold, a trip) only occasionally:
 - at least 5 of the 7 days **confirmed worn**: a recorded wear time of at least 10 hours (awake
   wear, from activity-level minutes). A day without a wear time does not count, even with other
   readings, because the rule can send a name to HR; the reported "days worn" counts only these;
-- in at least **2** of: time asleep, HRV, resting heart rate, stress score, at least **4 of the
+- in at least **2** of: time asleep, HRV, resting heart rate, at least **4 of the
   confirmed-worn days** past the worse edge of the person's usual range (the middle half of the
   28 days) by **half** its width; only the worse direction counts (less sleep, lower HRV, higher
-  resting heart rate and stress);
+  resting heart rate);
 - not again within 28 days of the last one.
 
-The rule and its numbers live in one place (`app/teams/checkin.py`, rule `checkin-v2` since
-2026-11-28), so a change is one diff with its test results. The gap counted as "far" has a floor
-per signal for narrow ranges: 45 minutes of sleep, 8 ms of HRV, 5 bpm, 15 stress points.
+The rule and its numbers live in one place (`app/teams/checkin.py`, rule `checkin-v3` since
+2026-12-01), so a change is one diff with its test results. The gap counted as "far" has a floor
+per signal for narrow ranges: 45 minutes of sleep, 8 ms of HRV, 5 bpm.
 
 **Why checkin-v2 replaced checkin-v1** (decided 2026-11-28; `eval/checkin_variants.py`,
 `eval/checkin_why.py`, [evaluation.md](evaluation.md#candidate-rules-2026-11-26)). On real people,
@@ -107,14 +107,24 @@ made-up people raise one in 9 of 200 (v1: 0), so the consent now says a few bad 
 occasionally be enough". A middle option (half the margin, 5 days) kept every v1 promise but
 found 56 of 111; it was not chosen.
 
+**Why checkin-v3 replaced checkin-v2** (decided 2026-12-01, D4a of
+[decisions-2026-12-01.md](decisions-2026-12-01.md)). The stress score is no longer a signal: no
+study backs it, and in our own data it showed no link with self-reported stress. Neither research
+dataset has a stress score (it needs the daytime heart rate while still), so v2's numbers were
+already measured without it. v3 reproduces every one of them exactly
+([evaluation.md](evaluation.md#checkin-v3-without-the-stress-score-2026-12-01)). In production,
+where the score exists, v3 can only fire less often than v2; by how much is unknown.
+
 **Consent follows the rule.** The consent text names the rule (`CONSENT_VERSION` =
-`checkin-v2`), and only someone who agreed to the current wording is checked. Everyone who turned
-alerts on under v1 is paused: the app shows "Paused: the rule changed" until they read the new
+`checkin-v3`), and only someone who agreed to the current wording is checked. Everyone who turned
+alerts on under an earlier rule is paused: the app shows "Paused: the rule changed" until they read the new
 wording and turn it on again. Only new alerts are paused: one raised under v1 before the change
 keeps the time the person was told and still goes to the supervisor and HR unless they stop it,
 so the screen says "New alerts paused" and, while one waits, when it goes and that it can be
-stopped (`tests/test_checkin.py`, both ways). The consent also says what recipients get: a
-notice with no name, and the name only when they open Check-ins.
+stopped (`tests/test_checkin.py`, both ways). The consent also says what recipients get: they are
+asked to check in with the person **by name**. The inbox message and email carry no name; the name
+is shown when they open Check-ins, with no metric, value or reason. The alert is therefore not
+anonymous, and nothing should describe it as nameless.
 
 Measured on the synthetic people of `tests/test_checkin.py` under v2 (observed, with the bound
 each test enforces): 0 of 11,400 overlapping 7-day windows of 100 calm people raised one (bound:
