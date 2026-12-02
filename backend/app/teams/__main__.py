@@ -61,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
     weekly.add_argument(
         "--agent",
         action="store_true",
-        help="select weekly highlights and match upcoming events to past changes (paid)",
+        help="build the fixed weekly briefing for each ready report (no model key needed)",
     )
     weekly.add_argument(
         "--scheduled",

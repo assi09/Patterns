@@ -15,7 +15,8 @@ The supervisor sees:
 - **the weekly report and Monday briefing:** what changed for the team, each claim backed by a
   computed statistic the supervisor can open, the team's meeting load beside it, and a playbook of
   team-level changes to try;
-- **the team metric explorer:** any of 24 metrics for any finished week, with its evidence.
+- **the team metric explorer:** daily figures and up to 26 metrics for a finished week, with
+  their evidence. Older stored weeks contain the metrics available when the report was made.
 
 Team figures come only from at least 5 people and never show one person's values. Two things
 name a person, each under its own rule: **named weekly levels**, only for members who turn that
@@ -25,9 +26,8 @@ member is told first and can stop it; the recipients see a name, never a value
 ([docs/escalation.md](docs/escalation.md)).
 
 An **MCP server** lets Claude, Codex and other assistants read the same team figures and record
-team decisions ([docs/mcp.md](docs/mcp.md)). Code computes the figures and writes the briefing.
-The model can select highlights when there are several priority findings and judge whether two
-team events are similar.
+team decisions ([docs/mcp.md](docs/mcp.md)). Code computes the figures and writes the briefing
+in five fixed slots, including when there is too little data to show a figure.
 
 The product became team-first on 2026-11-25 ([docs/pivot.md](docs/pivot.md)). The earlier
 individual app (a chat about one's own data) is kept behind `FA_PERSONAL_FEATURES` (off) and
@@ -35,7 +35,9 @@ tagged `v0.9-personal`. What is true now, with every result: [docs/current.md](d
 
 ## Quickstart
 
-Needs Python 3.12+, Node 22 and Docker. Commands run from the repository root unless they `cd`.
+The mock web app needs Node 22. The local whole-stack setup uses Python 3.12+, Node 22
+and Docker. The container option below needs only Docker with Compose. Start each command
+block at the repository root unless it says otherwise.
 
 **1. The app alone, on made-up data** (no backend, no keys):
 
@@ -48,13 +50,12 @@ Sign in as `demo@patterns.app` / `demo-password`. Every screen works on the in-m
 **2. The whole stack locally:**
 
 ```bash
-cp .env.example .env
-# In .env: set FA_TOKEN_KEY (the command that makes one is in the file) and
-# FA_ADMIN_EMAILS=["you@example.com"]. FA_OPENAI_API_KEY is needed only for the briefing's
-# model text (weekly --agent) and the individual side.
-docker compose up -d db                       # Postgres on localhost:5433
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e "backend[dev]"
+cp .env.example .env
+# In .env: set FA_TOKEN_KEY (the generation command is in the file) and
+# uncomment and set FA_ADMIN_EMAILS=["you@example.com"].
+docker compose up -d db                       # Postgres on localhost:5433
 alembic -c backend/alembic.ini upgrade head
 uvicorn app.api.main:app --app-dir backend --reload   # API on :8000, its docs on /docs
 ```
@@ -68,20 +69,19 @@ cd mobile && npm ci && EXPO_PUBLIC_API_URL=http://127.0.0.1:8000 npm run web
 Sign up in the browser with the email from `FA_ADMIN_EMAILS`, then approve it:
 `python -m app.auth approve you@example.com`. Data comes from Google Health (Settings → Connect,
 after the [Google sign-in setup](#google-health-sign-in-live-data)) or a Takeout export in
-`FA_EXPORT_DIR`. Everything but the Monday briefing works without an OpenAI key.
+`FA_EXPORT_DIR`. For a local test, use the synthetic team below. It needs no provider account.
 
 **A team to look at**, locally, with made-up members:
 
 ```bash
 python -m app.auth set-role you@example.com supervisor
 python -m app.teams demo-team --supervisor you@example.com --name "Demo team (synthetic data)" --lasting
-python -m app.teams weekly --no-email          # the last full week's reports and metric figures
+python -m app.teams weekly --agent --no-email  # last full week's report, metric figures and briefing
 ```
 
-Sign in again and open the Team tab: the weekly report and "View all team metrics" are there. This
-makes **no Monday briefing**: that needs `weekly --agent`, which needs `FA_OPENAI_API_KEY`. Connecting an assistant
-through MCP is in
-[docs/mcp.md](docs/mcp.md#connecting).
+Sign in again and open the Team tab to see the weekly report, briefing and metric explorer.
+The fixed weekly briefing runs without an OpenAI key. The separate `--narrate` option requests
+paid model-written report prose. See [Connecting an assistant through MCP](docs/mcp.md#connecting).
 
 **Or the whole stack in containers**, with nothing installed but Docker:
 
@@ -92,10 +92,25 @@ docker compose --profile app up --build
 
 Postgres, the API on `http://localhost:8000` (the image Railway runs: migrations, then Uvicorn)
 and the web app on `http://localhost:8081` (the export Vercel serves). Approve the first sign-up
-with `docker compose exec api python -m app.auth approve you@example.com`. Stop it with
-`docker compose --profile app down` (add `-v` to delete the database too).
+with `docker compose exec api python -m app.auth approve you@example.com`. To make the
+synthetic team and report, prefix each of the three `python -m` commands above with
+`docker compose exec api`. To check persistence, stop the stack with
+`docker compose --profile app down`, start it with `docker compose --profile app up -d`,
+then sign in and open the same report again. Compose keeps its database in a named volume.
 
-**3. The checks CI runs** (no keys, no paid calls; tests build their own SQLite database):
+**3. Reproduce one normal report and one failure case.** After installing `backend[dev]`
+in the virtual environment above, run these two synthetic fixtures from the repository root:
+
+```bash
+(cd backend && ../.venv/bin/python -m pytest -q \
+  tests/test_team_reports.py::test_a_report_holds_aggregates_with_every_figure_from_its_evidence \
+  tests/test_team_reports.py::test_too_few_people_with_data_withhold_the_report)
+```
+
+Expect `2 passed`. The first case checks the seven-person report against its stored evidence.
+The second checks that the app withholds figures and evidence when only four people contribute.
+
+**The full CI checks:**
 
 ```bash
 (source .venv/bin/activate && cd backend && ruff check . && ruff format --check . && pytest -q)
@@ -105,8 +120,8 @@ with `docker compose exec api python -m app.auth approve you@example.com`. Stop 
 **4. The evaluation.** The current results, each with the revision it was measured on, are in
 [docs/current.md](docs/current.md). Methods and the command behind each result are in
 [docs/evaluation.md](docs/evaluation.md) and [docs/test-results.md](docs/test-results.md).
-The team's evaluation scripts are free; the older chat scripts in `eval/` call paid models on
-purpose: read [docs/costs.md](docs/costs.md) first.
+The local checks above run without a model subscription. Some team MCP evaluations and
+older chat scripts in `eval/` use paid models. Read [docs/costs.md](docs/costs.md) before running them.
 The deployed setup (Railway and Vercel) is in [docs/deployment.md](docs/deployment.md), the API
 in [docs/api.md](docs/api.md).
 
@@ -116,7 +131,7 @@ in [docs/api.md](docs/api.md).
 |---|---|
 | `backend/` | FastAPI service: data ingestion, analysis tools, agent, API |
 | `mobile/` | Expo (React Native) app for iOS, Android and web |
-| `eval/` | Evaluation scripts. The team's (check-in alerts, the weekly report and explorer on real people, MCP red-team, supervisor tasks) are free; most older ones, for the individual chat (PHIA, routing, retrieval, logging), call paid models: read [docs/costs.md](docs/costs.md) first |
+| `eval/` | Evaluation scripts for check-in alerts, weekly reports, the explorer, MCP and the individual chat. Model costs are documented in [docs/costs.md](docs/costs.md). |
 | `docs/` | [Current state](docs/current.md) (start here), [what is left](docs/plan.md), [status log](docs/status.md), [teams](docs/teams.md), [check-in alerts](docs/escalation.md), [MCP](docs/mcp.md), [API reference](docs/api.md), [architecture](docs/architecture.md), [evaluation](docs/evaluation.md), [deployment](docs/deployment.md) |
 
 ## Contributing
