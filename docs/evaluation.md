@@ -19,6 +19,7 @@ where stated), is in these places; headline numbers with their revisions are in
 |---|---|
 | The check-in rule on real people (PMData, LifeSnaps): v1, 21 candidates, why v1 missed, checkin-v2, and checkin-v3 without the stress score | [below](#the-check-in-rule-on-real-people-2026-11-26), [Candidate rules](#candidate-rules-2026-11-26), [checkin-v2](#checkin-v2-on-real-people-2026-11-28); [escalation.md](escalation.md#4-what-counts-as-extreme) |
 | The weekly report's change call on real teams: ordinary, shuffled and planted weeks | [below](#the-weekly-reports-change-call-on-real-teams-2026-11-28) |
+| The experimental weekly score (PR #300) on the 51 LifeSnaps people: band, weight sensitivity, equal weights, leave one out, planted changes | [below](#the-experimental-weekly-score-on-the-51-lifesnaps-people-2026-12-02) |
 | The team metric explorer on real people, through the app and MCP | [below](#the-team-metric-explorer-on-real-people-2026-11-28); [team-metrics.md](team-metrics.md#4-verification) |
 | The golden set: 250 daily and weekly questions on the 11 real-data teams, seven kinds of case, through a real assistant (batch 5) | [below](#the-golden-set-daily-and-weekly-questions-on-real-teams-2026-12-01) |
 | The varied real teams (11 teams of 1 to 13), coverage against the course's C9 lecture, the doctors' rubric pack | [evaluation-audit.md](evaluation-audit.md) |
@@ -633,6 +634,69 @@ and the pass mark were committed before the first full run.
 
 **What it shows:** the report rarely flags shuffled weeks, but with 5 to 13 people it misses
 many real changes, especially changes in part of the team.
+
+## The experimental weekly score on the 51 LifeSnaps people (2026-12-02)
+
+**What was tested.** `weekly_score` from PR #300 with its single config, unchanged: HRV 0.30,
+resting heart rate 0.25, time asleep 0.25, breathing rate 0.10, steps 0.10; cap 2; band ±0.5; at
+least 3 metrics. Each person-week was checked every 7 days, from 35 days after the person's first
+day, against the 28 days before. A metric counts for a week when it has at least 4 of 7 week
+values, at least 14 of 28 baseline values and a baseline SD above zero.
+
+**Provenance.**
+- Plan frozen first: `eval/score_plan_2026-12-02.md` at `3ea5d38`.
+- Script: `eval/score_real.py` at `f121853`.
+- Command, from the repository root: `PYTHONPATH=backend:eval python eval/score_real.py`.
+- Results: `eval/results/score_real_2026-12-02.json`.
+- The first execution ran on the same script before it was committed. The committed rerun gave
+  identical numbers.
+- 200 eligible weeks were recomputed by hand, and every class matched.
+
+**Eligible weeks.** 291 of 572 checked person-weeks, from 49 of 51 people (two people had none).
+- 219 eligible weeks use all five metrics, 3 use four, and 69 use exactly three (resting heart
+  rate, time asleep and steps, with no HRV or breathing rate).
+- Share of checked weeks in which each metric was available: HRV 38%, resting heart rate 62%,
+  time asleep 51%, breathing rate 39%, steps 65%.
+
+| Check | Target (fixed first) | Result | Met |
+|---|---|---|---|
+| a) Ordinary weeks "steady" | at least 80% | **64.6%** steady (188/291); worse 19.9% (58), better 15.5% (45). Weighted change: median 0.00, 5th–95th percentile −0.83 to +0.75; 35.4% at or beyond ±0.5, 1.7% at or beyond ±1.0 | **No** |
+| b) Each weight ±10 points | under 5% class changes each | Met in 3 of 10 perturbations; see the table below | **No** |
+| c) Equal weights (0.2 each) | report | **89.0%** agree; all 32 changes move worse or better to steady | — |
+| d) Leave one metric out | report | see the table below | — |
+| e) Planted sustained change, all 7 days, on weeks not already worse | report | small (−30 min, −5 ms, +3 bpm): **59.2%** read worse (138/233); medium (−60, −10, +5): **92.3%** (215/233); large (−120, −15, +10): **99.1%** (231/233) | — |
+| f) Too little data | report | 281 of 572 person-weeks unclassifiable; 2 of 51 people have no classifiable week | — |
+
+**b) Weight sensitivity.** Share of the 291 weeks whose class changes. Each row moves one weight
+and rescales the others in proportion.
+
+| Weight moved | +10 points | −10 points |
+|---|---|---|
+| HRV | 2.4% (7) | 4.1% (12) |
+| Resting heart rate | 7.6% (22) | 10.3% (30) |
+| Time asleep | 8.2% (24) | 6.2% (18) |
+| Breathing rate | 4.5% (13) | 5.2% (15), removes the metric |
+| Steps | 7.9% (23) | 28.9% (84), removes the metric; 69 weeks become unclassifiable |
+
+**d) Leave one metric out.** Share of weeks whose class changes, with the weeks that lose their
+class shown in brackets.
+
+| Metric left out | Changed | Of which unclassifiable |
+|---|---|---|
+| HRV | 10.7% (31) | 0 |
+| Resting heart rate | 43.0% (125) | 69 |
+| Time asleep | 31.3% (91) | 69 |
+| Breathing rate | 5.2% (15) | 0 |
+| Steps | 28.9% (84) | 69 |
+
+**Reading.**
+- With these weights and the ±0.5 band, about a third of ordinary weeks are called worse or
+  better, so the band target was missed.
+- The class depends on the exact weights more than the 5% target allows, mainly through resting
+  heart rate, time asleep and steps.
+- Planted changes of medium size or larger are read as worse in more than 9 of 10 weeks.
+- Neither target was changed after the run. Any band or weight that Dr. Romani sets would be a
+  separately labelled second run.
 
 ## The team metric explorer on real people (2026-11-28)
 

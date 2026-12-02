@@ -1,0 +1,485 @@
+{
+ "ran": "2026-12-02",
+ "plan": "eval/score_plan_2026-12-02.md",
+ "plan_commit": "3ea5d38",
+ "script_commit": "f121853",
+ "script_uncommitted_changes": false,
+ "command": "PYTHONPATH=backend:eval python eval/score_real.py (from the repository root)",
+ "config": {
+  "weights": {
+   "hrv_ms": 0.3,
+   "resting_hr": 0.25,
+   "sleep_minutes": 0.25,
+   "respiratory_rate": 0.1,
+   "steps": 0.1
+  },
+  "directions": {
+   "hrv_ms": 1,
+   "resting_hr": -1,
+   "sleep_minutes": 1,
+   "respiratory_rate": -1,
+   "steps": 1
+  },
+  "cap": 2.0,
+  "band": 0.5,
+  "minimum_metrics": 3
+ },
+ "data": "LifeSnaps (Fitbit Sense, 2021), every person real_data.load_lifesnaps() returns",
+ "people": 51,
+ "recomputed_by_hand": 200,
+ "a_band": {
+  "eligible_person_weeks": 291,
+  "people_with_an_eligible_week": 49,
+  "counts": {
+   "worse": 58,
+   "steady": 188,
+   "better": 45
+  },
+  "shares": {
+   "worse": 0.1993,
+   "steady": 0.646,
+   "better": 0.1546
+  },
+  "target": "at least 80% steady",
+  "met": false,
+  "weighted_change": {
+   "p5": -0.828,
+   "median": 0.003,
+   "p95": 0.754,
+   "share_at_or_beyond_0.5": 0.354,
+   "share_at_or_beyond_1.0": 0.0172
+  }
+ },
+ "b_weight_sensitivity": {
+  "target": "under 5% class changes for each perturbation",
+  "met_for_all": false,
+  "perturbations": {
+   "hrv_ms +10": {
+    "weights": {
+     "hrv_ms": 0.4,
+     "resting_hr": 0.2143,
+     "sleep_minutes": 0.2143,
+     "respiratory_rate": 0.0857,
+     "steps": 0.0857
+    },
+    "changed": 7,
+    "of": 291,
+    "changed_share": 0.0241,
+    "became_unclassifiable": 0,
+    "table_main_to_variant": {
+     "better->better": 45,
+     "steady->better": 4,
+     "steady->steady": 183,
+     "steady->worse": 1,
+     "worse->steady": 2,
+     "worse->worse": 56
+    },
+    "removes_the_metric": false,
+    "meets_target": true
+   },
+   "hrv_ms -10": {
+    "weights": {
+     "hrv_ms": 0.2,
+     "resting_hr": 0.2857,
+     "sleep_minutes": 0.2857,
+     "respiratory_rate": 0.1143,
+     "steps": 0.1143
+    },
+    "changed": 12,
+    "of": 291,
+    "changed_share": 0.0412,
+    "became_unclassifiable": 0,
+    "table_main_to_variant": {
+     "better->better": 43,
+     "better->steady": 2,
+     "steady->better": 3,
+     "steady->steady": 182,
+     "steady->worse": 3,
+     "worse->steady": 4,
+     "worse->worse": 54
+    },
+    "removes_the_metric": false,
+    "meets_target": true
+   },
+   "resting_hr +10": {
+    "weights": {
+     "hrv_ms": 0.26,
+     "resting_hr": 0.35,
+     "sleep_minutes": 0.2167,
+     "respiratory_rate": 0.0867,
+     "steps": 0.0867
+    },
+    "changed": 22,
+    "of": 291,
+    "changed_share": 0.0756,
+    "became_unclassifiable": 0,
+    "table_main_to_variant": {
+     "better->better": 44,
+     "better->steady": 1,
+     "steady->better": 13,
+     "steady->steady": 168,
+     "steady->worse": 7,
+     "worse->steady": 1,
+     "worse->worse": 57
+    },
+    "removes_the_metric": false,
+    "meets_target": false
+   },
+   "resting_hr -10": {
+    "weights": {
+     "hrv_ms": 0.34,
+     "resting_hr": 0.15,
+     "sleep_minutes": 0.2833,
+     "respiratory_rate": 0.1133,
+     "steps": 0.1133
+    },
+    "changed": 30,
+    "of": 291,
+    "changed_share": 0.1031,
+    "became_unclassifiable": 0,
+    "table_main_to_variant": {
+     "better->better": 31,
+     "better->steady": 14,
+     "steady->better": 1,
+     "steady->steady": 187,
+     "worse->steady": 15,
+     "worse->worse": 43
+    },
+    "removes_the_metric": false,
+    "meets_target": false
+   },
+   "sleep_minutes +10": {
+    "weights": {
+     "hrv_ms": 0.26,
+     "resting_hr": 0.2167,
+     "sleep_minutes": 0.35,
+     "respiratory_rate": 0.0867,
+     "steps": 0.0867
+    },
+    "changed": 24,
+    "of": 291,
+    "changed_share": 0.0825,
+    "became_unclassifiable": 0,
+    "table_main_to_variant": {
+     "better->better": 40,
+     "better->steady": 5,
+     "steady->better": 2,
+     "steady->steady": 183,
+     "steady->worse": 3,
+     "worse->steady": 14,
+     "worse->worse": 44
+    },
+    "removes_the_metric": false,
+    "meets_target": false
+   },
+   "sleep_minutes -10": {
+    "weights": {
+     "hrv_ms": 0.34,
+     "resting_hr": 0.2833,
+     "sleep_minutes": 0.15,
+     "respiratory_rate": 0.1133,
+     "steps": 0.1133
+    },
+    "changed": 18,
+    "of": 291,
+    "changed_share": 0.0619,
+    "became_unclassifiable": 0,
+    "table_main_to_variant": {
+     "better->better": 43,
+     "better->steady": 2,
+     "steady->better": 10,
+     "steady->steady": 172,
+     "steady->worse": 6,
+     "worse->worse": 58
+    },
+    "removes_the_metric": false,
+    "meets_target": false
+   },
+   "respiratory_rate +10": {
+    "weights": {
+     "hrv_ms": 0.2667,
+     "resting_hr": 0.2222,
+     "sleep_minutes": 0.2222,
+     "respiratory_rate": 0.2,
+     "steps": 0.0889
+    },
+    "changed": 13,
+    "of": 291,
+    "changed_share": 0.0447,
+    "became_unclassifiable": 0,
+    "table_main_to_variant": {
+     "better->better": 40,
+     "better->steady": 5,
+     "steady->better": 4,
+     "steady->steady": 184,
+     "worse->steady": 4,
+     "worse->worse": 54
+    },
+    "removes_the_metric": false,
+    "meets_target": true
+   },
+   "respiratory_rate -10": {
+    "weights": {
+     "hrv_ms": 0.3333,
+     "resting_hr": 0.2778,
+     "sleep_minutes": 0.2778,
+     "steps": 0.1111
+    },
+    "changed": 15,
+    "of": 291,
+    "changed_share": 0.0515,
+    "became_unclassifiable": 0,
+    "table_main_to_variant": {
+     "better->better": 44,
+     "better->steady": 1,
+     "steady->better": 7,
+     "steady->steady": 177,
+     "steady->worse": 4,
+     "worse->steady": 3,
+     "worse->worse": 55
+    },
+    "removes_the_metric": true,
+    "meets_target": false
+   },
+   "steps +10": {
+    "weights": {
+     "hrv_ms": 0.2667,
+     "resting_hr": 0.2222,
+     "sleep_minutes": 0.2222,
+     "respiratory_rate": 0.0889,
+     "steps": 0.2
+    },
+    "changed": 23,
+    "of": 291,
+    "changed_share": 0.079,
+    "became_unclassifiable": 0,
+    "table_main_to_variant": {
+     "better->better": 34,
+     "better->steady": 11,
+     "steady->steady": 188,
+     "worse->steady": 12,
+     "worse->worse": 46
+    },
+    "removes_the_metric": false,
+    "meets_target": false
+   },
+   "steps -10": {
+    "weights": {
+     "hrv_ms": 0.3333,
+     "resting_hr": 0.2778,
+     "sleep_minutes": 0.2778,
+     "respiratory_rate": 0.1111
+    },
+    "changed": 84,
+    "of": 291,
+    "changed_share": 0.2887,
+    "became_unclassifiable": 69,
+    "table_main_to_variant": {
+     "better->better": 34,
+     "better->None": 11,
+     "steady->better": 7,
+     "steady->steady": 127,
+     "steady->worse": 8,
+     "steady->None": 46,
+     "worse->worse": 46,
+     "worse->None": 12
+    },
+    "removes_the_metric": true,
+    "meets_target": false
+   }
+  }
+ },
+ "c_equal_weights": {
+  "weights": {
+   "hrv_ms": 0.2,
+   "resting_hr": 0.2,
+   "sleep_minutes": 0.2,
+   "respiratory_rate": 0.2,
+   "steps": 0.2
+  },
+  "changed": 32,
+  "of": 291,
+  "changed_share": 0.11,
+  "became_unclassifiable": 0,
+  "table_main_to_variant": {
+   "better->better": 29,
+   "better->steady": 16,
+   "steady->steady": 188,
+   "worse->steady": 16,
+   "worse->worse": 42
+  },
+  "agreement_share": 0.89
+ },
+ "d_leave_one_out": {
+  "hrv_ms": {
+   "weights": {
+    "resting_hr": 0.3571,
+    "sleep_minutes": 0.3571,
+    "respiratory_rate": 0.1429,
+    "steps": 0.1429
+   },
+   "changed": 31,
+   "of": 291,
+   "changed_share": 0.1065,
+   "became_unclassifiable": 0,
+   "table_main_to_variant": {
+    "better->better": 40,
+    "better->steady": 5,
+    "steady->better": 11,
+    "steady->steady": 171,
+    "steady->worse": 6,
+    "worse->steady": 9,
+    "worse->worse": 49
+   }
+  },
+  "resting_hr": {
+   "weights": {
+    "hrv_ms": 0.4,
+    "sleep_minutes": 0.3333,
+    "respiratory_rate": 0.1333,
+    "steps": 0.1333
+   },
+   "changed": 125,
+   "of": 291,
+   "changed_share": 0.4296,
+   "became_unclassifiable": 69,
+   "table_main_to_variant": {
+    "better->better": 15,
+    "better->steady": 19,
+    "better->None": 11,
+    "steady->better": 2,
+    "steady->steady": 138,
+    "steady->worse": 2,
+    "steady->None": 46,
+    "worse->steady": 33,
+    "worse->worse": 13,
+    "worse->None": 12
+   }
+  },
+  "sleep_minutes": {
+   "weights": {
+    "hrv_ms": 0.4,
+    "resting_hr": 0.3333,
+    "respiratory_rate": 0.1333,
+    "steps": 0.1333
+   },
+   "changed": 91,
+   "of": 291,
+   "changed_share": 0.3127,
+   "became_unclassifiable": 69,
+   "table_main_to_variant": {
+    "better->better": 33,
+    "better->steady": 1,
+    "better->None": 11,
+    "steady->better": 15,
+    "steady->steady": 121,
+    "steady->worse": 6,
+    "steady->None": 46,
+    "worse->worse": 46,
+    "worse->None": 12
+   }
+  },
+  "respiratory_rate": {
+   "weights": {
+    "hrv_ms": 0.3333,
+    "resting_hr": 0.2778,
+    "sleep_minutes": 0.2778,
+    "steps": 0.1111
+   },
+   "changed": 15,
+   "of": 291,
+   "changed_share": 0.0515,
+   "became_unclassifiable": 0,
+   "table_main_to_variant": {
+    "better->better": 44,
+    "better->steady": 1,
+    "steady->better": 7,
+    "steady->steady": 177,
+    "steady->worse": 4,
+    "worse->steady": 3,
+    "worse->worse": 55
+   }
+  },
+  "steps": {
+   "weights": {
+    "hrv_ms": 0.3333,
+    "resting_hr": 0.2778,
+    "sleep_minutes": 0.2778,
+    "respiratory_rate": 0.1111
+   },
+   "changed": 84,
+   "of": 291,
+   "changed_share": 0.2887,
+   "became_unclassifiable": 69,
+   "table_main_to_variant": {
+    "better->better": 34,
+    "better->None": 11,
+    "steady->better": 7,
+    "steady->steady": 127,
+    "steady->worse": 8,
+    "steady->None": 46,
+    "worse->worse": 46,
+    "worse->None": 12
+   }
+  }
+ },
+ "e_planted": {
+  "sizes": {
+   "small": {
+    "sleep_minutes": -30,
+    "hrv_ms": -5,
+    "resting_hr": 3
+   },
+   "medium": {
+    "sleep_minutes": -60,
+    "hrv_ms": -10,
+    "resting_hr": 5
+   },
+   "large": {
+    "sleep_minutes": -120,
+    "hrv_ms": -15,
+    "resting_hr": 10
+   }
+  },
+  "found_worse_among_not_already_worse": {
+   "small": {
+    "found": 138,
+    "of": 233,
+    "share": 0.5923
+   },
+   "medium": {
+    "found": 215,
+    "of": 233,
+    "share": 0.9227
+   },
+   "large": {
+    "found": 231,
+    "of": 233,
+    "share": 0.9914
+   }
+  },
+  "worse_over_all_eligible_counting_already_worse": {
+   "small": 0.6735,
+   "medium": 0.9381,
+   "large": 0.9931
+  }
+ },
+ "f_too_little_data": {
+  "person_weeks_checked": 572,
+  "eligible_person_weeks": 291,
+  "not_classifiable": 281,
+  "people_with_no_eligible_week": 2,
+  "metric_available_share_of_checked_weeks": {
+   "hrv_ms": 0.3846,
+   "resting_hr": 0.6241,
+   "sleep_minutes": 0.5087,
+   "respiratory_rate": 0.3881,
+   "steps": 0.6451
+  },
+  "eligible_weeks_by_metric_count": {
+   "3": 69,
+   "4": 3,
+   "5": 219
+  }
+ }
+}
