@@ -1,6 +1,8 @@
 # Fresh-clone peer check of the weekly report
 
-Use application commit `6c78d10fd711c8c56bf6e97c931330b4e83afa9e` for both runs.
+For a new peer run, use `ae1271ebccbccbf6e42b8569cbe0f0ddb25082e5`. It includes the
+corrected README and the MCP check for the December 2 application baseline `ff047d0`.
+The only difference in application code is the weekly command's help text.
 The fixtures create made-up teams in temporary SQLite databases. This is a pre-final
 comparison. The full [Failure Matrix](failure-matrix.md) awaits the agreed application revision.
 
@@ -18,12 +20,13 @@ comparison. The full [Failure Matrix](failure-matrix.md) awaits the agreed appli
    ```sh
    git clone https://github.com/assi09/Patterns.git Patterns-peer-check
    cd Patterns-peer-check
-   git switch --detach 6c78d10fd711c8c56bf6e97c931330b4e83afa9e
+   git switch --detach ae1271ebccbccbf6e42b8569cbe0f0ddb25082e5
    git rev-parse HEAD
    ```
 
-2. Follow the [README Quickstart at that commit](https://github.com/assi09/Patterns/blob/6c78d10fd711c8c56bf6e97c931330b4e83afa9e/README.md#quickstart).
+2. Follow the [README Quickstart at that commit](https://github.com/assi09/Patterns/blob/ae1271ebccbccbf6e42b8569cbe0f0ddb25082e5/README.md#quickstart).
    Use the whole-stack local setup with a synthetic account and the frontend pointed at the local API.
+   On first sign-in, finish the tour or press **Skip** to reach the Team tab.
    Record whether you could sign in after approval, open a report from the backend, then restart
    and open it again. If a step fails, record the step and error before trying a workaround.
    Run the two fixtures separately even if the walkthrough is blocked, provided the backend
@@ -39,9 +42,30 @@ comparison. The full [Failure Matrix](failure-matrix.md) awaits the agreed appli
 
    Each command should report `1 passed`. A passing second command means the report correctly withheld figures.
 
+4. With the local stack running, follow the [MCP read check](mcp.md#try-a-local-read-with-the-synthetic-team).
+   Compare the week printed by the SDK with the report in the Team tab.
+
+## Reference run on December 2, 2026
+
+Fresh GitHub clone of main `ff047d041c4c3bfb9e8e2d1aeb4ec3c0012139da`.
+Environment: macOS 27.2.1 arm64, Python 3.12.16, Docker Compose 5.7.0, Chrome 157,
+MCP Python SDK 2.3.0. The README's container setup built the API and web app and started
+PostgreSQL in a new volume. The host virtual environment was created from scratch for pytest.
+
+| Check | Expected | Observed |
+|---|---|---|
+| Weekly report fixtures | Seven contributors produce an evidenced report. Four produce a withheld report. | Both passed on `ff047d0` and on the peer checkout `ae1271e`. Each run emitted 14 pandas deprecation warnings. |
+| Browser and local backend | Pending signup can be approved and promoted to supervisor. Team tab loads a ready report. | Chrome signup returned 201/pending. After CLI approval and role assignment, sign-in returned 200. The Team tab requested the weekly report from the local API (200, ready, with briefing). |
+| Synthetic demo and briefing | Eight made-up members produce a ready report and a briefing without email or model credentials. | The documented demo command and `weekly --agent --no-email` produced one ready report and one briefing for the week of November 23. The CLI reported $0.0000. The existing no-credentials briefing test also passed. |
+| MCP read over HTTP | The supervisor can discover both read tools, identify their role, and read the same report week as the browser. | With the check from `ae1271e`, the host SDK and the API container each read the ready report for November 23. The local test token was revoked afterward. |
+| Restart | The same report remains available after the containers are recreated with their database volume. | A fresh browser session signed in and fetched the ready report again. Its week, creation timestamp and headline matched the first response. |
+
+The original README incorrectly required an OpenAI key for this briefing and its demo command
+omitted the briefing flag. The peer checkout includes the verified command above.
+
 ## Reference run on December 1, 2026
 
-Both commands ran from a fresh GitHub clone at the commit above with a new Python 3.12.16
+Both commands ran from a fresh GitHub clone at `6c78d10fd711c8c56bf6e97c931330b4e83afa9e` with a new Python 3.12.16
 virtual environment on macOS 27.2.1 (arm64). The README's backend development dependencies
 installed successfully. The measurements below cover the SQLite fixtures. The browser
 walkthrough, sign-in and restart are still pending independent execution.
@@ -64,5 +88,6 @@ Tester, date, commit, OS, Python and Node versions: pending.
 | README setup, sign-in, report request and restart | Pending peer run | — |
 | Normal weekly report | Pending peer run | — |
 | Below the reporting threshold | Pending peer run | — |
+| Local MCP supervisor read and report week | Pending peer run | — |
 
 Record any workaround separately. Share only sanitized output. Leave a blocked step visible even if the two fixture tests pass.
