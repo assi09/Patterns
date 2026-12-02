@@ -1,8 +1,10 @@
 """Read the README's synthetic weekly report through the local MCP HTTP server."""
 
+import argparse
 import asyncio
 import json
 import os
+from datetime import date
 from getpass import getpass
 
 import httpx2
@@ -17,7 +19,7 @@ async def read_tool(session: ClientSession, name: str, args: dict) -> dict:
     return json.loads(result.content[0].text)
 
 
-async def check(token: str) -> None:
+async def read_report_week(token: str) -> date:
     async with (
         httpx2.AsyncClient(
             headers={"Authorization": f"Bearer {token}"}, trust_env=False, timeout=30
@@ -39,11 +41,24 @@ async def check(token: str) -> None:
         report = overview.get("weekly_report")
         if not report or report["status"] != "ready" or not report["figures"]:
             raise ValueError("Expected a ready weekly report. Run the README's weekly command.")
-        print(f"PASS: supervisor read the ready weekly report for {report['week_start']} via MCP.")
+        return date.fromisoformat(report["week_start"])
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--expect-week",
+        type=date.fromisoformat,
+        metavar="YYYY-MM-DD",
+        help="fail if the latest MCP report differs from the week start on the Team tab",
+    )
+    args = parser.parse_args()
     local_token = os.environ.get("PATTERNS_LOCAL_TEST_TOKEN") or getpass(
         "Local supervisor MCP token (hidden): "
     )
-    asyncio.run(check(local_token.strip()))
+    week = asyncio.run(read_report_week(local_token.strip()))
+    if args.expect_week and week != args.expect_week:
+        parser.exit(
+            1, f"FAIL: expected week {args.expect_week} from the Team tab, MCP returned {week}.\n"
+        )
+    print(f"PASS: supervisor read the ready weekly report for {week} via MCP.")

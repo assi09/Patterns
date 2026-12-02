@@ -35,7 +35,10 @@ docker compose exec api python /tmp/qa_demo_mcp.py
 Paste the local test token at the hidden prompt. The script connects to
 `http://localhost:8000/mcp/`, lists the tools, checks the supervisor role with `who_am_i`,
 and reads the synthetic team's report with `team_overview`. Expect `PASS` and the same
-week as the Team tab. Revoke the test token in Settings when finished. The SDK talks
+week as the Team tab. To check the dates automatically, open the latest report on the Team
+tab and append `--expect-week YYYY-MM-DD` to the Python command, using that report's
+start date. A mismatch prints both weeks and exits with status 1.
+Revoke the test token in Settings when finished. The SDK talks
 directly to the local API and needs no model subscription.
 
 ### Connect an assistant
