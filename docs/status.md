@@ -4,6 +4,37 @@ The working log of the project, with [plan.md](plan.md) for what is left (the te
 **For what is true now, with the revision behind every result, read [current.md](current.md)
 first**; the sections below are dated and kept as they were written.
 
+## 2026-12-02: voluntary surveys and supervisor MCP extensions (in review)
+
+[PR #307](https://github.com/assi09/Patterns/pull/307), code at `f7f43c2`, implements weekly WHO-5
+collection with official two-week recall and scoring, supervisor-only aggregates, fixed seven-day
+action follow-ups, optional helpfulness, separately opted-in sent check-in metadata, and
+app-confirmed event revisions. MCP includes the fixed five-slot brief and own-day breathing rate.
+Action receipts and history now expose the fixed observation dates; original single-metric
+tracking is separate. The proposed tool backlog in #305 is implemented by this PR.
+
+Local verification for this change:
+
+- Backend Ruff/format, generated API reference and model/migration drift checks pass. The final
+  affected backend selection (surveys, follow-up, supervisor tools, history, API reference and
+  database checks) passed **62 tests**. Earlier broader selections also covered MCP, team changes
+  and briefing behavior. A full implementation-time run found a stale API reference, subsequently
+  regenerated and passing on rerun; the final complete backend check remains CI's job.
+- **3 PostgreSQL tests passed**, including two distinct pending edits of one event revision and
+  two workers trying to notify the same completed action. They use throwaway test databases.
+- Mobile: `npm ci`, lint, typecheck, **260 tests**, Expo Doctor **20/20**, and web export pass.
+  The prior SDK 58 patch mismatch is fixed separately in [#306](https://github.com/assi09/Patterns/pull/306)
+  (`565eaf8`); #307 is stacked on it pending its merge and retargeting.
+- Synthetic browser run: WHO-5 save/failure/retry/withdrawal; helpfulness and unsure; assistant
+  sharing opt-in/off; supervisor averages, dates, evidence and insufficient responses; app approval
+  of an event reschedule; follow-up ready/historical/declined/error/retry; light and dark themes and
+  phone-width scrolling/evidence/dismissal. No uncaught browser errors. Expected HTTP errors were
+  the deliberately injected retry failures and the supervisor's empty own Fitbit account.
+
+No production data or paid APIs were used. Required CI, merge, migrations 0047–0049, deployment
+and the client's tool catalogue refresh are distinct remaining steps. No production availability
+or expert validation is claimed. Draft #300 and Jad's branches were left untouched.
+
 ## 2026-12-01: the golden set (batch 5 of the MCP evaluation)
 
 - 250 daily and weekly questions about the 11 real-data teams, in the seven kinds of case on the
