@@ -1,0 +1,1458 @@
+{
+ "ran": "2026-12-02",
+ "questions": "eval/tawos_filter_steps_2026-12-02.md",
+ "questions_commit": "ee46299",
+ "script_commit": "d4a23e5",
+ "script_uncommitted_changes": false,
+ "command": "python eval/tawos_filter_steps.py (from the repository root)",
+ "work_set": [
+  "Fixed",
+  "Done",
+  "Complete",
+  "Completed",
+  "Implemented",
+  "Deployed",
+  "Resolved"
+ ],
+ "point_range": [
+  1,
+  100
+ ],
+ "steps": {
+  "0_resolved_and_assigned": {
+   "tickets": 232311,
+   "persons": 5201,
+   "person_weeks": 86269,
+   "by_project": {
+    "MDL": {
+     "tickets": 43604,
+     "persons": 534,
+     "person_weeks": 13664
+    },
+    "SERVER": {
+     "tickets": 39645,
+     "persons": 442,
+     "person_weeks": 16226
+    },
+    "DM": {
+     "tickets": 21355,
+     "persons": 197,
+     "person_weeks": 9347
+    },
+    "TIMOB": {
+     "tickets": 19124,
+     "persons": 159,
+     "person_weeks": 4687
+    },
+    "CONFSERVER": {
+     "tickets": 15331,
+     "persons": 407,
+     "person_weeks": 5710
+    },
+    "FAB": {
+     "tickets": 10276,
+     "persons": 434,
+     "person_weeks": 4335
+    },
+    "MULE": {
+     "tickets": 9709,
+     "persons": 144,
+     "person_weeks": 3851
+    },
+    "JRASERVER": {
+     "tickets": 8411,
+     "persons": 439,
+     "person_weeks": 3675
+    },
+    "EVG": {
+     "tickets": 7738,
+     "persons": 65,
+     "person_weeks": 1862
+    },
+    "APSTUD": {
+     "tickets": 6133,
+     "persons": 15,
+     "person_weeks": 528
+    },
+    "MESOS": {
+     "tickets": 5905,
+     "persons": 233,
+     "person_weeks": 2900
+    },
+    "TISTUD": {
+     "tickets": 5145,
+     "persons": 62,
+     "person_weeks": 1277
+    },
+    "NEXUS": {
+     "tickets": 4128,
+     "persons": 81,
+     "person_weeks": 1930
+    },
+    "BAM": {
+     "tickets": 4092,
+     "persons": 107,
+     "person_weeks": 1994
+    },
+    "TIDOC": {
+     "tickets": 2770,
+     "persons": 58,
+     "person_weeks": 738
+    },
+    "DNN": {
+     "tickets": 2505,
+     "persons": 31,
+     "person_weeks": 649
+    },
+    "XD": {
+     "tickets": 2469,
+     "persons": 31,
+     "person_weeks": 1028
+    },
+    "JAVA": {
+     "tickets": 2319,
+     "persons": 35,
+     "person_weeks": 792
+    },
+    "FE": {
+     "tickets": 1877,
+     "persons": 74,
+     "person_weeks": 1092
+    },
+    "CONFCLOUD": {
+     "tickets": 1815,
+     "persons": 336,
+     "person_weeks": 1468
+    },
+    "CWD": {
+     "tickets": 1701,
+     "persons": 104,
+     "person_weeks": 917
+    },
+    "JRACLOUD": {
+     "tickets": 1600,
+     "persons": 368,
+     "person_weeks": 990
+    },
+    "JSWSERVER": {
+     "tickets": 1494,
+     "persons": 165,
+     "person_weeks": 814
+    },
+    "INDY": {
+     "tickets": 1441,
+     "persons": 54,
+     "person_weeks": 206
+    },
+    "CXX": {
+     "tickets": 1421,
+     "persons": 39,
+     "person_weeks": 555
+    },
+    "STL": {
+     "tickets": 1140,
+     "persons": 36,
+     "person_weeks": 539
+    },
+    "IS": {
+     "tickets": 1009,
+     "persons": 84,
+     "person_weeks": 480
+    },
+    "JSWCLOUD": {
+     "tickets": 980,
+     "persons": 188,
+     "person_weeks": 648
+    },
+    "ALOY": {
+     "tickets": 923,
+     "persons": 28,
+     "person_weeks": 353
+    },
+    "COMPASS": {
+     "tickets": 841,
+     "persons": 17,
+     "person_weeks": 322
+    },
+    "CLOV": {
+     "tickets": 831,
+     "persons": 20,
+     "person_weeks": 369
+    },
+    "DATACASS": {
+     "tickets": 759,
+     "persons": 10,
+     "person_weeks": 323
+    },
+    "BE": {
+     "tickets": 731,
+     "persons": 63,
+     "person_weeks": 384
+    },
+    "APIKIT": {
+     "tickets": 727,
+     "persons": 34,
+     "person_weeks": 415
+    },
+    "DURACLOUD": {
+     "tickets": 713,
+     "persons": 12,
+     "person_weeks": 394
+    },
+    "USERGRID": {
+     "tickets": 679,
+     "persons": 30,
+     "person_weeks": 307
+    },
+    "CLI": {
+     "tickets": 520,
+     "persons": 27,
+     "person_weeks": 300
+    },
+    "DAEMON": {
+     "tickets": 283,
+     "persons": 4,
+     "person_weeks": 94
+    },
+    "MXNET": {
+     "tickets": 167,
+     "persons": 34,
+     "person_weeks": 106
+    }
+   }
+  },
+  "1_pointed": {
+   "tickets": 54200,
+   "persons": 1372,
+   "person_weeks": 24013,
+   "by_project": {
+    "DM": {
+     "tickets": 18041,
+     "persons": 180,
+     "person_weeks": 8240
+    },
+    "EVG": {
+     "tickets": 5112,
+     "persons": 37,
+     "person_weeks": 1298
+    },
+    "TIMOB": {
+     "tickets": 4223,
+     "persons": 78,
+     "person_weeks": 1957
+    },
+    "MULE": {
+     "tickets": 3857,
+     "persons": 65,
+     "person_weeks": 1709
+    },
+    "TISTUD": {
+     "tickets": 3225,
+     "persons": 39,
+     "person_weeks": 930
+    },
+    "MESOS": {
+     "tickets": 2780,
+     "persons": 108,
+     "person_weeks": 1370
+    },
+    "XD": {
+     "tickets": 2467,
+     "persons": 31,
+     "person_weeks": 1028
+    },
+    "MDL": {
+     "tickets": 1399,
+     "persons": 54,
+     "person_weeks": 790
+    },
+    "TIDOC": {
+     "tickets": 1282,
+     "persons": 27,
+     "person_weeks": 354
+    },
+    "NEXUS": {
+     "tickets": 1274,
+     "persons": 54,
+     "person_weeks": 747
+    },
+    "DNN": {
+     "tickets": 1176,
+     "persons": 22,
+     "person_weeks": 450
+    },
+    "STL": {
+     "tickets": 849,
+     "persons": 27,
+     "person_weeks": 395
+    },
+    "SERVER": {
+     "tickets": 690,
+     "persons": 78,
+     "person_weeks": 515
+    },
+    "APSTUD": {
+     "tickets": 642,
+     "persons": 12,
+     "person_weeks": 253
+    },
+    "IS": {
+     "tickets": 605,
+     "persons": 39,
+     "person_weeks": 317
+    },
+    "DURACLOUD": {
+     "tickets": 550,
+     "persons": 9,
+     "person_weeks": 295
+    },
+    "FAB": {
+     "tickets": 537,
+     "persons": 60,
+     "person_weeks": 255
+    },
+    "CONFSERVER": {
+     "tickets": 531,
+     "persons": 86,
+     "person_weeks": 416
+    },
+    "INDY": {
+     "tickets": 515,
+     "persons": 28,
+     "person_weeks": 140
+    },
+    "COMPASS": {
+     "tickets": 404,
+     "persons": 8,
+     "person_weeks": 175
+    },
+    "APIKIT": {
+     "tickets": 377,
+     "persons": 25,
+     "person_weeks": 235
+    },
+    "BE": {
+     "tickets": 364,
+     "persons": 37,
+     "person_weeks": 216
+    },
+    "USERGRID": {
+     "tickets": 359,
+     "persons": 12,
+     "person_weeks": 164
+    },
+    "BAM": {
+     "tickets": 332,
+     "persons": 19,
+     "person_weeks": 236
+    },
+    "JRASERVER": {
+     "tickets": 329,
+     "persons": 18,
+     "person_weeks": 193
+    },
+    "CLI": {
+     "tickets": 326,
+     "persons": 24,
+     "person_weeks": 228
+    },
+    "ALOY": {
+     "tickets": 276,
+     "persons": 20,
+     "person_weeks": 163
+    },
+    "DAEMON": {
+     "tickets": 239,
+     "persons": 4,
+     "person_weeks": 84
+    },
+    "DATACASS": {
+     "tickets": 233,
+     "persons": 9,
+     "person_weeks": 131
+    },
+    "CLOV": {
+     "tickets": 207,
+     "persons": 5,
+     "person_weeks": 105
+    },
+    "FE": {
+     "tickets": 196,
+     "persons": 26,
+     "person_weeks": 162
+    },
+    "CXX": {
+     "tickets": 188,
+     "persons": 13,
+     "person_weeks": 90
+    },
+    "CWD": {
+     "tickets": 181,
+     "persons": 17,
+     "person_weeks": 87
+    },
+    "JRACLOUD": {
+     "tickets": 122,
+     "persons": 15,
+     "person_weeks": 63
+    },
+    "CONFCLOUD": {
+     "tickets": 93,
+     "persons": 43,
+     "person_weeks": 88
+    },
+    "JAVA": {
+     "tickets": 80,
+     "persons": 7,
+     "person_weeks": 40
+    },
+    "JSWSERVER": {
+     "tickets": 69,
+     "persons": 14,
+     "person_weeks": 44
+    },
+    "JSWCLOUD": {
+     "tickets": 46,
+     "persons": 8,
+     "person_weeks": 31
+    },
+    "MXNET": {
+     "tickets": 24,
+     "persons": 14,
+     "person_weeks": 19
+    }
+   }
+  },
+  "2_work_set": {
+   "tickets": 50379,
+   "persons": 1306,
+   "person_weeks": 22889,
+   "by_project": {
+    "DM": {
+     "tickets": 18041,
+     "persons": 180,
+     "person_weeks": 8240
+    },
+    "EVG": {
+     "tickets": 4497,
+     "persons": 37,
+     "person_weeks": 1255
+    },
+    "TIMOB": {
+     "tickets": 3523,
+     "persons": 73,
+     "person_weeks": 1705
+    },
+    "MULE": {
+     "tickets": 3442,
+     "persons": 63,
+     "person_weeks": 1590
+    },
+    "TISTUD": {
+     "tickets": 2737,
+     "persons": 34,
+     "person_weeks": 848
+    },
+    "MESOS": {
+     "tickets": 2618,
+     "persons": 107,
+     "person_weeks": 1306
+    },
+    "XD": {
+     "tickets": 2272,
+     "persons": 31,
+     "person_weeks": 982
+    },
+    "MDL": {
+     "tickets": 1283,
+     "persons": 51,
+     "person_weeks": 736
+    },
+    "NEXUS": {
+     "tickets": 1213,
+     "persons": 52,
+     "person_weeks": 712
+    },
+    "TIDOC": {
+     "tickets": 1177,
+     "persons": 26,
+     "person_weeks": 341
+    },
+    "DNN": {
+     "tickets": 989,
+     "persons": 16,
+     "person_weeks": 411
+    },
+    "STL": {
+     "tickets": 849,
+     "persons": 27,
+     "person_weeks": 395
+    },
+    "SERVER": {
+     "tickets": 617,
+     "persons": 66,
+     "person_weeks": 463
+    },
+    "IS": {
+     "tickets": 595,
+     "persons": 37,
+     "person_weeks": 310
+    },
+    "APSTUD": {
+     "tickets": 539,
+     "persons": 12,
+     "person_weeks": 216
+    },
+    "DURACLOUD": {
+     "tickets": 530,
+     "persons": 9,
+     "person_weeks": 287
+    },
+    "FAB": {
+     "tickets": 528,
+     "persons": 57,
+     "person_weeks": 247
+    },
+    "INDY": {
+     "tickets": 493,
+     "persons": 27,
+     "person_weeks": 131
+    },
+    "CONFSERVER": {
+     "tickets": 479,
+     "persons": 80,
+     "person_weeks": 379
+    },
+    "COMPASS": {
+     "tickets": 389,
+     "persons": 8,
+     "person_weeks": 172
+    },
+    "BE": {
+     "tickets": 364,
+     "persons": 37,
+     "person_weeks": 216
+    },
+    "APIKIT": {
+     "tickets": 340,
+     "persons": 24,
+     "person_weeks": 217
+    },
+    "USERGRID": {
+     "tickets": 325,
+     "persons": 11,
+     "person_weeks": 156
+    },
+    "BAM": {
+     "tickets": 311,
+     "persons": 18,
+     "person_weeks": 220
+    },
+    "CLI": {
+     "tickets": 292,
+     "persons": 24,
+     "person_weeks": 206
+    },
+    "JRASERVER": {
+     "tickets": 275,
+     "persons": 17,
+     "person_weeks": 173
+    },
+    "ALOY": {
+     "tickets": 234,
+     "persons": 19,
+     "person_weeks": 144
+    },
+    "DAEMON": {
+     "tickets": 211,
+     "persons": 4,
+     "person_weeks": 80
+    },
+    "FE": {
+     "tickets": 190,
+     "persons": 25,
+     "person_weeks": 157
+    },
+    "CLOV": {
+     "tickets": 182,
+     "persons": 4,
+     "person_weeks": 96
+    },
+    "DATACASS": {
+     "tickets": 181,
+     "persons": 9,
+     "person_weeks": 104
+    },
+    "CXX": {
+     "tickets": 175,
+     "persons": 13,
+     "person_weeks": 86
+    },
+    "CWD": {
+     "tickets": 171,
+     "persons": 16,
+     "person_weeks": 82
+    },
+    "CONFCLOUD": {
+     "tickets": 81,
+     "persons": 39,
+     "person_weeks": 76
+    },
+    "JRACLOUD": {
+     "tickets": 73,
+     "persons": 14,
+     "person_weeks": 44
+    },
+    "JAVA": {
+     "tickets": 71,
+     "persons": 6,
+     "person_weeks": 34
+    },
+    "JSWSERVER": {
+     "tickets": 42,
+     "persons": 14,
+     "person_weeks": 33
+    },
+    "JSWCLOUD": {
+     "tickets": 31,
+     "persons": 7,
+     "person_weeks": 23
+    },
+    "MXNET": {
+     "tickets": 19,
+     "persons": 12,
+     "person_weeks": 16
+    }
+   }
+  },
+  "2_reference_fixed_and_done_only": {
+   "tickets": 45885,
+   "persons": 1259,
+   "person_weeks": 20930
+  },
+  "3_points_1_to_100": {
+   "tickets": 46501,
+   "persons": 1282,
+   "person_weeks": 21926,
+   "by_project": {
+    "DM": {
+     "tickets": 15745,
+     "persons": 179,
+     "person_weeks": 7787
+    },
+    "EVG": {
+     "tickets": 4176,
+     "persons": 37,
+     "person_weeks": 1236
+    },
+    "TIMOB": {
+     "tickets": 3448,
+     "persons": 72,
+     "person_weeks": 1666
+    },
+    "MULE": {
+     "tickets": 3030,
+     "persons": 59,
+     "person_weeks": 1430
+    },
+    "TISTUD": {
+     "tickets": 2678,
+     "persons": 34,
+     "person_weeks": 841
+    },
+    "MESOS": {
+     "tickets": 2614,
+     "persons": 107,
+     "person_weeks": 1305
+    },
+    "XD": {
+     "tickets": 2225,
+     "persons": 31,
+     "person_weeks": 970
+    },
+    "MDL": {
+     "tickets": 1207,
+     "persons": 48,
+     "person_weeks": 698
+    },
+    "TIDOC": {
+     "tickets": 1166,
+     "persons": 26,
+     "person_weeks": 336
+    },
+    "DNN": {
+     "tickets": 986,
+     "persons": 16,
+     "person_weeks": 411
+    },
+    "NEXUS": {
+     "tickets": 937,
+     "persons": 48,
+     "person_weeks": 632
+    },
+    "STL": {
+     "tickets": 838,
+     "persons": 27,
+     "person_weeks": 391
+    },
+    "SERVER": {
+     "tickets": 594,
+     "persons": 65,
+     "person_weeks": 445
+    },
+    "IS": {
+     "tickets": 591,
+     "persons": 37,
+     "person_weeks": 306
+    },
+    "DURACLOUD": {
+     "tickets": 527,
+     "persons": 9,
+     "person_weeks": 286
+    },
+    "APSTUD": {
+     "tickets": 525,
+     "persons": 12,
+     "person_weeks": 214
+    },
+    "FAB": {
+     "tickets": 523,
+     "persons": 57,
+     "person_weeks": 247
+    },
+    "INDY": {
+     "tickets": 493,
+     "persons": 27,
+     "person_weeks": 131
+    },
+    "CONFSERVER": {
+     "tickets": 467,
+     "persons": 79,
+     "person_weeks": 372
+    },
+    "COMPASS": {
+     "tickets": 389,
+     "persons": 8,
+     "person_weeks": 172
+    },
+    "BE": {
+     "tickets": 354,
+     "persons": 36,
+     "person_weeks": 212
+    },
+    "APIKIT": {
+     "tickets": 333,
+     "persons": 23,
+     "person_weeks": 213
+    },
+    "USERGRID": {
+     "tickets": 321,
+     "persons": 11,
+     "person_weeks": 156
+    },
+    "BAM": {
+     "tickets": 289,
+     "persons": 18,
+     "person_weeks": 205
+    },
+    "CLI": {
+     "tickets": 288,
+     "persons": 24,
+     "person_weeks": 205
+    },
+    "JRASERVER": {
+     "tickets": 275,
+     "persons": 17,
+     "person_weeks": 173
+    },
+    "ALOY": {
+     "tickets": 234,
+     "persons": 19,
+     "person_weeks": 144
+    },
+    "DAEMON": {
+     "tickets": 210,
+     "persons": 4,
+     "person_weeks": 80
+    },
+    "CLOV": {
+     "tickets": 174,
+     "persons": 4,
+     "person_weeks": 95
+    },
+    "DATACASS": {
+     "tickets": 160,
+     "persons": 9,
+     "person_weeks": 97
+    },
+    "CXX": {
+     "tickets": 153,
+     "persons": 13,
+     "person_weeks": 77
+    },
+    "CWD": {
+     "tickets": 127,
+     "persons": 15,
+     "person_weeks": 71
+    },
+    "FE": {
+     "tickets": 112,
+     "persons": 22,
+     "person_weeks": 100
+    },
+    "CONFCLOUD": {
+     "tickets": 79,
+     "persons": 37,
+     "person_weeks": 74
+    },
+    "JRACLOUD": {
+     "tickets": 72,
+     "persons": 14,
+     "person_weeks": 44
+    },
+    "JAVA": {
+     "tickets": 71,
+     "persons": 6,
+     "person_weeks": 34
+    },
+    "JSWSERVER": {
+     "tickets": 41,
+     "persons": 14,
+     "person_weeks": 32
+    },
+    "JSWCLOUD": {
+     "tickets": 30,
+     "persons": 6,
+     "person_weeks": 22
+    },
+    "MXNET": {
+     "tickets": 19,
+     "persons": 12,
+     "person_weeks": 16
+    }
+   }
+  },
+  "4_active_in_4_of_previous_8_weeks": {
+   "tickets": 25555,
+   "persons": 410,
+   "person_weeks": 10295,
+   "by_project": {
+    "DM": {
+     "tickets": 7909,
+     "persons": 104,
+     "person_weeks": 3742
+    },
+    "EVG": {
+     "tickets": 3717,
+     "persons": 27,
+     "person_weeks": 1016
+    },
+    "TISTUD": {
+     "tickets": 2334,
+     "persons": 12,
+     "person_weeks": 632
+    },
+    "TIMOB": {
+     "tickets": 2127,
+     "persons": 28,
+     "person_weeks": 876
+    },
+    "MULE": {
+     "tickets": 1861,
+     "persons": 21,
+     "person_weeks": 861
+    },
+    "XD": {
+     "tickets": 1592,
+     "persons": 15,
+     "person_weeks": 648
+    },
+    "TIDOC": {
+     "tickets": 971,
+     "persons": 4,
+     "person_weeks": 221
+    },
+    "DNN": {
+     "tickets": 711,
+     "persons": 7,
+     "person_weeks": 236
+    },
+    "MESOS": {
+     "tickets": 566,
+     "persons": 30,
+     "person_weeks": 309
+    },
+    "MDL": {
+     "tickets": 507,
+     "persons": 25,
+     "person_weeks": 263
+    },
+    "STL": {
+     "tickets": 500,
+     "persons": 17,
+     "person_weeks": 221
+    },
+    "APSTUD": {
+     "tickets": 380,
+     "persons": 6,
+     "person_weeks": 124
+    },
+    "NEXUS": {
+     "tickets": 274,
+     "persons": 14,
+     "person_weeks": 142
+    },
+    "IS": {
+     "tickets": 230,
+     "persons": 8,
+     "person_weeks": 110
+    },
+    "DURACLOUD": {
+     "tickets": 198,
+     "persons": 4,
+     "person_weeks": 104
+    },
+    "COMPASS": {
+     "tickets": 186,
+     "persons": 5,
+     "person_weeks": 80
+    },
+    "USERGRID": {
+     "tickets": 178,
+     "persons": 6,
+     "person_weeks": 79
+    },
+    "FAB": {
+     "tickets": 155,
+     "persons": 9,
+     "person_weeks": 36
+    },
+    "SERVER": {
+     "tickets": 152,
+     "persons": 11,
+     "person_weeks": 90
+    },
+    "APIKIT": {
+     "tickets": 135,
+     "persons": 9,
+     "person_weeks": 75
+    },
+    "BE": {
+     "tickets": 129,
+     "persons": 9,
+     "person_weeks": 60
+    },
+    "DAEMON": {
+     "tickets": 106,
+     "persons": 1,
+     "person_weeks": 30
+    },
+    "CLI": {
+     "tickets": 101,
+     "persons": 3,
+     "person_weeks": 68
+    },
+    "ALOY": {
+     "tickets": 85,
+     "persons": 2,
+     "person_weeks": 38
+    },
+    "CLOV": {
+     "tickets": 81,
+     "persons": 1,
+     "person_weeks": 45
+    },
+    "CXX": {
+     "tickets": 77,
+     "persons": 5,
+     "person_weeks": 33
+    },
+    "INDY": {
+     "tickets": 73,
+     "persons": 6,
+     "person_weeks": 37
+    },
+    "CWD": {
+     "tickets": 70,
+     "persons": 3,
+     "person_weeks": 32
+    },
+    "BAM": {
+     "tickets": 41,
+     "persons": 4,
+     "person_weeks": 25
+    },
+    "DATACASS": {
+     "tickets": 41,
+     "persons": 3,
+     "person_weeks": 18
+    },
+    "JRASERVER": {
+     "tickets": 29,
+     "persons": 4,
+     "person_weeks": 18
+    },
+    "CONFSERVER": {
+     "tickets": 22,
+     "persons": 4,
+     "person_weeks": 16
+    },
+    "JAVA": {
+     "tickets": 9,
+     "persons": 1,
+     "person_weeks": 5
+    },
+    "JRACLOUD": {
+     "tickets": 6,
+     "persons": 1,
+     "person_weeks": 4
+    },
+    "JSWSERVER": {
+     "tickets": 2,
+     "persons": 1,
+     "person_weeks": 1
+    }
+   }
+  },
+  "5_at_least_2_tickets": {
+   "tickets": 21315,
+   "persons": 349,
+   "person_weeks": 6055,
+   "by_project": {
+    "DM": {
+     "tickets": 6210,
+     "persons": 91,
+     "person_weeks": 2043
+    },
+    "EVG": {
+     "tickets": 3452,
+     "persons": 26,
+     "person_weeks": 751
+    },
+    "TISTUD": {
+     "tickets": 2175,
+     "persons": 11,
+     "person_weeks": 473
+    },
+    "TIMOB": {
+     "tickets": 1768,
+     "persons": 24,
+     "person_weeks": 517
+    },
+    "MULE": {
+     "tickets": 1494,
+     "persons": 19,
+     "person_weeks": 494
+    },
+    "XD": {
+     "tickets": 1347,
+     "persons": 14,
+     "person_weeks": 403
+    },
+    "TIDOC": {
+     "tickets": 942,
+     "persons": 4,
+     "person_weeks": 192
+    },
+    "DNN": {
+     "tickets": 621,
+     "persons": 7,
+     "person_weeks": 146
+    },
+    "STL": {
+     "tickets": 402,
+     "persons": 14,
+     "person_weeks": 123
+    },
+    "MESOS": {
+     "tickets": 401,
+     "persons": 23,
+     "person_weeks": 144
+    },
+    "MDL": {
+     "tickets": 372,
+     "persons": 22,
+     "person_weeks": 128
+    },
+    "APSTUD": {
+     "tickets": 345,
+     "persons": 6,
+     "person_weeks": 89
+    },
+    "NEXUS": {
+     "tickets": 200,
+     "persons": 11,
+     "person_weeks": 68
+    },
+    "IS": {
+     "tickets": 170,
+     "persons": 6,
+     "person_weeks": 50
+    },
+    "COMPASS": {
+     "tickets": 148,
+     "persons": 5,
+     "person_weeks": 42
+    },
+    "DURACLOUD": {
+     "tickets": 144,
+     "persons": 3,
+     "person_weeks": 50
+    },
+    "USERGRID": {
+     "tickets": 142,
+     "persons": 5,
+     "person_weeks": 43
+    },
+    "FAB": {
+     "tickets": 132,
+     "persons": 4,
+     "person_weeks": 13
+    },
+    "BE": {
+     "tickets": 107,
+     "persons": 8,
+     "person_weeks": 38
+    },
+    "SERVER": {
+     "tickets": 99,
+     "persons": 5,
+     "person_weeks": 37
+    },
+    "DAEMON": {
+     "tickets": 95,
+     "persons": 1,
+     "person_weeks": 19
+    },
+    "APIKIT": {
+     "tickets": 92,
+     "persons": 8,
+     "person_weeks": 32
+    },
+    "ALOY": {
+     "tickets": 68,
+     "persons": 2,
+     "person_weeks": 21
+    },
+    "CXX": {
+     "tickets": 62,
+     "persons": 5,
+     "person_weeks": 18
+    },
+    "INDY": {
+     "tickets": 59,
+     "persons": 5,
+     "person_weeks": 23
+    },
+    "CWD": {
+     "tickets": 58,
+     "persons": 3,
+     "person_weeks": 20
+    },
+    "CLOV": {
+     "tickets": 57,
+     "persons": 1,
+     "person_weeks": 21
+    },
+    "CLI": {
+     "tickets": 54,
+     "persons": 3,
+     "person_weeks": 21
+    },
+    "DATACASS": {
+     "tickets": 33,
+     "persons": 2,
+     "person_weeks": 10
+    },
+    "BAM": {
+     "tickets": 25,
+     "persons": 3,
+     "person_weeks": 9
+    },
+    "JRASERVER": {
+     "tickets": 18,
+     "persons": 3,
+     "person_weeks": 7
+    },
+    "CONFSERVER": {
+     "tickets": 10,
+     "persons": 2,
+     "person_weeks": 4
+    },
+    "JAVA": {
+     "tickets": 7,
+     "persons": 1,
+     "person_weeks": 3
+    },
+    "JRACLOUD": {
+     "tickets": 4,
+     "persons": 1,
+     "person_weeks": 2
+    },
+    "JSWSERVER": {
+     "tickets": 2,
+     "persons": 1,
+     "person_weeks": 1
+    }
+   }
+  }
+ },
+ "gate_main_after_step_5": {
+  "persons_with_8_or_more_weeks": 173,
+  "their_person_weeks": 5553,
+  "projects": 27,
+  "dm_share": 0.3416,
+  "by_project": {
+   "DM": {
+    "persons": 53,
+    "person_weeks": 1897
+   },
+   "EVG": {
+    "persons": 15,
+    "person_weeks": 720
+   },
+   "TIMOB": {
+    "persons": 11,
+    "person_weeks": 488
+   },
+   "MULE": {
+    "persons": 13,
+    "person_weeks": 475
+   },
+   "TISTUD": {
+    "persons": 8,
+    "person_weeks": 470
+   },
+   "XD": {
+    "persons": 12,
+    "person_weeks": 398
+   },
+   "TIDOC": {
+    "persons": 4,
+    "person_weeks": 192
+   },
+   "DNN": {
+    "persons": 5,
+    "person_weeks": 134
+   },
+   "MESOS": {
+    "persons": 7,
+    "person_weeks": 106
+   },
+   "STL": {
+    "persons": 7,
+    "person_weeks": 106
+   },
+   "APSTUD": {
+    "persons": 5,
+    "person_weeks": 88
+   },
+   "MDL": {
+    "persons": 6,
+    "person_weeks": 82
+   },
+   "DURACLOUD": {
+    "persons": 2,
+    "person_weeks": 46
+   },
+   "NEXUS": {
+    "persons": 2,
+    "person_weeks": 45
+   },
+   "USERGRID": {
+    "persons": 4,
+    "person_weeks": 42
+   },
+   "IS": {
+    "persons": 3,
+    "person_weeks": 39
+   },
+   "COMPASS": {
+    "persons": 3,
+    "person_weeks": 37
+   },
+   "SERVER": {
+    "persons": 3,
+    "person_weeks": 35
+   },
+   "BE": {
+    "persons": 1,
+    "person_weeks": 23
+   },
+   "CLOV": {
+    "persons": 1,
+    "person_weeks": 21
+   },
+   "DAEMON": {
+    "persons": 1,
+    "person_weeks": 19
+   },
+   "CWD": {
+    "persons": 2,
+    "person_weeks": 18
+   },
+   "CLI": {
+    "persons": 1,
+    "person_weeks": 17
+   },
+   "INDY": {
+    "persons": 1,
+    "person_weeks": 17
+   },
+   "APIKIT": {
+    "persons": 1,
+    "person_weeks": 15
+   },
+   "ALOY": {
+    "persons": 1,
+    "person_weeks": 14
+   },
+   "CXX": {
+    "persons": 1,
+    "person_weeks": 9
+   }
+  },
+  "gate": {
+   "persons": 100,
+   "person_weeks": 3000
+  },
+  "meets_gate": true
+ },
+ "gate_secondary_after_step_4": {
+  "persons_with_8_or_more_weeks": 232,
+  "their_person_weeks": 9712,
+  "projects": 31,
+  "dm_share": 0.374,
+  "by_project": {
+   "DM": {
+    "persons": 73,
+    "person_weeks": 3632
+   },
+   "EVG": {
+    "persons": 17,
+    "person_weeks": 980
+   },
+   "TIMOB": {
+    "persons": 16,
+    "person_weeks": 843
+   },
+   "MULE": {
+    "persons": 15,
+    "person_weeks": 836
+   },
+   "XD": {
+    "persons": 13,
+    "person_weeks": 642
+   },
+   "TISTUD": {
+    "persons": 8,
+    "person_weeks": 624
+   },
+   "MESOS": {
+    "persons": 11,
+    "person_weeks": 254
+   },
+   "DNN": {
+    "persons": 7,
+    "person_weeks": 236
+   },
+   "TIDOC": {
+    "persons": 4,
+    "person_weeks": 221
+   },
+   "MDL": {
+    "persons": 11,
+    "person_weeks": 205
+   },
+   "STL": {
+    "persons": 8,
+    "person_weeks": 194
+   },
+   "APSTUD": {
+    "persons": 5,
+    "person_weeks": 123
+   },
+   "NEXUS": {
+    "persons": 6,
+    "person_weeks": 117
+   },
+   "DURACLOUD": {
+    "persons": 3,
+    "person_weeks": 102
+   },
+   "IS": {
+    "persons": 4,
+    "person_weeks": 100
+   },
+   "COMPASS": {
+    "persons": 3,
+    "person_weeks": 72
+   },
+   "USERGRID": {
+    "persons": 4,
+    "person_weeks": 72
+   },
+   "SERVER": {
+    "persons": 3,
+    "person_weeks": 71
+   },
+   "CLI": {
+    "persons": 3,
+    "person_weeks": 68
+   },
+   "APIKIT": {
+    "persons": 3,
+    "person_weeks": 53
+   },
+   "CLOV": {
+    "persons": 1,
+    "person_weeks": 45
+   },
+   "ALOY": {
+    "persons": 2,
+    "person_weeks": 38
+   },
+   "DAEMON": {
+    "persons": 1,
+    "person_weeks": 30
+   },
+   "BE": {
+    "persons": 1,
+    "person_weeks": 28
+   },
+   "CWD": {
+    "persons": 2,
+    "person_weeks": 26
+   },
+   "INDY": {
+    "persons": 1,
+    "person_weeks": 26
+   },
+   "CXX": {
+    "persons": 2,
+    "person_weeks": 23
+   },
+   "FAB": {
+    "persons": 2,
+    "person_weeks": 20
+   },
+   "BAM": {
+    "persons": 1,
+    "person_weeks": 13
+   },
+   "DATACASS": {
+    "persons": 1,
+    "person_weeks": 10
+   },
+   "CONFSERVER": {
+    "persons": 1,
+    "person_weeks": 8
+   }
+  },
+  "gate": {
+   "persons": 100,
+   "person_weeks": 3000
+  },
+  "meets_gate": true
+ }
+}
