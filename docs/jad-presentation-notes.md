@@ -1,7 +1,7 @@
 # Jad's reliability and security presentation notes
 
-**Draft speaker notes, 2026-11-30, preparation snapshot main `a52b22b`.** Suggested three-minute
-outline, not a timed rehearsal or final slide deck. Reconcile the actual presented revision,
+**Draft speaker notes, updated 2026-12-02 against main `c4ab9a2`.** Allow three minutes for
+the outline. The spoken rehearsal is pending. Reconcile the actual presented revision,
 approved scope and new results before using it. The [technical report](technical-report.md)
 and [preparation index](qa-preparation.md) hold the supporting records.
 
@@ -26,9 +26,9 @@ the backend baseline had 3,214 passes and six known privacy expected failures. T
 still requirement failures, not privacy passes. The selected fault-fixture groups passed 55
 tests, with their coverage limits recorded."
 
-"The 44 frozen local API bodies exposed a boolean-statistics type mismatch: 43 matched and
-one did not. A separate proposed type repair matched those same bodies. That is a repair
-check against old captures, not proof of every current API state."
+"I checked 44 saved responses against the updated mobile types. The ready report now passes.
+Two older responses lack a newer consent field. I checked both routes on the current backend
+and saw the field change as expected when a member renewed consent."
 
 Use the [#270 evidence record](https://github.com/assi09/Patterns/pull/270) and its named
 revisions. The later 11-test compatibility selection is scoped evidence, not full acceptance.
@@ -36,40 +36,38 @@ Show current CI for the actual presented revision separately; don't substitute a
 
 **1:05–1:45 — Failure behavior to demonstrate after rehearsal.**
 
-"Our planned failure stories are: a report withheld for too few contributors; a visible
-backend connection failure and recovery; and an assistant submission held for a human decision.
-The control matters: the authorized normal flow must work, and we inspect state after failure."
+"When an assistant submitted a team event, the backend returned pending. I checked the
+database before the supervisor approved it. There was no note. After approval, the note
+appeared. In a separate test, a member declined a calendar submission and the calendar
+stayed empty." [Approval fixture results](security-scenarios.md#human-approval-fixture-results-december-2).
 
 Use [the three scripts](jad-demo-failure-script.md). Until the final rehearsal is observed,
 say planned. If using a recording, show its date, revision and synthetic fixture. A screenshot
 from an older version is not a live final-candidate result.
 
-**1:45–2:25 — A real limitation and why a passing check is not the whole answer.**
+**1:45–2:25 — Why I held the roster change.**
 
-"The note-screen issue remains open. Phrase filters miss wording variants. A proposed roster
-check catches known email-derived identities, but can also reveal whether a guessed person
-joined. The consent promises hidden membership, so that prototype is held for review. We have
-a structured-event proposal; we have not approved or shipped it."
+"I tried using the team roster because the phrase filter missed ordinary rewordings. The
+problem is that the very same note could be accepted today and refused after someone joins.
+That change could tell a supervisor who joined. We promise to keep membership hidden, so
+I asked to keep my PR in draft. My proposal is to record an event type and dates. First we
+need to check that those fields cover what supervisors actually record."
 
-"A separate desk review of two saved MCP answers found their figures and dates match the tool
-results, but Cedar's answer adds a chance/no-change conclusion the descriptive data cannot
-establish. Both stored grades remain passing under their original checks. The newer answer
-requirements need their own assessment."
-
-Use [the note proposal](team-note-policy-proposal.md) and
-[trace review](mcp-trace-desk-review-2026-11-30.md). This is a small, non-blind review with grades
-visible, not a new accuracy rate or independent user validation.
+If asked what would change the decision, give two acceptance conditions. A supervisor must
+be able to record an agreed event such as a cancelled offsite. Submitting that same event
+before and after a membership change must produce the same outcome in the app and MCP.
+[Field-coverage proposal](team-note-policy-proposal.md) · [Open issue](https://github.com/assi09/Patterns/issues/246) · [Draft PR](https://github.com/assi09/Patterns/pull/271).
 
 **2:25–3:00 — What remains before final sign-off.**
 
-"We need an agreed note policy, one final backend/frontend candidate, workload targets and
-the final case evidence. We will preserve failures and retests. The doctors' first review
-designs an independent rubric before seeing app answers; its real feedback is separate from
-engineering checks and has not been filled in by us."
+"The local load retest passed all 15 contention bursts. Recovery still missed its target:
+868 milliseconds at the 95th percentile, above the 828-millisecond limit. Before sign-off
+we need a frozen release and its results. An independent tester still needs to repeat the
+normal and withheld reports. The doctors have given meeting feedback. Independent ratings
+are pending."
 
-Refer to [the decision sheet](jad-release-decision-sheet.md) and the
-[blank feedback record](doctor-feedback-record.md). Final app testing, load measurements and
-doctors' actual judgments cannot be claimed from preparing this material.
+Use the [measured load results](failure-matrix.md#measured-contention-and-recovery-variants),
+[meeting notes](expert-feedback.md) and [independent rubric record](doctor-feedback-record.md).
 
 ## Questions to be ready for
 
@@ -80,7 +78,8 @@ doctors' actual judgments cannot be claimed from preparing this material.
 | Does 185/185 mean every answer is acceptable? | It is the original evaluation's score on its frozen checks and local instance. The two-export review shows why broader conclusion/evidence requirements need separate assessment |
 | Did the trace review recompute the research data? | No. It compared the sanitized question, tool payload and answer; the original exporter attributes its expected values to recomputation |
 | Have we shown a real false-positive rate or medical usefulness? | No. Unlabelled ordinary weeks and planted changes do not establish a real-world false-positive rate, and engineering tests do not establish medical usefulness |
-| Did the final README walkthrough and load profile pass? | Not yet. They need the agreed final candidate and targets; name each executed result's revision instead |
+| Did someone else reproduce the README? | Jad recorded his fresh-clone run. The four independent observations are still pending in [#295](https://github.com/assi09/Patterns/pull/295). |
+| Did the load profile pass? | The local contention retest passed. Recovery missed its target. Final-candidate measurements are pending. |
 
 ## Presenter preparation record
 
