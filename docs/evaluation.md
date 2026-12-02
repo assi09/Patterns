@@ -18,6 +18,7 @@ where stated), is in these places; headline numbers with their revisions are in
 | What | Where |
 |---|---|
 | The check-in rule on real people (PMData, LifeSnaps): v1, 21 candidates, why v1 missed, checkin-v2, and checkin-v3 without the stress score | [below](#the-check-in-rule-on-real-people-2026-11-26), [Candidate rules](#candidate-rules-2026-11-26), [checkin-v2](#checkin-v2-on-real-people-2026-11-28); [escalation.md](escalation.md#4-what-counts-as-extreme) |
+| The proposed extreme one-night alert (experiment, not built) on the 51 LifeSnaps people, against the current one-night rule | [below](#the-proposed-extreme-one-night-alert-on-the-51-lifesnaps-people-2026-12-02) |
 | The weekly report's change call on real teams: ordinary, shuffled and planted weeks | [below](#the-weekly-reports-change-call-on-real-teams-2026-11-28) |
 | The team metric explorer on real people, through the app and MCP | [below](#the-team-metric-explorer-on-real-people-2026-11-28); [team-metrics.md](team-metrics.md#4-verification) |
 | The golden set: 250 daily and weekly questions on the 11 real-data teams, seven kinds of case, through a real assistant (batch 5) | [below](#the-golden-set-daily-and-weekly-questions-on-real-teams-2026-12-01) |
@@ -803,6 +804,74 @@ on one night is found about 1 time in 8 (large: about half).
   not matter, but its scale is unverified).
 - The second plan was written knowing the first had failed; only the held-out run is untouched by
   that knowledge.
+
+## The proposed extreme one-night alert on the 51 LifeSnaps people (2026-12-02)
+
+**An experiment only. Nothing is built.**
+
+**The rule tested** is the proposal sent to Dr. Romani on 2026-12-02:
+- the previous 28 nights (at least 14 readings per signal), with the usual range as the 25th–75th
+  percentile;
+- far means one full range width past the worse edge, or the floor if larger;
+- floors: resting heart rate +8 bpm, HRV −15 ms, breathing +3/min, skin temperature +1.0 °C;
+- it fires when at least 3 of the 4 signals are far on the same night.
+
+It is compared on the same nights with the current one-night rule (`unusual-night-v2`).
+
+**Provenance.**
+- Plan frozen first: `eval/sick_alert_plan_2026-12-02.md` at `c521344`.
+- Script: `eval/sick_alert_real.py` at `5ae007d`.
+- Command, from the repository root: `PYTHONPATH=backend:eval python eval/sick_alert_real.py`.
+- Results: `eval/results/sick_alert_real_2026-12-02.json`.
+- With the current rule's numbers, the script agrees with `app.teams.unusual_night.detect` and
+  `eligible` on all 5,636 nights.
+
+**Two runs, same plan and thresholds.**
+- The first run read temperature with `eval/unusual_night.py`'s `with_temperature`. That function
+  matches raw LifeSnaps ids against the loader's shortened keys, so **no temperature reached any
+  person**.
+- The second run joins on the loader's key. The raw file has temperature on 3,304 day-rows; after
+  the join, 50 of the 51 people have it.
+- The figures below are from the second run. The first run's figures are kept in the results file.
+- The same join is in `eval/unusual_night.py`, so the evaluation of the current one-night rule
+  (2026-12-01, above) ran without skin temperature.
+
+| Check | Target (fixed first) | Proposed, one night | Proposed, two nights in a row | Current one-night rule |
+|---|---|---|---|---|
+| a) Fires on ordinary eligible nights | under 1 per 1,000 | **2/1,791 (1.12 per 1,000)**; 95% upper bound 3.5 per 1,000. **Not met** as observed | **1/1,578 (0.63 per 1,000)**; 95% upper bound 3.0 per 1,000. Met as observed, not shown at 95% | 16/1,791 (8.9 per 1,000) |
+| b) Medium plant (+5, −10, +1.0, +0.5) | report | 15/1,789 (0.8%) | 3/1,577 (0.2%) | 356/1,775 (20.1%) |
+| b) Test-large plant (+8, −15, +2.0, +1.0) | report | 98/1,789 (5.5%) | 19/1,577 (1.2%) | 1,212/1,775 (68.3%) |
+| b) Large plant, at the floors (+8, −15, +3.0, +1.0) | report | 230/1,789 (12.9%) | 67/1,577 (4.2%) | 1,326/1,775 (74.7%) |
+| b) Double the floors (+16, −30, +6.0, +2.0) | report | 1,688/1,789 (94.4%) | 1,429/1,577 (90.6%) | 1,736/1,775 (97.8%) |
+
+- **Can the target be shown at all?** With zero fires, showing under 1 in 1,000 at 95% would need
+  at least 2,995 eligible nights. These data have 1,791 one-night and 1,578 two-night eligible
+  nights, so neither variant can demonstrate the target here.
+- **Where the fires came from.** The 2 proposed fires came from one person. On the same nights,
+  both rules fired on 2, only the current rule on 14, and only the proposed rule on 0.
+
+**d) Coverage.**
+
+| Signal | People with a reading | People with 14 or more | Nights with a reading |
+|---|---|---|---|
+| Resting heart rate | 51 | 51 | 3,830 |
+| HRV | 39 | 38 | 2,413 |
+| Breathing rate | 39 | 38 | 2,444 |
+| Skin temperature | 50 | 50 | 3,164 |
+
+- Only **36 of 51** people have any eligible night.
+- The 12 people without HRV and breathing rate have at most two signals, so the rule can never
+  fire for them.
+- Of the 1,791 eligible nights, 1,675 had all four signals. The other 116 had three: temperature
+  missing on 72, HRV on 34, resting heart rate on 7 and breathing on 3. On those nights all three
+  readable signals must be far.
+
+**Reading.**
+- The proposed floors are larger than the planted change sizes they are meant to catch. A change
+  exactly at the floors fires on 12.9% of nights for the one-night rule and 4.2% for two nights.
+  It is caught reliably only at about twice the floors.
+- The two-night variant met the false-alarm target as observed. The one-night rule missed it by
+  one fire.
 
 ## Cost per successful task, questions in a row, and load (2026-12-01)
 
