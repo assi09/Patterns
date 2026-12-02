@@ -31,6 +31,7 @@ from app.teams import agent as team_agent
 from app.teams import checkin, explorer, hr, playbook, pulse, reports, view
 from app.teams import memberships as teams
 from app.teams import observed as observed_text
+from app.teams.briefing import displayed_briefing
 
 router = APIRouter(tags=["teams"])
 # Wrong codes count like wrong passwords, so codes cannot be guessed one after another.
@@ -166,7 +167,7 @@ def _report(db, team: Team, report: TeamReport, user: User, clock) -> schemas.Te
             proposals=told.get("proposals", 0),
             made_at=told["made_at"],
         )
-        if (told := report.body.get("briefing"))
+        if (told := displayed_briefing(report))
         else None,
         levels=[
             schemas.SharedLevels(
