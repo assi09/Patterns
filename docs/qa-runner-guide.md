@@ -119,9 +119,10 @@ feedback, engineering regressions and final release acceptance remain separate e
   that the app/container pair, migrations, types, fixtures and named tests still agree.
 - Complete the four acceptance areas on one named final candidate, preserving failures and
   retests. Run the frontend login and restart walkthrough independently of API setup.
-- Agree workload and pass thresholds with Karim before any load measurement. The proposed
-  10-user ceiling, read p95 under two seconds and under 1% unexpected errors remain proposals;
-  the five load stages have not run and no executable load runner is claimed here.
+- For the final candidate, confirm the environment and whether to reuse the December 1
+  [frozen local profile](../eval/load/targets_2026-12-01.md). Its five stages ran with Locust.
+  The [matrix](failure-matrix.md#measured-contention-and-recovery-variants) records the
+  initial failures, the contention fix and the recovery latency miss.
 - Give Karim synthetic examples, technical limitations and open defects for the doctors'
   review. Record their actual feedback later. Technical results cannot supply that feedback or
   establish a real-world false-positive rate.

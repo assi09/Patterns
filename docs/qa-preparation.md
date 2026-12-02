@@ -13,9 +13,9 @@ explicit. This PR's own changes are documentation.
 | Deliverable | Prepared content | Execution status |
 |---|---|---|
 | [Threat model](threat-model.md) | Assets, roles, trust boundaries, 14 threats and residual risks | Draft; final candidate review pending |
-| [Failure Matrix](failure-matrix.md) | 24 failures with detection, required behavior and evidence | All rows planned for final verification |
-| [Security scenarios](security-scenarios.md) | 30 cases, fixtures, benign controls and grading | Not run; expand variants before freezing the denominator |
-| [Reliability test plan](reliability-test-plan.md) | 10 fault cases, 5 load stages and 11 contract groups (10 original plus the explorer) | Not run on the final candidate; load targets proposed for agreement |
+| [Failure Matrix](failure-matrix.md) | 24 failures with detection, required behavior and evidence | December 1 local results cover specific contention and recovery variants. Final verification remains open. |
+| [Security scenarios](security-scenarios.md) | 30 planned cases with fixtures, benign controls and grading | Three approval fixtures passed on the December 2 backend. The full final-candidate run is pending. |
+| [Reliability test plan](reliability-test-plan.md) | 10 fault cases, 5 load stages and 11 contract groups (10 original plus the explorer) | Five local load stages ran under the frozen December 1 targets. Final-candidate execution is pending. |
 | [QA checklist](qa-checklist.md) | 20 setup/UI cases, platform/theme coverage and result template | Not run |
 | [Evaluation checklist](evaluation-checklist.md) | Team/AUBMC preparation and report review; historical individual protocol labelled separately | Not run; retired individual assignments excluded |
 | [Team note policy proposal](team-note-policy-proposal.md) | Preferred structured types/dates direction, field-coverage questions, legacy transition and six proposed acceptance cases | Joint field agreement pending; keep #271 draft; no runtime change or risk acceptance |
@@ -23,7 +23,7 @@ explicit. This PR's own changes are documentation.
 | [Doctor feedback record](doctor-feedback-record.md) | Blank packet, independence, original feedback and follow-up records | No review conducted or feedback invented |
 | [Demo failure stories](jad-demo-failure-script.md) | Withholding, unavailable backend and pending human approval, with recovery and evidence slots | Planned; no new rehearsal or production action |
 | [Saved-trace desk review](mcp-trace-desk-review-2026-11-30.md) | Two published exports checked against their tool results and newer requirements | Retrospective review recorded; old grades preserved; conclusion concern flagged |
-| [Decision sheet](jad-release-decision-sheet.md) | Note policy, workload definitions, final candidate and review slots | All agreement fields pending; no load run or policy approval |
+| [Decision sheet](jad-release-decision-sheet.md) | Note policy, workload definitions, final candidate and review slots | Local load targets agreed December 1. Note policy and release candidate pending. |
 | [Presentation notes](jad-presentation-notes.md) | Suggested three-minute explanation, evidence limits and question preparation | Draft; no timed rehearsal or final slides |
 
 Case ids make each future result traceable. `TM` identifies a threat, `FM` a failure mode and
@@ -32,7 +32,7 @@ describe preparation coverage, not executed tests or release accuracy.
 
 ## Prepare now and execute later
 
-Now: review the product assumptions, case coverage, proposed load targets and document quality.
+Before the release freeze, review the product assumptions, case coverage, recorded load failures and document quality.
 Use small commits, each focused on one deliverable. Review local links and references without
 starting the app or calling external providers. Documents can be reviewed independently.
 
