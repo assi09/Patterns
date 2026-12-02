@@ -24,9 +24,12 @@ not an agent.
   automatically.
 - **Its wording** says "load was high in the same week", never "because".
 - **A separate "increase" outcome** has not been decided.
-- **The health trigger is tentatively B:** the health label is "worse" this week and last week,
-  and load is not minimal. That is pending the owner's confirmation. The decrease rule and every
-  config in the repository are unchanged until then.
+- **The health trigger is A, chosen by the owner on 2 December:** any "worse" week, and load
+  is not minimal. This is today's rule, so nothing in the repository changes.
+  - B and C were compared and reported. A fires on 19.9% of ordinary weeks and catches 94.7% of
+    planted drops. B fires on 4.8% and catches 67.5%. C fires on 1.0% and catches 62.9%.
+  - No version met both pre-set targets.
+  - A was chosen as the most balanced option on the combined-error table below.
 
 ## How it was tested
 
@@ -90,16 +93,19 @@ This assumes the health and load errors are independent, from the main golden se
 |---|---|---|---|
 | A | rules-only | 14.2% | 14.1% |
 | A | Jev | 13.6% | 13.7% |
-| A | classifier | 7.5% | 27.3% |
-| **B** | rules-only | 3.4% | 38.7% |
-| **B** | Jev | 3.3% | 38.5% |
-| **B** | classifier | **1.8%** | **48.2%** |
+| **A (chosen)** | **classifier** | **7.5%** | **27.3%** |
+| B | rules-only | 3.4% | 38.7% |
+| B | Jev | 3.3% | 38.5% |
+| B | classifier | 1.8% | 48.2% |
 | C | rules-only | 0.7% | 42.9% |
 | C | Jev | 0.7% | 42.7% |
 | C | classifier | 0.4% | 51.7% |
 
 **Reading the table.**
 - The health trigger sets most of the trade-off.
+- **With A, the chosen trigger, and the classifier,** 7.5% of light weeks get a wrong "decrease"
+  and 27.3% of the decreases that were due are withheld. That is the most balanced of the nine
+  pairs. A also fires on about one ordinary week in five on the health side.
 - **With B and the classifier,** a wrong "decrease" on a light week is rare (1.8%). But about half
   of the decreases that were due are withheld (48.2%). That comes from B missing about a third of
   real drops, and from the classifier reading some normal weeks as minimal.
