@@ -97,6 +97,35 @@ WORDINGS = {
             "heavy": "high for this person: more or larger tickets than their usual week",
         },
     },
+    "v4": {
+        "instructions": (
+            "this_week lists the software tickets one person resolved this week; previous_4_weeks "
+            "summarises the same person's four weeks before, including weeks with no tickets. "
+            "Weeks judged here always have at least two tickets, so having more tickets than the "
+            "four-week average is common and is usually a normal week. Judge the week mainly by "
+            "how large and complex the tickets look from their type, priority, titles and "
+            "descriptions, compared with what this person usually resolves."
+        ),
+        "criteria": {
+            "minimal": "smaller or simpler tickets than this person usually resolves in a week",
+            "normal": "a typical week for this person",
+            "heavy": "clearly larger or more complex work than this person's usual week",
+        },
+    },
+    "v5": {
+        "instructions": (
+            "this_week lists the software tickets one person resolved this week; previous_4_weeks "
+            "summarises the same person's four weeks before. Most weeks are normal for the "
+            "person. Choose minimal when this week's tickets look like small fixes, chores or "
+            "follow-ups, and heavy only when they include substantial features or several large "
+            "pieces of work. Ticket count alone is weak evidence."
+        ),
+        "criteria": {
+            "minimal": "mostly small, quick tickets: a light week for this person",
+            "normal": "an ordinary mix of work for this person",
+            "heavy": "substantial or several large pieces of work: a heavy week for this person",
+        },
+    },
 }
 
 
