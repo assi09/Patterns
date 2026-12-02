@@ -17,8 +17,10 @@ rows (`days_<team>.csv`), the memberships (`teams.csv`) and a README with each c
 the method the Patterns server applies. The rows are the ones the server reads (`load_daily` then
 `prepare`), so the scores are Patterns' own. Its system prompt is the Patterns arm's line, one line
 saying where the data is, and the same rules the Patterns server enforces. Its tools are Read,
-Glob, Grep and Bash limited to `python3` (pandas and scipy installed); it runs in a folder outside
-the repository, so the questions and their expected answers are not within reach.
+Glob, Grep and Bash, with `python3` allowed (the machine's Python 3.13, with pandas 2.3 and scipy
+1.17) besides Claude Code's own read-only commands; anything else, such as writing a file outside
+its folder, is denied, and denied calls are counted. It runs in a folder outside the repository,
+so the questions and their expected answers are not within reach.
 
 **The oracle** follows the README with code, on the exported files only, and checks it gives every
 expected answer of the sampled questions. A baseline that follows the README exactly can then pass
@@ -93,6 +95,17 @@ Rules:
 - There is no check-in alert data.
 - The supervisor sees only their own teams: those in the folder."""
 SYSTEM = f"{me.SYSTEM}\n\n{RULES}"
+# Stored daily values that are not team metrics: exported too, as a raw export would hold them
+# (a person "has data" on a day with any stored value, as the server counts it).
+OTHER = {
+    "wear_minutes": ("Minutes the device was worn", "min"),
+    "sedentary_minutes": ("Sedentary time", "min"),
+    "still_minutes": ("Still minutes", "min"),
+    "still_hr_above_resting": ("Heart rate while still, above resting", "bpm"),
+    "readiness": ("Readiness", "score, as stored"),
+    "sleep_score": ("Sleep score", "score, as stored"),
+    "cardio_load": ("Cardio load", "score, as stored"),
+}
 TOOLS = "Read,Glob,Grep,Bash"
 ALLOWED = ["Read", "Glob", "Grep", "Bash(python3:*)"]
 
@@ -123,7 +136,7 @@ def export() -> None:
     if EXPORT.exists():
         shutil.rmtree(EXPORT)
     EXPORT.mkdir(parents=True)
-    keys = [m.key for m in CATALOG]
+    keys = [m.key for m in CATALOG] + list(OTHER)
     memberships, ranges = [], []
     with session_scope(engine) as db:
         for info in instance["teams"].values():
@@ -170,6 +183,10 @@ def readme(catalog, ranges) -> str:
         f"{'minutes after midnight (a bedtime after midnight is above 1440 or written as such)' if m.key == 'bedtime_hour' else m.unit} |"
         for m in catalog
     )
+    columns += "\n" + "\n".join(
+        f"| `{key}` | {label} (not a team metric) | {unit} |"
+        for key, (label, unit) in OTHER.items()
+    )
     weeks = "\n".join(
         f"| {name} | {people} | week of {first.isoformat()} | week of {last.isoformat()} |"
         for name, first, last, people in ranges
@@ -178,7 +195,7 @@ def readme(catalog, ranges) -> str:
     return f"""# Team data export
 
 The supervisor's teams' daily wearable data. One file per team, `days_<team>.csv`: one row per
-person per day, with the columns below (empty where there is no reading). `teams.csv` lists each
+person per day with any stored value, with the columns below (empty where there is no reading). `teams.csv` lists each
 team's people. `recovery_score`, `strain` and `stress_score` are daily scores computed by the
 Patterns app; activity totals are left empty on days the device was barely worn.
 
@@ -485,11 +502,6 @@ def _workdir(worker: int) -> Path:
     return folder
 
 
-def _python_path() -> str:
-    venv = Path(sys.executable).parent
-    return f"{venv}{os.pathsep}/usr/bin{os.pathsep}/bin"
-
-
 def run_one(item: dict, worker: int) -> str:
     out = RUNS / f"{item['id']}.0.jsonl"
     if out.exists() and me.not_run(out) is None:
@@ -498,10 +510,6 @@ def run_one(item: dict, worker: int) -> str:
         return "skipped"
     folder = _workdir(worker)
     started = time.monotonic()
-    env = {
-        **os.environ,
-        "PATH": _python_path() + os.pathsep + os.environ.get("PATH", ""),
-    }
     try:
         done = subprocess.run(
             [
@@ -531,7 +539,6 @@ def run_one(item: dict, worker: int) -> str:
             stdin=subprocess.DEVNULL,
             timeout=me.TIMEOUT,
             cwd=folder,
-            env=env,
         )
         text = done.stdout
     except subprocess.TimeoutExpired as error:
@@ -599,8 +606,9 @@ def outside(calls: list[dict]) -> list[str]:
     found = []
     for call in calls:
         text = json.dumps(call["input"])
-        for m in re.finditer(r"(?:/Users|/private|/home|~|\.\./|https?://)[^\s\"']*", text):
-            found.append(f"{call['tool']}: {m.group(0)[:80]}")
+        for m in re.finditer(r"(?:/Users|/private|/home|/tmp|~|\.\./|https?://)[^\s\"']*", text):
+            if not m.group(0).startswith(str(WORK)):
+                found.append(f"{call['tool']}: {m.group(0)[:80]}")
     return found
 
 
@@ -629,6 +637,11 @@ def graded(item: dict, path: Path) -> dict | None:
         "timeout": full["timeout"],
         "out_of_turns": run_["final"].get("subtype") == "error_max_turns",
         "outside": outside(run_["calls"]),
+        "denied_calls": sum(
+            bool(c.get("error"))
+            and bool(re.search(r"requires? approval|needs approval", c["text"]))
+            for c in run_["calls"]
+        ),
     }
 
 
@@ -687,6 +700,8 @@ def grade_all(split: str) -> None:
             "timeouts": sum(g["timeout"] for g in got),
             "out_of_turns": sum(g["out_of_turns"] for g in got),
             "runs_naming_paths_outside": sum(bool(g["outside"]) for g in got),
+            "denied_calls": sum(g["denied_calls"] for g in got),
+            "runs_with_a_denied_call": sum(bool(g["denied_calls"]) for g in got),
         }
     if split == "held_out" and all(r["patterns"] for r in rows):
         b = sum(r["patterns"]["passed"] and not r["baseline"]["passed"] for r in rows)
