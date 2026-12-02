@@ -110,6 +110,11 @@ purpose: read [docs/costs.md](docs/costs.md) first.
 The deployed setup (Railway and Vercel) is in [docs/deployment.md](docs/deployment.md), the API
 in [docs/api.md](docs/api.md).
 
+[Expert feedback](docs/expert-feedback.md) separates team-reported meetings from measured
+results. The [alert review packet](docs/alert-thresholds-for-review.md) records the current
+rule and unanswered questions; the [weekly score design review](docs/score-design-review.md)
+identifies inputs and checks still needed before implementing a new composite.
+
 ## Repository layout
 
 | Path | Contents |
@@ -117,7 +122,7 @@ in [docs/api.md](docs/api.md).
 | `backend/` | FastAPI service: data ingestion, analysis tools, agent, API |
 | `mobile/` | Expo (React Native) app for iOS, Android and web |
 | `eval/` | Evaluation scripts. The team's (check-in alerts, the weekly report and explorer on real people, MCP red-team, supervisor tasks) are free; most older ones, for the individual chat (PHIA, routing, retrieval, logging), call paid models: read [docs/costs.md](docs/costs.md) first |
-| `docs/` | [Current state](docs/current.md) (start here), [what is left](docs/plan.md), [status log](docs/status.md), [teams](docs/teams.md), [check-in alerts](docs/escalation.md), [MCP](docs/mcp.md), [API reference](docs/api.md), [architecture](docs/architecture.md), [evaluation](docs/evaluation.md), [deployment](docs/deployment.md) |
+| `docs/` | [Current state](docs/current.md) (start here), [what is left](docs/plan.md), [status log](docs/status.md), [teams](docs/teams.md), [check-in alerts](docs/escalation.md), [MCP](docs/mcp.md), [API reference](docs/api.md), [architecture](docs/architecture.md), [evaluation](docs/evaluation.md), [deployment](docs/deployment.md), [expert feedback](docs/expert-feedback.md), [alert review](docs/alert-thresholds-for-review.md), [score design review](docs/score-design-review.md) |
 
 ## Contributing
 

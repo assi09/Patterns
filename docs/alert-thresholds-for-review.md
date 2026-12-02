@@ -1,0 +1,67 @@
+# Check-in alert: current rule for expert review
+
+Prepared 2026-12-02 against application revision `a086ccf`. This records existing behavior,
+not new thresholds or an expert recommendation. Reviewer answers are awaited. This is a
+review packet; sending it is a separate action.
+
+## What the implemented rule does
+
+Source: [checkin.py](../backend/app/teams/checkin.py), `detect`, `_worn`, `agreed`, and the
+delivery functions. Rule and consent are both `checkin-v3`.
+
+| Setting | Implemented behavior | Code reference | Reviewer's answer/date |
+|---|---|---|---|
+| Comparison | Last available 7-day window against the immediately preceding 28 days | `WINDOW_DAYS`, `BASELINE_DAYS`, `detect` | Awaited |
+| Signals | Less time asleep, lower HRV, higher resting heart rate; a personal comparison, not population cutoffs | `SIGNALS` | Awaited |
+| Usual range | Baseline 25th to 75th percentiles, computed separately for each signal | `detect` | Awaited |
+| Far outside | Beyond the worse edge by `max(0.5 × range width, signal floor)`; equality counts | `FAR`, `detect` | Awaited |
+| Signal floors | Sleep 45 min, HRV 8 ms, resting heart rate 5 bpm; floors apply to the gap beyond the range edge | `SIGNALS` | Awaited |
+| Persistence | At least 2 signals, each qualifying on at least 4 worn days in that window; they need not qualify on the same dates | `MIN_SIGNALS`, `DAYS_FAR`, `detect` | Awaited |
+| Coverage | At least 5 of 7 days with recorded wear of at least 600 min, plus 14 nonmissing baseline values per qualifying signal | `MIN_WORN`, `MIN_BASELINE`, `_worn` | Awaited |
+| Freshness | Latest data ends today or yesterday | `FRESH_DAYS`, `detect` | Awaited |
+| Repeat interval | No new alert within 28 days | `COOLDOWN`, `_recent_alert`, `_raise` | Awaited |
+| Authority | Member must opt in to the current rule; first told privately with one hour to send or stop | `CONSENT_VERSION`, `WAIT` | Awaited |
+| Recipients | Current supervisor and HR contact can open the person's identity, without values or reasons; email/inbox notices are generic | `RECIPIENT_BODY`, `send_due`, `send_now` | Awaited |
+
+The signal floors, window lengths and persistence rule are engineering choices, not established
+medical thresholds. The rule describes unusual readings and requests a check-in; it does not
+identify a condition or establish that a check-in is needed in every triggered case.
+
+## Evidence and reasons already recorded
+
+See [the rule history](escalation.md#4-what-counts-as-extreme) and
+[evaluation](evaluation.md#candidate-rules-2026-11-26). The frozen candidate comparison
+(`9aee224`, `PYTHONPATH=backend:eval python eval/checkin_variants.py`) found the selected v2
+candidate in 79/111 held-out planted weeks versus 41/111 for v1, and 0/150 ordinary weeks.
+These are historical denominators; a current-rule rerun uses different eligibility counts.
+
+V2 reduced the margin and required days, and removed recovery as an independent signal because
+it partly reuses sleep. V3 removed the unsupported stress score. The research datasets lack
+that score, so the recorded v3 equivalence check does not measure the effect of removing it
+from live users who have it. Counts, revisions, commands and limits are retained in
+[the v3 evaluation](evaluation.md#checkin-v3-without-the-stress-score-2026-12-01).
+
+Ordinary research weeks have no labels saying whether a check-in was warranted. Their firing
+rate is not a real-world false-alarm rate. Wear-time assumptions in those datasets also differ
+from recorded live wear. The [one-night message](escalation.md#8-the-one-night-message-is-a-different-thing)
+is a separate member-only rule and never authorizes an employer alert.
+
+## Questions prepared for review
+
+These questions are prepared, not recorded as sent or answered. The two topics requested in
+the meeting are attributed in [expert feedback](expert-feedback.md).
+
+1. Are these signals and the persistence requirement useful for a non-medical check-in?
+2. What would justify changing each window, floor or required-day count, and what evidence
+   would distinguish a better rule from a more sensitive but noisier one?
+3. Which cases should remain private or require additional member confirmation? Is the
+   disclosure of identity to both current roles acceptable under the proposed pilot workflow?
+4. What action should recipients take, and how should a future pilot measure usefulness and
+   unwanted disclosure without interpreting a trigger as a medical conclusion?
+
+## Change record
+
+No threshold changes are made by this packet. Record dated answers before deciding. Any
+implemented rule change needs a new rule/consent version, tests of consent transitions and both
+delivery paths, and revision-pinned before/after evaluation. Preserve failures and do not tune
+on held-out people while continuing to call them held out.

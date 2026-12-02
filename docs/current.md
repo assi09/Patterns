@@ -20,6 +20,13 @@ Stored reports and briefings are not rewritten. See [fixed-five-brief.md](fixed-
 
 ## What runs now
 
+**Expert review preparation, 2026-12-02:** [meeting feedback](expert-feedback.md) records
+team-reported advice and interest, not independent ratings or an agreed pilot. The
+[alert packet](alert-thresholds-for-review.md) describes `checkin-v3` at `a086ccf` with reviewer
+answers awaited. The [score review](score-design-review.md) identifies missing variability,
+unverified case classes and source/calibration gaps; the proposed weekly composite is not
+implemented. These documents add no measured accuracy or validation result.
+
 | Part | Now | Since |
 |---|---|---|
 | **Product** | **Team first.** Members connect Google Health and join a team; supervisors see the team; HR sees check-in alerts. Tabs: Today (members and supervisors), Team (supervisors), Check-ins (supervisors and HR), Inbox, Settings. The individual side (Ask, findings, reminders, smart alarms, memory, logging) is off behind `FA_PERSONAL_FEATURES`; `v0.9-personal` tags the last version with it on | #233, #234, 2026-11-25 |
