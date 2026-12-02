@@ -1,4 +1,9 @@
 {
+ "superseded": {
+  "by": "eval/results/unusual_night_unusual-night-v2_2026-12-02.json",
+  "why": "Run without skin temperature: with_temperature matched the raw LifeSnaps id against the loader's key, so no person received it and the rule had three signals (resting heart rate, HRV, breathing rate), not four. Fixed in f69336e; the frozen plan rerun with temperature chooses FAR 1.0, because FAR 0.5 fails the resting-heart-rate-alone limit on tuning (11/997). Numbers below are kept as first reported.",
+  "date": "2026-12-02"
+ },
  "ran": "2026-12-01",
  "plan": "eval/plan_alerts_v2_2026-12-01.md (second plan, after the first failed on tuning)",
  "rule": "unusual-night-v2",
