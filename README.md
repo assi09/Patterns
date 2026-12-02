@@ -111,6 +111,16 @@ in the virtual environment above, run these two synthetic fixtures from the repo
 Expect `2 passed`. The first case checks the seven-person report against its stored evidence.
 The second checks that the app withholds figures and evidence when only four people contribute.
 
+With Docker alone, build the API image as in the container quickstart (or run
+`docker compose build api` for this checkout). Then run the two cases from the repository root:
+
+```sh
+docker compose run --rm report-check
+```
+
+The disposable container uses the API image's dependencies, installs pytest and reads the
+current checkout. Each case gets a temporary SQLite database and a separate result.
+
 **The full CI checks:**
 
 ```bash

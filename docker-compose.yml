@@ -44,6 +44,23 @@ services:
       timeout: 3s
       retries: 20
 
+  report-check:
+    profiles: ["qa"]
+    image: "${COMPOSE_PROJECT_NAME}-api"
+    pull_policy: never
+    working_dir: /peer/backend
+    volumes:
+      - ./backend:/peer/backend:ro
+    command:
+      - sh
+      - -ec
+      - |
+        python -m venv --system-site-packages /tmp/qa
+        /tmp/qa/bin/python -m pip install --disable-pip-version-check 'pytest>=8'
+        exec /tmp/qa/bin/python -m pytest -v -p no:cacheprovider \
+          tests/test_team_reports.py::test_a_report_holds_aggregates_with_every_figure_from_its_evidence \
+          tests/test_team_reports.py::test_too_few_people_with_data_withhold_the_report
+
   web:
     build:
       context: mobile
