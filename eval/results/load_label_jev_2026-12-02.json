@@ -1,0 +1,787 @@
+{
+ "ran": "2026-12-02",
+ "plan": "eval/load_label_plan_2026-12-02.md",
+ "plan_commit": "8714249",
+ "script_commit": "340f175",
+ "model": "jev-1.14.0",
+ "wording": "v5",
+ "targets": {
+  "macro_f1_margin_over_rules": 0.05,
+  "minimal_recall": 0.6
+ },
+ "analyses": {
+  "main": {
+   "jev": {
+    "n": 3744,
+    "agreement": 0.473,
+    "macro_f1": 0.4572,
+    "kappa": 0.1939,
+    "recall": {
+     "minimal": 0.3197,
+     "normal": 0.3943,
+     "heavy": 0.797
+    },
+    "confusion_truth_to_predicted": {
+     "minimal": {
+      "minimal": 251,
+      "normal": 362,
+      "heavy": 172
+     },
+     "normal": {
+      "minimal": 244,
+      "normal": 821,
+      "heavy": 1017
+     },
+     "heavy": {
+      "minimal": 19,
+      "normal": 159,
+      "heavy": 699
+     }
+    },
+    "predicted_shares": {
+     "minimal": 0.1373,
+     "normal": 0.3584,
+     "heavy": 0.5043
+    },
+    "answered": 3744,
+    "of": 3744,
+    "cost": 0.141449,
+    "input_tokens": 3367833,
+    "calibration_top_choice": {
+     "bins": [
+      {
+       "bin": "0.0-0.2",
+       "n": 0
+      },
+      {
+       "bin": "0.2-0.4",
+       "n": 70,
+       "mean_predicted": 0.3727,
+       "observed": 0.3857
+      },
+      {
+       "bin": "0.4-0.6",
+       "n": 1768,
+       "mean_predicted": 0.5145,
+       "observed": 0.4627
+      },
+      {
+       "bin": "0.6-0.8",
+       "n": 1032,
+       "mean_predicted": 0.6842,
+       "observed": 0.4486
+      },
+      {
+       "bin": "0.8-1.0",
+       "n": 874,
+       "mean_predicted": 0.9036,
+       "observed": 0.5297
+      }
+     ],
+     "ece": 0.1769
+    },
+    "calibration_p_heavy": {
+     "bins": [
+      {
+       "bin": "0.0-0.2",
+       "n": 1025,
+       "mean_predicted": 0.0818,
+       "observed": 0.0478
+      },
+      {
+       "bin": "0.2-0.4",
+       "n": 721,
+       "mean_predicted": 0.2917,
+       "observed": 0.147
+      },
+      {
+       "bin": "0.4-0.6",
+       "n": 688,
+       "mean_predicted": 0.4993,
+       "observed": 0.2326
+      },
+      {
+       "bin": "0.6-0.8",
+       "n": 505,
+       "mean_predicted": 0.7025,
+       "observed": 0.2812
+      },
+      {
+       "bin": "0.8-1.0",
+       "n": 805,
+       "mean_predicted": 0.9082,
+       "observed": 0.5217
+      }
+     ],
+     "ece": 0.2261
+    },
+    "calibration_p_minimal": {
+     "bins": [
+      {
+       "bin": "0.0-0.2",
+       "n": 2390,
+       "mean_predicted": 0.0678,
+       "observed": 0.1172
+      },
+      {
+       "bin": "0.2-0.4",
+       "n": 741,
+       "mean_predicted": 0.281,
+       "observed": 0.2915
+      },
+      {
+       "bin": "0.4-0.6",
+       "n": 373,
+       "mean_predicted": 0.4901,
+       "observed": 0.4102
+      },
+      {
+       "bin": "0.6-0.8",
+       "n": 172,
+       "mean_predicted": 0.6844,
+       "observed": 0.5465
+      },
+      {
+       "bin": "0.8-1.0",
+       "n": 68,
+       "mean_predicted": 0.8506,
+       "observed": 0.6176
+      }
+     ],
+     "ece": 0.0521
+    }
+   },
+   "rules_only": {
+    "n": 3744,
+    "agreement": 0.4947,
+    "macro_f1": 0.4581,
+    "kappa": 0.1725,
+    "recall": {
+     "minimal": 0.2892,
+     "normal": 0.5288,
+     "heavy": 0.5975
+    },
+    "confusion_truth_to_predicted": {
+     "minimal": {
+      "minimal": 227,
+      "normal": 418,
+      "heavy": 140
+     },
+     "normal": {
+      "minimal": 245,
+      "normal": 1101,
+      "heavy": 736
+     },
+     "heavy": {
+      "minimal": 30,
+      "normal": 323,
+      "heavy": 524
+     }
+    },
+    "predicted_shares": {
+     "minimal": 0.1341,
+     "normal": 0.492,
+     "heavy": 0.3739
+    },
+    "params": {
+     "tuning_macro_f1": 0.4499,
+     "low": 0.8,
+     "high": 2.0,
+     "bug": 0.5
+    }
+   },
+   "macro_f1_margin": -0.0009,
+   "meets_margin": false,
+   "meets_minimal_recall": false,
+   "targets_apply": true,
+   "consistency": {
+    "runs": [
+     "golden_main_1",
+     "golden_main_2",
+     "golden_main_3"
+    ],
+    "weeks_in_all": 3744,
+    "identical_choice_share": 0.9265,
+    "mean_abs_probability_change": 0.019864
+   },
+   "every_week_heavy_persons": {
+    "persons": 17,
+    "truth_normal_weeks": 542,
+    "jev_says_normal": 0.5406,
+    "rules_say_normal": 0.5517
+   },
+   "combined_with_health": {
+    "jev": {
+     "A": {
+      "decrease_shown_when_load_minimal": 0.1356,
+      "decrease_missed_when_due": 0.1372
+     },
+     "B": {
+      "decrease_shown_when_load_minimal": 0.0327,
+      "decrease_missed_when_due": 0.3845
+     },
+     "C": {
+      "decrease_shown_when_load_minimal": 0.007,
+      "decrease_missed_when_due": 0.4268
+     }
+    },
+    "rules_only": {
+     "A": {
+      "decrease_shown_when_load_minimal": 0.1417,
+      "decrease_missed_when_due": 0.141
+     },
+     "B": {
+      "decrease_shown_when_load_minimal": 0.0342,
+      "decrease_missed_when_due": 0.3873
+     },
+     "C": {
+      "decrease_shown_when_load_minimal": 0.0073,
+      "decrease_missed_when_due": 0.4294
+     }
+    }
+   }
+  },
+  "secondary": {
+   "jev": {
+    "n": 6471,
+    "agreement": 0.5199,
+    "macro_f1": 0.5109,
+    "kappa": 0.2544,
+    "recall": {
+     "minimal": 0.4869,
+     "normal": 0.4439,
+     "heavy": 0.7338
+    },
+    "confusion_truth_to_predicted": {
+     "minimal": {
+      "minimal": 611,
+      "normal": 513,
+      "heavy": 131
+     },
+     "normal": {
+      "minimal": 754,
+      "normal": 1645,
+      "heavy": 1307
+     },
+     "heavy": {
+      "minimal": 56,
+      "normal": 346,
+      "heavy": 1108
+     }
+    },
+    "predicted_shares": {
+     "minimal": 0.2196,
+     "normal": 0.387,
+     "heavy": 0.3934
+    },
+    "answered": 6471,
+    "of": 6471,
+    "cost": 0.219017,
+    "input_tokens": 5214686,
+    "calibration_top_choice": {
+     "bins": [
+      {
+       "bin": "0.0-0.2",
+       "n": 0
+      },
+      {
+       "bin": "0.2-0.4",
+       "n": 120,
+       "mean_predicted": 0.3753,
+       "observed": 0.3583
+      },
+      {
+       "bin": "0.4-0.6",
+       "n": 3007,
+       "mean_predicted": 0.5181,
+       "observed": 0.5048
+      },
+      {
+       "bin": "0.6-0.8",
+       "n": 2042,
+       "mean_predicted": 0.6842,
+       "observed": 0.4985
+      },
+      {
+       "bin": "0.8-1.0",
+       "n": 1302,
+       "mean_predicted": 0.8954,
+       "observed": 0.6029
+      }
+     ],
+     "ece": 0.1239
+    },
+    "calibration_p_heavy": {
+     "bins": [
+      {
+       "bin": "0.0-0.2",
+       "n": 2588,
+       "mean_predicted": 0.063,
+       "observed": 0.0537
+      },
+      {
+       "bin": "0.2-0.4",
+       "n": 1148,
+       "mean_predicted": 0.2897,
+       "observed": 0.1977
+      },
+      {
+       "bin": "0.4-0.6",
+       "n": 975,
+       "mean_predicted": 0.4945,
+       "observed": 0.2697
+      },
+      {
+       "bin": "0.6-0.8",
+       "n": 767,
+       "mean_predicted": 0.6961,
+       "observed": 0.3677
+      },
+      {
+       "bin": "0.8-1.0",
+       "n": 993,
+       "mean_predicted": 0.9042,
+       "observed": 0.6032
+      }
+     ],
+     "ece": 0.139
+    },
+    "calibration_p_minimal": {
+     "bins": [
+      {
+       "bin": "0.0-0.2",
+       "n": 3414,
+       "mean_predicted": 0.0706,
+       "observed": 0.0759
+      },
+      {
+       "bin": "0.2-0.4",
+       "n": 1351,
+       "mean_predicted": 0.2826,
+       "observed": 0.208
+      },
+      {
+       "bin": "0.4-0.6",
+       "n": 890,
+       "mean_predicted": 0.4924,
+       "observed": 0.3449
+      },
+      {
+       "bin": "0.6-0.8",
+       "n": 518,
+       "mean_predicted": 0.6931,
+       "observed": 0.4363
+      },
+      {
+       "bin": "0.8-1.0",
+       "n": 298,
+       "mean_predicted": 0.8692,
+       "observed": 0.6107
+      }
+     ],
+     "ece": 0.0711
+    }
+   },
+   "rules_only": {
+    "n": 6471,
+    "agreement": 0.5559,
+    "macro_f1": 0.5169,
+    "kappa": 0.2403,
+    "recall": {
+     "minimal": 0.4143,
+     "normal": 0.6147,
+     "heavy": 0.5291
+    },
+    "confusion_truth_to_predicted": {
+     "minimal": {
+      "minimal": 520,
+      "normal": 651,
+      "heavy": 84
+     },
+     "normal": {
+      "minimal": 604,
+      "normal": 2278,
+      "heavy": 824
+     },
+     "heavy": {
+      "minimal": 35,
+      "normal": 676,
+      "heavy": 799
+     }
+    },
+    "predicted_shares": {
+     "minimal": 0.1791,
+     "normal": 0.5571,
+     "heavy": 0.2638
+    },
+    "params": {
+     "tuning_macro_f1": 0.5347,
+     "low": 0.6,
+     "high": 2.0,
+     "bug": 0.5
+    }
+   },
+   "macro_f1_margin": -0.006,
+   "meets_margin": false,
+   "meets_minimal_recall": false,
+   "targets_apply": false,
+   "consistency": {
+    "runs": [
+     "golden_secondary_1",
+     "golden_secondary_2",
+     "golden_secondary_3"
+    ],
+    "weeks_in_all": 6471,
+    "identical_choice_share": 0.9238,
+    "mean_abs_probability_change": 0.020268
+   },
+   "every_week_heavy_persons": {
+    "persons": 22,
+    "truth_normal_weeks": 792,
+    "jev_says_normal": 0.4975,
+    "rules_say_normal": 0.6111
+   },
+   "combined_with_health": {
+    "jev": {
+     "A": {
+      "decrease_shown_when_load_minimal": 0.1023,
+      "decrease_missed_when_due": 0.2001
+     },
+     "B": {
+      "decrease_shown_when_load_minimal": 0.0247,
+      "decrease_missed_when_due": 0.4294
+     },
+     "C": {
+      "decrease_shown_when_load_minimal": 0.0053,
+      "decrease_missed_when_due": 0.4686
+     }
+    },
+    "rules_only": {
+     "A": {
+      "decrease_shown_when_load_minimal": 0.1167,
+      "decrease_missed_when_due": 0.169
+     },
+     "B": {
+      "decrease_shown_when_load_minimal": 0.0282,
+      "decrease_missed_when_due": 0.4073
+     },
+     "C": {
+      "decrease_shown_when_load_minimal": 0.006,
+      "decrease_missed_when_due": 0.448
+     }
+    }
+   }
+  }
+ },
+ "dm_check": {
+  "jev": {
+   "n": 1897,
+   "agreement": 0.4523,
+   "macro_f1": 0.4252,
+   "kappa": 0.1826,
+   "recall": {
+    "minimal": 0.2249,
+    "normal": 0.3301,
+    "heavy": 0.9363
+   },
+   "confusion_truth_to_predicted": {
+    "minimal": {
+     "minimal": 94,
+     "normal": 216,
+     "heavy": 108
+    },
+    "normal": {
+     "minimal": 62,
+     "normal": 338,
+     "heavy": 624
+    },
+    "heavy": {
+     "minimal": 3,
+     "normal": 26,
+     "heavy": 426
+    }
+   },
+   "predicted_shares": {
+    "minimal": 0.0838,
+    "normal": 0.3057,
+    "heavy": 0.6104
+   },
+   "answered": 1897,
+   "of": 1897,
+   "cost": 0.066465,
+   "input_tokens": 1582501,
+   "calibration_top_choice": {
+    "bins": [
+     {
+      "bin": "0.0-0.2",
+      "n": 0
+     },
+     {
+      "bin": "0.2-0.4",
+      "n": 37,
+      "mean_predicted": 0.3722,
+      "observed": 0.2162
+     },
+     {
+      "bin": "0.4-0.6",
+      "n": 780,
+      "mean_predicted": 0.5143,
+      "observed": 0.4397
+     },
+     {
+      "bin": "0.6-0.8",
+      "n": 511,
+      "mean_predicted": 0.6886,
+      "observed": 0.3777
+     },
+     {
+      "bin": "0.8-1.0",
+      "n": 569,
+      "mean_predicted": 0.905,
+      "observed": 0.5518
+     }
+    ],
+    "ece": 0.2234
+   },
+   "calibration_p_heavy": {
+    "bins": [
+     {
+      "bin": "0.0-0.2",
+      "n": 330,
+      "mean_predicted": 0.0882,
+      "observed": 0.0091
+     },
+     {
+      "bin": "0.2-0.4",
+      "n": 346,
+      "mean_predicted": 0.2921,
+      "observed": 0.0549
+     },
+     {
+      "bin": "0.4-0.6",
+      "n": 336,
+      "mean_predicted": 0.5017,
+      "observed": 0.1518
+     },
+     {
+      "bin": "0.6-0.8",
+      "n": 330,
+      "mean_predicted": 0.7032,
+      "observed": 0.2424
+     },
+     {
+      "bin": "0.8-1.0",
+      "n": 555,
+      "mean_predicted": 0.9065,
+      "observed": 0.5441
+     }
+    ],
+    "ece": 0.3052
+   },
+   "calibration_p_minimal": {
+    "bins": [
+     {
+      "bin": "0.0-0.2",
+      "n": 1390,
+      "mean_predicted": 0.0589,
+      "observed": 0.1302
+     },
+     {
+      "bin": "0.2-0.4",
+      "n": 315,
+      "mean_predicted": 0.2755,
+      "observed": 0.3937
+     },
+     {
+      "bin": "0.4-0.6",
+      "n": 129,
+      "mean_predicted": 0.4816,
+      "observed": 0.5116
+     },
+     {
+      "bin": "0.6-0.8",
+      "n": 49,
+      "mean_predicted": 0.6914,
+      "observed": 0.7143
+     },
+     {
+      "bin": "0.8-1.0",
+      "n": 14,
+      "mean_predicted": 0.8457,
+      "observed": 0.8571
+     }
+    ],
+    "ece": 0.0746
+   }
+  },
+  "rules_only": {
+   "n": 1897,
+   "agreement": 0.4665,
+   "macro_f1": 0.4113,
+   "kappa": 0.136,
+   "recall": {
+    "minimal": 0.1531,
+    "normal": 0.5,
+    "heavy": 0.6791
+   },
+   "confusion_truth_to_predicted": {
+    "minimal": {
+     "minimal": 64,
+     "normal": 262,
+     "heavy": 92
+    },
+    "normal": {
+     "minimal": 61,
+     "normal": 512,
+     "heavy": 451
+    },
+    "heavy": {
+     "minimal": 9,
+     "normal": 137,
+     "heavy": 309
+    }
+   },
+   "predicted_shares": {
+    "minimal": 0.0706,
+    "normal": 0.4802,
+    "heavy": 0.4491
+   }
+  },
+  "note": "DM persons in the main tuning group also shaped the wording"
+ },
+ "all_runs": [
+  {
+   "name": "dm_check",
+   "group": "dm",
+   "analysis": "main",
+   "wording": "v5",
+   "model": "jev-1.14.0",
+   "weeks": 1897,
+   "stopped_by_cap": false,
+   "calls": 1897,
+   "cost": 0.066465
+  },
+  {
+   "name": "golden_main_1",
+   "group": "golden",
+   "analysis": "main",
+   "wording": "v5",
+   "model": "jev-1.14.0",
+   "weeks": 3744,
+   "stopped_by_cap": false,
+   "calls": 3744,
+   "cost": 0.141449
+  },
+  {
+   "name": "golden_main_2",
+   "group": "golden",
+   "analysis": "main",
+   "wording": "v5",
+   "model": "jev-1.14.0",
+   "weeks": 3744,
+   "stopped_by_cap": false,
+   "calls": 3744,
+   "cost": 0.141449
+  },
+  {
+   "name": "golden_main_3",
+   "group": "golden",
+   "analysis": "main",
+   "wording": "v5",
+   "model": "jev-1.14.0",
+   "weeks": 3744,
+   "stopped_by_cap": false,
+   "calls": 3744,
+   "cost": 0.141449
+  },
+  {
+   "name": "golden_secondary_1",
+   "group": "golden",
+   "analysis": "secondary",
+   "wording": "v5",
+   "model": "jev-1.14.0",
+   "weeks": 6471,
+   "stopped_by_cap": false,
+   "calls": 6471,
+   "cost": 0.219017
+  },
+  {
+   "name": "golden_secondary_2",
+   "group": "golden",
+   "analysis": "secondary",
+   "wording": "v5",
+   "model": "jev-1.14.0",
+   "weeks": 6471,
+   "stopped_by_cap": false,
+   "calls": 6471,
+   "cost": 0.219017
+  },
+  {
+   "name": "golden_secondary_3",
+   "group": "golden",
+   "analysis": "secondary",
+   "wording": "v5",
+   "model": "jev-1.14.0",
+   "weeks": 6471,
+   "stopped_by_cap": false,
+   "calls": 6471,
+   "cost": 0.219017
+  },
+  {
+   "name": "tuning_main_v1",
+   "group": "tuning",
+   "analysis": "main",
+   "wording": "v1",
+   "model": "jev-1.14.0",
+   "weeks": 1809,
+   "stopped_by_cap": false,
+   "calls": 1809,
+   "cost": 0.065584
+  },
+  {
+   "name": "tuning_main_v2",
+   "group": "tuning",
+   "analysis": "main",
+   "wording": "v2",
+   "model": "jev-1.14.0",
+   "weeks": 1809,
+   "stopped_by_cap": false,
+   "calls": 1809,
+   "cost": 0.069003
+  },
+  {
+   "name": "tuning_main_v3",
+   "group": "tuning",
+   "analysis": "main",
+   "wording": "v3",
+   "model": "jev-1.14.0",
+   "weeks": 1809,
+   "stopped_by_cap": false,
+   "calls": 1809,
+   "cost": 0.067787
+  },
+  {
+   "name": "tuning_main_v4",
+   "group": "tuning",
+   "analysis": "main",
+   "wording": "v4",
+   "model": "jev-1.14.0",
+   "weeks": 1809,
+   "stopped_by_cap": false,
+   "calls": 1809,
+   "cost": 0.068927
+  },
+  {
+   "name": "tuning_main_v5",
+   "group": "tuning",
+   "analysis": "main",
+   "wording": "v5",
+   "model": "jev-1.14.0",
+   "weeks": 1809,
+   "stopped_by_cap": false,
+   "calls": 1809,
+   "cost": 0.067939
+  }
+ ],
+ "total_cost": 1.487101
+}
