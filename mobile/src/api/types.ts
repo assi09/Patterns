@@ -1014,6 +1014,30 @@ export interface ApiClient {
   getSleepStages(date: ISODate): Promise<NightStages>;
   getCheckIn(date: ISODate): Promise<CheckIn | null>;
   saveCheckIn(checkIn: CheckIn): Promise<CheckIn>; // today only
+  getActionFollowup(teamId: string, actionId: string): Promise<ActionFollowup>;
+  getActionFeedback(teamId: string): Promise<ActionFeedbackForm[]>;
+  saveActionFeedback(
+    teamId: string,
+    actionId: string,
+    rating: number | null,
+    consentVersion: string,
+  ): Promise<void>;
+  withdrawActionFeedback(teamId: string, actionId: string): Promise<void>;
+  getAssistantAlertSharing(teamId: string): Promise<AssistantAlertSharing>;
+  setAssistantAlertSharing(
+    teamId: string,
+    enabled: boolean,
+    consentVersion?: string,
+  ): Promise<AssistantAlertSharing>;
+  getWho5(teamId: string): Promise<Who5Form>;
+  saveWho5(
+    teamId: string,
+    answers: number[],
+    consentVersion: string,
+    roundStart: ISODate,
+  ): Promise<Who5Form>;
+  withdrawWho5(teamId: string): Promise<void>;
+  getTeamSurveys(teamId: string, week?: ISODate): Promise<TeamSurveys>;
   getPulse(): Promise<PulseToday>;
   savePulse(rating: number): Promise<PulseToday>; // today only
   getTeamPulse(teamId: string): Promise<TeamPulse>; // the last five full weeks, oldest first
@@ -1183,4 +1207,55 @@ export interface HealthAction {
   pendingOperation: 'create' | 'delete' | null;
   createdAt: ISODateTime;
   updatedAt: ISODateTime;
+}
+
+export interface Who5Form {
+  teamId: string;
+  round: Window;
+  recall: Window;
+  instruction: string;
+  questions: string[];
+  scale: string[];
+  source: string;
+  sharing: string;
+  consentVersion: string;
+  answers: number[] | null;
+}
+
+export interface TeamSurveys {
+  who5: {
+    collection: Window;
+    partial: boolean;
+    recallDays: number;
+    source: string;
+    evidence: Evidence;
+    note: string;
+  };
+  workload: Evidence;
+}
+
+export interface ActionFollowup {
+  state: 'not_configured' | 'awaiting_confirmation' | 'declined' | 'observing' | 'ready';
+  observation?: Window | null;
+  baseline?: Window | null;
+  figures: Evidence[];
+  helpfulness: Evidence | null;
+  note?: string | null;
+}
+
+export interface ActionFeedbackForm {
+  actionId: string;
+  title: string;
+  observation: Window;
+  question: string;
+  sharing: string;
+  consentVersion: string;
+  answered: boolean;
+  rating: number | null;
+}
+
+export interface AssistantAlertSharing {
+  enabled: boolean;
+  consentVersion: string;
+  wording: string;
 }

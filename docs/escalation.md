@@ -173,9 +173,13 @@ when, and no health data.
 
 ## 7. What never touches it
 
-- **No language model** sees, writes or explains a check-in alert.
-- **Not through the MCP server** ([pivot.md](pivot.md)): a harness cannot list or read check-in
-  alerts, for a supervisor or anyone else.
+- Detection, escalation and wording remain deterministic. Models never receive readings or reasons.
+  The 2026-12-02 implementation adds separately opted-in supervisor assistant access to already-sent
+  metadata only; it does not enable access through the existing check-in agreement.
+- **Restricted MCP access**: `team_checkin_alerts` requires the current supervisor recipient and
+  the member’s separate `supervisor-assistant-v1` permission (off by default, revocable). Only the
+  email address, sent date and follow-up status leave; never readings, reasons, private notes,
+  waiting or withdrawn alerts. HR has no MCP access. See [mcp.md](mcp.md).
 - Not in team reports, the briefing, team evidence or emails beyond "you have a check-in alert,
   open the app".
 

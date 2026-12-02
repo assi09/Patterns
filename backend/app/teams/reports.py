@@ -116,7 +116,9 @@ def lined_up(db: Session, team: Team, window: Window) -> str:
     start, end = window.start - NOTES_BEFORE, window.end
     notes = [
         note
-        for note in db.scalars(select(TeamNote).where(TeamNote.team_id == team.id))
+        for note in db.scalars(
+            select(TeamNote).where(TeamNote.team_id == team.id, TeamNote.lifecycle == "active")
+        )
         if note.starts_on is not None
         and note.starts_on <= end
         and (note.ends_on or note.starts_on) >= start

@@ -1,7 +1,8 @@
 """The MCP server at /mcp (docs/mcp.md), for Claude Code, Codex and other harnesses.
 
 A bearer token made in the app identifies the person; every tool then checks their current role
-and returns only what the app would show them (`app.harness.tools`). Check-in alerts have no tool.
+and returns only what the app would show them (`app.harness.tools`). Sent check-in alerts need
+separate member consent for assistant sharing.
 """
 
 import logging
@@ -28,6 +29,7 @@ from app.db.models import HarnessCall, User
 from app.harness import tokens, tools
 from app.harness.tools import CalendarDayIn, HarnessError, TeamChangeIn, TeamEventIn
 from app.teams import explorer
+from app.teams.event_changes import EventChange
 
 # The explorer's metric names, offered as the input schema's choices with the label each stands
 # for, so an assistant names one on its first try: in a run of 185 questions, 13% of runs first
@@ -52,7 +54,8 @@ INSTRUCTIONS = (
     "figures only. Call who_am_i first. Supervisors read their own teams' figures, built from at "
     "least 5 people, and may send team events. Members read their own days and may send their "
     "own calendar days. Anything sent is held until the person approves it in the app. There is "
-    "no way to read another person's data or any check-in alert. Team figures come per week "
+    "no way to read another person's readings. team_checkin_alerts reads only sent alerts "
+    "with separate member consent for supervisor assistant sharing. Team figures come per week "
     "(team_overview, team_metrics, team_metric) or per calendar date (team_daily_metrics); "
     "never answer a question about one day with a weekly figure. Every number in an answer "
     "must be one a tool returned: never compute your own statistics (a probability, p-value, "
@@ -194,7 +197,9 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "priority finding, withheld, or no report for that week), each priority finding "
         "('Sustained change' or 'New change') and each weekly line ('This week vs. the previous "
         "four weeks') with its own comparison dates, contributors, roster and evidence id, and "
-        "team changes as known then. `week`: any date in the week (e.g. 2021-07-19); left out, "
+        "team changes as known then, plus the current fixed five-slot brief reconstructed from "
+        "saved evidence (including missing historical metrics). `week`: any date in the week "
+        "(e.g. 2021-07-19); left out, "
         "the latest report plus today's readings and open alerts. The report gives the week it "
         "covers and the day it was made (made_on) apart. `as_of`: what was known by that day, "
         "for the whole answer: only a report made by then ('No report was available by that "
@@ -305,7 +310,71 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
             ),
         )
 
-    @server.tool(description="Your own last days (1-28): sleep, steps, resting heart rate, HRV.")
+    @server.tool(
+        description="Supervisor-only team survey aggregates for a weekly collection round. "
+        "WHO-5 retains its past-two-weeks recall and 0–100 scoring; weekly rounds overlap. "
+        "Also returns the workload pulse. Each figure needs five distinct respondents. "
+        "No individual answers or participation list. Optional week is a date in the "
+        "collection week; default is the last completed week. Current rounds are partial. "
+        "Quote returned evidence; do not infer an action caused it."
+    )
+    def team_surveys(team_id: str, week: str | None = None) -> dict:
+        return use(
+            "team_surveys",
+            lambda db, user, _: tools.team_surveys(db, user, team_id, _today(user, timezone), week),
+        )
+
+    @server.tool(
+        description="The five descriptive metric changes after a confirmed team action, "
+        "with frozen seven-day observation and pre-action 28-day comparison dates, "
+        "units, contributor counts and evidence. Includes voluntary aggregated helpfulness "
+        "from five ratings. No causal verdict. Returns observing until the window ends."
+    )
+    def team_action_followup(team_id: str, action_id: str) -> dict:
+        return use(
+            "team_action_followup",
+            lambda db, user, _: tools.team_action_followup(
+                db, user, team_id, action_id, _today(user, timezone)
+            ),
+        )
+
+    @server.tool(
+        description="Supervisor-only check-in alerts already sent to you, only for members "
+        "who separately opted into assistant sharing. Returns email address, sent date and "
+        "follow-up status; no readings, reasons, notes, waiting or withdrawn alerts. "
+        "An empty result does not mean there are no alerts in the app."
+    )
+    def team_checkin_alerts(team_id: str) -> dict:
+        return use(
+            "team_checkin_alerts", lambda db, user, _: tools.team_checkin_alerts(db, user, team_id)
+        )
+
+    @server.tool(
+        description="Supervisor-only saved team events: stable IDs, category, dates, state "
+        "and revision number; no free-text titles. Includes cancelled events. Use the "
+        "revision when requesting a change; archived events are omitted."
+    )
+    def team_events(team_id: str) -> dict:
+        return use("team_events", lambda db, user, _: tools.team_events(db, user, team_id))
+
+    @server.tool(
+        description="Request an edit, cancellation, reschedule or removal of a saved team "
+        "event. Requires its stable ID and current revision. Edits/reschedules require a "
+        "complete replacement (title, dates, category), never guessed dates. Held for "
+        "confirmation in the app. Removal archives the event and preserves linked history."
+    )
+    def change_team_event(team_id: str, change: EventChange) -> dict:
+        return use(
+            "change_team_event",
+            lambda db, user, token_id: tools.change_team_event(
+                db, user, team_id, change, token_id, datetime.now(UTC)
+            ),
+        )
+
+    @server.tool(
+        description="Your own last days (1-28): sleep, steps, resting heart rate, "
+        "HRV and breathing rate."
+    )
     def my_recent_days(days: int = 7) -> list[dict]:
         return use(
             "my_recent_days",
@@ -356,7 +425,8 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "day). Every filter given must hold. At most 20 cases a page: when `more` is above 0, "
         "call again with only team_id and the returned next_cursor to get the rest of the same "
         "lookup (same filters, same as_of); the last page has next_cursor null. Facts only: it "
-        "never ranks, recommends or says a change worked."
+        "never ranks, recommends or says a change worked. The metric filter and tracked flag refer "
+        "to legacy single-metric tracking; fixed_followup gives the new observation dates."
     )
     def team_history(
         team_id: str,
@@ -414,7 +484,9 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "them. Optional: event_id or finding "
         "(report_id, evidence_id) only when the supervisor linked the change to it; tracking "
         "(metric, observe_from, observe_to) only when they asked to track an outcome, chosen now, "
-        "before any outcome exists. Without tracking nothing is measured."
+        "before any outcome exists. In addition, every new dated change stores a fixed seven-day "
+        "five-metric follow-up and pre-action 28-day baseline, returned in fixed_followup. "
+        "Read its later figures with team_action_followup; legacy tracking is separate."
     )
     def record_team_change(team_id: str, change: TeamChangeIn) -> dict:
         return use(

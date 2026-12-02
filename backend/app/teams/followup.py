@@ -58,6 +58,20 @@ def configure(db: Session, action: TeamAction) -> None:
     db.flush()
 
 
+def schedule(db: Session, action: TeamAction) -> dict | None:
+    """The dates actually stored when recording, including for pending actions."""
+    observation = db.get(ActionObservation, action.id)
+    if observation is None:
+        return None
+    return {
+        "observation": {"start": observation.start.isoformat(), "end": observation.end.isoformat()},
+        "baseline": {
+            "start": observation.baseline_start.isoformat(),
+            "end": observation.baseline_end.isoformat(),
+        },
+    }
+
+
 def _members(db: Session, action: TeamAction) -> list[TeamMembership]:
     return list(
         db.scalars(
