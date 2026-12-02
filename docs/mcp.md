@@ -149,6 +149,39 @@ What a harness sends is **untrusted input**:
 - **Tracking only when asked.** It is chosen at recording, starting today or later, so before
   any outcome exists. An untracked change is never measured.
 
+## Requested supervisor tools, not implemented (2026-12-02)
+
+Karim requested the following extensions. They are not included in the current 14 tools and do
+not change the existing statements above about what MCP can access today.
+
+| Request | Proposed scope | Work before implementation |
+|---|---|---|
+| Read check-in alerts as supervisor | Only already-sent alerts the caller is currently entitled to open as that team's supervisor; member email address and permitted recipient state, no readings, evidence, triggering signals or reasons | Agree how member consent covers disclosure to an external assistant; retain role rechecks, the member's waiting/stop window and withdrawal behavior; test another team, former supervisor and legitimate access |
+| Manage an existing event | Edit, cancel, reschedule or request removal through the supervisor's assistant | Decide whether events belong in the product before adding this lifecycle. If retained, agree a structured schema, stable identity/revisions, pending app confirmation, stale/concurrent request behavior, and archive versus deletion; preserve links and historical meaning |
+
+No read tool would authorize sending an alert early, stopping it for a member or approving any
+action. HR access through MCP is not part of this request. Current check-in alerts remain outside
+MCP until the revised scope and consent behavior are implemented and verified.
+
+### What saved state is useful for
+
+An **event** is context (a deadline); a **team action** is the supervisor's decision (a meeting-free
+day); **evidence** records what followed. Actions can exist without events: `record_team_change`
+has an optional `event_id` and can instead link to a finding or have no link. Keeping a decision's
+pending/approved/declined state, reported tried/not-tried state and observed outcome supports the
+supervisor's follow-up and another assistant session's recall.
+
+Events currently support category/date lookup through `team_history`/`team_case` and explicit
+links from decisions. They are not required by detection or by the fixed five-slot briefing.
+In `briefing.py`, `heads_up` event matching runs only with `legacy=True`; production callers do
+not use it. The board's Coming up lane reads those `ahead` briefing items, not a direct list of
+all stored events. New fixed briefings therefore do not supply that event lane.
+
+Recommendation for discussion: retain action memory and defer a richer event lifecycle until a
+specific supervisor task needs it. If the team retires events, plan API/UI/MCP compatibility and
+existing record/link handling explicitly; do not delete stored history merely to simplify the
+screen. No retirement or data deletion is decided by recording this recommendation.
+
 ## Why an MCP server and not more connectors
 
 A harness already has the person's other tools (calendar, mail, tickets) and their consent to use

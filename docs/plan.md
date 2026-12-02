@@ -17,6 +17,18 @@ Each item is its own small PR, per [AGENTS.md](../AGENTS.md).
 
 ## Karim
 
+### Supervisor MCP requests recorded 2026-12-02
+
+Karim requested supervisor tools to read check-in alerts and manage existing events. These are
+proposals, not implemented permissions. The [scope and open product decision](mcp.md#requested-supervisor-tools-not-implemented-2026-12-02)
+keep the current boundaries explicit. Decide whether events are needed before implementing an
+edit/cancel/reschedule/delete lifecycle; preserve action memory and existing records meanwhile.
+
+| Request | Next step |
+|---|---|
+| Supervisor reads their permitted check-ins through MCP | Agree the assistant-disclosure/consent change; expose only already-sent alerts the current recipient may open, with email address and permitted status, never readings or reasons |
+| Supervisor manages existing events through MCP | First decide whether to retain the event feature; if retained, agree identity/history, approval, concurrency and archive/delete behavior across app and MCP |
+
 | What | Notes |
 |---|---|
 | Tell the pilot members who had check-in alerts on to agree again | checkin-v2 is live (#269); earlier consents are paused until renewed; an alert already waiting keeps its deadline |
