@@ -1,0 +1,168 @@
+{
+ "ran": "2026-12-02",
+ "plan": "eval/health_rule_plan_2026-12-02.md",
+ "plan_commit": "bc21eb1",
+ "script_commit": "69f7742",
+ "script_uncommitted_changes": false,
+ "command": "PYTHONPATH=backend:eval python eval/health_rule_compare.py (repository root)",
+ "people": 51,
+ "versions_defined": {
+  "A": "class is worse (weighted change <= -0.5)",
+  "B": "worse this week and last week (7 days earlier); no class last week = no fire",
+  "C": "weighted change <= -1.0"
+ },
+ "targets": {
+  "fire_ceiling": 0.1,
+  "catch_floor": 0.7,
+  "tie_break": [
+   "A",
+   "C",
+   "B"
+  ]
+ },
+ "planted_drops": {
+  "sizes": {
+   "small": {
+    "sleep_minutes": -30,
+    "hrv_ms": -5,
+    "resting_hr": 3
+   },
+   "medium": {
+    "sleep_minutes": -60,
+    "hrv_ms": -10,
+    "resting_hr": 5
+   },
+   "large": {
+    "sleep_minutes": -120,
+    "hrv_ms": -15,
+    "resting_hr": 10
+   }
+  },
+  "target_size": "medium",
+  "duration": "2 weeks (two consecutive checks); week 2's baseline holds week 1",
+  "pairs": 151,
+  "pairs_rule": "both weeks classifiable and neither worse before planting"
+ },
+ "b_eligible_weeks_with_no_class_last_week": 58,
+ "recomputed_by_hand": 200,
+ "versions": {
+  "A": {
+   "fires_on_ordinary_weeks": 58,
+   "of_eligible_weeks": 291,
+   "fire_rate": 0.1993,
+   "meets_fire_ceiling": false,
+   "fires_per_person": {
+    "median": 1.0,
+    "max": 5,
+    "median_rate": 0.2,
+    "max_rate": 0.6
+   },
+   "medium_drop_caught": 0.947,
+   "meets_catch_floor": true,
+   "meets_both": false
+  },
+  "C": {
+   "fires_on_ordinary_weeks": 3,
+   "of_eligible_weeks": 291,
+   "fire_rate": 0.0103,
+   "meets_fire_ceiling": true,
+   "fires_per_person": {
+    "median": 0.0,
+    "max": 1,
+    "median_rate": 0.0,
+    "max_rate": 0.3333
+   },
+   "medium_drop_caught": 0.6291,
+   "meets_catch_floor": false,
+   "meets_both": false
+  },
+  "B": {
+   "fires_on_ordinary_weeks": 14,
+   "of_eligible_weeks": 291,
+   "fire_rate": 0.0481,
+   "meets_fire_ceiling": true,
+   "fires_per_person": {
+    "median": 0.0,
+    "max": 2,
+    "median_rate": 0.0,
+    "max_rate": 0.2
+   },
+   "medium_drop_caught": 0.6755,
+   "meets_catch_floor": false,
+   "meets_both": false
+  }
+ },
+ "caught_by_size": {
+  "small": {
+   "A": {
+    "week_1": 81,
+    "first_in_week_2": 24,
+    "missed": 46,
+    "of": 151,
+    "caught_share": 0.6954
+   },
+   "C": {
+    "week_1": 11,
+    "first_in_week_2": 2,
+    "missed": 138,
+    "of": 151,
+    "caught_share": 0.0861
+   },
+   "B": {
+    "week_1": 17,
+    "first_in_week_2": 23,
+    "missed": 111,
+    "of": 151,
+    "caught_share": 0.2649
+   }
+  },
+  "medium": {
+   "A": {
+    "week_1": 135,
+    "first_in_week_2": 8,
+    "missed": 8,
+    "of": 151,
+    "caught_share": 0.947
+   },
+   "C": {
+    "week_1": 82,
+    "first_in_week_2": 13,
+    "missed": 56,
+    "of": 151,
+    "caught_share": 0.6291
+   },
+   "B": {
+    "week_1": 23,
+    "first_in_week_2": 79,
+    "missed": 49,
+    "of": 151,
+    "caught_share": 0.6755
+   }
+  },
+  "large": {
+   "A": {
+    "week_1": 149,
+    "first_in_week_2": 1,
+    "missed": 1,
+    "of": 151,
+    "caught_share": 0.9934
+   },
+   "C": {
+    "week_1": 135,
+    "first_in_week_2": 0,
+    "missed": 16,
+    "of": 151,
+    "caught_share": 0.894
+   },
+   "B": {
+    "week_1": 25,
+    "first_in_week_2": 115,
+    "missed": 11,
+    "of": 151,
+    "caught_share": 0.9272
+   }
+  }
+ },
+ "passing_versions": [],
+ "chosen_by_tie_break": null
+}
