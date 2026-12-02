@@ -4,7 +4,7 @@ Two new daily scores, our own and deterministic like the [recovery score](produc
 **strain** (how much load the heart carried today) and **stress** (how many physical signs of
 stress the body showed). Every person sees them on Today. A supervisor sees their weekly levels
 only for people who opted in ([teams.md](teams.md)). Both are also team metrics (the weekly
-report, the metric explorer), and the stress score is one of the check-in rule's four signals
+report, the metric explorer). The stress score was removed from check-in alerts in `checkin-v3`
 ([escalation.md](escalation.md)). Status: the scores and their inputs are built
 (`backend/app/analysis/day.py`, `backend/app/sync/daily.py`), served by `/days` and shown on
 Today with a page each. The constants were calibrated on 60 days of the owner's data (below). They are
@@ -147,3 +147,10 @@ Minute heart rate is never stored, only the daily values.
 - Whether stress also uses skin temperature, as Oura does. It is nightly only in the API.
 - The constants rest on one person's 60 days; revisit them with more people.
 - **Validation is incomplete.** The PMData evaluation found median within-person correlation of −0.03 between the physical stress score and reported stress. Strain versus perceived effort and validation against pilot check-ins remain open. See [the team evaluation](evaluation.md#the-team-agent-privacy-attacks-planted-changes-real-people-2026-11-12).
+
+## Separate weekly experiment
+
+The [provisional five-metric weekly composite](experimental-weekly-score.md) is an isolated
+experiment over supplied summary statistics. It does not replace any score described here and
+is not used by the app, reports, alerts or MCP. Worked examples are synthetic, with no calibration
+or expert rating yet.
