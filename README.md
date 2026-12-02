@@ -81,7 +81,8 @@ python -m app.teams weekly --agent --no-email  # last full week's report, metric
 
 Sign in again and open the Team tab to see the weekly report, briefing and metric explorer.
 The fixed weekly briefing runs without an OpenAI key. The separate `--narrate` option requests
-paid model-written report prose. See [Connecting an assistant through MCP](docs/mcp.md#connecting).
+paid model-written report prose. To verify the same week through MCP, run the
+[local synthetic team check](docs/mcp.md#try-a-local-read-with-the-synthetic-team).
 
 **Or the whole stack in containers**, with nothing installed but Docker:
 
