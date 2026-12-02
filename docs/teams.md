@@ -5,7 +5,7 @@
 > the team's HR contact, is in [escalation.md](escalation.md); the calendar's meeting load joins
 > the team figures under the same 5-person rule.
 
-**Where things stand (2026-11-29).** Built and on production:
+**Where things stand (2026-12-03).** Built and on production:
 - the weekly report and Monday briefing (this page), which since 2026-11-27 **proposes no change
   itself**: the supervisor starts one with "Plan a change" from the playbook below, and its outcome
   is read as what followed, not proof it worked
@@ -14,6 +14,9 @@
   ([team-metrics.md](team-metrics.md));
 - team memory for assistants: decisions, events and past cases with dated evidence
   ([change-memory.md](change-memory.md), milestone 1);
+- daily team figures, today included ([team-metrics.md](team-metrics.md)), and since
+  2026-12-01 a briefing with five fixed metric slots ([fixed-five-brief.md](fixed-five-brief.md));
+- weekly WHO-5 averages and action follow-ups, since 2026-12-02 ([who5.md](who5.md));
 - the MCP server ([mcp.md](mcp.md)) and check-in alerts, rule `checkin-v3`
   ([escalation.md](escalation.md)).
 
