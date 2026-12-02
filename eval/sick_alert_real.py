@@ -76,6 +76,41 @@ SIZES = {
     },
 }
 TARGET = 1 / 1000
+UNITS = {
+    "resting_hr": ("resting heart rate", "bpm"),
+    "hrv_ms": ("HRV", "ms"),
+    "respiratory_rate": ("breathing rate", "/min"),
+    "skin_temp_variation_c": ("skin temperature variation", "°C"),
+}
+WHY = {
+    "medium": "the medium size the current rule was chosen on (eval/unusual_night.py)",
+    "test_large": "the large change in backend/tests/test_unusual_night.py",
+    "large": "the proposed floors exactly",
+    "double": "twice the proposed floors",
+}
+
+
+def planted_changes() -> dict:
+    """The planted changes as the plan states them, written into the results."""
+    return {
+        "sizes": {
+            size: {
+                "change": ", ".join(
+                    f"{UNITS[m][0]} {d:+g} {UNITS[m][1]}" for m, d in plant.items()
+                ),
+                "why": WHY[size],
+            }
+            for size, plant in SIZES.items()
+        },
+        "sizes_raw": SIZES,
+        "one_night": "added to one eligible night that did not fire under the rule tested, on "
+        "every signal with a reading that night; its 28-night baseline as recorded",
+        "two_nights": "the same change added to both nights of an eligible pair (t-1, t) that did "
+        "not fire; night t's baseline therefore holds the planted night t-1, as in production",
+        "not_changed": "signals without a reading that night stay missing; no clipping",
+        "found_means": "the rule fires on the planted night (both nights, two-night variant)",
+        "source": "eval/sick_alert_plan_2026-12-02.md, check b",
+    }
 
 
 def git(*args: str) -> str:
@@ -322,7 +357,7 @@ def main() -> None:
             name: {"far": r["far"], "floors": r["floors"], "min_signals": MIN_SIGNALS}
             for name, r in RULES.items()
         },
-        "sizes": SIZES,
+        "planted_changes": planted_changes(),
         "target": "fewer than 1 fire per 1,000 eligible ordinary person-nights",
         "runs": {
             "1_as_first_executed_temperature_not_joined": evaluate(with_temperature(loaded)),
