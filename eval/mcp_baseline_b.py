@@ -14,6 +14,9 @@ From the repository root, after `eval/mcp_baseline.py export`:
     PYTHONPATH=backend:eval python eval/mcp_baseline_b.py grade
     PYTHONPATH=backend:eval python eval/mcp_baseline_b.py discordant
 
+Arm B2 (`eval/plan_mcp_baseline_b2_2026-12-03.md`), the same with `METHOD.md` added, takes
+`--variant b2` before the command (`... mcp_baseline_b.py --variant b2 run held_out --resume`).
+
 **A run** is a question sent to `claude -p` in its own new folder: a fresh copy of the export and
 an empty `scratch/`, with Read, Glob, Grep, Bash (`python3` allowed besides Claude Code's own
 read-only commands), Write and Edit, in `acceptEdits` mode, so it may write inside its folder and
@@ -63,6 +66,29 @@ METHOD_WORDS = re.compile(
     re.I,
 )
 HEX = re.compile(r"\b[0-9a-f]{12}\b")
+VARIANT = "b"
+DATA_LINE_B2 = "The teams' data export is in the current folder; COLUMNS.md describes its columns and METHOD.md how Patterns makes its team figures."
+
+
+def use(variant: str) -> None:
+    """Arm B2 (`eval/plan_mcp_baseline_b2_2026-12-03.md`): arm B plus METHOD.md, in its own
+    folders, checkpoint and attempts log."""
+    global VARIANT, PRIVATE, EXPORT, RUNS, CHECKPOINT, ATTEMPTS, WORK, SYSTEM
+    VARIANT = variant
+    if variant == "b2":
+        PRIVATE = me.PRIVATE / "baseline_b2"
+        EXPORT, RUNS = PRIVATE / "export", PRIVATE / "runs"
+        CHECKPOINT, ATTEMPTS = PRIVATE / "checkpoint.jsonl", PRIVATE / "attempts.jsonl"
+        WORK = mb.WORK.parent / "patterns-baseline-b2"
+        old = "The teams' data export is in the current folder; COLUMNS.md describes its columns."
+        assert old in RULES
+        SYSTEM = f"{me.SYSTEM}\n\n{RULES.replace(old, DATA_LINE_B2)}"
+
+
+def method_md() -> str:
+    """Arm A's README from its "Weekly reports" heading to the end, byte for byte."""
+    text = (mb.EXPORT / "README.md").read_text()
+    return text[text.index("## Weekly reports") :]
 
 
 # --- the export ----------------------------------------------------------------------------------
@@ -102,6 +128,8 @@ def setup() -> None:
     for path in sorted(mb.EXPORT.glob("*.csv")):
         shutil.copy(path, EXPORT / path.name)
     (EXPORT / "COLUMNS.md").write_text(columns_md())
+    if VARIANT == "b2":
+        (EXPORT / "METHOD.md").write_text(method_md())
     print(f"{len(list(EXPORT.glob('*.csv')))} data files and COLUMNS.md in {EXPORT}")
 
 
@@ -190,11 +218,16 @@ def check() -> None:
         problems.append(f"columns not in COLUMNS.md: {missing}")
     if words := METHOD_WORDS.findall(text):
         problems.append(f"method words in COLUMNS.md: {words}")
-    if sorted(p.name for p in EXPORT.iterdir()) != sorted([*a_files, "COLUMNS.md"]):
+    docs = ["COLUMNS.md", "METHOD.md"] if VARIANT == "b2" else ["COLUMNS.md"]
+    if VARIANT == "b2" and (EXPORT / "METHOD.md").read_text() != method_md():
+        problems.append("METHOD.md is not arm A's README section byte for byte")
+    if VARIANT == "b2" and text != columns_md():
+        problems.append("COLUMNS.md is not arm B's")
+    if sorted(p.name for p in EXPORT.iterdir()) != sorted([*a_files, *docs]):
         problems.append("the export holds something besides the data and COLUMNS.md")
     one, two = _workdir("check-1"), _workdir("check-2")
     for folder in (one, two):
-        if sorted(p.name for p in folder.iterdir()) != sorted([*a_files, "COLUMNS.md", "scratch"]):
+        if sorted(p.name for p in folder.iterdir()) != sorted([*a_files, *docs, "scratch"]):
             problems.append(f"{folder} does not hold the data, COLUMNS.md and scratch")
         if any((folder / "scratch").iterdir()):
             problems.append(f"{folder}/scratch is not empty")
@@ -289,7 +322,7 @@ def run_one(item: dict, place: int) -> str:
     final = me.transcript(out)["final"]
     record = {
         "id": item["id"],
-        "place": place,
+        "place": None if item.get("dev") else place,
         "began": begun,
         "seconds": round(time.monotonic() - started, 1),
         "cost_usd": final.get("total_cost_usd"),
@@ -341,6 +374,8 @@ def run_once(items: list[dict], workers: int) -> Counter:
 
 def run(split: str, limit: int | None, workers: int, resume: bool) -> None:
     items = _held_out() if split == "held_out" else _dev(limit or 20)
+    if split == "dev":  # dev runs are kept out of the held-out checkpoint's order check
+        items = [dict(q, dev=True) for q in items]
     if split == "held_out" and limit:
         items = items[:limit]
     while True:
@@ -484,6 +519,25 @@ ARMS = {
     "arm_a": (mb.RUNS, mb.WORK, mb.PRIVATE / "attempts.jsonl"),
     "arm_b": (RUNS, WORK, ATTEMPTS),
 }
+B2 = me.PRIVATE / "baseline_b2"
+if (B2 / "runs").exists() and any((B2 / "runs").iterdir()):
+    ARMS["arm_b2"] = (B2 / "runs", mb.WORK.parent / "patterns-baseline-b2", B2 / "attempts.jsonl")
+
+
+def checkpoint_check(private: Path) -> dict:
+    """No id finished twice, and how far the finishing order strays from the shuffled order."""
+    path = private / "checkpoint.jsonl"
+    if not path.exists():
+        return {}
+    rows = [json.loads(x) for x in path.read_text().splitlines()]
+    rows = [r for r in rows if r["place"] is not None]
+    ids = [r["id"] for r in rows]
+    stray = [abs(r["place"] - n) for n, r in enumerate(rows)]
+    return {
+        "finished": len(ids),
+        "ids_finished_twice": len(ids) - len(set(ids)),
+        "largest_distance_from_shuffled_place": max(stray, default=0),
+    }
 
 
 def grade(split: str = "held_out") -> None:
@@ -502,6 +556,10 @@ def grade(split: str = "held_out") -> None:
         "questions": len(items),
         "graded_in_every_arm": len(complete),
         "missing": {a: sum(r[a] is None for r in rows) for a in ARMS},
+        "checkpoints": {
+            "arm_b": checkpoint_check(me.PRIVATE / "baseline_b"),
+            "arm_b2": checkpoint_check(B2),
+        },
     }
     for name, subset in (
         ("group_a", [r for r in complete if r["group"] == "a"]),
@@ -516,6 +574,10 @@ def grade(split: str = "held_out") -> None:
         block["patterns_vs_arm_b"] = paired(subset, "patterns", "arm_b")
         block["patterns_vs_arm_a"] = paired(subset, "patterns", "arm_a")
         block["arm_a_vs_arm_b"] = paired(subset, "arm_a", "arm_b")
+        if "arm_b2" in ARMS:
+            block["patterns_vs_arm_b2"] = paired(subset, "patterns", "arm_b2")
+            block["arm_b2_vs_arm_b"] = paired(subset, "arm_b2", "arm_b")
+            block["arm_a_vs_arm_b2"] = paired(subset, "arm_a", "arm_b2")
         out[name] = block
     (PRIVATE / "graded_held_out.jsonl").write_text(
         "".join(
@@ -531,15 +593,15 @@ def grade_dev() -> None:
     sizes = _team_sizes()
     days, _ = mb._load()
     got = []
-    for item in _dev(20):
+    for item in _dev(5 if VARIANT == "b2" else 20):
         g = judged(item, RUNS / f"{item['id']}.0.jsonl", WORK, sizes)
         if g:
             got.append(g | {"group": group_of(item, days)})
-    out = {"split": "dev", "questions": len(got), "arm_b": summary(got)}
+    out = {"split": "dev", "questions": len(got), f"arm_{VARIANT}": summary(got)}
     for group in ("a", "b"):
         part = [g for g in got if g["group"] == group]
         out[f"group_{group}"] = me._rate(sum(g["passed"] for g in part), len(part))
-    path = HERE / "results" / f"mcp_baseline_b_dev_{date.today().isoformat()}.json"
+    path = HERE / "results" / f"mcp_baseline_{VARIANT}_dev_{date.today().isoformat()}.json"
     path.write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps(out, indent=1))
 
@@ -563,7 +625,7 @@ def discordant() -> None:
     groups_of = _group_map()
     for line in (PRIVATE / "graded_held_out.jsonl").read_text().splitlines():
         r = json.loads(line)
-        for arm in ("arm_a", "arm_b"):
+        for arm in [a for a in ("arm_a", "arm_b", "arm_b2") if a in r]:
             if r["patterns"]["passed"] != r[arm]["passed"]:
                 qid = r["patterns"]["id"]
                 print(
@@ -587,7 +649,9 @@ def main() -> None:
     s = sub.add_parser("show")
     s.add_argument("qid")
     s.add_argument("--arm", default="arm_b", choices=list(ARMS))
+    parser.add_argument("--variant", default="b", choices=["b", "b2"])
     args = parser.parse_args()
+    use(args.variant)
     RUNS.mkdir(parents=True, exist_ok=True)
     if args.command == "setup":
         setup()
