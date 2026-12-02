@@ -746,10 +746,22 @@ LifeSnaps (only LifeSnaps has breathing rate and skin temperature), tuning = PMD
 `FA_SENTRY_DSN= PYTHONPATH=backend:eval python eval/unusual_night.py`. The fast tally was checked
 against the module night by night (1,200 nights agreed).
 
+**Correction, 2026-12-02: the 2026-12-01 runs had three signals, not four.** `with_temperature`
+in `eval/unusual_night.py` matched each raw LifeSnaps id (24 characters) against the loader's key
+(`ls_` + its last 6 characters), so no person received skin temperature.
+- Both runs below therefore read only resting heart rate, HRV and breathing rate. The second plan's
+  "3 of 4" was in effect 3 of 3, and the first plan's "2 of 4" was 2 of 3.
+- The join was fixed in `f69336e`, and the second plan was rerun unchanged with temperature
+  ([below](#corrected-rerun-with-skin-temperature-2026-12-02)).
+- **With temperature, the plan rejects the live width of 0.5 and chooses 1.0.**
+- The 2026-12-01 results files are kept, each marked `superseded`. The numbers in the next two
+  tables are as first reported.
+
 **First plan** (`eval/plan_alerts_2026-12-01.md`, section B, frozen in `b6d930e` before the script
 was written): fire when **2 of 4** signals are far; candidates `FAR` 0.5, 1, 1.5, 2; budget at most
 1 in 30 ordinary eligible nights; resting heart rate +8 alone at most 1 in 100 ("one signal must
-not be enough"). Run on the tuning set only (`unusual_night_unusual-night-v1_tuning_2026-12-01.json`):
+not be enough"). Run on the tuning set only (`unusual_night_unusual-night-v1_tuning_2026-12-01.json`),
+**without skin temperature** (see the correction above). Not rerun, since nothing shipped from it:
 
 | FAR | Ordinary nights fired | Medium plant found | Resting HR +8 alone |
 |---|---|---|---|
@@ -768,7 +780,8 @@ committed in `dc6b7c2` before it ran): one change, **3 of 4** signals far and at
 everything else the same. Three conditions fixed in advance: admissible on tuning; **it can fire
 at all** (at least 10 eligible people and 10% of medium plants found, since three signals on one
 night may be rare); held out within both limits. One attempt only; a failure meant shipping
-nothing. Result (`unusual_night_unusual-night-v2_2026-12-01.json`):
+nothing. Result (`unusual_night_unusual-night-v2_2026-12-01.json`, **superseded**: run with three
+signals, without skin temperature):
 
 | | Ordinary nights fired | Small / medium / large plant found | Resting HR +8 alone | People eligible |
 |---|---|---|---|---|
@@ -791,18 +804,47 @@ synced late. The wording: "Your readings last night look unusual for you: …" w
 that moved; the tests refuse illness, diagnosis, care or stress words.
 
 **What it shows.** On 2021 Fitbit data from real people, the chosen rule fires on about 1 night in
-190, a resting heart rate jump alone fires about as rarely, and a medium change in all four signals
-on one night is found about 1 time in 8 (large: about half).
+190, a resting heart rate jump alone fires about as rarely, and a medium change on one night is
+found about 1 time in 8 (large: about half). All of this was measured with three readable
+signals; for four, see the corrected rerun.
 
 **What it does not show.**
 - No night in either dataset is labelled ill, so neither firing rate is a false-alarm rate, and
   nothing here shows the message helps anyone.
-- The planted changes move all four signals; a real change that moves two is missed by design.
+- The planted changes were added to all four signals, but temperature was missing, so on
+  2026-12-01 they moved three. A real change that moves two is missed by design.
 - The readings are from 2021 devices, not today's Google API, and LifeSnaps' temperature column
   is not centred like the API's (each night is compared with the person's own, so an offset does
   not matter, but its scale is unverified).
 - The second plan was written knowing the first had failed; only the held-out run is untouched by
   that knowledge.
+
+### Corrected rerun with skin temperature (2026-12-02)
+
+**Provenance.**
+- The second plan (`eval/plan_alerts_v2_2026-12-01.md`) was rerun unchanged, with the join fixed in
+  `f69336e`.
+- Command: `FA_SENTRY_DSN= PYTHONPATH=backend:eval python eval/unusual_night.py`.
+- Results: `eval/results/unusual_night_unusual-night-v2_2026-12-02.json`.
+- 50 of the 51 LifeSnaps people now have temperature. PMData has none.
+- The fast tally again agreed with the module on 1,200 nights.
+
+| | Ordinary nights fired | Small / medium / large plant found | Resting HR +8 alone | People eligible |
+|---|---|---|---|---|
+| Tuning, FAR 0.5 (live) | 8/1,011 (0.8%) | 32 / 198 / 675 of 1,003 | **11/997 (1.10%), over the 1 in 100 limit** | 20 |
+| Tuning, FAR 1.0 (chosen) | 4/1,011 (0.4%) | 24 / **133** / 571 of 1,007 | 9/1,001 (0.9%) | 20 |
+| Tuning, FAR 1.5 | 2/1,011 | 8 / 64 / 331 of 1,009 | 6/1,003 | 20 |
+| Tuning, FAR 2.0 | 2/1,011 | 0 / 11 / 146 of 1,009 | 4/1,003 | 20 |
+| **Held out, FAR 1.0** | **6/780 (0.8%)** | 24 / **115** / 448 of 774 | **2/773 (0.3%)** | 16 |
+
+**Verdict.**
+- With four signals, **FAR 0.5 is not admissible**: a resting heart rate jump alone fires on 11 of
+  997 tuning nights, just over the plan's 1 in 100.
+- The plan's rule then chooses **1.0**, and all three conditions hold for it on tuning and held out.
+- The live rule (`backend/app/teams/unusual_night.py`, `FAR = 0.5`) is **unchanged** by this
+  correction and so no longer matches its own plan's choice. Changing it is a product decision.
+- The choice is mechanical (most medium plants among admissible widths), so no judgment was made
+  after seeing these numbers. However, the held-out people had already been run once, on 2026-12-01.
 
 ## Cost per successful task, questions in a row, and load (2026-12-01)
 
