@@ -27,6 +27,7 @@ where stated), is in these places; headline numbers with their revisions are in
 | MCP red-team (84/84), OAuth, the full path from dataset to MCP | [mcp.md](mcp.md#how-it-was-tried) |
 | The coach's calendar line and playbook checks | [teams.md](teams.md), [current.md](current.md) |
 | Rehearsal of the supervisor screen and MCP | [rehearsal-2026-11-26.md](rehearsal-2026-11-26.md) |
+| Designed extension, offline only (not in the app): a weekly load label from TAWOS tickets and a "decrease" suggestion | [extensions/load-label.md](extensions/load-label.md) |
 
 The sections from here to "The team agent" describe **the individual chat** (retired on
 2026-11-25, kept behind `FA_PERSONAL_FEATURES`), as reported at the time.

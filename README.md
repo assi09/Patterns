@@ -122,7 +122,7 @@ rule and questions sent for review. The experimental weekly score remains in
 | `backend/` | FastAPI service: data ingestion, analysis tools, agent, API |
 | `mobile/` | Expo (React Native) app for iOS, Android and web |
 | `eval/` | Evaluation scripts. The team's (check-in alerts, the weekly report and explorer on real people, MCP red-team, supervisor tasks) are free; most older ones, for the individual chat (PHIA, routing, retrieval, logging), call paid models: read [docs/costs.md](docs/costs.md) first |
-| `docs/` | [Current state](docs/current.md) (start here), [what is left](docs/plan.md), [status log](docs/status.md), [teams](docs/teams.md), [check-in alerts](docs/escalation.md), [MCP](docs/mcp.md), [API reference](docs/api.md), [architecture](docs/architecture.md), [evaluation](docs/evaluation.md), [deployment](docs/deployment.md), [expert feedback](docs/expert-feedback.md), [alert review](docs/alert-thresholds-for-review.md) |
+| `docs/` | [Current state](docs/current.md) (start here), [what is left](docs/plan.md), [status log](docs/status.md), [teams](docs/teams.md), [check-in alerts](docs/escalation.md), [MCP](docs/mcp.md), [API reference](docs/api.md), [architecture](docs/architecture.md), [evaluation](docs/evaluation.md), [deployment](docs/deployment.md), [expert feedback](docs/expert-feedback.md), [alert review](docs/alert-thresholds-for-review.md), [load-label extension, offline only](docs/extensions/load-label.md) |
 
 ## Contributing
 
