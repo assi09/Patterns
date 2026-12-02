@@ -107,6 +107,13 @@ The threat model and Failure Matrix are Jad's ([PR #265](https://github.com/assi
 - Every real run is logged with what it tested and changed: [experiments.md](experiments.md);
   the working log: [status.md](status.md).
 
+**Engineering bonus: where to find it in the record.**
+
+| Evidence | What happened | Where |
+|---|---|---|
+| A race found by testing, fixed, and retested | **LOAD-04 failed:** 10 simultaneous approvals of one change succeeded 5–9 times and messaged members 5–9 times; 10 simultaneous "send now" gave 9 replies of 503. The fix locks the row before deciding or sending. **LOAD-04 then passed 15/15:** one 200 and nine 409s each time, no 5xx. New race tests on PostgreSQL run in CI on every PR: the deterministic ones failed 5/5 without the fix and passed 5/5 with it | [PR #296](https://github.com/assi09/Patterns/pull/296) (fix `ddc7877`); `backend/tests/test_concurrent_writes_postgres.py`; [evaluation.md, "The fix, and LOAD-04 run again"](evaluation.md#the-fix-and-load-04-run-again); `eval/results/load_2026-12-01.json`, `load_retest_2026-12-01.json` |
+| A required check that failed, and the fix that followed | The required `backend` check failed on `94c39b5`: 1 failed, 2,992 passed (`test_background_syncs_start_only_for_stale_connections`). The scheduler took its database session as a default argument, bound when the function was defined, so it ignored the session the test supplied and opened the default database. The fix looks the session up at call time; the check passed on the next commit, `8cb238d`, and the PR merged after that | [PR #241](https://github.com/assi09/Patterns/pull/241); [failed run](https://github.com/assi09/Patterns/actions/runs/45688488971), [passing run](https://github.com/assi09/Patterns/actions/runs/45689247789) |
+
 ### 3.7 Jad's reliability, security and QA evidence
 
 Prepared 2026-11-30 against main `a04db4a`; final-candidate acceptance remains open. The
