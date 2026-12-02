@@ -36,6 +36,7 @@ import { Row, Section } from '@/components/list';
 import { NotesSection } from '@/components/teamAgent';
 import { MeetingLoad } from '@/components/teamCalendar';
 import { Cards, KeyTiles, Part, TeamBoard, WhoMoved } from '@/components/teamBoard';
+import { TeamWellbeing } from '@/components/wellbeing';
 import { TeamPulseTile } from '@/components/pulse';
 import { AreaChips, BriefingCard } from '@/components/teamBrief';
 import { FindingsCard } from '@/components/teamEvidence';
@@ -267,6 +268,7 @@ function TeamView({ team }: { team: SupervisedTeam }) {
               ) : null}
               {ready ? <WhoMoved report={latest.data} /> : null}
               <MeetingLoad teamId={team.id} style={card} />
+              <TeamWellbeing teamId={team.id} week={latest.data?.week.start} />
             </Cards>
           </Part>
           <Part
