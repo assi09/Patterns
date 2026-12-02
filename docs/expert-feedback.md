@@ -1,4 +1,4 @@
-# Expert feedback and follow-up
+# Feedback from the meetings and review follow-up
 
 Recorded 2026-12-02. These are team-reported meeting notes, not transcripts, independent
 ratings or evidence that the product improves outcomes. No direct quotation is asserted.
@@ -27,7 +27,8 @@ the Sakr advice is also recorded in [D9](decisions-2026-12-01.md#d9-what-we-say-
 | What was shown | Exact materials, app revision and demonstration steps not recorded |
 | Feedback reported by Karim | She had looked for a system of this kind for AUB, liked the problem, use case and scope, and offered support for a possible future AUB pilot |
 | Questions reported | What thresholds the alerts use and what they should focus on; how the five metrics become one score |
-| Engineering response in preparation | [Current alert rule for review](alert-thresholds-for-review.md) and [score design issues](score-design-review.md) |
+| Review status | Alert thresholds and score sent for review, as reported by Karim on 2026-12-02; no reply recorded |
+| Engineering response in preparation | [Alert thresholds for review](alert-thresholds-for-review.md); experimental score held in [draft #300](https://github.com/assi09/Patterns/pull/300) until her answer |
 | Still open | No threshold recommendation, score rating, agreed pilot protocol, deployment approval or outcome evidence has been supplied |
 
 An expression of interest is not an agreed pilot, participant consent or a measured user-value
@@ -38,9 +39,10 @@ fixed five-slot briefing lists metrics; it does not combine them into the propos
 
 | Date | Reviewer | Question or case | Answer and provenance | Team decision | Implementation and retest |
 |---|---|---|---|---|---|
-| Awaited | Dr. Romani | Alert thresholds and five-metric score | Not received in the supplied record | Pending | None |
+| Awaited | Dr. Romani | Alert thresholds and five-metric score | Sent for review; no reply recorded | Pending her answer | None |
 
-Keep original answers separate from interpretation and later revisions. Add a verbatim demo
+When she replies, record the exact answer and date before adding the team's interpretation or
+changing thresholds or weights. Keep original answers separate from later revisions. Add a verbatim demo
 quote only when its exact words and permitted attribution are recorded. No email was sent and
 no meeting was conducted by preparing this document. The separate
 [rubric-design feedback record](doctor-feedback-record.md) remains unfilled.

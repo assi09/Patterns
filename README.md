@@ -21,7 +21,7 @@ Team figures come only from at least 5 people and never show one person's values
 name a person, each under its own rule: **named weekly levels**, only for members who turn that
 on themselves, and **check-in alerts**: when a member who opted in shows a sustained, extreme
 change in their own data, the supervisor and the team's HR contact are asked to check in. The
-member is told first and can stop it; the recipients see a name, never a value
+member is told first and can stop it; the recipients see the member's email address, never a value
 ([docs/escalation.md](docs/escalation.md)).
 
 An **MCP server** lets Claude, Codex and other assistants read the same team figures and record
@@ -112,8 +112,8 @@ in [docs/api.md](docs/api.md).
 
 [Expert feedback](docs/expert-feedback.md) separates team-reported meetings from measured
 results. The [alert review packet](docs/alert-thresholds-for-review.md) records the current
-rule and unanswered questions; the [weekly score design review](docs/score-design-review.md)
-identifies inputs and checks still needed before implementing a new composite.
+rule and questions sent for review. The experimental weekly score remains in
+[draft PR #300](https://github.com/assi09/Patterns/pull/300), pending Dr. Romani's answer.
 
 ## Repository layout
 
@@ -122,7 +122,7 @@ identifies inputs and checks still needed before implementing a new composite.
 | `backend/` | FastAPI service: data ingestion, analysis tools, agent, API |
 | `mobile/` | Expo (React Native) app for iOS, Android and web |
 | `eval/` | Evaluation scripts. The team's (check-in alerts, the weekly report and explorer on real people, MCP red-team, supervisor tasks) are free; most older ones, for the individual chat (PHIA, routing, retrieval, logging), call paid models: read [docs/costs.md](docs/costs.md) first |
-| `docs/` | [Current state](docs/current.md) (start here), [what is left](docs/plan.md), [status log](docs/status.md), [teams](docs/teams.md), [check-in alerts](docs/escalation.md), [MCP](docs/mcp.md), [API reference](docs/api.md), [architecture](docs/architecture.md), [evaluation](docs/evaluation.md), [deployment](docs/deployment.md), [expert feedback](docs/expert-feedback.md), [alert review](docs/alert-thresholds-for-review.md), [score design review](docs/score-design-review.md) |
+| `docs/` | [Current state](docs/current.md) (start here), [what is left](docs/plan.md), [status log](docs/status.md), [teams](docs/teams.md), [check-in alerts](docs/escalation.md), [MCP](docs/mcp.md), [API reference](docs/api.md), [architecture](docs/architecture.md), [evaluation](docs/evaluation.md), [deployment](docs/deployment.md), [expert feedback](docs/expert-feedback.md), [alert review](docs/alert-thresholds-for-review.md) |
 
 ## Contributing
 

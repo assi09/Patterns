@@ -1,8 +1,9 @@
 # Check-in alert: current rule for expert review
 
 Prepared 2026-12-02 against application revision `a086ccf`. This records existing behavior,
-not new thresholds or an expert recommendation. Reviewer answers are awaited. This is a
-review packet; sending it is a separate action.
+not new thresholds or an expert recommendation. Thresholds and score were sent for review,
+as reported by Karim on 2026-12-02; Dr. Romani's answer is awaited. The values specified for
+that email are recorded separately from implemented settings below.
 
 ## What the implemented rule does
 
@@ -21,11 +22,35 @@ delivery functions. Rule and consent are both `checkin-v3`.
 | Freshness | Latest data ends today or yesterday | `FRESH_DAYS`, `detect` | Awaited |
 | Repeat interval | No new alert within 28 days | `COOLDOWN`, `_recent_alert`, `_raise` | Awaited |
 | Authority | Member must opt in to the current rule; first told privately with one hour to send or stop | `CONSENT_VERSION`, `WAIT` | Awaited |
-| Recipients | Current supervisor and HR contact can open the person's identity, without values or reasons; email/inbox notices are generic | `RECIPIENT_BODY`, `send_due`, `send_now` | Awaited |
+| Recipients | Current supervisor and HR contact see the member's email address, without values or reasons; email/inbox notices are generic | `received` returns `person.email`; `RECIPIENT_BODY`, `send_due`, `send_now` | Awaited |
 
 The signal floors, window lengths and persistence rule are engineering choices, not established
 medical thresholds. The rule describes unusual readings and requests a check-in; it does not
 identify a condition or establish that a check-in is needed in every triggered case.
+
+## Values specified for the review email
+
+The sustained check-in rule's floors are **45 min sleep, 8 ms HRV and 5 bpm resting heart
+rate**, as above. Karim also supplied these four one-night thresholds for the email:
+
+| Signal | Email-review value | Current `unusual-night-v2` floor | Review status |
+|---|---:|---:|---|
+| Resting heart rate | +8 bpm | +3 bpm | Pending Dr. Romani's answer |
+| HRV | −15 ms | −8 ms | Pending Dr. Romani's answer |
+| Breathing rate | +3/min | +1/min | Pending Dr. Romani's answer |
+| Skin temperature variation | +1.0 °C | +0.5 °C | Pending Dr. Romani's answer |
+
+The email values are review proposals, not settings already implemented. The current one-night
+rule uses these floors beyond the relevant edge of the personal usual range, with half its
+width when larger; at least three of four signals must qualify. Source:
+[unusual_night.py](../backend/app/teams/unusual_night.py), `SIGNALS`, `FAR`, `MIN_SIGNALS`.
+The reference point and persistence for the proposed email values need her explicit answer;
+do not silently substitute them into the existing rule.
+
+**Proposed supervisor/HR escalation from this one-night pattern: pending her answer; not
+implemented.** The existing one-night message goes to the member only. This proposal is separate
+from the implemented, consent-based sustained `checkin-v3` rule. No automatic identification
+of illness or employer notification from the one-night message is authorized by this document.
 
 ## Evidence and reasons already recorded
 
@@ -48,8 +73,9 @@ is a separate member-only rule and never authorizes an employer alert.
 
 ## Questions prepared for review
 
-These questions are prepared, not recorded as sent or answered. The two topics requested in
-the meeting are attributed in [expert feedback](expert-feedback.md).
+The thresholds and score topics were sent for review, as reported above. The questions below
+are prepared follow-ups, not a transcript of that email or answers. The meeting topics are
+attributed in [the meeting record](expert-feedback.md).
 
 1. Are these signals and the persistence requirement useful for a non-medical check-in?
 2. What would justify changing each window, floor or required-day count, and what evidence
