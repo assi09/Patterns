@@ -23,9 +23,10 @@ Stored reports and briefings are not rewritten. See [fixed-five-brief.md](fixed-
 **Expert review preparation, 2026-12-02:** [meeting feedback](expert-feedback.md) records
 team-reported advice and interest, not independent ratings or an agreed pilot. The
 [alert packet](alert-thresholds-for-review.md) describes `checkin-v3` at `a086ccf` with reviewer
-answers awaited. The [score review](score-design-review.md) identifies missing variability,
-unverified case classes and source/calibration gaps; the proposed weekly composite is not
-implemented. These documents add no measured accuracy or validation result.
+answers awaited. The [score review](score-design-review.md) records the subsequently supplied
+synthetic variability, corrected worked-case arithmetic and source/calibration gaps. An isolated
+experimental function is prepared in [#300](https://github.com/assi09/Patterns/pull/300), not
+used by the product. These documents add no measured user-value or validation result.
 
 | Part | Now | Since |
 |---|---|---|

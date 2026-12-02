@@ -15,7 +15,7 @@ The supervisor sees:
 - **the weekly report and Monday briefing:** what changed for the team, each claim backed by a
   computed statistic the supervisor can open, the team's meeting load beside it, and a playbook of
   team-level changes to try;
-- **the team metric explorer:** any of 24 metrics for any finished week, with its evidence.
+- **the team metric explorer:** any of 26 metrics for any finished week, with its evidence.
 
 Team figures come only from at least 5 people and never show one person's values. Two things
 name a person, each under its own rule: **named weekly levels**, only for members who turn that
@@ -26,8 +26,8 @@ member is told first and can stop it; the recipients see a name, never a value
 
 An **MCP server** lets Claude, Codex and other assistants read the same team figures and record
 team decisions ([docs/mcp.md](docs/mcp.md)). Code computes the figures and writes the briefing.
-The model can select highlights when there are several priority findings and judge whether two
-team events are similar.
+The briefing uses five fixed metric slots without model selection. The old highlight/event
+selection path is retained for historical tests and a planned comparison, not production.
 
 The product became team-first on 2026-11-25 ([docs/pivot.md](docs/pivot.md)). The earlier
 individual app (a chat about one's own data) is kept behind `FA_PERSONAL_FEATURES` (off) and
@@ -50,8 +50,8 @@ Sign in as `demo@patterns.app` / `demo-password`. Every screen works on the in-m
 ```bash
 cp .env.example .env
 # In .env: set FA_TOKEN_KEY (the command that makes one is in the file) and
-# FA_ADMIN_EMAILS=["you@example.com"]. FA_OPENAI_API_KEY is needed only for the briefing's
-# model text (weekly --agent) and the individual side.
+# FA_ADMIN_EMAILS=["you@example.com"]. FA_OPENAI_API_KEY is needed for optional model-written
+# report prose (--narrate) and the individual side, not the fixed briefing (weekly --agent).
 docker compose up -d db                       # Postgres on localhost:5433
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e "backend[dev]"
