@@ -645,7 +645,9 @@ values, at least 14 of 28 baseline values and a baseline SD above zero.
 
 **Provenance.**
 - Plan frozen first: `eval/score_plan_2026-12-02.md` at `3ea5d38`.
-- Script: `eval/score_real.py` at `f121853`.
+- Script: `eval/score_real.py` at `f121853`. The results file was rewritten at `bd919c8`,
+  which adds a `planted_changes` block (each size in units, the weeks and days changed, what
+  counts as found) and leaves every number the same.
 - Command, from the repository root: `PYTHONPATH=backend:eval python eval/score_real.py`.
 - Results: `eval/results/score_real_2026-12-02.json`.
 - The first execution ran on the same script before it was committed. The committed rerun gave

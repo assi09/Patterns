@@ -2,7 +2,7 @@
  "ran": "2026-12-02",
  "plan": "eval/score_plan_2026-12-02.md",
  "plan_commit": "3ea5d38",
- "script_commit": "f121853",
+ "script_commit": "bd919c8",
  "script_uncommitted_changes": false,
  "command": "PYTHONPATH=backend:eval python eval/score_real.py (from the repository root)",
  "config": {
@@ -26,6 +26,36 @@
  },
  "data": "LifeSnaps (Fitbit Sense, 2021), every person real_data.load_lifesnaps() returns",
  "people": 51,
+ "planted_changes": {
+  "sizes": {
+   "small": "time asleep -30 min, HRV -5 ms, resting heart rate +3 bpm",
+   "medium": "time asleep -60 min, HRV -10 ms, resting heart rate +5 bpm",
+   "large": "time asleep -120 min, HRV -15 ms, resting heart rate +10 bpm"
+  },
+  "sizes_raw": {
+   "small": {
+    "sleep_minutes": -30,
+    "hrv_ms": -5,
+    "resting_hr": 3
+   },
+   "medium": {
+    "sleep_minutes": -60,
+    "hrv_ms": -10,
+    "resting_hr": 5
+   },
+   "large": {
+    "sleep_minutes": -120,
+    "hrv_ms": -15,
+    "resting_hr": 10
+   }
+  },
+  "applied_to": "every eligible person-week whose class with the main config is not worse",
+  "days_changed": "all 7 days of the week, each day that has a value; the 28-day baseline is untouched",
+  "metrics_changed": "time asleep, HRV and resting heart rate together, each in its worse direction; breathing rate and steps unchanged",
+  "clipping": "time asleep and HRV clipped at 0 after the change",
+  "found_means": "the week's class with the main config becomes worse",
+  "source": "eval/score_plan_2026-12-02.md, check e; sizes as in eval/checkin_real.py (sleep, resting heart rate) and eval/unusual_night.py (HRV)"
+ },
  "recomputed_by_hand": 200,
  "a_band": {
   "eligible_person_weeks": 291,
