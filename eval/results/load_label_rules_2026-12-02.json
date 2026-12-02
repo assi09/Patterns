@@ -1,0 +1,41 @@
+{
+ "grid": {
+  "low": [
+   0.5,
+   0.6,
+   0.7,
+   0.8
+  ],
+  "high": [
+   1.2,
+   1.4,
+   1.6,
+   1.8,
+   2.0
+  ],
+  "bug": [
+   0.5,
+   1.0
+  ]
+ },
+ "chosen_on_tuning_only": {
+  "main": {
+   "tuning_macro_f1": 0.4499,
+   "low": 0.8,
+   "high": 2.0,
+   "bug": 0.5
+  },
+  "secondary": {
+   "tuning_macro_f1": 0.5347,
+   "low": 0.6,
+   "high": 2.0,
+   "bug": 0.5
+  },
+  "dm_check": {
+   "tuning_macro_f1": 0.4738,
+   "low": 0.8,
+   "high": 2.0,
+   "bug": 0.5
+  }
+ }
+}
