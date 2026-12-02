@@ -105,6 +105,11 @@ there is no data volume for it and it breaks "code computes, a person decides".
 - The earliest possible alert is the next morning: Fitbit gives one value per night for these
   signals. Do not call it instant.
 - Word it as "your readings look unusual", never as a diagnosis or as distress.
+- **Correction, 2026-12-02.** The rule built from this decision (3 of 4 signals, FAR 0.5) was
+  tested on 2026-12-01 with **3 signals, not 4**: skin temperature never reached the research
+  data (a join error in `eval/unusual_night.py`). Rerun with temperature, the same frozen plan
+  rejects FAR 0.5 and chooses 1.0
+  ([evaluation.md](evaluation.md#corrected-rerun-with-skin-temperature-2026-12-02)).
 
 **Evidence.**
 - Resting heart rate, steps, sleep: 81% of 32 COVID cases had changes in heart rate, steps or

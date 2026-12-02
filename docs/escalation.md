@@ -190,5 +190,6 @@ HRV, breathing rate and skin temperature look unusual for them (`app/teams/unusu
 D4b). It is not a check-in alert: it goes to **that person's inbox only**, never a supervisor or
 HR, by no email, and nobody else can see that it exists. It is off until they turn it on in
 Settings, comes at most once every 3 days, and says only that their readings look unusual for
-them, with the signals that moved. Its rule, both frozen plans and both results:
+them, with the signals that moved. Its rule, both frozen plans and both results (the
+2026-12-01 runs read 3 signals, without skin temperature; corrected rerun 2026-12-02):
 [evaluation.md](evaluation.md#the-one-night-message-two-frozen-plans-the-first-failed-2026-12-01).
