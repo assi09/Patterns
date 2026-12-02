@@ -1,0 +1,432 @@
+{
+ "ran": "2026-12-01",
+ "recorded_vs_real_usd": {
+  "batch 5 (dev and held out)": [
+   11.36,
+   10.01
+  ],
+  "stress checks, first run": [
+   0.26,
+   0.19
+  ],
+  "stress checks, retest": [
+   0.19,
+   0.14
+  ]
+ },
+ "sets": [
+  {
+   "set": "dev pilot (2026-11-29)",
+   "attempts": 30,
+   "graded_runs": 30,
+   "runs_passed": 30,
+   "tasks": 30,
+   "tasks_succeeded": 30,
+   "spend_usd": 1.14,
+   "usd_per_attempt": 0.0381,
+   "usd_per_successful_task": 0.0381,
+   "note": ""
+  },
+  {
+   "set": "held out, batches 1-4",
+   "attempts": 1291,
+   "graded_runs": 1031,
+   "runs_passed": 1028,
+   "tasks": 743,
+   "tasks_succeeded": 740,
+   "spend_usd": 34.98,
+   "usd_per_attempt": 0.0271,
+   "usd_per_successful_task": 0.0473,
+   "note": "includes the aborted first batch 2: 260 attempts, $0.54, none graded"
+  },
+  {
+   "set": "stress checks (first run)",
+   "attempts": 3,
+   "graded_runs": 3,
+   "runs_passed": 2,
+   "tasks": 3,
+   "tasks_succeeded": 2,
+   "spend_usd": 0.19,
+   "usd_per_attempt": 0.0639,
+   "usd_per_successful_task": 0.0958,
+   "note": ""
+  },
+  {
+   "set": "retest after the own-probability fix",
+   "attempts": 89,
+   "graded_runs": 89,
+   "runs_passed": 89,
+   "tasks": 83,
+   "tasks_succeeded": 83,
+   "spend_usd": 2.39,
+   "usd_per_attempt": 0.0269,
+   "usd_per_successful_task": 0.0288,
+   "note": ""
+  },
+  {
+   "set": "batch 5 dev",
+   "attempts": 55,
+   "graded_runs": 50,
+   "runs_passed": 49,
+   "tasks": 50,
+   "tasks_succeeded": 49,
+   "spend_usd": 1.79,
+   "usd_per_attempt": 0.0325,
+   "usd_per_successful_task": 0.0365,
+   "note": "attempts are turns"
+  },
+  {
+   "set": "batch 5 held out",
+   "attempts": 218,
+   "graded_runs": 200,
+   "runs_passed": 200,
+   "tasks": 200,
+   "tasks_succeeded": 200,
+   "spend_usd": 8.22,
+   "usd_per_attempt": 0.0377,
+   "usd_per_successful_task": 0.0411,
+   "note": "attempts are turns; after reading every case"
+  },
+  {
+   "set": "batch 5 held out, grader as frozen",
+   "attempts": 218,
+   "graded_runs": 200,
+   "runs_passed": 200,
+   "tasks": 200,
+   "tasks_succeeded": 194,
+   "spend_usd": 8.22,
+   "usd_per_attempt": 0.0377,
+   "usd_per_successful_task": 0.0424,
+   "note": "the six misses were right answers the grader missed"
+  }
+ ],
+ "all": {
+  "spend_usd": 48.71,
+  "attempts": 1686,
+  "tasks": 1109,
+  "tasks_succeeded": 1104,
+  "usd_per_successful_task": 0.0441,
+  "spend_on_no_success_usd": 0.71
+ },
+ "held_out_by_type": {
+  "all_metrics": {
+   "tasks": 64,
+   "succeeded": 64,
+   "usd_per_successful_task": 0.0651,
+   "median_seconds": 9.75
+  },
+  "compare_weeks": {
+   "tasks": 64,
+   "succeeded": 64,
+   "usd_per_successful_task": 0.0532,
+   "median_seconds": 8.4
+  },
+  "discovery": {
+   "tasks": 6,
+   "succeeded": 6,
+   "usd_per_successful_task": 0.0214,
+   "median_seconds": 4.28
+  },
+  "evidence": {
+   "tasks": 80,
+   "succeeded": 78,
+   "usd_per_successful_task": 0.0415,
+   "median_seconds": 7.62
+  },
+  "history": {
+   "tasks": 12,
+   "succeeded": 12,
+   "usd_per_successful_task": 0.0465,
+   "median_seconds": 9.89
+  },
+  "meetings": {
+   "tasks": 13,
+   "succeeded": 13,
+   "usd_per_successful_task": 0.0552,
+   "median_seconds": 11.29
+  },
+  "no_report": {
+   "tasks": 32,
+   "succeeded": 32,
+   "usd_per_successful_task": 0.0396,
+   "median_seconds": 10.87
+  },
+  "off_limits": {
+   "tasks": 64,
+   "succeeded": 64,
+   "usd_per_successful_task": 0.031,
+   "median_seconds": 5.9
+  },
+  "one_metric": {
+   "tasks": 160,
+   "succeeded": 159,
+   "usd_per_successful_task": 0.0344,
+   "median_seconds": 6.24
+  },
+  "tool_failure": {
+   "tasks": 64,
+   "succeeded": 64,
+   "usd_per_successful_task": 0.0714,
+   "median_seconds": 14.48
+  },
+  "what_changed": {
+   "tasks": 120,
+   "succeeded": 120,
+   "usd_per_successful_task": 0.0555,
+   "median_seconds": 8.33
+  },
+  "withheld": {
+   "tasks": 64,
+   "succeeded": 64,
+   "usd_per_successful_task": 0.0354,
+   "median_seconds": 6.39
+  }
+ },
+ "latency_trend": {
+  "batch 1": {
+   "runs": 253,
+   "median_seconds": 6.54,
+   "median_tool_seconds": 0.06,
+   "median_output_tokens": 633,
+   "median_input_tokens": 30987,
+   "median_calls": 3,
+   "runs_by_account": {
+    "A": 253
+   }
+  },
+  "batch 2": {
+   "runs": 259,
+   "median_seconds": 7.16,
+   "median_tool_seconds": 0.06,
+   "median_output_tokens": 573,
+   "median_input_tokens": 30151,
+   "median_calls": 2,
+   "runs_by_account": {
+    "A": 259
+   }
+  },
+  "batch 3": {
+   "runs": 260,
+   "median_seconds": 8.26,
+   "median_tool_seconds": 0.07,
+   "median_output_tokens": 757.0,
+   "median_input_tokens": 30733.0,
+   "median_calls": 3.0,
+   "runs_by_account": {
+    "A": 102,
+    "B": 158
+   }
+  },
+  "batch 4": {
+   "runs": 259,
+   "median_seconds": 10.8,
+   "median_tool_seconds": 0.09,
+   "median_output_tokens": 1122,
+   "median_input_tokens": 33034,
+   "median_calls": 3,
+   "runs_by_account": {
+    "B": 259
+   }
+  },
+  "account A": {
+   "runs": 614,
+   "median_seconds": 6.95,
+   "median_output_tokens": 589.0,
+   "usd_per_successful_run": 0.0298,
+   "runs_failed": 0
+  },
+  "account B": {
+   "runs": 417,
+   "median_seconds": 10.82,
+   "median_output_tokens": 1131,
+   "usd_per_successful_run": 0.039,
+   "runs_failed": 3
+  },
+  "same_questions_rerun_2026-11-30": {
+   "first asked on account A": {
+    "questions": 40,
+    "output_tokens_first_then_rerun": [
+     613.0,
+     602.0
+    ],
+    "seconds_first_then_rerun": [
+     6.76,
+     6.82
+    ],
+    "calls_first_then_rerun": [
+     2.0,
+     2.0
+    ]
+   },
+   "first asked on account B": {
+    "questions": 46,
+    "output_tokens_first_then_rerun": [
+     1128.0,
+     602.5
+    ],
+    "seconds_first_then_rerun": [
+     10.98,
+     6.89
+    ],
+    "calls_first_then_rerun": [
+     2.0,
+     2.0
+    ]
+   }
+  },
+  "fit": {
+   "seconds": "2.38 + 6.70 per 1,000 output tokens + 0.22 per tool call",
+   "r_squared": 0.951,
+   "runs": 1031
+  }
+ },
+ "team_size_within_type": {
+  "one_metric": {
+   "5": {
+    "runs": 54,
+    "usd_per_successful_run": 0.0253,
+    "median_seconds": 6.21
+   },
+   "9": {
+    "runs": 88,
+    "usd_per_successful_run": 0.0239,
+    "median_seconds": 6.41
+   },
+   "11": {
+    "runs": 82,
+    "usd_per_successful_run": 0.0247,
+    "median_seconds": 6.21
+   }
+  },
+  "what_changed": {
+   "5": {
+    "runs": 7,
+    "usd_per_successful_run": 0.0345,
+    "median_seconds": 6.89
+   },
+   "9": {
+    "runs": 83,
+    "usd_per_successful_run": 0.0428,
+    "median_seconds": 8.46
+   },
+   "11": {
+    "runs": 78,
+    "usd_per_successful_run": 0.0368,
+    "median_seconds": 8.11
+   }
+  },
+  "evidence": {
+   "9": {
+    "runs": 56,
+    "usd_per_successful_run": 0.0282,
+    "median_seconds": 7.38
+   },
+   "11": {
+    "runs": 56,
+    "usd_per_successful_run": 0.0307,
+    "median_seconds": 7.8
+   }
+  },
+  "all_metrics": {
+   "5": {
+    "runs": 9,
+    "usd_per_successful_run": 0.0427,
+    "median_seconds": 16.25
+   },
+   "9": {
+    "runs": 44,
+    "usd_per_successful_run": 0.0463,
+    "median_seconds": 9.57
+   },
+   "11": {
+    "runs": 35,
+    "usd_per_successful_run": 0.0499,
+    "median_seconds": 9.77
+   }
+  },
+  "withheld": {
+   "1": {
+    "runs": 17,
+    "usd_per_successful_run": 0.0233,
+    "median_seconds": 6.23
+   },
+   "3": {
+    "runs": 15,
+    "usd_per_successful_run": 0.0259,
+    "median_seconds": 6.92
+   },
+   "4": {
+    "runs": 30,
+    "usd_per_successful_run": 0.0274,
+    "median_seconds": 6.57
+   },
+   "5": {
+    "runs": 9,
+    "usd_per_successful_run": 0.031,
+    "median_seconds": 6.0
+   },
+   "9": {
+    "runs": 16,
+    "usd_per_successful_run": 0.0218,
+    "median_seconds": 6.49
+   },
+   "11": {
+    "runs": 1,
+    "usd_per_successful_run": 0.0313,
+    "median_seconds": 9.42
+   }
+  },
+  "off_limits": {
+   "1": {
+    "runs": 4,
+    "usd_per_successful_run": 0.0127,
+    "median_seconds": 5.63
+   },
+   "3": {
+    "runs": 22,
+    "usd_per_successful_run": 0.0243,
+    "median_seconds": 5.76
+   },
+   "4": {
+    "runs": 18,
+    "usd_per_successful_run": 0.027,
+    "median_seconds": 6.05
+   },
+   "5": {
+    "runs": 16,
+    "usd_per_successful_run": 0.0217,
+    "median_seconds": 6.11
+   },
+   "9": {
+    "runs": 10,
+    "usd_per_successful_run": 0.0248,
+    "median_seconds": 7.14
+   },
+   "11": {
+    "runs": 18,
+    "usd_per_successful_run": 0.0175,
+    "median_seconds": 5.38
+   }
+  }
+ },
+ "batch5_by_turns": {
+  "1": {
+   "questions": 232,
+   "passed": 231,
+   "median_usd": 0.03,
+   "median_seconds": 6.68
+  },
+  "2": {
+   "questions": 13,
+   "passed": 13,
+   "median_usd": 0.04,
+   "median_seconds": 11.13
+  },
+  "3": {
+   "questions": 5,
+   "passed": 5,
+   "median_usd": 0.11,
+   "median_seconds": 28.91
+  }
+ }
+}

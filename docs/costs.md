@@ -158,6 +158,9 @@ Larger evaluation and user-testing runs in the final week need a top-up, decided
 | 2026-11-30 | MCP stress checks (`eval/mcp_stress_checks.py`): 3 cases, 4 turns, Claude subscription, list price | $0.26 (subscription) |
 | 2026-11-30 | Retest after the own-probability fix: the 3 stress cases (4 turns, $0.19) and 86 held-out evidence runs ($2.26), Claude subscription, list price | $2.45 (subscription) |
 | 2026-12-01 | The golden set, batch 5 (`eval/mcp_batch5.py`): dev 50 questions, 55 turns ($1.98), and held out 200 questions, 218 turns ($9.38: 69 questions, $1.92, on the first Claude subscription before its usage limit, then 131, $7.45, on the second); list price | $11.36 (subscription) |
+| 2026-12-01 | **Correction** to the three rows above for multi-turn runs: after `--resume`, Claude Code's `total_cost_usd` is the session's running total, so summing it per turn overstated them. Each turn's own cost (`model_usage_since_last_result`): batch 5 **$10.01** (not $11.36), the stress checks **$0.19** (not $0.26), the stress part of the retest **$0.14** (not $0.19). Single-turn runs are unaffected (`eval/mcp_cost.py`) | −$1.49 (subscription) |
+| 2026-12-01 | Questions in a row (`eval/mcp_in_a_row.py`): 72 turns graded ($1.72) plus the first pass's 21 turns cut short by the same running-total bug ($0.48); Claude subscription, list price | $2.20 (subscription) |
+| 2026-12-01 | Load stages (`eval/load/`): Locust against a local API on a disposable database; no model called | $0 |
 
 These implementation checks total **$0.254653954** (OpenAI $0.232608700, Jev $0.022045254).
 Including the earlier independently requested audits (about $0.4588 and $1.330020434), the shared
