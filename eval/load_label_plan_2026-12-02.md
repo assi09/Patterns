@@ -1,8 +1,9 @@
-# Plan (DRAFT, not frozen): the weekly load label with Jev on TAWOS (2026-12-02)
+# Frozen plan: the weekly load label with Jev on TAWOS (2026-12-02)
 
-**Status: draft for the owner.**
-- Nothing in this plan runs until the owner has answered the open decisions in section 9, the plan
-  has been committed again as frozen, and the owner has said go.
+**Status: frozen on 2026-12-02**, after the owner answered the six open decisions (section 9).
+- Nothing in this plan, targets included, changes after any result is seen. A missed target is
+  reported as missed. Different values would be a separately labelled second run.
+- **Nothing runs until the owner says go and supplies the separate TypeSafe key** (9.5).
 - This is an offline evaluation of a designed extension. It is not built into the app and changes
   no product code.
 
@@ -67,7 +68,7 @@ baseline". Calendars are not claimed. The learned part is a model, not an agent.
 
 ## 4. What Jev receives (one Choice question per person-week)
 
-- **This week:** each ticket's title and its description text cut to N characters (decision 9.3),
+- **This week:** each ticket's title and its description text cut to 300 characters, redacted (9.3, 9.6),
   plus its type and priority.
 - **Baseline summary, built by plain code from the person's previous 4 calendar weeks:**
   - tickets per week;
@@ -148,23 +149,36 @@ Whether the text adds anything beyond counts is read from (a) against (b) on the
   - DM check: about $0.10.
   - About **$1.40**, under the $5 cap. Each run is stopped by code at $1.
 
-## 9. Open decisions for the owner (answer before this plan is frozen)
+## 9. The owner's answers to the open decisions (2026-12-02)
 
-1. **Which history the truth percentiles use:**
-   - (i) all of the person's kept weeks, stable but including later weeks (recommended);
-   - (ii) only the previous 8 calendar weeks, closer to "recent" but computed from 4 to 8 values.
-2. **Tuning / golden share:** 40% tuning and 60% golden is recommended. Jev is zero-shot, so the
-   tuning group only shapes the wording.
-3. **Description cut (N):** 300 characters per ticket is recommended (the median description has
-   335 characters). Also: a cap on tickets shown per week, with 20 recommended.
-4. **Targets:** none is set yet. One option is report-only, with the main claim being (a) against
-   (b) on the golden set. Another is a target such as "Jev's macro-F1 beats rules-only by at
-   least 0.05 on the golden set, and minimal recall is at least 0.6".
-5. **API key:** a separate TypeSafe key for experiments (recommended), or the app key with
-   separate logging.
-6. **Sending ticket text to TypeSafe:**
-   - TAWOS is public, Apache 2.0, research use only.
-   - TypeSafe's privacy policy says it does not train on input.
-   - No retention period is stated; zero retention is enterprise-only.
-   - No assignee id or issue key is sent.
-   - Is sending the text acceptable?
+1. **History for the truth percentiles:** all of the person's kept weeks. This gives a steadier
+   truth, and every kept person has at least 8 weeks. Percentiles are computed separately for the
+   main analysis (its own kept weeks) and the secondary analysis.
+2. **Split:** 40% of persons go to tuning and 60% to the golden set, within each project, as in
+   section 3.
+3. **Text sent:** each description is cut to its first **300 characters**, and at most **20
+   tickets** are sent per week.
+   - If a week has more than 20 tickets, the 20 with the latest resolution time are sent.
+   - The baseline summary still counts every ticket.
+4. **Targets.** These apply to the golden set of the main analysis:
+   - **Jev's macro-F1 must be at least 0.05 higher than the rules-only macro-F1;**
+   - **Jev's recall of `minimal` must be at least 0.60.**
+
+   Rules for reading the targets:
+   - Both are reported as met or missed.
+   - The secondary analysis and the DM hold-out check are reported against the same numbers, as
+     report-only.
+   - The rules-only baseline's own minimal recall is reported beside Jev's.
+5. **Key:** a separate TypeSafe key for experiments. It is read from `FA_TYPESAFE_EVAL_API_KEY` in
+   `.env`, which is git-ignored. The script refuses to run without it and never falls back to the
+   app's key. The spend is logged in `docs/costs.md` as an evaluation line, apart from the app's
+   cost-per-success figures.
+6. **Sending ticket text to TypeSafe: yes, with redaction.** Before anything leaves the machine,
+   code removes the following from titles and descriptions:
+   - `@mentions` (an `@` followed by a name);
+   - email addresses;
+   - TAWOS's own `<USER>` and `<EMAIL>` placeholders.
+
+   Assignee ids, issue ids, issue keys and URLs are never sent. A test in the eval script checks
+   the redaction on made-up text. No attempt is made to re-identify anyone, as the TAWOS terms
+   require.
