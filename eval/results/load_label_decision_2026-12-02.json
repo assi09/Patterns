@@ -1,0 +1,403 @@
+{
+ "ran": "2026-12-02",
+ "plan": "eval/load_label_classifier_plan_2026-12-02.md",
+ "plan_commit": "f866af4",
+ "script_commit": "e79d342",
+ "script_uncommitted_changes": false,
+ "encoder": "BAAI/bge-small-en-v1.5",
+ "targets": {
+  "macro_f1_margin_over_rules": 0.05,
+  "minimal_recall": 0.6
+ },
+ "analyses": {
+  "main": {
+   "train_weeks": 1809,
+   "test_weeks": 3744,
+   "rules_only": {
+    "n": 3744,
+    "agreement": 0.4947,
+    "macro_f1": 0.4581,
+    "kappa": 0.1725,
+    "recall": {
+     "minimal": 0.2892,
+     "normal": 0.5288,
+     "heavy": 0.5975
+    },
+    "confusion_truth_to_predicted": {
+     "minimal": {
+      "minimal": 227,
+      "normal": 418,
+      "heavy": 140
+     },
+     "normal": {
+      "minimal": 245,
+      "normal": 1101,
+      "heavy": 736
+     },
+     "heavy": {
+      "minimal": 30,
+      "normal": 323,
+      "heavy": 524
+     }
+    },
+    "predicted_shares": {
+     "minimal": 0.1341,
+     "normal": 0.492,
+     "heavy": 0.3739
+    }
+   },
+   "jev": {
+    "n": 3744,
+    "agreement": 0.473,
+    "macro_f1": 0.4572,
+    "kappa": 0.1939,
+    "recall": {
+     "minimal": 0.3197,
+     "normal": 0.3943,
+     "heavy": 0.797
+    },
+    "confusion_truth_to_predicted": {
+     "minimal": {
+      "minimal": 251,
+      "normal": 362,
+      "heavy": 172
+     },
+     "normal": {
+      "minimal": 244,
+      "normal": 821,
+      "heavy": 1017
+     },
+     "heavy": {
+      "minimal": 19,
+      "normal": 159,
+      "heavy": 699
+     }
+    },
+    "predicted_shares": {
+     "minimal": 0.1373,
+     "normal": 0.3584,
+     "heavy": 0.5043
+    },
+    "answered": 3744,
+    "of": 3744
+   },
+   "classifier": {
+    "n": 3744,
+    "agreement": 0.5606,
+    "macro_f1": 0.5573,
+    "kappa": 0.3147,
+    "recall": {
+     "minimal": 0.6242,
+     "normal": 0.499,
+     "heavy": 0.6499
+    },
+    "confusion_truth_to_predicted": {
+     "minimal": {
+      "minimal": 490,
+      "normal": 269,
+      "heavy": 26
+     },
+     "normal": {
+      "minimal": 613,
+      "normal": 1039,
+      "heavy": 430
+     },
+     "heavy": {
+      "minimal": 75,
+      "normal": 232,
+      "heavy": 570
+     }
+    },
+    "predicted_shares": {
+     "minimal": 0.3146,
+     "normal": 0.4113,
+     "heavy": 0.274
+    },
+    "repeat_identical_share": 1.0,
+    "chosen_C": 1.0,
+    "cv_macro_f1_by_C": {
+     "0.01": 0.4843,
+     "0.1": 0.5295,
+     "1.0": 0.5524,
+     "10.0": 0.519
+    }
+   },
+   "classifier_vs_rules": {
+    "macro_f1_margin": 0.0992,
+    "meets_margin": true,
+    "meets_minimal_recall": true,
+    "passes": true
+   },
+   "jev_vs_rules": {
+    "macro_f1_margin": -0.0009,
+    "meets_margin": false,
+    "meets_minimal_recall": false,
+    "passes": false
+   },
+   "decision": {
+    "outcome": 1,
+    "use": "classifier",
+    "passing_models": [
+     "classifier"
+    ]
+   }
+  },
+  "secondary": {
+   "train_weeks": 3241,
+   "test_weeks": 6471,
+   "rules_only": {
+    "n": 6471,
+    "agreement": 0.5559,
+    "macro_f1": 0.5169,
+    "kappa": 0.2403,
+    "recall": {
+     "minimal": 0.4143,
+     "normal": 0.6147,
+     "heavy": 0.5291
+    },
+    "confusion_truth_to_predicted": {
+     "minimal": {
+      "minimal": 520,
+      "normal": 651,
+      "heavy": 84
+     },
+     "normal": {
+      "minimal": 604,
+      "normal": 2278,
+      "heavy": 824
+     },
+     "heavy": {
+      "minimal": 35,
+      "normal": 676,
+      "heavy": 799
+     }
+    },
+    "predicted_shares": {
+     "minimal": 0.1791,
+     "normal": 0.5571,
+     "heavy": 0.2638
+    }
+   },
+   "jev": {
+    "n": 6471,
+    "agreement": 0.5199,
+    "macro_f1": 0.5109,
+    "kappa": 0.2544,
+    "recall": {
+     "minimal": 0.4869,
+     "normal": 0.4439,
+     "heavy": 0.7338
+    },
+    "confusion_truth_to_predicted": {
+     "minimal": {
+      "minimal": 611,
+      "normal": 513,
+      "heavy": 131
+     },
+     "normal": {
+      "minimal": 754,
+      "normal": 1645,
+      "heavy": 1307
+     },
+     "heavy": {
+      "minimal": 56,
+      "normal": 346,
+      "heavy": 1108
+     }
+    },
+    "predicted_shares": {
+     "minimal": 0.2196,
+     "normal": 0.387,
+     "heavy": 0.3934
+    },
+    "answered": 6471,
+    "of": 6471
+   },
+   "classifier": {
+    "n": 6471,
+    "agreement": 0.5831,
+    "macro_f1": 0.5842,
+    "kappa": 0.3599,
+    "recall": {
+     "minimal": 0.7474,
+     "normal": 0.4803,
+     "heavy": 0.6987
+    },
+    "confusion_truth_to_predicted": {
+     "minimal": {
+      "minimal": 938,
+      "normal": 284,
+      "heavy": 33
+     },
+     "normal": {
+      "minimal": 1118,
+      "normal": 1780,
+      "heavy": 808
+     },
+     "heavy": {
+      "minimal": 73,
+      "normal": 382,
+      "heavy": 1055
+     }
+    },
+    "predicted_shares": {
+     "minimal": 0.329,
+     "normal": 0.378,
+     "heavy": 0.293
+    },
+    "repeat_identical_share": 1.0,
+    "chosen_C": 1.0,
+    "cv_macro_f1_by_C": {
+     "0.01": 0.5433,
+     "0.1": 0.5801,
+     "1.0": 0.5876,
+     "10.0": 0.573
+    }
+   },
+   "classifier_vs_rules": {
+    "macro_f1_margin": 0.0673,
+    "meets_margin": true,
+    "meets_minimal_recall": true,
+    "passes": true
+   },
+   "jev_vs_rules": {
+    "macro_f1_margin": -0.006,
+    "meets_margin": false,
+    "meets_minimal_recall": false,
+    "passes": false
+   }
+  },
+  "dm_check": {
+   "train_weeks": 3656,
+   "test_weeks": 1897,
+   "rules_only": {
+    "n": 1897,
+    "agreement": 0.4665,
+    "macro_f1": 0.4113,
+    "kappa": 0.136,
+    "recall": {
+     "minimal": 0.1531,
+     "normal": 0.5,
+     "heavy": 0.6791
+    },
+    "confusion_truth_to_predicted": {
+     "minimal": {
+      "minimal": 64,
+      "normal": 262,
+      "heavy": 92
+     },
+     "normal": {
+      "minimal": 61,
+      "normal": 512,
+      "heavy": 451
+     },
+     "heavy": {
+      "minimal": 9,
+      "normal": 137,
+      "heavy": 309
+     }
+    },
+    "predicted_shares": {
+     "minimal": 0.0706,
+     "normal": 0.4802,
+     "heavy": 0.4491
+    }
+   },
+   "jev": {
+    "n": 1897,
+    "agreement": 0.4523,
+    "macro_f1": 0.4252,
+    "kappa": 0.1826,
+    "recall": {
+     "minimal": 0.2249,
+     "normal": 0.3301,
+     "heavy": 0.9363
+    },
+    "confusion_truth_to_predicted": {
+     "minimal": {
+      "minimal": 94,
+      "normal": 216,
+      "heavy": 108
+     },
+     "normal": {
+      "minimal": 62,
+      "normal": 338,
+      "heavy": 624
+     },
+     "heavy": {
+      "minimal": 3,
+      "normal": 26,
+      "heavy": 426
+     }
+    },
+    "predicted_shares": {
+     "minimal": 0.0838,
+     "normal": 0.3057,
+     "heavy": 0.6104
+    },
+    "answered": 1897,
+    "of": 1897
+   },
+   "classifier": {
+    "n": 1897,
+    "agreement": 0.4997,
+    "macro_f1": 0.4968,
+    "kappa": 0.2311,
+    "recall": {
+     "minimal": 0.6148,
+     "normal": 0.4404,
+     "heavy": 0.5275
+    },
+    "confusion_truth_to_predicted": {
+     "minimal": {
+      "minimal": 257,
+      "normal": 137,
+      "heavy": 24
+     },
+     "normal": {
+      "minimal": 322,
+      "normal": 451,
+      "heavy": 251
+     },
+     "heavy": {
+      "minimal": 68,
+      "normal": 147,
+      "heavy": 240
+     }
+    },
+    "predicted_shares": {
+     "minimal": 0.3411,
+     "normal": 0.3875,
+     "heavy": 0.2715
+    },
+    "repeat_identical_share": 1.0,
+    "chosen_C": 1.0,
+    "cv_macro_f1_by_C": {
+     "0.01": 0.5358,
+     "0.1": 0.5752,
+     "1.0": 0.5804,
+     "10.0": 0.5507
+    }
+   },
+   "classifier_vs_rules": {
+    "macro_f1_margin": 0.0855,
+    "meets_margin": true,
+    "meets_minimal_recall": true,
+    "passes": true
+   },
+   "jev_vs_rules": {
+    "macro_f1_margin": 0.0139,
+    "meets_margin": false,
+    "meets_minimal_recall": false,
+    "passes": false
+   }
+  }
+ },
+ "decision_main": {
+  "outcome": 1,
+  "use": "classifier",
+  "passing_models": [
+   "classifier"
+  ]
+ }
+}
