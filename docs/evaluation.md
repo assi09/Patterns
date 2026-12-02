@@ -820,7 +820,9 @@ It is compared on the same nights with the current one-night rule (`unusual-nigh
 
 **Provenance.**
 - Plan frozen first: `eval/sick_alert_plan_2026-12-02.md` at `c521344`.
-- Script: `eval/sick_alert_real.py` at `5ae007d`.
+- Script: `eval/sick_alert_real.py` at `5ae007d`. The results file was rewritten at `9c3e45a`,
+  which adds a `planted_changes` block (each size in units and why it was chosen, the nights
+  changed, what counts as found) and leaves every number the same.
 - Command, from the repository root: `PYTHONPATH=backend:eval python eval/sick_alert_real.py`.
 - Results: `eval/results/sick_alert_real_2026-12-02.json`.
 - With the current rule's numbers, the script agrees with `app.teams.unusual_night.detect` and

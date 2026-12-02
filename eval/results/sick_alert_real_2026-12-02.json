@@ -3,7 +3,7 @@
  "experiment_only": true,
  "plan": "eval/sick_alert_plan_2026-12-02.md",
  "plan_commit": "c521344",
- "script_commit": "5ae007d",
+ "script_commit": "9c3e45a",
  "script_uncommitted_changes": false,
  "command": "PYTHONPATH=backend:eval python eval/sick_alert_real.py (repository root)",
  "data": "LifeSnaps (Fitbit Sense, 2021), every person real_data.load_lifesnaps() returns",
@@ -29,31 +29,56 @@
    "min_signals": 3
   }
  },
- "sizes": {
-  "medium": {
-   "resting_hr": 5,
-   "hrv_ms": -10,
-   "respiratory_rate": 1.0,
-   "skin_temp_variation_c": 0.5
+ "planted_changes": {
+  "sizes": {
+   "medium": {
+    "change": "resting heart rate +5 bpm, HRV -10 ms, breathing rate +1 /min, skin temperature variation +0.5 \u00b0C",
+    "why": "the medium size the current rule was chosen on (eval/unusual_night.py)"
+   },
+   "test_large": {
+    "change": "resting heart rate +8 bpm, HRV -15 ms, breathing rate +2 /min, skin temperature variation +1 \u00b0C",
+    "why": "the large change in backend/tests/test_unusual_night.py"
+   },
+   "large": {
+    "change": "resting heart rate +8 bpm, HRV -15 ms, breathing rate +3 /min, skin temperature variation +1 \u00b0C",
+    "why": "the proposed floors exactly"
+   },
+   "double": {
+    "change": "resting heart rate +16 bpm, HRV -30 ms, breathing rate +6 /min, skin temperature variation +2 \u00b0C",
+    "why": "twice the proposed floors"
+   }
   },
-  "test_large": {
-   "resting_hr": 8,
-   "hrv_ms": -15,
-   "respiratory_rate": 2.0,
-   "skin_temp_variation_c": 1.0
+  "sizes_raw": {
+   "medium": {
+    "resting_hr": 5,
+    "hrv_ms": -10,
+    "respiratory_rate": 1.0,
+    "skin_temp_variation_c": 0.5
+   },
+   "test_large": {
+    "resting_hr": 8,
+    "hrv_ms": -15,
+    "respiratory_rate": 2.0,
+    "skin_temp_variation_c": 1.0
+   },
+   "large": {
+    "resting_hr": 8,
+    "hrv_ms": -15,
+    "respiratory_rate": 3.0,
+    "skin_temp_variation_c": 1.0
+   },
+   "double": {
+    "resting_hr": 16,
+    "hrv_ms": -30,
+    "respiratory_rate": 6.0,
+    "skin_temp_variation_c": 2.0
+   }
   },
-  "large": {
-   "resting_hr": 8,
-   "hrv_ms": -15,
-   "respiratory_rate": 3.0,
-   "skin_temp_variation_c": 1.0
-  },
-  "double": {
-   "resting_hr": 16,
-   "hrv_ms": -30,
-   "respiratory_rate": 6.0,
-   "skin_temp_variation_c": 2.0
-  }
+  "one_night": "added to one eligible night that did not fire under the rule tested, on every signal with a reading that night; its 28-night baseline as recorded",
+  "two_nights": "the same change added to both nights of an eligible pair (t-1, t) that did not fire; night t's baseline therefore holds the planted night t-1, as in production",
+  "not_changed": "signals without a reading that night stay missing; no clipping",
+  "found_means": "the rule fires on the planted night (both nights, two-night variant)",
+  "source": "eval/sick_alert_plan_2026-12-02.md, check b"
  },
  "target": "fewer than 1 fire per 1,000 eligible ordinary person-nights",
  "runs": {
