@@ -30,6 +30,30 @@ SIZES = {
     "large": {"sleep_minutes": -120, "hrv_ms": -15, "resting_hr": 10},
 }
 CLIP_AT_ZERO = ("sleep_minutes", "hrv_ms")
+UNITS = {"sleep_minutes": "min", "hrv_ms": "ms", "resting_hr": "bpm"}
+LABELS = {"sleep_minutes": "time asleep", "hrv_ms": "HRV", "resting_hr": "resting heart rate"}
+
+
+def planted_changes() -> dict:
+    """The planted changes as the plan states them, written into the results."""
+    return {
+        "sizes": {
+            size: ", ".join(f"{LABELS[m]} {d:+g} {UNITS[m]}" for m, d in plant.items())
+            for size, plant in SIZES.items()
+        },
+        "sizes_raw": SIZES,
+        "applied_to": "every eligible person-week whose class with the main config is not worse",
+        "days_changed": "all 7 days of the week, each day that has a value; the 28-day baseline "
+        "is untouched",
+        "metrics_changed": "time asleep, HRV and resting heart rate together, each in its worse "
+        "direction; breathing rate and steps unchanged",
+        "clipping": "time asleep and HRV clipped at 0 after the change",
+        "found_means": "the week's class with the main config becomes worse",
+        "source": "eval/score_plan_2026-12-02.md, check e; sizes as in eval/checkin_real.py "
+        "(sleep, resting heart rate) and eval/unusual_night.py (HRV)",
+    }
+
+
 STEP = 0.10
 BAND_TARGET = 0.80
 SENSITIVITY_TARGET = 0.05
@@ -198,6 +222,7 @@ def main() -> None:
         },
         "data": "LifeSnaps (Fitbit Sense, 2021), every person real_data.load_lifesnaps() returns",
         "people": len(people),
+        "planted_changes": planted_changes(),
         "recomputed_by_hand": len(sample),
         "a_band": {
             "eligible_person_weeks": n,
