@@ -190,7 +190,7 @@ OpenAI and Jev wiring through the worker thread.
 Added a separate read/log/mixed/manage/clarify choice to the existing Jev call; the keyword
 fallback and LLM-router baseline expose the same intent vocabulary. This first slice records
 intent in the answer trace only; it does not dispatch logging tools, change answer handling,
-write Google records or establish action authorization. See [agent-actions.md](agent-actions.md).
+write Google records or establish action authorization. See [agent-actions.md](legacy/agent-actions.md).
 
 One real Jev request on a synthetic mixed meal-logging/analysis message selected Nutrition and
 `mixed` correctly in 0.351 s, with an estimated cost of $0.000048342. No personal records were
@@ -1016,7 +1016,7 @@ four-turn count/food regression passed. The full backend suite passes 1,920 test
 
 **Limits:** this is development evidence on synthetic rows, not an independent final accuracy
 score or proof about all why/coaching questions. Every intermediate score remains recorded in
-[typed-requests.md](typed-requests.md). Reported API cost across the implementation checks:
+[typed-requests.md](legacy/typed-requests.md). Reported API cost across the implementation checks:
 $0.254653954. No real Google write or paid judge was used.
 
 
@@ -1038,8 +1038,8 @@ Later on November 19, `2be6a76` added private, value-free diagnostics and replay
 on 47 failed or partial turns and 11 passing controls. The replay exposed placeholder data parts
 on action/memory requests and period fields that the resolver ignores. Those are development
 observations from newly generated readings. They help locate defects; a final user answer and
-database state were outside that replay. See the [audit](test-results.md#later-pr-195-checks-and-outstanding-results),
-[implementation plan](plan-individual-history.md#agent-reliability-priorities-as-of-november-19) and [spend record](costs.md).
+database state were outside that replay. See the [audit](legacy/test-results-individual.md#later-pr-195-checks-and-outstanding-results),
+[implementation plan](legacy/plan-individual-history.md#agent-reliability-priorities-as-of-november-19) and [spend record](costs.md).
 
 
 ## Picking an earlier week by order (2026-11-23)
@@ -1066,7 +1066,7 @@ wording it picked `asked_first` in 63 of 66 and found the right week in 60, but 
 the whole week: it read "take its weekdays" as the same days, so no reading had the five days.
 That control wording was weak, so its zero says little about the date reading itself.
 
-**What it changed.** Nothing merged: decided on 2026-11-23 to keep the branch unmerged and record the limitation in [pr-195-followup-issues.md](pr-195-followup-issues.md). Picking by order alone does not fix this failure: the
+**What it changed.** Nothing merged: decided on 2026-11-23 to keep the branch unmerged and record the limitation in [pr-195-followup-issues.md](legacy/pr-195-followup-issues.md). Picking by order alone does not fix this failure: the
 reader's choice of week, not the resolution, is what goes wrong, and a new field did not move it
 far. The bank is now further exposed; any next attempt needs fresh wording.
 
@@ -1159,7 +1159,7 @@ ambiguous in English, and the bank's key assumes one reading.
 
 **What it changed.** Decided on 2026-11-23: neither the large reader nor the calendar-week branch
 is merged; the calendar-week branch scored lower on one family. The limitation is recorded in
-[pr-195-followup-issues.md](pr-195-followup-issues.md) (item 13). Every precise answer states
+[pr-195-followup-issues.md](legacy/pr-195-followup-issues.md) (item 13). Every precise answer states
 its exact dates, so a wrong week is visible to the person.
 
 
