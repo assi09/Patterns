@@ -102,3 +102,44 @@ Tokens are estimated as characters ÷ 4, not counted with any model's tokenizer.
   Every id belongs to one project, as assumed.
 - Every person count above is therefore a count of per-project ids, an upper bound on distinct
   humans. Nothing was done to merge ids.
+
+## Second labelled section: what remains after the proposed filters
+
+These questions were asked after the numbers above were seen, and committed before the script ran
+(questions `532d9c1`, script `c676b75`). They are counts only. The filters are proposals, not
+decisions. Full numbers are in `tawos_audit_filters_2026-12-02.json`.
+
+**Filters used:**
+- a ticket counts only if it is resolved and assigned, with a work resolution and points from 1 to
+  100;
+- weeks are calendar weeks;
+- a week is evaluable if it has at least T tickets and the person was active in at least 4 of the
+  8 weeks before it;
+- a person is kept if they have at least 8 evaluable weeks.
+
+**Work sets:**
+- **S (strict):** Fixed and Done.
+- **W (wider):** S plus Complete, Completed, Implemented, Deployed and Resolved.
+
+| | S, T = 1 | S, T = 2 | W, T = 1 | W, T = 2 |
+|---|---|---|---|---|
+| Kept tickets | 42,145 | 42,145 | 46,501 | 46,501 |
+| Persons kept | 205 | **151** | 232 | **173** |
+| Their person-weeks | 8,451 | **4,802** | 9,712 | **5,553** |
+| Projects with a kept person | 28 | 24 | 31 | 27 |
+| Largest project share (DM) | 43.0% | 39.5% | 37.4% | 34.2% |
+| Tickets per week: median (p25, p75) | 2 (1, 3) | 3 (2, 4) | 2 (1, 3) | 3 (2, 4) |
+| Points per week: median (p25, p75) | 6 (3, 13) | 10 (6, 18) | 6 (3, 13) | 10 (6, 18) |
+| Reaches the 100 persons and 3,000 person-weeks reference | yes | yes | yes | yes |
+
+- The 1 to 100 point range drops 3,740 (S) and 3,878 (W) of the pointed work tickets.
+- At T = 1, **40%** of evaluable weeks have exactly one ticket. Those are the weeks that T = 2
+  removes.
+- **At T = 2 under S, the kept persons and their person-weeks by project are:**
+  - DM: 53 persons, 1,897 person-weeks;
+  - EVG: 15 persons, 720 person-weeks;
+  - TIMOB: 11 persons, 488 person-weeks;
+  - TISTUD: 8 persons, 470 person-weeks;
+  - MULE: 11 persons, 290 person-weeks.
+
+  No other project has more than 192 person-weeks.
