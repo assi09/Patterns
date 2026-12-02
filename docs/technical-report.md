@@ -144,10 +144,11 @@ and emails do not provide every member's verified name. The
 reviewable. Passing CI on a draft does not accept this consent conflict or establish general
 privacy. The implementation remains on hold.
 
-The [AUBMC feedback record](doctor-feedback-record.md) is blank: the independent rubric-design
-review and any later app scoring have not been carried out here. Their absence cannot be filled
-by engineering results. The report still needs final-candidate results, reviewed defects and
-limitations, any agreed exclusions, and the doctors' actual feedback when obtained.
+The team recorded two expert meetings. Employee Health flagged privacy risks and advised
+using study-supported metrics consistently. Dr. Romani asked how alert thresholds are chosen
+and how the five metrics would form a score. The team reports sending those questions for
+review. Her answers, independent case ratings and an agreed pilot protocol remain pending.
+[Meeting notes](expert-feedback.md) · [Independent rubric-design record](doctor-feedback-record.md).
 
 ## 4. What is not shown
 
