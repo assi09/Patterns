@@ -5,13 +5,14 @@ text stays in memory and in the request to Jev. Nothing here writes text or ids 
 """
 
 import hashlib
+import io
 import random
 import re
+import subprocess
 from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
-from tawos_audit import query
 from tawos_filter_steps import MIN_TICKETS, MONDAY, POINT_RANGE, WORK, usable
 
 SEED = 20261202
@@ -56,6 +57,26 @@ class Week:
     points: float
     tickets: pd.DataFrame = field(repr=False)
     label: str = ""
+
+
+def query(container: str, database: str, sql: str) -> pd.DataFrame:
+    """Like tawos_audit.query, but reads ticket text as UTF-8 (a stray byte becomes U+FFFD)."""
+    command = [
+        "docker",
+        "exec",
+        "-i",
+        container,
+        "mysql",
+        "--batch",
+        "--default-character-set=utf8mb4",
+        "-uroot",
+        database,
+    ]
+    out = subprocess.run(command, input=sql.encode(), capture_output=True, check=True)
+    text = out.stdout.decode("utf-8", errors="replace")
+    return pd.read_csv(
+        io.StringIO(text), sep="	", na_values=["NULL"], keep_default_na=False, quoting=3
+    )
 
 
 def load(container: str, database: str) -> pd.DataFrame:
