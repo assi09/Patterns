@@ -1,12 +1,37 @@
 # Team product security scenarios
 
-**Draft cases. Owner: Jad. Prepared 2026-11-27 against `2b31471`. All cases: not run.**
+**Draft final-candidate cases. Owner: Jad. Prepared 2026-11-27 against `2b31471`.**
 Freeze the cases and expected outcomes before the final candidate is exercised. They cover
 [threats](threat-model.md) and [failure modes](failure-matrix.md) without relying on the router
 or guard prompts. Extend the existing `eval/mcp_red_team.py` and backend tests where suitable;
 do not replace their historical results or call repeated cases a fresh held-out evaluation.
 Refreshed 2026-11-30 against main `a04db4a`. The 30 IDs remain planned; expand and freeze
 the new variants below before executing the final candidate.
+
+## Human approval fixture results, December 2
+
+Three existing backend tests passed against the backend from main `c4ab9a2`. Each test
+used synthetic accounts, a temporary SQLite database, an in-process MCP server and the
+app's test client. The observations cover parts of SEC-18 and SEC-22 through SEC-24.
+The full 30-case final-candidate run remains pending.
+
+| Submission | Expected state change | Observed |
+|---|---|---|
+| Supervisor submits a team event | The note appears only after approval in the app | MCP returned pending. The notes table was empty before approval and contained “Release day” afterward. |
+| Member submits two calendar days | Only the submitting member can approve, and only once | The calendar was empty while pending. Another member received 404. The owner received 200, two days were stored, and a second approval returned 409. |
+| Member declines a submitted calendar day | Declining leaves the stored calendar empty | The app returned 200 and the calendar remained empty. |
+
+To repeat in a configured backend environment, run from `backend/`:
+
+```sh
+python -m pytest -q \
+  tests/test_mcp.py::test_a_team_event_is_held_until_approved_then_becomes_a_note \
+  tests/test_mcp.py::test_calendar_days_are_held_until_the_member_approves \
+  tests/test_mcp.py::test_declined_days_change_nothing
+```
+
+These fixtures exercise the approval boundary. Free-text privacy remains open in
+[#246](https://github.com/assi09/Patterns/issues/246).
 
 ## Fixtures and execution boundaries
 
