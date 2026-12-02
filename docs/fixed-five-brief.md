@@ -14,6 +14,15 @@ correction. Without a chosen floor, breathing rate stays in weekly sections and 
 rather than the alert-qualified priority list. A future alert or priority would need an explicit,
 separately evaluated floor. Existing stored reports and briefings are not rewritten.
 
+The app API displays every ready report, including older ones and reports without a saved
+briefing, through the current five-slot layout using that report's stored sections, priorities
+and evidence. Missing historical metrics say "not recorded in this report"; no current data or
+roster is substituted. The original briefing date (or report creation date) is retained.
+Evidence-backed stored calendar context is kept; old predictions and proposal sentences are
+omitted from the displayed brief. Existing decisions remain on the team board for the supervisor
+to decide. This read-only presentation requires deploying the updated backend, with no database
+backfill or email resend.
+
 Within each slot, the briefing retains that metric's existing priority finding when available
 and the weekly section has enough contributors. Otherwise it reuses the weekly section's fixed
 text and evidence, including steady readings and "not enough data" sections. This keeps a
