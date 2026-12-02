@@ -16,7 +16,7 @@ export interface Evidence {
   windows: Window[];
   n: number;
   sufficient: boolean; // false: too few days for the statistics to be trusted
-  stats: Record<string, number | string | null | Record<string, unknown> | unknown[]>;
+  stats: Record<string, number | string | boolean | null | Record<string, unknown> | unknown[]>;
 }
 
 export interface Point {
