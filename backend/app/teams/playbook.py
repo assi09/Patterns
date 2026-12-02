@@ -175,6 +175,9 @@ def start_change(
     )
     db.add(action)
     db.flush()
+    from app.teams.followup import configure
+
+    configure(db, action)
     return action
 
 

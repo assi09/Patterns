@@ -24,6 +24,11 @@ import type {
   NightStages,
   FeedbackRow,
   OpsMetrics,
+  ActionFollowup,
+  ActionFeedbackForm,
+  AssistantAlertSharing,
+  Who5Form,
+  TeamSurveys,
   PulseToday,
   TeamPulse,
   Inbox,
@@ -358,6 +363,58 @@ export function httpClient(baseUrl: string, fallback: ApiClient): ApiClient {
     getHourlySteps: (date) => request<HourlySteps>(baseUrl, `/days/${date}/hourly`),
     getSleepStages: (date) => request<NightStages>(baseUrl, `/days/${date}/sleep`),
     getCheckIn: (date) => request<CheckIn | null>(baseUrl, `/checkins/${date}`),
+    getActionFollowup: (teamId, actionId) =>
+      request<ActionFollowup>(
+        baseUrl,
+        `/teams/${encodeURIComponent(teamId)}/actions/${encodeURIComponent(actionId)}/followup`,
+      ),
+    getActionFeedback: (teamId) =>
+      request<ActionFeedbackForm[]>(
+        baseUrl,
+        `/teams/${encodeURIComponent(teamId)}/action-feedback`,
+      ),
+    saveActionFeedback: async (teamId, actionId, rating, consentVersion) => {
+      await request<unknown>(
+        baseUrl,
+        `/teams/${encodeURIComponent(teamId)}/actions/${encodeURIComponent(actionId)}/feedback`,
+        { method: 'PUT', body: JSON.stringify({ rating, consentVersion }) },
+      );
+    },
+    withdrawActionFeedback: async (teamId, actionId) => {
+      await request<unknown>(
+        baseUrl,
+        `/teams/${encodeURIComponent(teamId)}/actions/${encodeURIComponent(actionId)}/feedback`,
+        { method: 'DELETE' },
+      );
+    },
+    getAssistantAlertSharing: (teamId) =>
+      request<AssistantAlertSharing>(
+        baseUrl,
+        `/teams/${encodeURIComponent(teamId)}/assistant-alert-sharing`,
+      ),
+    setAssistantAlertSharing: (teamId, enabled, consentVersion) =>
+      request<AssistantAlertSharing>(
+        baseUrl,
+        `/teams/${encodeURIComponent(teamId)}/assistant-alert-sharing`,
+        { method: 'PUT', body: JSON.stringify({ enabled, consentVersion }) },
+      ),
+    getWho5: (teamId) =>
+      request<Who5Form>(baseUrl, `/teams/${encodeURIComponent(teamId)}/who5/mine`),
+    saveWho5: (teamId, answers, consentVersion, roundStart) =>
+      request<Who5Form>(baseUrl, `/teams/${encodeURIComponent(teamId)}/who5/mine`, {
+        method: 'PUT',
+        body: JSON.stringify({ answers, consentVersion, roundStart }),
+      }),
+    withdrawWho5: async (teamId) => {
+      await request<unknown>(baseUrl, `/teams/${encodeURIComponent(teamId)}/who5/mine`, {
+        method: 'DELETE',
+      });
+    },
+    getTeamSurveys: (teamId, week) =>
+      request<TeamSurveys>(
+        baseUrl,
+        `/teams/${encodeURIComponent(teamId)}/surveys${week ? `?week=${encodeURIComponent(week)}` : ''}`,
+      ),
     getPulse: () => request<PulseToday>(baseUrl, '/pulse/today'),
     getOpsMetrics: (days) => request<OpsMetrics>(baseUrl, `/admin/metrics?days=${days}`),
     sendFeedback: async (feedback) => {

@@ -3,6 +3,18 @@ import type { HarnessSubmission } from '@/api/types';
 /** What a harness sent, in a line: "2 calendar days, Nov 23 – Nov 24", "Team event: Launch". */
 export function submissionText(item: HarnessSubmission): string {
   if (item.kind === 'team_event') {
+    const change = item.payload.event_change as
+      | {
+          operation: string;
+          event_id: string;
+          revision: number;
+          replacement?: { title?: string; starts_on?: string; ends_on?: string; category?: string };
+        }
+      | undefined;
+    if (change) {
+      const replacement = change.replacement;
+      return `${change.operation === 'delete' ? 'Archive' : change.operation} team event ${change.event_id} (revision ${change.revision})${replacement ? `: ${replacement.title}; ${replacement.starts_on} – ${replacement.ends_on ?? replacement.starts_on}; ${replacement.category ?? 'no category'}` : ''}. Earlier revisions and linked actions are retained.`;
+    }
     const title = String(item.payload.title ?? '');
     return `Team event: ${title} (${String(item.payload.starts_on ?? '')})`;
   }
@@ -52,7 +64,9 @@ export function connectAbilities(role: 'member' | 'supervisor' | 'hr'): string[]
   if (role === 'supervisor') {
     return [
       "Read your teams' figures, built from at least 5 people",
-      'Send team events, held until you approve them here',
+      'Read weekly and daily figures, the fixed brief, survey aggregates and action follow-ups',
+      'Read sent check-in alerts only with each member’s separate assistant-sharing permission',
+      'Request team decisions and event changes, held until you approve them here',
     ];
   }
   if (role === 'member') {

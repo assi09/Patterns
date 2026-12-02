@@ -49,3 +49,14 @@ product and the agreed AUBMC review belong to current preparation.
 | Threat model and Failure Matrix | each row with its measured result |
 | The AUBMC doctors' review | his examples and feedback record, adapted with Karim; the doctors' feedback recorded as given |
 | His sections of the report, and the demo's failure cases | |
+
+
+## 2026-12-02: survey and assistant-tool implementation
+
+[PR #307](https://github.com/assi09/Patterns/pull/307) implements the agreed weekly WHO-5 collection, fixed action observation
+windows, helpfulness feedback, supervisor survey and follow-up reads, separately opted-in sent
+check-in metadata, and app-confirmed event revision requests. See [who5.md](who5.md) and
+[mcp.md](mcp.md). Merge, migrations, deployment and client catalogue refresh must be recorded
+separately from local verification. It is stacked on [#306](https://github.com/assi09/Patterns/pull/306),
+the SDK 58 patch compatibility fix; retarget #307 after that lands. The experimental score #300 remains
+held for the reply.

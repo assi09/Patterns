@@ -18,6 +18,16 @@ evaluation counts below were measured with nine report metrics and have not been
 for this ten-metric family; they remain historical results at their recorded revisions.
 Stored reports and briefings are not rewritten. See [fixed-five-brief.md](fixed-five-brief.md).
 
+## In review: surveys and supervisor tools, 2026-12-02
+
+[PR #307](https://github.com/assi09/Patterns/pull/307), verified locally at `f7f43c2`, adds voluntary weekly WHO-5 collection (retaining
+past-two-weeks recall), supervisor-only survey aggregates in app and MCP, fixed seven-day action
+follow-ups and optional helpfulness, separately consented supervisor MCP check-in metadata, and
+app-confirmed event revisions. It also projects the fixed-five brief through MCP and adds breathing
+rate to own-day reads. These additions are **not production claims**: deployment and client
+catalogue refresh remain separate. See [who5.md](who5.md) and [MCP additions](mcp.md#survey-and-action-follow-up-tools-2026-12-02-implementation).
+Draft #300 remains held.
+
 ## What runs now
 
 **Expert review preparation, 2026-12-02:** [meeting feedback](expert-feedback.md) records

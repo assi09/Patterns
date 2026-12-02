@@ -14,6 +14,7 @@ import {
 } from '@/api/hooks';
 import type { ChangeResult, TeamAction, TeamBriefing, TeamReport } from '@/api/types';
 import { stateColor } from '@/components/teamDashboard';
+import { ActionFollowupCard } from '@/components/wellbeing';
 import { Text } from '@/components/Text';
 import { Button } from '@/components/ui';
 import { TILE_RADIUS } from '@/components/widgets';
@@ -347,6 +348,7 @@ export function TeamBoard({
           {trying.map((action) => (
             <Running key={action.id} action={action} today={now}>
               {(action.startsOn ?? now) <= now ? <Tried action={action} mark={mark} /> : null}
+              <ActionFollowupCard teamId={teamId} actionId={action.id} />
             </Running>
           ))}
         </Lane>
@@ -368,6 +370,7 @@ export function TeamBoard({
               badge={action.result ? OUTCOME[action.result.outcome] : 'Not measured'}
             >
               <Tried action={action} mark={mark} />
+              <ActionFollowupCard teamId={teamId} actionId={action.id} />
             </Item>
           ))}
           {mark.error ? <ErrorLine error={mark.error} /> : null}
@@ -390,14 +393,14 @@ function suggestedBy(action: TeamAction): string {
   return 'Suggested by your team agent';
 }
 
-/** What will be measured, said before anything is: nothing, for a change saved untracked. */
+/** The original single-metric tracking, separate from the fixed five-metric follow-up. */
 function tracking(action: TeamAction): string {
-  if (!action.metric) return 'Not tracked: nothing is measured.';
+  if (!action.metric) return 'No single-metric tracking. Open the five-metric follow-up for its dates and availability.';
   const label = metricLabel(action.metric).toLowerCase();
   if (action.comparison === 'observation_only' && action.observeStartsOn) {
-    return `Observed on ${label}, ${day(action.observeStartsOn)} to ${day(action.observeEndsOn ?? action.observeStartsOn)}.`;
+    return `Single-metric observation on ${label}, ${day(action.observeStartsOn)} to ${day(action.observeEndsOn ?? action.observeStartsOn)}.`;
   }
-  return `Measured on ${label}.`;
+  return `Single-metric tracking on ${label}.`;
 }
 
 const STARTED: Record<NonNullable<TeamAction['source']>, string> = {
