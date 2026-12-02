@@ -109,7 +109,7 @@ The threat model and Failure Matrix are Jad's ([PR #265](https://github.com/assi
 
 ### 3.7 Jad's reliability, security and QA evidence
 
-Prepared 2026-11-30 against main `a04db4a`; final-candidate acceptance remains open. The
+Updated December 2 from the team's load records and Jad's peer-check branch. Final-candidate acceptance remains open. The
 [preparation index](qa-preparation.md) links the threat model, Failure Matrix and planned cases.
 Their case counts describe planned coverage, not executed release tests. Baseline details and
 reproduction limits are recorded in [PR #270](https://github.com/assi09/Patterns/pull/270).
@@ -119,8 +119,16 @@ reproduction limits are recorded in [PR #270](https://github.com/assi09/Patterns
 | Baseline backend: 3,214 passed and six known privacy expected failures | Application `4eea6c0`; #270 evidence record | Regression baseline; the six expected failures remain requirement failures, not privacy passes |
 | Ten fault-fixture groups: 55 selected tests passed | Application `4eea6c0`; #270 runner and record | Bounded fake-provider/worker tests; incomplete scenario variants and live recovery are not thereby passed |
 | 44 actual local synthetic API bodies: 43 type matches and one boolean-statistics mismatch | Application `4eea6c0`; #270 captures | Sampled response shapes, not complete API/MCP parity. Proposed type repair `dc9ba85` matches those same 44 frozen bodies; it is not a new capture or validation of current types |
-| README installation: dependencies and local stack prepared | Application `4eea6c0`; #270 record | No independent frontend sign-in/request/restart walkthrough is claimed |
-| Load stages and final app checklist | Not run; candidate and workload thresholds not agreed | No release performance or final acceptance result |
+| Jad's fresh-clone walkthrough | Application `ff047d0`; [dated results and independent tester record](https://github.com/assi09/Patterns/blob/ae23c148216865d51c098d0f8d2642b900c998e4/docs/peer-report-rerun.md) | Chrome signup, approval, sign-in and a ready synthetic report worked. The report persisted after restart. The host and container MCP clients returned the browser's report week. Independent tester observations are pending in draft [#295](https://github.com/assi09/Patterns/pull/295). |
+| Local load profile | Initial API `55e0a3c`; row-lock retest `ddc7877`; [targets](../eval/load/targets_2026-12-01.md) and [results by matrix variant](failure-matrix.md#measured-contention-and-recovery-variants) | Five stages ran on one laptop with one worker and up to ten synthetic users. Normal reads passed. Contention exposed duplicate messages and unexpected 503s. After the fix, all 15 bursts passed. The recovery p95 missed its 828 ms limit at 868 ms. |
+| Final application checklist | Candidate revision and frontend/backend pair await team selection | Final-candidate execution, the independent walkthrough and release sign-off remain open. |
+
+In the initial mixed-work stage (LOAD-03), the first two attempts exceeded the 1% unexpected-error
+target (1.3% and 1.9%). After assigning a token per simulated user and adjusting HR polling,
+the third attempt passed. On the fix, HR saw all 14 due check-ins within 59 seconds and the
+database recorded one delivery each. The initial load profile used nine-metric reports.
+The retest reused the same database, so it does not establish latency for newly generated
+ten-metric reports. [Stage results and limits](evaluation.md#load-five-stages-on-a-disposable-database).
 
 The newer team monitoring, checkin-v2 consent and explorer/schema changes are mapped into
 [failure variants](failure-matrix.md#variants-added-for-the-current-team-product) and the
