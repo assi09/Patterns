@@ -1,5 +1,11 @@
 # Supervisor acceptance: final protocol and results, 2026-12-03
 
+> **Version boundary:** this record retains its original measured revision. The later
+> doctor-reviewed checkin-v4 candidate routes alerts to the employee and HR only and removes
+> the supervisor alert MCP tool; prior assistant-sharing consent grants no access. Any
+> empty-alert-tool result below is historical, not validation of that later contract.
+
+
 This is a completed assessment of a named local candidate, not a claim about an unfinished branch
 or a production deployment. It addresses rubric criterion 2: a justified task acceptance test,
 its consequences, and when a supervisor can use an answer or must clarify/review it.

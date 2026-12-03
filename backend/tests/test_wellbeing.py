@@ -163,8 +163,8 @@ def test_member_form_and_shared_app_mcp_contract(engine):
             sharing,
             headers=member,
             json={"enabled": True, "consentVersion": "supervisor-assistant-v1"},
-        ).json()["enabled"]
-        is True
+        ).status_code
+        == 422
     )
     assert client.put(sharing, headers=member, json={"enabled": False}).json()["enabled"] is False
 
@@ -180,7 +180,13 @@ def test_account_deletion_cascades_survey_and_assistant_sharing(engine):
     with session_scope(engine) as db:
         member = wellbeing.membership(db, people[0], uuid.UUID(team_id))
         wellbeing.save(db, member, TODAY, [4] * 5, wellbeing.CONSENT)
-        assistant_alerts.set_sharing(db, member, True, assistant_alerts.CONSENT)
+        db.add(
+            SupervisorAlertSharing(
+                membership_id=member.id, consent_version=assistant_alerts.CONSENT
+            )
+        )
+        db.flush()
+        assert assistant_alerts.setting(db, member)["enabled"] is False
         member_id = member.id
         delete_account(db, db.get(User, people[0]))
         assert db.get(SupervisorAlertSharing, member_id) is None

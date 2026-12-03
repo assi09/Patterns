@@ -1,4 +1,4 @@
-"""Check-in alerts: one person's sustained, extreme change, sent to HR and the supervisor.
+"""Check-in alerts: one person's sustained, extreme change, sent to the team's HR contact.
 
 The second gateway of the team product (docs/escalation.md). Code does all of it, and no model
 reads, writes or explains an alert:
@@ -8,20 +8,23 @@ reads, writes or explains an alert:
 2. **The rule** (`detect`), checked after each successful Google Health sync (`after_sync`), on
    the person's own history: the last 7 days against the 28 before. Only days with a recorded
    wear time of at least 10 hours count as worn, and at least `MIN_WORN` of the 7 must be. In at
-   least `MIN_SIGNALS` of the signals, at least `DAYS_FAR` worn days sit past the worse edge of
-   the person's usual range (the middle half of the 28 days) by `FAR` of its width, or by a floor
-   when the range is narrow. One bad night or one signal never raises it; three bad days rarely
-   do (9 of 200 made-up people, `eval/checkin_why.py`), and the consent says so. Only someone who
+   least `DAYS_FAR` worn days, at least `MIN_SIGNALS` signals are abnormal on the same day: past
+   the person's own median of the 28 days before by the signal's drop (`SIGNALS`), in its worse
+   direction. A reading that is missing counts as not abnormal. One bad night or one signal never
+   raises it; a few bad days rarely do, and the consent says so. Only someone who
    agreed to the current rule's wording is checked (`CONSENT_VERSION`): a change of the rule
    pauses everyone who agreed to an earlier one until they agree again.
 3. **The person first, for one hour** (`WAIT`). They are told at once with the exact time it
    will go out, see the evidence behind it, and can send it now or stop it. A later sync never
    restarts the hour or raises a second one (`COOLDOWN`, and one waiting alert per person and
    team in the database).
-4. **Then the supervisor and the team's HR contact**: whoever holds those roles when it goes out,
-   each told only "please check in with <person>", never a metric, value or reason. Each marks it
-   checked in or not needed; an alert nobody has marked after `REMIND_AFTER` is shown once more
-   to whoever still holds the role. Someone who leaves a role loses access to its alerts at once.
+4. **Then the team's HR contact**: whoever holds that role when it goes out, told only "please
+   check in with <person>", never a metric, value or reason. They mark it checked in or not
+   needed; an alert nobody has marked after `REMIND_AFTER` is shown once more to whoever still
+   holds the role. Someone who leaves the role loses access to its alerts at once. Since
+   checkin-v4 the supervisor receives none: on Dr. Romani's advice (2026-12-03), biometric alerts
+   go to the employee and HR only, and a supervisor sees only team-level aggregates. An alert a
+   supervisor received under an earlier rule is no longer shown to them (`ALERT_ROLES`).
 
 Every step is written to `checkin_events` with who and when, and no health data.
 """
@@ -59,44 +62,53 @@ logger = logging.getLogger(__name__)
 
 # Stored on each alert; a change of the rule below gets a new name. checkin-v2 (2026-11-28) halved
 # the margin, needs 4 days not 5, and dropped recovery as a signal (it is partly computed from
-# sleep): on 21 held-out real people it found 79 of 111 planted weeks (v1: 41) and fired on none
-# of 150 ordinary ones (docs/evaluation.md). checkin-v3 (2026-12-01, docs/decisions-2026-12-01.md
-# D4a) drops the stress score: no study backs it, and it showed no link with self-reported stress
-# in our own data. Neither research dataset has a stress score, so v2's numbers were measured
-# without it and v3 reproduces them exactly (eval/plan_alerts_2026-12-01.md).
-RULE = "checkin-v3"
+# sleep). checkin-v3 (2026-12-01, docs/decisions-2026-12-01.md D4a) dropped the stress score.
+# checkin-v4 (2026-12-03) takes Dr. Romani's review (docs/expert-feedback.md): each signal is
+# measured from the person's own 28-day median by the drop she recommended (sleep 60 min, HRV 20%
+# of the person's own median, resting heart rate +7 bpm), and a day counts only when at least two
+# signals are abnormal on that same day, on at least 4 of the 7 days ("2 of 3 signals off on at
+# least 4 of 7 days"). v1-v3 counted 4 days for each signal separately. Of the formulations of her
+# numbers compared on real people (eval/checkin_v4_compare.py), this one met every acceptance check
+# fixed before the comparison and found the most moderate planted changes on the tuning set
+# (docs/evaluation.md, "checkin-v4").
+RULE = "checkin-v4"
 SOURCE = "google_health"
 WINDOW_DAYS = 7
 BASELINE_DAYS = 28
-MIN_BASELINE = 14  # days with a value in the 28 before, for a usual range to mean anything
+MIN_BASELINE = 14  # days with a value in the 28 before, for a median to mean anything
 MIN_WORN = 5  # of the 7 days
-DAYS_FAR = 4  # of the 7 days, per signal
-MIN_SIGNALS = 2
-FAR = 0.5  # widths of the usual range past its worse edge
-# signal -> (the worse direction, the smallest gap that counts when the usual range is narrow)
+DAYS_FAR = 4  # of the 7 days: days on which at least MIN_SIGNALS signals are abnormal together
+MIN_SIGNALS = 2  # abnormal on the same day
+# signal -> (the worse direction, the drop from the person's own median that counts, and whether
+# that drop is a share of the median rather than a fixed amount)
 SIGNALS = {
-    "sleep_minutes": ("down", 45.0),
-    "hrv_ms": ("down", 8.0),
-    "resting_hr": ("up", 5.0),
+    "sleep_minutes": ("down", 60.0, False),
+    "hrv_ms": ("down", 0.20, True),
+    "resting_hr": ("up", 7.0, False),
 }
 FRESH_DAYS = 1  # the window ends yesterday or today, not on old data
 WAIT = timedelta(hours=1)  # the person's time to send it themselves or stop it
 COOLDOWN = timedelta(days=28)
 REMIND_AFTER = timedelta(days=3)
 
-# Consent is given to roles, not people: whoever holds them when an alert is sent receives it, so
-# a new supervisor or HR contact needs no fresh consent (docs/escalation.md).
-RECIPIENTS = "your supervisor and the team's HR contact"
-CONSENT_VERSION = "checkin-v3"  # must match the stored one for the rule to run for someone
+# Consent is given to a role, not a person: whoever holds it when an alert is sent receives it, so
+# a new HR contact needs no fresh consent (docs/escalation.md). The supervisor is not a recipient
+# since checkin-v4: an individual flag never reaches them (Dr. Romani, 2026-12-03).
+RECIPIENTS = "the team's HR contact"
+ALERT_ROLES = ("hr",)
+CONSENT_VERSION = "checkin-v4"  # must match the stored one for the rule to run for someone
 CONSENT_TEXT = (
-    "If your own data shows a sustained, extreme change, at least two of time asleep, heart rate "
-    "variability and resting heart rate far outside your usual range on at least 4 days of a "
-    f"week, {RECIPIENTS} will be asked to check in with you, by name. A few bad days in a row, "
+    "If your own data shows a sustained, extreme change, at least two of these on at least 4 days "
+    "of a week, on the same day: time asleep 60 minutes or more below your usual, heart rate "
+    "variability 20% or more below your usual, resting heart rate 7 beats or more above your "
+    "usual (your usual is your own median of the four weeks before), "
+    f"{RECIPIENTS} will be asked to check in with you, by name. Your supervisor is never told. "
+    "A few bad days in a row, "
     "such as a cold, can occasionally be enough. The inbox message and email do not include your "
     "name; they see it when they open Check-ins, with nothing else: no values, no metrics, no "
     "reason. You are told first, at once, and see what raised it. "
     "It goes out one hour later unless you stop it; you can also send it straight away. You can "
-    "turn check-in alerts off at any time. These are roles: if someone else takes one on, they "
+    "turn check-in alerts off at any time. This is a role: if someone else takes it on, they "
     "receive alerts from then on, and whoever leaves it loses access at once."
 )
 
@@ -126,36 +138,70 @@ def _worn(frame: pd.DataFrame, days: pd.DatetimeIndex) -> pd.Series:
     return wear.notna() & (wear >= LOW_WEAR_MINUTES)
 
 
-def detect(frame: pd.DataFrame, today: date) -> list[Evidence]:
-    """The evidence for an alert, one record per signal that qualified; empty when the rule is
-    not met. `frame` is the person's daily data with the app's scores (`with_scores`)."""
+def checkable(frame: pd.DataFrame, today: date) -> str | None:
+    """Why the rule cannot be applied this week, or None when it can. Not being checkable is not
+    the same as nothing unusual: the week has too little data to tell (docs/escalation.md)."""
     if frame.empty:
-        return []
+        return "no data"
     last = frame.index.max().date()
     if (today - last).days > FRESH_DAYS:
+        return "no recent data"
+    days = pd.date_range(last - timedelta(days=WINDOW_DAYS - 1), last)
+    if int(_worn(frame, days).sum()) < MIN_WORN:
+        return "too few worn days"
+    start = days[0] - pd.Timedelta(days=BASELINE_DAYS)
+    end = days[0] - pd.Timedelta(days=1)
+    usable = sum(
+        metric in frame.columns and int(frame[metric].loc[start:end].notna().sum()) >= MIN_BASELINE
+        for metric in SIGNALS
+    )
+    if usable < MIN_SIGNALS:
+        return "too little history"
+    return None
+
+
+def detect(frame: pd.DataFrame, today: date) -> list[Evidence]:
+    """The evidence for an alert, one record per signal that was abnormal on a day that counted;
+    empty when the rule is not met or cannot be applied (`checkable`). `frame` is the person's
+    daily data with the app's scores (`with_scores`)."""
+    if checkable(frame, today) is not None:
         return []
+    last = frame.index.max().date()
     recent = Window(start=last - timedelta(days=WINDOW_DAYS - 1), end=last)
     usual = Window(
         start=recent.start - timedelta(days=BASELINE_DAYS), end=recent.start - timedelta(days=1)
     )
     days = pd.date_range(recent.start, recent.end)
     worn = _worn(frame, days)
-    if int(worn.sum()) < MIN_WORN:
-        return []
-    found = []
-    for metric, (direction, floor) in SIGNALS.items():
+    worn_days = days[worn.to_numpy()]
+    abnormal: dict[str, pd.Series] = {}
+    limits: dict[str, tuple[float, float, float]] = {}
+    for metric, (direction, drop, relative) in SIGNALS.items():
         if metric not in frame.columns:
             continue
         before = frame[metric].loc[pd.Timestamp(usual.start) : pd.Timestamp(usual.end)].dropna()
         if len(before) < MIN_BASELINE:
             continue
-        low, high = float(before.quantile(0.25)), float(before.quantile(0.75))
-        margin = max(FAR * (high - low), floor)
-        values = frame[metric].reindex(days)[worn]
-        far = values <= low - margin if direction == "down" else values >= high + margin
-        days_far = int(far.sum())
-        if days_far < DAYS_FAR:
+        median = float(before.median())
+        margin = drop * median if relative else drop
+        threshold = median - margin if direction == "down" else median + margin
+        values = frame[metric].reindex(worn_days)
+        # a missing reading is not abnormal: NaN compares False
+        abnormal[metric] = values <= threshold if direction == "down" else values >= threshold
+        limits[metric] = (median, margin, threshold)
+    if not abnormal:
+        return []
+    together = pd.DataFrame(abnormal).sum(axis=1) >= MIN_SIGNALS
+    days_together = int(together.sum())
+    if days_together < DAYS_FAR:
+        return []
+    found = []
+    for metric, flags in abnormal.items():
+        on_counted_days = int((flags & together).sum())
+        if not on_counted_days:
             continue
+        median, margin, threshold = limits[metric]
+        values = frame[metric].reindex(worn_days)
         found.append(
             Evidence(
                 tool="checkin_rule",
@@ -165,17 +211,18 @@ def detect(frame: pd.DataFrame, today: date) -> list[Evidence]:
                 sufficient=True,
                 stats={
                     "rule": RULE,
-                    "direction": direction,
-                    "usual_low": round(low, 2),
-                    "usual_high": round(high, 2),
+                    "direction": SIGNALS[metric][0],
+                    "usual_median": round(median, 2),
                     "margin": round(margin, 2),
-                    "days_far": days_far,
+                    "threshold": round(threshold, 2),
+                    "days_far": int(flags.sum()),
+                    "days_together": days_together,
                     "days_worn": int(worn.sum()),
                     "recent_mean": round(float(values.mean()), 2),
                 },
             )
         )
-    return found if len(found) >= MIN_SIGNALS else []
+    return found
 
 
 # --- consent --------------------------------------------------------------------------------
@@ -337,10 +384,10 @@ def current_holder(db: Session, team: Team, role: str) -> uuid.UUID | None:
 
 
 def _recipients(db: Session, team: Team) -> list[tuple[uuid.UUID, str]]:
-    """Whoever holds each role at the moment of sending, so a demotion during the hour means
-    nothing reaches that account."""
+    """Whoever holds each recipient role at the moment of sending, so a demotion during the hour
+    means nothing reaches that account."""
     found = []
-    for role in ("supervisor", "hr"):
+    for role in ALERT_ROLES:
         holder = current_holder(db, team, role)
         if holder is not None and holder not in {user_id for user_id, _ in found}:
             found.append((holder, role))
@@ -387,7 +434,7 @@ def _deliver(
     mailer: Mailer | None = None,
     app_url: str = "",
 ) -> None:
-    """Sends the alert to whoever holds the supervisor and HR roles now; once only."""
+    """Sends the alert to whoever holds the recipient role (HR) now; once only."""
     alert.status = "sent"
     alert.sent_at = now
     _log(db, alert, actor, "sent", now)
@@ -399,9 +446,10 @@ def _deliver(
 
 def holds_role(db: Session, mark: CheckinMark, team: Team) -> bool:
     """Whether the mark's person still holds the role it was sent to them for, by the same rule
-    as delivery (`current_holder`). Someone who left it, or whose account was demoted, loses
-    every access at once; their mark stays as the record of what was delivered."""
-    return current_holder(db, team, mark.role) == mark.user_id
+    as delivery (`current_holder`), and that role still receives alerts. Someone who left it, or
+    whose account was demoted, loses every access at once; their mark stays as the record of what
+    was delivered. A supervisor's mark from before checkin-v4 gives no access any more."""
+    return mark.role in ALERT_ROLES and current_holder(db, team, mark.role) == mark.user_id
 
 
 def remind_due(db: Session, now: datetime, mailer: Mailer | None = None, app_url: str = "") -> int:
@@ -466,13 +514,8 @@ class Received:
 
 
 def _team_roles(db: Session, user: User) -> dict[uuid.UUID, str]:
-    roles = {
-        team.id: "supervisor"
-        for team in db.scalars(select(Team).where(Team.supervisor_id == user.id))
-    }
-    for team in db.scalars(select(Team).where(Team.hr_id == user.id)):
-        roles.setdefault(team.id, "hr")
-    return roles
+    """The teams this person receives check-in alerts for, by role: HR only since checkin-v4."""
+    return {team.id: "hr" for team in db.scalars(select(Team).where(Team.hr_id == user.id))}
 
 
 def received(db: Session, user: User) -> list[Received]:

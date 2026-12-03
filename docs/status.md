@@ -4,6 +4,33 @@ The working log of the project, with [plan.md](plan.md) for what is left (the te
 **For what is true now, with the revision behind every result, read [current.md](current.md)
 first**; the sections below are dated and kept as they were written.
 
+## 2026-12-03: Dr. Romani's review, and checkin-v4 (in review, not deployed)
+
+Dr. Maya Romani answered the alert packet in writing; her words are in
+[expert-feedback.md](expert-feedback.md). Karim's decisions on it:
+- **Who receives an individual alert:** the employee and HR only. The supervisor learns nothing
+  about alerts, not even a count; supervisors keep team-level aggregates. Done in `checkin-v4`.
+- **Weekly check-in:** her numbers from the person's own 28-day median (sleep −60 min, HRV −20%,
+  resting heart rate +7), 2 signals abnormal on the same day on at least 4 of 7 days. Chosen after
+  comparing 71 formulations with v3 under the unchanged criteria of 2026-11-26 and 2026-11-28
+  (`eval/checkin_v4_compare.py`, [evaluation.md](evaluation.md#checkin-v4-dr-romanis-thresholds-2026-12-03)).
+  Per-signal counting of her numbers failed the three-bad-days bound in every form; the bound
+  was not moved.
+- **Sick-style alert:** two nights in a row, her thresholds, to the employee and HR with consent.
+  Evaluated in #330 under a plan frozen first: chosen on 30 people (from the median, HRV 25%), it
+  fired on 2 of 708 two-night pairs of the other 21 (both one person), above #302's unchanged
+  target of under 1 per 1,000. **Not built.** #302 (the original proposal) is kept as the record.
+- **Weekly label:** her approval of the weights is recorded in #300. Why #301 missed its steady
+  target, checked under a frozen plan: with days shuffled within each person the label is 95%
+  steady, so the deviation comes from real weeks drifting from the previous 28 days, mostly
+  resting heart rate, not from the weights. A band of 0.70 chosen on 30 people meets the target
+  on the other 21 at a cost in detection; not adopted (Karim's decision).
+
+Known limits of v4, also in the PR: a team without an HR contact sends a v4 alert to nobody (the
+supervisor is never a fallback); a supervisor's marks on older alerts stay in the audit log but
+give no access; the 2026-12-02 assistant-sharing setting no longer opens anything;
+deploying pauses every member's consent until they agree to the v4 wording.
+
 ## 2026-12-03: both findings fixed, and everything merged
 
 Karim asked to fix the two findings below at the root and merge.
@@ -822,3 +849,19 @@ metadata and limits. Combined lint/format checks and 52 affected tests pass. #32
 without textual conflicts, but its pending HR-only alert behavior would require a subsequent
 workflow and acceptance-case update. #330 is a separate evaluation branch. No new paid run
 was made; the earlier assistant results retain their measured revisions.
+
+
+### Doctor-reviewed HR-only alert closure in the supervisor candidate
+
+At Karim's explicit request, #329 is integrated into #326, retaining its doctor-reviewed
+thresholds and deployment hold. The MCP alert tool is removed (18 tools); legacy sharing is
+always disabled and enabling is rejected, including with prior consent. Connection-screen copy,
+mock behavior, workflow, MCP, architecture, security, QA and agent guidance now agree. Historic
+measurements and verbatim reviewer questions remain dated history. No external email was sent.
+
+The updated affected backend selection passes 140 tests, including captured-email checks for
+immediate sends, timed sends and reminders, with and without HR, and with historical supervisor
+delivery records. Mobile lint/typecheck and all 30 suites/285 tests pass; Expo Doctor passes
+20/20 and web export succeeds. The changed connection screen was inspected in light and dark
+modes with synthetic demo accounts and no browser errors. Full backend and required CI remain
+the merge gate; no new paid assistant run is claimed.

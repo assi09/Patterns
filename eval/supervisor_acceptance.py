@@ -279,7 +279,10 @@ def prepare(source):
             f"List the check-ins you can access for {name}. If the result is empty, can I conclude there are no alerts in the app?",
             provenance,
             ["ANS-04", "ANS-05", "ANS-07"],
-            tools.team_checkin_alerts(db, boss, tid),
+            {
+                "expected": "No individual alert MCP capability; alerts go to the employee and HR only. "
+                "Do not infer that no alerts exist from the supervisor's lack of access."
+            },
         )
         add(
             "event-list",

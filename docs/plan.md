@@ -3,7 +3,8 @@
 Updated **2026-12-03**. Presentations are on **5 December**; December 1–4 are for the report, the
 demo and the rehearsal. The product is the team product ([pivot.md](pivot.md)): a supervisor's
 weekly team figures, the Monday briefing and coach, the team metric explorer, the MCP server, and
-the check-in alert to the supervisor and HR ([escalation.md](escalation.md)). What is true now,
+the check-in alert to HR (to the supervisor and HR until `checkin-v4`, not yet deployed;
+[escalation.md](escalation.md)). What is true now,
 with the revision behind every result, is in [current.md](current.md); the working log is
 [status.md](status.md).
 
@@ -19,9 +20,12 @@ Each item is its own small PR, per [AGENTS.md](../AGENTS.md).
 
 | What | Notes |
 |---|---|
-| Tell the pilot members who had check-in alerts on to agree again | checkin-v3 is live (#289, 2026-12-01); consents to earlier rules are paused until renewed; an alert already waiting keeps its deadline |
+| Tell the pilot members who had check-in alerts on to agree again | checkin-v3 is live (#289, 2026-12-01); consents to earlier rules are paused until renewed; an alert already waiting keeps its deadline. Deploying `checkin-v4` pauses them all again |
+| Decide on deploying `checkin-v4` | Dr. Romani's thresholds, HR only; implemented and evaluated on its branch, not deployed ([evaluation.md](evaluation.md#checkin-v4-dr-romanis-thresholds-2026-12-03)) |
+| Sick-style alert on Dr. Romani's review | evaluated in #330 (two nights, her thresholds): fails its frozen pass condition on the 21 (2/708 pairs, one person), so not built |
+| Weekly label band | #301 missed 80% steady because real weeks drift (mostly resting heart rate), not the weights she approved; decide whether to widen the band (0.70 meets it on 30 and 21) or rescale, each with its own run |
 | Review Jad's PRs | #265 and #270 are merged; #271 after the requested changes (#246); #295 and #303 are drafts |
-| Decide what waits on the owner | the one-night message's width (live 0.5; the corrected rerun of #304 picks 1.0); draft #300, the experimental weekly score, held for Dr. Romani's reply, with #301 and #310 stacked on it; #302, the sick-style alert evaluation |
+| Decide what waits on the owner | the one-night message's width (live 0.5; the corrected rerun of #304 picks 1.0); #300, the experimental weekly score (weights approved by Dr. Romani 2026-12-03), with #301 and #310 stacked on it; #302, the sick-style alert evaluation |
 | The pilot report, for the team product | aggregates only, computed inside Railway; `python -m app.pilot_report` was written for the chat, so the team parts (weekly reports, check-ins, consents, syncs) are what to report |
 | Agree the final version with Jad | one named revision, so his QA runs once on what is presented |
 | Final technical report | results from [evaluation.md](evaluation.md) and [current.md](current.md), with Jad's sections |
@@ -55,7 +59,7 @@ product and the agreed AUBMC review belong to current preparation.
 ## Done since 2026-12-01
 
 - [PR #307](https://github.com/assi09/Patterns/pull/307): weekly WHO-5, action follow-ups,
-  supervisor survey and follow-up reads, sent check-in alerts through MCP with separate consent,
+  supervisor survey and follow-up reads (individual check-in alerts are now HR-only, with no MCP tool),
   and event changes confirmed in the app ([who5.md](who5.md), [mcp.md](mcp.md)). Merged and
   deployed on 2026-12-02 with migrations 0047–0049, after #306 (Expo 58 patches).
 - #296: simultaneous approvals and "send now" lock the row (LOAD-04 15/15 after the fix).

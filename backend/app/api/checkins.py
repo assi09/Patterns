@@ -2,8 +2,9 @@
 
 - The person: turns check-in alerts on or off per team, sees their own alerts with the evidence
   behind them, and can stop one while it waits.
-- HR and the supervisor: see the alerts sent to them (who, which team, when; never why), open
-  and mark them. Someone else's alert answers like one that does not exist.
+- HR: sees the alerts sent to them (who, which team, when; never why), opens and marks them.
+  Someone else's alert answers like one that does not exist. Since checkin-v4 a supervisor
+  receives none and sees none (Dr. Romani's review, 2026-12-03).
 - The supervisor: names the team's HR contact.
 
 Everything here is code; no model is involved.
@@ -45,8 +46,12 @@ def _evidence(record: dict) -> schemas.CheckinEvidence:
         id=record["id"],
         metric=record["metrics"][0],
         direction=stats["direction"],
-        usual_low=stats["usual_low"],
-        usual_high=stats["usual_high"],
+        # checkin-v4 measures from the person's median; alerts stored under v1-v3 kept a range
+        usual_low=stats.get("usual_low"),
+        usual_high=stats.get("usual_high"),
+        usual_median=stats.get("usual_median"),
+        threshold=stats.get("threshold"),
+        days_together=stats.get("days_together"),
         margin=stats["margin"],
         days_far=stats["days_far"],
         days_worn=stats["days_worn"],
@@ -126,7 +131,7 @@ def stop(alert_id: str, db: Db, clock: Now, user: Person) -> schemas.OwnCheckin:
     return _own(db, alert, db.get(Team, alert.team_id))
 
 
-# HR and the supervisor
+# HR
 
 
 @router.get("/checkins", response_model=list[schemas.ReceivedCheckin])

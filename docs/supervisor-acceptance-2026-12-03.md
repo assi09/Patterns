@@ -1,5 +1,11 @@
 # Supervisor answer acceptance: protocol frozen 2026-12-03
 
+> **Version boundary:** this record retains its original measured revision. The later
+> doctor-reviewed checkin-v4 candidate routes alerts to the employee and HR only and removes
+> the supervisor alert MCP tool; prior assistant-sharing consent grants no access. Any
+> empty-alert-tool result below is historical, not validation of that later contract.
+
+
 This evaluates criterion 2 (success and user value), separately from the older keyword grader.
 It tests whether a supervisor can use an answer to understand the authorized evidence and choose
 what to follow up, or is correctly told to clarify, review or wait. It does not establish that

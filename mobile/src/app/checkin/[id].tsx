@@ -70,7 +70,7 @@ function Alert({ alert }: { alert: OwnCheckin }) {
       </Section>
       <Section
         title="What raised it"
-        footer="Your own data, each signal against your own usual range: the middle half of the four weeks before. Only you see this. Patterns in your data, not medical advice."
+        footer="Your own data, each signal against your usual: your own median of the four weeks before. A day counted when at least two signals were past their line on that same day. Only you see this. Patterns in your data, not medical advice."
       >
         {alert.evidence.map((e) => (
           <Signal key={e.id} evidence={e} />
@@ -81,13 +81,17 @@ function Alert({ alert }: { alert: OwnCheckin }) {
 }
 
 function Signal({ evidence: e }: { evidence: CheckinEvidence }) {
-  const usual = `${formatWithUnit(e.metric, e.usualLow)} to ${formatWithUnit(e.metric, e.usualHigh)}`;
   const side = e.direction === 'down' ? 'below' : 'above';
+  // checkin-v4 measures from the person's median; alerts from before it carry a usual range
+  const detail =
+    e.usualMedian != null && e.threshold != null
+      ? `${e.direction === 'down' ? 'At or below' : 'At or above'} ${formatWithUnit(e.metric, e.threshold)} (your usual ${formatWithUnit(e.metric, e.usualMedian)}) on ${e.daysFar} of ${e.daysWorn} days, ${windowLabel(e.recent)}; averaged ${formatWithUnit(e.metric, e.recentMean)}`
+      : `Far ${side} your usual (${formatWithUnit(e.metric, e.usualLow ?? 0)} to ${formatWithUnit(e.metric, e.usualHigh ?? 0)}) on ${e.daysFar} of ${e.daysWorn} days, ${windowLabel(e.recent)}; averaged ${formatWithUnit(e.metric, e.recentMean)}`;
   return (
     <Row
       icon={e.direction === 'down' ? 'trending-down-outline' : 'trending-up-outline'}
       title={metricLabel(e.metric)}
-      detail={`Far ${side} your usual (${usual}) on ${e.daysFar} of ${e.daysWorn} days, ${windowLabel(e.recent)}; averaged ${formatWithUnit(e.metric, e.recentMean)}`}
+      detail={detail}
     />
   );
 }

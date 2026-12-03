@@ -572,7 +572,7 @@ class Team(Base):
     invite_code: Mapped[str] = mapped_column(String(16), unique=True)
     report_email: Mapped[str | None] = mapped_column(String(320), default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-    # Who receives the team's check-in alerts with the supervisor (docs/escalation.md).
+    # Who receives the team's check-in alerts (HR only) (docs/escalation.md).
     hr_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL"), default=None
     )
@@ -612,7 +612,7 @@ class TeamMembership(Base):
     levels_changed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), default=None
     )
-    # The third consent: check-in alerts to HR and the supervisor (docs/escalation.md).
+    # The third consent: check-in alerts to HR only (docs/escalation.md).
     checkin_alerts: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     checkin_consent_version: Mapped[str | None] = mapped_column(String(32), default=None)
     checkin_changed_at: Mapped[datetime | None] = mapped_column(
@@ -1176,7 +1176,7 @@ class AlarmSetting(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
-# A check-in alert waits while the person can still turn it off, then goes to HR and the supervisor.
+# A check-in alert waits while the person can still turn it off, then goes to HR only.
 CHECKIN_STATUSES = ("waiting", "withdrawn", "sent")
 CHECKIN_OUTCOMES = ("checked_in", "not_needed")
 CHECKIN_EVENTS = ("raised", "withdrawn", "sent", "opened", "marked", "reminded")
@@ -1185,7 +1185,7 @@ CHECKIN_EVENTS = ("raised", "withdrawn", "sent", "opened", "marked", "reminded")
 class CheckinAlert(Base):
     """One person's sustained, extreme change, raised by code for the people responsible.
 
-    The evidence is shown to the person only; HR and the supervisor see that an alert exists, for
+    The evidence is shown to the person only; HR sees that an alert exists, for
     whom and when, never a metric or value (docs/escalation.md). No model reads this table.
     """
 
@@ -1225,7 +1225,10 @@ class CheckinAlert(Base):
 
 
 class CheckinMark(Base):
-    """What one recipient (HR or the supervisor) did with an alert. Notes never reach a model."""
+    """What one recipient did with an alert (HR now; supervisor records are historical).
+
+    Notes never reach a model.
+    """
 
     __tablename__ = "checkin_marks"
     __table_args__ = (
@@ -1241,7 +1244,7 @@ class CheckinMark(Base):
         ForeignKey("checkin_alerts.id", ondelete="CASCADE"), index=True
     )
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
-    role: Mapped[str] = mapped_column(String(16))  # hr or supervisor
+    role: Mapped[str] = mapped_column(String(16))  # hr; supervisor is historical
     opened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
     outcome: Mapped[str | None] = mapped_column(String(16), default=None)
     note: Mapped[str | None] = mapped_column(String(500), default=None)

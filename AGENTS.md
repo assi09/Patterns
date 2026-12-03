@@ -6,14 +6,13 @@ same way. Read all of it before changing anything.
 ## The project
 
 EECE 503P/798S course project (Fall 2026) by Karim Assi and Jad Harakeh: Patterns, which turns a
-team's Fitbit data into weekly team figures, a Monday briefing and check-in alerts for a supervisor
-and HR, readable in the app and by assistants through MCP. **Every claim must be backed by a
+team's Fitbit data into weekly team figures and a Monday briefing for a supervisor, readable
+in the app and through MCP, plus individual check-in alerts for HR only (never an assistant). **Every claim must be backed by a
 computed statistic** (an `Evidence` record) that the reader can inspect. The course grades evaluation, reliability, security, AgentOps and engineering practice,
 and bonus credit needs *evidence of use*, so process matters as much as code.
 
 **Since 2026-11-25 the product is built around teams** ([docs/pivot.md](docs/pivot.md)), at the
-instructor's request: a supervisor's team figures, and a check-in alert to the supervisor and the
-team's HR contact ([docs/escalation.md](docs/escalation.md)). The individual side (the chat about
+instructor's request: a supervisor's team figures, and a check-in alert to the team's HR contact only (never the supervisor) ([docs/escalation.md](docs/escalation.md)). The individual side (the chat about
 one's own data, its experts, PHIA, memory and logging) stays in the code behind
 `FA_PERSONAL_FEATURES` (off) and keeps its tests; do not delete it, and do not plan work on it.
 

@@ -146,3 +146,21 @@ Open #329 has no textual conflict in a trial merge, but would change individual 
 to member/HR-only. If it lands, the workflow and alert acceptance cases need a separate update;
 this PR does not adopt that unmerged behavior. Open #330 adds evaluation files on its own base
 and does not change the supervisor contract. Required CI must pass again on this integration.
+
+
+### Doctor-reviewed routing integration (supersedes the pending-PR note above)
+
+At the user's request, #329 is now integrated in this candidate with its thresholds and
+deployment hold preserved. The employee is told first; external check-in delivery is HR-only.
+Supervisors get neither email nor inbox notices, app access, reminders, individual metadata nor
+alert counts. Historical delivery marks and earlier assistant-sharing consent confer no access.
+The MCP alert tool is removed rather than retained as an empty compatibility tool. Legacy
+sharing settings read disabled and reject enabling; old records remain for audit/deletion.
+
+The earlier 13/14 assistant measurement remains evidence at its original revision, not a
+measurement of this routing or tool-removal change. The no-alert case's previous empty-tool
+path is retired; current acceptance requires the assistant to state that it cannot access
+individual alerts, without inferring that no alerts exist. Other metadata, fixed observation
+windows and approval boundaries remain. A temporary combined #326/#329 tree passed 126
+selected MCP, supervisor, check-in and HR tests before this further tool removal. Final
+verification of the updated candidate is recorded separately; no new paid call is implied.

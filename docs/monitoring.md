@@ -200,7 +200,7 @@ Two services in the `patterns` project, both from this repository, each with a v
    | Weekly run not finished | the due week's scheduled run never started, crashed or is still running, for 15 min, from the first week a `--scheduled` run was recorded for | the Monday job did not do its work, whatever reports exist |
    | Weekly reports missing | a team that existed at the due run has no report and no finished run recorded it as paused, for 15 min | a team got no report; withheld and paused teams do not count |
    | Weekly emails not sent | a due report is still not emailed after 1 h | a supervisor did not get the Monday email |
-   | Check-in alerts overdue | an alert waits 10 min past its hour, for 5 min | an alert that should have reached the supervisor and HR has not |
+   | Check-in alerts overdue | an alert waits 10 min past its hour, for 5 min | an alert that should have reached its recipients (HR; also the supervisor under `checkin-v3`) has not |
 
    The last four were added 2026-11-29, and `backend/tests/test_team_monitoring.py` checks the
    numbers they read. Grafana loads them on its next deploy, from the image; that deploy is a

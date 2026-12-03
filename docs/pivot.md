@@ -21,7 +21,7 @@ showed up in our real-data runs: [problem.md](problem.md).
 | Gateway | Who sees it | What | Decided by |
 |---|---|---|---|
 | **1. Team** | the supervisor | weekly aggregates with at least 5 people, daily team alerts, the Monday briefing written by the coach, with the team's calendar load beside its sleep and recovery | code computes the figures and writes the briefing; the model can select highlights when there are several priority findings and judge whether two team events are similar ([teams.md](teams.md)) |
-| **2. One person** | HR and the supervisor | "please check in with X" when the person's own data shows a sustained, extreme change; only for people who opted in, who are told first | code only, no model ([escalation.md](escalation.md)) |
+| **2. One person** | HR (and the supervisor until `checkin-v4`, 2026-12-03, on Dr. Romani's review) | "please check in with X" when the person's own data shows a sustained, extreme change; only for people who opted in, who are told first | code only, no model ([escalation.md](escalation.md)) |
 
 ## The coach
 
@@ -54,7 +54,7 @@ call.
 |---|---|---|
 | Supervisor | their own teams' reports, alerts and briefing: aggregates with at least 5 people only | team context (a deadline, a launch, an event) |
 | Member | their own data only | their own calendar findings |
-| Anyone | **never** another person's Fitbit readings or another team; sent check-in metadata needs separate optional member permission for supervisor assistant access (2026-12-02 implementation; [mcp.md](mcp.md)) | |
+| Anyone | **never** another person's Fitbit readings or another team; individual check-in alerts go only to the employee and HR, never to a supervisor or assistant (checkin-v4; [mcp.md](mcp.md)) | |
 
 What a harness sends in is untrusted input: checked against a fixed schema (dates, counts, event
 kinds), free text never treated as instructions, labelled as coming from a harness, and kept apart

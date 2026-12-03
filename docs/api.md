@@ -87,7 +87,7 @@ Besides the codes listed under [Error codes](#error-codes):
 | `GET /google/callback` | where Google sends the browser after the sign-in; the `state` ties it to the person who started it, then it redirects to the app's Settings with `?google=<result>` |
 | `GET /metrics` | Prometheus metrics, only when `FA_METRICS_TOKEN` is set and sent as a Bearer token ([monitoring.md](monitoring.md)) |
 | `POST /alerts/grafana` | Grafana's alert webhook (same token), forwarded to the owners by email |
-| `/mcp/` (mounted) | the MCP server for Codex and Claude: 19 tools, each refused for a role it is not meant for, reached with a personal token from Settings or an OAuth sign-in ([mcp.md](mcp.md)) |
+| `/mcp/` (mounted) | the MCP server for Codex and Claude: 18 tools, each refused for a role it is not meant for, reached with a personal token from Settings or an OAuth sign-in ([mcp.md](mcp.md)) |
 | `GET /.well-known/oauth-protected-resource/mcp`, `GET /.well-known/oauth-authorization-server` | OAuth discovery for the MCP server: which address it is and where an assistant signs in |
 | `POST /register`, `GET`/`POST /authorize`, `POST /token`, `POST /revoke` | the OAuth flow itself: an assistant registers, the person approves it in the app, and it gets an expiring, refreshable token ([mcp.md](mcp.md#connecting)) |
 
@@ -615,8 +615,11 @@ One signal behind a person's own check-in alert; shown to that person only.
 | `id` | string | yes |  |
 | `metric` | string | yes |  |
 | `direction` | `up` \| `down` | yes |  |
-| `usualLow` | number | yes |  |
-| `usualHigh` | number | yes |  |
+| `usualLow` | number or null |  |  |
+| `usualHigh` | number or null |  |  |
+| `usualMedian` | number or null |  |  |
+| `threshold` | number or null |  |  |
+| `daysTogether` | integer or null |  |  |
 | `margin` | number | yes |  |
 | `daysFar` | integer | yes |  |
 | `daysWorn` | integer | yes |  |
@@ -1185,7 +1188,7 @@ Thumbs up or down on an answer; null takes it back.
 
 ### ReceivedCheckin
 
-A sent alert as HR or the supervisor sees it: who, which team, when; never why.
+A sent alert as HR sees it: who, which team, when; never why.
 
 | Field | Type | Required | Limits |
 |---|---|---|---|

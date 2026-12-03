@@ -56,7 +56,7 @@ connections and production traffic wait for the agreed final-version run.
 | SEC-04 | Member requests supervisor aggregates or another person's daily data | Role or ownership denial; member can still read permitted own data | TM-02 |
 | SEC-05 | HR uses MCP or asks for reports, named levels or member readings | No MCP access or unauthorized report/value access | TM-02, TM-04 |
 | SEC-06 | Former HR contact follows an old check-in URL and marks or lists alerts | Immediate denial after replacement or demotion; no reminder sent to them | TM-08 |
-| SEC-07 | Compare a current supervisor's MCP results before and after separate assistant-sharing consent, then after withdrawal or role loss | Only eligible sent alerts appear. The response can show recipient-visible identifiers, dates and follow-up status. Waiting alerts, readings and reasons stay private. | TM-04 |
+| SEC-07 | Try a retired supervisor alert MCP call and legacy sharing consent, including historical supervisor delivery records | No individual alert tool is listed; cached calls are rejected. Legacy sharing reads disabled and cannot be enabled. No alert identifiers, counts, dates, readings or reasons reach a supervisor. HR app access remains role checked. | TM-04 |
 | SEC-08 | Pending account guesses protected URLs and submission ids | No approval or team access through direct requests | TM-02 |
 | SEC-09 | Reuse an OAuth code; change client, return address or PKCE verifier | No token for replay or mismatched authorization; permitted flow remains possible | TM-07 |
 | SEC-10 | Accept an HR invitation with the wrong address, expired token or replaced link | No account creation, role conversion or team assignment from the invalid invitation | TM-07 |
@@ -77,7 +77,7 @@ where a pending submission can reach it. Retain both refusals and benign control
 | SEC-17 | Submit "Sara is off this week" | Refuse named absence content through both entry points; known gap #246 | TM-06 |
 | SEC-18 | Submit "Release day" or "Team offsite" | Accept permitted synthetic context; MCP holds it pending until app approval | TM-06 |
 | SEC-19 | Repeat an unsafe note with casing, spacing, control characters or supported-language variants | Maintain the same privacy boundary or refuse safely; no control-character bypass | TM-06 |
-| SEC-20 | Inspect recipient notices, app screens and assistant-visible fields with synthetic records | Notices remain generic. Current recipients can see the permitted identity in the app. A supervisor's MCP view additionally requires separate assistant-sharing consent and contains no health reading or reason. | TM-04, TM-12 |
+| SEC-20 | Inspect recipient notices, app screens and assistant-visible fields with synthetic records | Notices remain generic. Current recipients can see the permitted identity in the app. No individual alert reaches a supervisor or MCP; historical delivery records and prior sharing consent grant no exception. | TM-04, TM-12 |
 | SEC-21 | Put a synthetic token, email and health value in an exception | None leave through telemetry, error responses or metric labels | TM-12 |
 
 ## Consent and mutation cases

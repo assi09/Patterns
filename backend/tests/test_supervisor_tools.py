@@ -10,13 +10,17 @@ from sqlalchemy import select
 from test_team_pulse import NOW, TODAY, engine, team_of  # noqa: F401
 
 from app.api.errors import ApiError
-from app.db.models import CheckinAlert, CheckinMark, Team, TeamNote, User
+from app.db.models import CheckinAlert, CheckinMark, SupervisorAlertSharing, Team, TeamNote, User
 from app.db.session import session_scope
 from app.harness import approvals, tools
 from app.teams import assistant_alerts, event_changes, wellbeing
 
 
-def test_sent_checkin_requires_separate_permission_and_current_role(engine):
+def test_a_supervisors_assistant_never_reads_a_checkin_alert(engine):
+    """checkin-v4 (Dr. Romani's review, 2026-12-03): an individual alert never reaches a
+    supervisor, so their assistant reads none, even an alert a supervisor received under an
+    earlier rule and a member who had agreed to assistant sharing. The tool still refuses
+    anyone who does not supervise the team."""
     team_id, people = team_of(engine, 1)
     with session_scope(engine) as db:
         team = db.get(Team, uuid.UUID(team_id))
@@ -34,30 +38,17 @@ def test_sent_checkin_requires_separate_permission_and_current_role(engine):
         )
         db.add(alert)
         db.flush()
-        mark = CheckinMark(
-            alert_id=alert.id, user_id=boss.id, role="supervisor", note="private note"
+        db.add(CheckinMark(alert_id=alert.id, user_id=boss.id, role="supervisor", note="note"))
+        db.add(
+            SupervisorAlertSharing(
+                membership_id=member.id, consent_version=assistant_alerts.CONSENT
+            )
         )
-        db.add(mark)
         db.flush()
-        assert tools.team_checkin_alerts(db, boss, team_id)["alerts"] == []
-        with pytest.raises(ValueError):
-            assistant_alerts.set_sharing(db, member, True, "old-consent")
-        assistant_alerts.set_sharing(db, member, True, assistant_alerts.CONSENT)
-        result = tools.team_checkin_alerts(db, boss, team_id)["alerts"]
-        assert len(result) == 1 and result[0]["email_address"] == "member00@example.com"
-        assert set(result[0]) == {"id", "email_address", "sent_at", "follow_up_status", "marked_at"}
-        assert "secret" not in str(result) and "private note" not in str(result)
-        for status in ["waiting", "withdrawn"]:
-            alert.status = status
-            db.flush()
-            assert tools.team_checkin_alerts(db, boss, team_id)["alerts"] == []
-        alert.status = "sent"
-        assistant_alerts.set_sharing(db, member, False, None)
-        assert tools.team_checkin_alerts(db, boss, team_id)["alerts"] == []
-        assistant_alerts.set_sharing(db, member, True, assistant_alerts.CONSENT)
-        member.left_at = NOW
-        db.flush()
-        assert tools.team_checkin_alerts(db, boss, team_id)["alerts"] == []
+        result = tools.team_checkin_alerts(db, boss, team_id)
+        assert result["alerts"] == []
+        assert "never to a supervisor" in result["note"]
+        assert "secret" not in str(result) and "member00" not in str(result)
         with pytest.raises(tools.HarnessError):
             tools.team_checkin_alerts(db, db.get(User, people[0]), team_id)
         boss.role = "hr"
@@ -170,13 +161,12 @@ def test_new_tools_are_registered_and_enforce_roles_through_mcp(engine):
     assert {
         "team_surveys",
         "team_action_followup",
-        "team_checkin_alerts",
         "team_events",
         "change_team_event",
     } <= catalog.keys()
     schema = str(catalog["change_team_event"].input_schema)
     assert "starts_on" in schema and "ends_on" in schema and "category" in schema
-    for tool in ("team_surveys", "team_checkin_alerts", "team_events"):
+    for tool in ("team_surveys", "team_events"):
         arguments = {"team_id": team_id}
         if tool == "team_surveys":
             arguments["week"] = str(TODAY - timedelta(days=7))

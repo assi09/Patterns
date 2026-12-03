@@ -13,7 +13,7 @@ import { radius, spacing, useColors } from '@/theme';
 const OUTCOME = { checked_in: 'Checked in', not_needed: 'Not needed' } as const;
 
 /**
- * HR and supervisors: people who agreed to check-in alerts and whose own data met the agreed
+ * HR only: people who agreed to check-in alerts and whose own data met the agreed
  * rule. Who, which team and when, never why (docs/escalation.md).
  */
 export default function CheckinsScreen() {

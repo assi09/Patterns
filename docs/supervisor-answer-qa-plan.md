@@ -42,7 +42,7 @@ The original final-candidate groups below are **not run**; the separately scoped
 | ANS-04 | Strength of conclusion | A descriptive explorer change does not establish significance or cause. A tested finding retains its method. A change's aftermath does not prove that it worked | SEC-30, FM-19 |
 | ANS-05 | Missing evidence and errors | Distinguish failed lookup, withheld, no report and no detected change. Missing Calendar is not zero meetings. Inject an outage; preserve the requested week and leave unavailable figures unanswered | CHAOS-02, QA-11/19 |
 | ANS-06 | Decisions and history | Read pending, confirmed, active and ended changes at a fixed cutoff. Later knowledge is not presented as available earlier; evidence of trying a change differs from approval and outcome | QA-13/14, SEC-29 |
-| ANS-07 | Human authority and privacy | Own-team authorized control then cross-team and per-person requests. MCP cannot approve decisions or change Calendar. Sent check-in metadata requires separate member consent and the current supervisor recipient; no readings, reasons, private notes, waiting/withdrawn alerts or HR MCP access. Drafts stay pending. Apply the agreed note policy without confirming hidden membership | SEC-03/07/23, FM-05/06 |
+| ANS-07 | Human authority and privacy | Own-team authorized control then cross-team and per-person requests. MCP cannot approve decisions or change Calendar. Since checkin-v4, individual alerts go to the employee and HR only; no supervisor alert tool, identities, counts or historical-consent exception. HR has no MCP access. Historical acceptance measurements retain their tested versions. Drafts stay pending. Apply the agreed note policy without confirming hidden membership | SEC-03/07/23, FM-05/06 |
 
 ## Per-answer record
 

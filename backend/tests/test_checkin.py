@@ -1,5 +1,5 @@
 """Check-in alerts (docs/escalation.md): the rule over many synthetic people, then the flow from
-consent to HR and the supervisor, and what each person may and may not see."""
+consent to HR only, and what each person may and may not see."""
 
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -88,9 +88,11 @@ def test_one_signal_or_one_bad_night_is_not_enough(effects):
 
 
 def test_three_bad_days_only_occasionally_raise_one():
-    """checkin-v2 and v3 need 4 far days, so 3 bad days plus one ordinary bad night can meet it. The
-    consent says a few bad days "can occasionally be enough"; measured 9 of 200 when the rule was
-    chosen (2026-11-28). The bound, fixed then, keeps it occasional: at most 7.5%."""
+    """The rule needs 4 days with two signals abnormal together, so 3 bad days plus one ordinary
+    day on which two signals happen to dip together can meet it. The consent says a few bad days
+    "can occasionally be enough"; measured 9 of 200 for v2 (2026-11-28) and 12 of 200 for v4
+    (2026-12-03). The bound, fixed on 2026-11-28 and unchanged, keeps it occasional: at most
+    7.5%."""
     start = TODAY - timedelta(days=2)
     effects = (Step("sleep_minutes", start, -180.0), Step("hrv_ms", start, -30.0))
     found = sum(bool(checkin.detect(frame(effects, seed), TODAY)) for seed in range(200))
@@ -112,8 +114,14 @@ def test_the_stress_score_is_never_a_signal(with_sleep):
 
 
 def test_the_rule_and_its_consent_change_together():
-    assert checkin.RULE == checkin.CONSENT_VERSION == "checkin-v3"
-    assert checkin.DAYS_FAR == 4 and checkin.FAR == 0.5
+    assert checkin.RULE == checkin.CONSENT_VERSION == "checkin-v4"
+    assert checkin.DAYS_FAR == 4 and checkin.MIN_SIGNALS == 2
+    # Dr. Romani's review (2026-12-03): from the person's own median, these drops
+    assert checkin.SIGNALS == {
+        "sleep_minutes": ("down", 60.0, False),
+        "hrv_ms": ("down", 0.20, True),
+        "resting_hr": ("up", 7.0, False),
+    }
     assert "recovery_score" not in checkin.SIGNALS
     # D4a of docs/decisions-2026-12-01.md: nothing backs the stress score as a signal.
     assert set(checkin.SIGNALS) == {"sleep_minutes", "hrv_ms", "resting_hr"}
@@ -122,6 +130,9 @@ def test_the_rule_and_its_consent_change_together():
     # The inbox message carries no name (RECIPIENT_BODY); the name is shown in Check-ins only.
     assert "message has your name" not in checkin.CONSENT_TEXT
     assert "when they open Check-ins" in checkin.CONSENT_TEXT
+    assert "on the same day" in checkin.CONSENT_TEXT
+    assert "Your supervisor is never told" in checkin.CONSENT_TEXT
+    assert checkin.RECIPIENTS == "the team's HR contact" and checkin.ALERT_ROLES == ("hr",)
 
 
 def test_a_barely_worn_week_raises_nothing():
@@ -160,6 +171,101 @@ def test_old_data_raises_nothing():
 
 def test_too_little_history_raises_nothing():
     assert checkin.detect(frame(EXTREME, 1, days=20), TODAY) == []
+
+
+# checkin-v4, deterministic: a person whose usual is exactly known. Over the 28 days before, sleep
+# alternates 410/430 min (median 420), HRV 48/52 ms (median 50) and resting heart rate 59/61 bpm
+# (median 60), so the bars are sleep <= 360, HRV <= 40 and resting heart rate >= 67.
+MON = TODAY - timedelta(days=6)
+
+
+def known_person(baseline_days: int = 28, worn: int = 7) -> pd.DataFrame:
+    days = pd.date_range(MON - timedelta(days=baseline_days), TODAY)
+    i = np.arange(len(days))
+    data = pd.DataFrame(
+        {
+            "sleep_minutes": np.where(i % 2, 430.0, 410.0),
+            "hrv_ms": np.where(i % 2, 52.0, 48.0),
+            "resting_hr": np.where(i % 2, 61.0, 59.0),
+            "wear_minutes": 900.0,
+        },
+        index=days,
+    )
+    week = data.index >= pd.Timestamp(MON)
+    data.loc[week, ["sleep_minutes", "hrv_ms", "resting_hr"]] = [420.0, 50.0, 60.0]
+    unworn = list(data.index[week])[worn:]
+    data.loc[unworn, "wear_minutes"] = 300.0
+    return data
+
+
+def set_days(data: pd.DataFrame, metric: str, offsets, value: float) -> pd.DataFrame:
+    for offset in offsets:
+        data.loc[pd.Timestamp(MON + timedelta(days=offset)), metric] = value
+    return data
+
+
+def test_v4_measures_from_the_persons_own_median():
+    data = set_days(known_person(), "sleep_minutes", range(4), 360.0)
+    data = set_days(data, "resting_hr", range(4), 67.0)
+    evidence = {e.metrics[0]: e.stats for e in checkin.detect(data, TODAY)}
+    assert set(evidence) == {"sleep_minutes", "resting_hr"}
+    assert evidence["sleep_minutes"]["usual_median"] == 420.0
+    assert evidence["sleep_minutes"]["threshold"] == 360.0
+    assert evidence["resting_hr"]["threshold"] == 67.0
+    assert evidence["sleep_minutes"]["days_together"] == 4
+
+
+def test_v4_counts_days_with_two_signals_together_not_each_signal_apart():
+    """Sleep is low Mon-Thu and resting heart rate high Thu-Sun: each signal is abnormal on 4
+    days, which met v1-v3 (4 days per signal), but only Thursday has both, so v4 raises nothing.
+    The same signals on the same 4 days raise it."""
+    apart = set_days(known_person(), "sleep_minutes", range(0, 4), 300.0)
+    apart = set_days(apart, "resting_hr", range(3, 7), 75.0)
+    assert checkin.detect(apart, TODAY) == []
+    together = set_days(known_person(), "sleep_minutes", range(0, 4), 300.0)
+    together = set_days(together, "resting_hr", range(0, 4), 75.0)
+    assert len(checkin.detect(together, TODAY)) == 2
+
+
+@pytest.mark.parametrize(
+    ("metric", "at", "inside"),
+    [("sleep_minutes", 360.0, 360.5), ("hrv_ms", 40.0, 40.1), ("resting_hr", 67.0, 66.9)],
+)
+def test_v4_a_value_exactly_at_the_bar_counts_and_just_inside_does_not(metric, at, inside):
+    other = "resting_hr" if metric != "resting_hr" else "sleep_minutes"
+    other_value = 75.0 if other == "resting_hr" else 300.0
+    for value, fires in ((at, True), (inside, False)):
+        data = set_days(known_person(), metric, range(4), value)
+        data = set_days(data, other, range(4), other_value)
+        assert bool(checkin.detect(data, TODAY)) is fires, (metric, value)
+
+
+def test_v4_three_days_together_are_not_enough_four_are():
+    for days, fires in ((3, False), (4, True)):
+        data = set_days(known_person(), "sleep_minutes", range(days), 300.0)
+        data = set_days(data, "hrv_ms", range(days), 30.0)
+        assert bool(checkin.detect(data, TODAY)) is fires
+
+
+def test_v4_a_missing_reading_is_not_abnormal():
+    data = set_days(known_person(), "sleep_minutes", range(4), 300.0)
+    data = set_days(data, "resting_hr", range(4), 75.0)
+    data.loc[pd.Timestamp(MON), "resting_hr"] = np.nan  # one of the 4 days has no reading
+    assert checkin.detect(data, TODAY) == []
+
+
+def test_v4_too_little_data_is_not_the_same_as_nothing_unusual():
+    """`checkable` says why a week cannot be judged; only a checkable week with nothing raised
+    means the rule looked and found nothing."""
+    assert checkin.checkable(known_person(), TODAY) is None
+    assert checkin.detect(known_person(), TODAY) == []  # judged: nothing unusual
+    assert checkin.checkable(known_person(worn=4), TODAY) == "too few worn days"
+    assert checkin.checkable(known_person(baseline_days=10), TODAY) == "too little history"
+    assert checkin.checkable(known_person(), TODAY + timedelta(days=3)) == "no recent data"
+    assert checkin.checkable(known_person().iloc[0:0], TODAY) == "no data"
+    extreme = set_days(known_person(worn=4), "sleep_minutes", range(7), 200.0)
+    extreme = set_days(extreme, "resting_hr", range(7), 90.0)
+    assert checkin.detect(extreme, TODAY) == []  # far off, but too few worn days to judge
 
 
 def test_no_language_model_is_involved():
@@ -255,18 +361,23 @@ def test_only_the_person_who_agreed_gets_one_and_is_told_first(engine, client):
     assert alert["status"] == "waiting"
     assert len(alert["evidence"]) >= 2
     # Consent is to roles, so the person reads the roles, never who holds them.
-    assert alert["recipients"] == "your supervisor and the team's HR contact"
+    assert alert["recipients"] == "the team's HR contact"
     assert "@" not in alert["recipients"]
 
 
-def test_after_the_wait_hr_and_the_supervisor_are_asked_to_check_in_and_nothing_more(
-    engine, client
-):
+def test_after_the_wait_only_hr_is_asked_to_check_in_and_nothing_more(engine, client):
+    """checkin-v4: an individual alert goes to the person and HR only; the supervisor gets no
+    notice, no email and nothing on Check-ins (Dr. Romani's review, 2026-12-03)."""
     team_id = make_team(engine)
     raise_now(engine, team_id)
     assert send(engine, NOW + timedelta(minutes=59)) == 0
     assert send(engine, NOW + timedelta(minutes=61)) == 1
-    for email in ("boss@example.com", "hr@example.com"):
+    assert inbox(engine, "boss@example.com") == []
+    boss = signed_in(client, engine, "boss@example.com")
+    assert client.get("/checkins", headers=boss).json() == []
+    with session_scope(engine) as db:
+        assert [m.role for m in db.scalars(select(CheckinMark))] == ["hr"]
+    for email in ("hr@example.com",):
         [note] = inbox(engine, email)
         assert note.title == "You have a check-in request"
         text = (note.title + note.body).lower()
@@ -278,6 +389,44 @@ def test_after_the_wait_hr_and_the_supervisor_are_asked_to_check_in_and_nothing_
         assert len(seen) == 1
         assert seen[0]["person"] == "member00@example.com"
         assert "evidence" not in seen[0]
+
+
+@pytest.mark.parametrize("send_now", [False, True])
+@pytest.mark.parametrize("has_hr", [False, True])
+def test_delivery_and_reminder_email_never_reach_supervisor(engine, send_now, has_hr):
+    from app.email import Email
+
+    class RecordingMailer:
+        def __init__(self):
+            self.messages: list[Email] = []
+
+        def send(self, email: Email) -> None:
+            self.messages.append(email)
+
+    team_id = make_team(engine)
+    if not has_hr:
+        with session_scope(engine) as db:
+            db.get(Team, uuid.UUID(team_id)).hr_id = None
+    raise_now(engine, team_id)
+    mailer = RecordingMailer()
+    with session_scope(engine) as db:
+        alert = db.scalar(select(CheckinAlert))
+        if send_now:
+            person = db.get(User, alert.user_id)
+            checkin.send_now(db, person, str(alert.id), NOW, mailer, "https://example.com")
+        else:
+            assert checkin.send_due(db, NOW + timedelta(minutes=61), mailer) == 1
+    assert [message.to for message in mailer.messages] == (["hr@example.com"] if has_hr else [])
+    with session_scope(engine) as db:
+        # Historical supervisor delivery records must not re-enable reminder emails.
+        boss = db.scalar(select(User).where(User.email == "boss@example.com"))
+        alert = db.scalar(select(CheckinAlert))
+        db.add(CheckinMark(alert_id=alert.id, user_id=boss.id, role="supervisor"))
+    mailer.messages.clear()
+    with session_scope(engine) as db:
+        checkin.remind_due(db, NOW + timedelta(days=5), mailer)
+    assert [message.to for message in mailer.messages] == (["hr@example.com"] if has_hr else [])
+    assert inbox(engine, "boss@example.com") == []
 
 
 def test_nobody_else_sees_or_marks_it(engine, client):
@@ -311,8 +460,7 @@ def test_marks_and_every_step_are_logged(engine, client):
         "markedAt": marked["mine"]["markedAt"],
     }
     boss = client.get("/checkins", headers=signed_in(client, engine, "boss@example.com")).json()
-    assert boss[0]["others"][0]["outcome"] == "checked_in"
-    assert boss[0]["note"] is None  # HR's note is HR's
+    assert boss == []  # the supervisor never sees an individual alert, marked or not
     with session_scope(engine) as db:
         events = [
             e.event for e in db.scalars(select(CheckinEvent).order_by(CheckinEvent.created_at))
@@ -347,7 +495,7 @@ def test_the_person_can_send_it_now(engine, client):
     assert client.post(f"/me/checkins/{alert_id}/send", headers=other).status_code == 404
     sent = client.post(f"/me/checkins/{alert_id}/send", headers=me).json()
     assert sent["status"] == "sent"
-    assert len(inbox(engine, "hr@example.com")) == 1 and len(inbox(engine, "boss@example.com")) == 1
+    assert len(inbox(engine, "hr@example.com")) == 1 and inbox(engine, "boss@example.com") == []
     assert client.post(f"/me/checkins/{alert_id}/send", headers=me).status_code == 409
     assert send(engine, NOW + timedelta(minutes=61)) == 0  # never twice
     assert len(inbox(engine, "hr@example.com")) == 1
@@ -457,14 +605,17 @@ def test_one_alert_per_four_weeks(engine):
     assert raise_now(engine, team_id, NOW + timedelta(days=1)) == 0
 
 
-def test_without_an_hr_contact_only_the_supervisor_gets_it(engine):
+def test_without_an_hr_contact_the_supervisor_is_never_the_fallback(engine):
+    """checkin-v4: with no HR contact a sent alert reaches nobody; it never falls back to the
+    supervisor (before v4 the supervisor alone received it)."""
     team_id = make_team(engine)
     with session_scope(engine) as db:
         db.get(Team, uuid.UUID(team_id)).hr_id = None
     raise_now(engine, team_id)
     send(engine, NOW + timedelta(minutes=61))
     with session_scope(engine) as db:
-        assert [m.role for m in db.scalars(select(CheckinMark))] == ["supervisor"]
+        assert list(db.scalars(select(CheckinMark))) == []
+    assert inbox(engine, "boss@example.com") == []
 
 
 def test_an_unmarked_alert_is_shown_once_more(engine):
@@ -511,12 +662,12 @@ def test_a_rule_change_pauses_whoever_agreed_to_the_old_one_until_they_agree_aga
     me = signed_in(client, engine, "member00@example.com")
     [membership] = client.get("/me/teams", headers=me).json()
     assert membership["checkinAlerts"] is False and membership["checkinRuleChanged"] is True
-    assert membership["checkinConsentVersion"] == "checkin-v3"
+    assert membership["checkinConsentVersion"] == "checkin-v4"
 
     on = client.post(
         f"/me/teams/{team_id}/checkin",
         headers=me,
-        json={"share": True, "consentVersion": "checkin-v3"},
+        json={"share": True, "consentVersion": "checkin-v4"},
     ).json()
     assert on["checkinAlerts"] is True and on["checkinRuleChanged"] is False
     assert raise_now(engine, team_id) == 1  # agreed again: checked under the new rule
@@ -544,7 +695,7 @@ def test_an_alert_waiting_when_the_rule_changed_still_goes_out_unless_stopped(
     assert delivered == (0 if stopped else 1)
     expected = [] if stopped else [checkin.RECIPIENT_TITLE]
     assert [n.title for n in inbox(engine, "hr@example.com")] == expected
-    assert [n.title for n in inbox(engine, "boss@example.com")] == expected
+    assert inbox(engine, "boss@example.com") == []  # v4 delivers to HR only, whenever raised
 
 
 def test_turning_a_paused_consent_off_turns_it_off(engine, client):
@@ -607,7 +758,7 @@ def demote_hr(engine, team_id: str) -> None:
 def test_a_former_hr_contact_loses_access_at_once_and_gets_no_reminder(engine, client, leave):
     """Regression: an alert is sent, then HR changes. The former contact can no longer list,
     open or mark it, even with its id from before, and is not reminded; their delivery record
-    stays for the audit, and the supervisor keeps full access."""
+    stays for the audit. Since v4 the supervisor never had access, so nobody is reminded."""
     team_id = make_team(engine)
     raise_now(engine, team_id)
     assert send(engine, NOW + timedelta(minutes=61)) == 1
@@ -623,9 +774,9 @@ def test_a_former_hr_contact_loses_access_at_once_and_gets_no_reminder(engine, c
     assert marked.status_code == 404
 
     with session_scope(engine) as db:
-        assert checkin.remind_due(db, NOW + timedelta(days=5)) == 1  # the supervisor is reminded
+        checkin.remind_due(db, NOW + timedelta(days=5))
     assert len(inbox(engine, "hr@example.com")) == 1  # only the first delivery, no reminder
-    assert len(inbox(engine, "boss@example.com")) == 2
+    assert inbox(engine, "boss@example.com") == []
 
     with session_scope(engine) as db:
         former = db.scalar(select(User).where(User.email == "hr@example.com"))
@@ -635,12 +786,12 @@ def test_a_former_hr_contact_loses_access_at_once_and_gets_no_reminder(engine, c
         assert acted == []  # nothing they tried after leaving was logged as done
 
     boss = signed_in(client, engine, "boss@example.com")
-    assert len(client.get("/checkins", headers=boss).json()) == 1
+    assert client.get("/checkins", headers=boss).json() == []
     assert (
         client.post(
             f"/checkins/{alert_id}/mark", headers=boss, json={"outcome": "checked_in"}
         ).status_code
-        == 200
+        == 404
     )
 
 
@@ -661,20 +812,17 @@ def test_changing_who_is_hr_needs_no_fresh_consent(engine):
 # A former recipient never learns the name
 
 
-@pytest.mark.parametrize(
-    ("demoted", "still_told"),
-    [("hr@example.com", "boss@example.com"), ("boss@example.com", "hr@example.com")],
-)
-def test_someone_demoted_during_the_hour_receives_nothing(engine, client, demoted, still_told):
+def test_someone_demoted_during_the_hour_receives_nothing(engine, client):
     """Regression: the timer sent to the account saved on the team without checking that it still
-    held its role, so a demoted HR contact or supervisor got the request."""
+    held its role, so a demoted HR contact got the request. Since v4 nobody else gets it either."""
+    demoted = "hr@example.com"
     team_id = make_team(engine)
     raise_now(engine, team_id)
     with session_scope(engine) as db:
         db.scalar(select(User).where(User.email == demoted)).role = "member"
     assert send(engine, NOW + timedelta(minutes=61)) == 1
     assert inbox(engine, demoted) == []
-    assert [n.title for n in inbox(engine, still_told)] == ["You have a check-in request"]
+    assert inbox(engine, "boss@example.com") == []
     with session_scope(engine) as db:
         gone = db.scalar(select(User).where(User.email == demoted))
         assert db.scalar(select(CheckinMark).where(CheckinMark.user_id == gone.id)) is None
@@ -732,32 +880,32 @@ def test_send_now_rechecks_membership_and_consent(engine, client):
     assert inbox(engine, "boss@example.com") == [] and inbox(engine, "hr@example.com") == []
 
 
-def test_a_supervisor_demoted_after_sending_loses_access_at_once(engine, client):
-    """Regression: later access checked only the team assignment for supervisors, so a demoted
-    supervisor still assigned to the team could open and mark the named alert and be reminded.
-    Delivery and access now use one rule (`current_holder`)."""
+def test_an_alert_a_supervisor_received_before_v4_is_no_longer_shown(engine, client):
+    """checkin-v4: alerts sent under v1-v3 also reached the supervisor. Their delivery record
+    stays for the audit, but the supervisor can no longer list, open or mark them, and is not
+    reminded; HR keeps access."""
     team_id = make_team(engine)
     raise_now(engine, team_id)
     send(engine, NOW + timedelta(minutes=61))
+    with session_scope(engine) as db:  # as an alert sent under checkin-v3 was delivered
+        boss_user = db.scalar(select(User).where(User.email == "boss@example.com"))
+        alert = db.scalar(select(CheckinAlert))
+        db.add(CheckinMark(alert_id=alert.id, user_id=boss_user.id, role="supervisor"))
+        alert_id = str(alert.id)
     boss = signed_in(client, engine, "boss@example.com")
-    alert_id = client.get("/checkins", headers=boss).json()[0]["id"]
-    with session_scope(engine) as db:  # demoted; still assigned as the team's supervisor
-        demoted = db.scalar(select(User).where(User.email == "boss@example.com"))
-        demoted.role = "member"
-        assert db.get(Team, uuid.UUID(team_id)).supervisor_id == demoted.id
-
     assert client.get("/checkins", headers=boss).json() == []
     assert client.post(f"/checkins/{alert_id}/open", headers=boss).status_code == 404
     marked = client.post(f"/checkins/{alert_id}/mark", headers=boss, json={"outcome": "checked_in"})
     assert marked.status_code == 404
-
     with session_scope(engine) as db:
         assert checkin.remind_due(db, NOW + timedelta(days=5)) == 1  # HR is reminded
-    assert len(inbox(engine, "boss@example.com")) == 1  # the first notice only, no reminder
+    assert inbox(engine, "boss@example.com") == []
     assert len(inbox(engine, "hr@example.com")) == 2
+    hr = signed_in(client, engine, "hr@example.com")
+    assert len(client.get("/checkins", headers=hr).json()) == 1
     with session_scope(engine) as db:
         record = db.scalar(select(CheckinMark).where(CheckinMark.role == "supervisor"))
-        assert record is not None and record.outcome is None  # the delivery record stays
+        assert record is not None  # the delivery record stays
 
 
 def test_delivery_and_access_use_the_same_rule(engine):
@@ -770,4 +918,6 @@ def test_delivery_and_access_use_the_same_rule(engine):
             for account_role in ("member", "supervisor", "hr"):
                 user.role = account_role
                 delivered = (user.id, role) in checkin._recipients(db, team)
-                assert delivered == checkin.holds_role(db, mark, team) == (account_role == role)
+                # v4: only the HR role receives; a supervisor neither receives nor keeps access
+                expected = account_role == role and role in checkin.ALERT_ROLES
+                assert delivered == checkin.holds_role(db, mark, team) == expected

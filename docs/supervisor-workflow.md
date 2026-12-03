@@ -12,6 +12,16 @@ answer/privacy contract. The assistant acceptance runs retain their pre-band rev
 historical records below describe what was measured then; current responses expose only the
 majority direction. Integration verification is recorded in the contract follow-up.
 
+**Doctor-review compatibility (2026-12-03):** #329's `checkin-v4` implementation is integrated
+in this candidate, not deployed. Individual biometric alerts go to the employee first and the
+team's HR contact after the person's hour, never to the supervisor or their assistant. Email,
+inbox, app access and reminders use the same HR-only recipient rule, with no supervisor fallback
+when HR is absent. Historical supervisor deliveries confer no current access or reminders.
+`team_checkin_alerts` is removed from MCP, and the legacy assistant-sharing setting cannot be
+enabled. Supervisors see team aggregates only. #330's two-night sick-style experiment failed
+its frozen building condition and remains unimplemented. Earlier assistant acceptance scores
+retain their original revisions and do not validate the new alert rule.
+
 What Patterns does for a supervisor. It is built for one question, asked in the app or through an
 MCP assistant:
 
@@ -42,7 +52,7 @@ can satisfy a request's limits, but must not be counted as providing a finding i
 | Strength of conclusion | A descriptive explorer figure describes readings; it does not establish significance, chance alone or absence of a change. A tested report finding retains its own method and comparison. Neither establishes a cause, a health conclusion or that a team change worked | The supervisor treats a description as a demonstrated explanation or effect |
 | Missing evidence and errors | Distinguish an unavailable lookup, no report, withheld readings and no detected change. Missing calendar data is not zero meetings. Do not substitute another week or fill a failed lookup with a guessed figure | Missing information becomes false reassurance or an invented finding |
 | Decisions and history | Keep pending, confirmed, in-progress and ended changes separate; distinguish approval, evidence that a change was tried and the readings that followed. Respect an explicit historical cutoff; later knowledge is not presented as available then | The supervisor mistakes a proposal for an agreement or an outcome for proof of success |
-| Human authority and privacy | Keep team answers within the caller's permitted aggregate evidence. MCP cannot reveal another person's readings, confirm a decision or change a calendar. Sent check-in metadata is available only to the current supervisor recipient with separate member consent; waiting/withdrawn alerts, readings, reasons and private notes are excluded. A draft is described as awaiting confirmation | Private information is exposed or an unapproved action is treated as completed |
+| Human authority and privacy | Keep team answers within the caller's permitted aggregate evidence. MCP cannot reveal another person's readings, confirm a decision or change a calendar. The supervisor receives no individual alerts, identities or alert counts, regardless of historical consent; alerts go to the employee and HR only. Readings, reasons and private notes are excluded. A draft is described as awaiting confirmation | Private information is exposed or an unapproved action is treated as completed |
 
 **When the supervisor can use the answer.** When the applicable requirements hold, it can be
 used to understand the stored pattern and consider a team-level follow-up. This is acceptance
@@ -143,7 +153,6 @@ briefing creates no proposal automatically.
 | `record_team_change` | A playbook decision agreed in conversation becomes a pending draft; only app confirmation applies it. Recording is not approval, implementation or calendar editing. |
 | `team_surveys(team_id, week?)` | WHO-5 and workload-pulse Evidence; defaults to the last completed collection round. WHO-5 retains past-two-weeks recall; collection dates and recall span differ. At least 5 distinct current respondents per average; current rounds are in progress. No participation lists, HR access, clinical interpretation or proof an action worked. |
 | `team_action_followup(team_id, action_id)` | Five descriptive changes during the 7 complete days **after** the action starts, compared with the 28 days **before** its start. Dates fixed at recording; reads use currently shared data. Optional helpfulness average needs 5 actual ratings (unsure excluded). No significance test or causal verdict. Historical actions without these dates say not configured; do not invent dates. |
-| `team_checkin_alerts(team_id)` | Only already-sent alerts, only for the current supervisor recipient and a member with separate assistant-sharing consent: email, sent date, follow-up status and marked date. Empty results do not establish no alerts in the app. No readings, reasons, private notes, waiting/withdrawn alerts or HR MCP access. |
 | `team_events`, `change_team_event` | Read stable IDs, categories, dates, lifecycle and revisions without free-text titles. Edit/cancel/reschedule/archive requests require the current revision and await app confirmation. Stale requests cannot overwrite newer changes. Archived events leave current lists but remain in linked history. |
 
 The weekly overview now exposes a fixed brief: HRV, time asleep, resting heart rate, steps and

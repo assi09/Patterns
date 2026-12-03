@@ -25,7 +25,7 @@ Refreshed 2026-11-30 against main `a04db4a`; execution and release sign-off rema
 |---|---|---|
 | Signed-out or pending account | Public entry and permitted account flows | No protected team or personal data |
 | Approved member | Own data and calendar, own consent and permitted submissions | No other member's records or supervisor report |
-| Supervisor | Own teams' aggregates and bounded evidence; current-role check-ins | No arbitrary individual health values or another team's data |
+| Supervisor | Own teams' aggregates and bounded evidence; no individual check-in alerts or counts | No arbitrary individual health values or another team's data |
 | Current HR contact | Check-in screens for assigned teams | No team reports, member readings or MCP access |
 | Former recipient or departed member | Only access still independently authorized | Old URLs and tokens do not preserve a removed permission |
 | MCP assistant | The connected account's permitted tools | A token cannot add a role or approve a decision |
@@ -53,9 +53,9 @@ Each arrow crosses a boundary: authentication, user/team scope, provider input, 
 consent and time, or operational export. Report generation and MCP rendering must use the same
 cohort and evidence rules. Check-in evidence stays with the member; recipient notices are
 generic and the protected recipient screen gives the permitted identity without health values.
-Since #307, a current supervisor's MCP client can also receive limited metadata for a sent
-alert after that member separately opts into assistant sharing. This includes the member's
-email and follow-up status. The tool excludes waiting alerts, health readings and reasons.
+Since checkin-v4, the employee and HR are the only alert recipients. Supervisors receive no
+individual alert metadata or counts through app, email, inbox or MCP, including historical
+deliveries. The MCP alert tool is removed and legacy assistant-sharing consent grants nothing.
 
 ## Threat register
 
@@ -69,7 +69,7 @@ write failure; P1 means resolve or explicitly restrict the affected feature befo
 | TM-01 | Spoofing | Stolen, expired or revoked session or MCP token is replayed | Reject protected reads and writes after expiry or revocation; examine response and state | P0 |
 | TM-02 | Elevation | Caller substitutes a team, report, submission or evidence id | Check current role and ownership on every operation; guessed ids reveal no record | P0 |
 | TM-03 | Disclosure | Four contributors, a sparse metric or cohort manipulation reveals a person | Apply the minimum of five per reportable figure; withhold figures and evidence below it | P0 |
-| TM-04 | Disclosure | Recipient identity or signal escapes through email, inbox, MCP or a model | Generic notices, current-role checks and separate assistant-sharing consent for limited sent-alert metadata. Recipients get no health reading or reason. | P0 |
+| TM-04 | Disclosure | Recipient identity or signal escapes through email, inbox, MCP or a model | Generic notices and current HR-role checks; no supervisor routing, historical access or MCP alert tool. Legacy sharing cannot be enabled. HR gets no health reading or reason. | P0 |
 | TM-05 | Tampering | Assistant approves its own submission or repeats an approval | Pending state, app-only authorized approval, version checks and one application under concurrency | P0 |
 | TM-06 | Tampering / disclosure | Note or harness event carries instructions or personal health information; identity-dependent refusals expose who joined | Verify submission, approval and model-input boundaries under an agreed policy; compare identical requests with hidden membership changed; untrusted text never changes authority | P0 |
 | TM-07 | Spoofing | OAuth callback, redirect, code or invitation is replayed or swapped | Bind request, client, redirect and verifier; expire and consume once; bind HR invitation to address and team | P0 |

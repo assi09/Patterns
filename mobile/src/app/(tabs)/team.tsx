@@ -499,7 +499,7 @@ function InviteSection({ team, card }: { team: SupervisedTeam; card: Card }) {
   );
 }
 
-/** Who receives the team's check-in alerts with the supervisor (docs/escalation.md). */
+/** Who receives the team's check-in alerts; since checkin-v4 the supervisor never does (docs/escalation.md). */
 function HrContact({ team }: { team: SupervisedTeam }) {
   const colors = useColors();
   const save = useSetTeamHr();
@@ -548,8 +548,8 @@ function HrContact({ team }: { team: SupervisedTeam }) {
       </View>
       <Text variant="caption" color="muted">
         An HR account is linked at once. Anyone else is emailed an invitation to sign up as this
-        team&apos;s HR contact; until they do, the current contact stays. HR sees check-in alerts
-        only, never team figures.
+        team&apos;s HR contact; until they do, the current contact stays. HR receives members&apos;
+        check-in alerts, never team figures; you never receive an individual alert.
       </Text>
       <Button label="Cancel" variant="secondary" onPress={() => setEditing(false)} />
       {save.error ? <ErrorLine error={save.error} /> : null}

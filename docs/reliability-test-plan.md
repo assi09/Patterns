@@ -105,7 +105,7 @@ running rather than accepting any error.
 | CONTRACT-04 | Calendar status and daily counts | Connected, disconnected, failed, synced empty and never synced remain distinguishable |
 | CONTRACT-05 | Team meeting load | Observed, below minimum, unavailable and week-not-over states; exact week and cohort |
 | CONTRACT-06 | Member check-in | Consent version, waiting due time, send/stop and own evidence; no authority to act for another member |
-| CONTRACT-07 | Recipient check-in | Current supervisor/HR view contains permitted identity and state, no metric or reason; role loss revokes access |
+| CONTRACT-07 | Recipient check-in | Current HR view contains permitted identity and state, no metric or reason; supervisor list is empty and open/mark requests are refused, including historical deliveries; role loss revokes HR access |
 | CONTRACT-08 | HR invitation | Pending versus accepted contact, invalid/used link behavior and final role; response fields agree with UI |
 | CONTRACT-09 | Harness connection and submission | Pending versus approved, rejected, stale and revoked states; app response agrees with mock |
 | CONTRACT-10 | Shared errors | Error shape and intended status across validation, denied access, unavailable service and limits |

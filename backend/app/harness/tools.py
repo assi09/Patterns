@@ -2,7 +2,7 @@
 
 Every function checks the caller's current role, as the app does, and returns only what the app
 would show that person: a supervisor's own teams in aggregates from at least 5 people, a member's
-own days. Sent check-in metadata needs separate member permission for assistant sharing.
+own days. Individual check-in alerts are never available to assistants.
 What a harness sends is untrusted: checked against the schemas below and held as pending until
 the person approves it in the app.
 """
@@ -151,7 +151,7 @@ def who_am_i(db: Session, user: User) -> dict:
             ],
             "can": (
                 "read your teams' weekly and daily figures, fixed brief, survey aggregates and "
-                "action follow-ups; read separately consented sent check-in alerts; "
+                "action follow-ups; no individual check-in alerts; "
                 "request team decisions and event changes for app confirmation"
             ),
         }
@@ -831,15 +831,15 @@ def team_action_followup(
 
 
 def team_checkin_alerts(db: Session, user: User, team_id: str) -> dict:
-    from app.teams import assistant_alerts
-
-    team = _supervised(db, user, team_id)
+    """No alerts, ever: since checkin-v4 a supervisor receives none (Dr. Romani's review,
+    2026-12-03). The tool stays so an assistant that cached the old tool list gets a clear answer
+    instead of an unknown-tool error; it still refuses a team the caller does not supervise."""
+    _supervised(db, user, team_id)
     return {
-        "alerts": assistant_alerts.received(db, user, team),
+        "alerts": [],
         "note": (
-            "Only already-sent alerts with separate member permission for assistant sharing. "
-            "No readings, reasons or private notes. An empty result does not mean there "
-            "are no alerts in the app."
+            "Check-in alerts go to the member and the team's HR contact only, never to a "
+            "supervisor or their assistant. Supervisors see team-level aggregates only."
         ),
     }
 
