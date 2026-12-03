@@ -615,8 +615,8 @@ export interface TeamCalendarMetric {
   q1Week?: number | null;
   q3Week?: number | null;
   medianChange?: number | null; // against each person's own usual week
-  membersUp?: number | null;
-  membersDown?: number | null;
+  // Which way at least half the members moved from their own usual week; never the counts.
+  mostMoved?: 'up' | 'down' | null;
   medianPlanned?: number | null; // next week, as planned so far
   evidenceId: string;
 }
@@ -844,7 +844,7 @@ export interface TeamFindingView {
   weeksRunning: number;
   baseline?: Window | null; // the fixed baseline it was measured against
   contributors?: number | null; // people with enough data in the latest week
-  movedThatWay?: number | null;
+  mostMovedThatWay?: boolean | null; // most of the contributors moved its way; never a count
   roster: number;
   why: string; // the rule that fired
   evidenceId: string;
@@ -879,11 +879,14 @@ export interface TeamFindingEvidence {
     week: Window;
     contributors: number;
     change?: ChangeFigure | null;
-    higher?: number | null;
-    lower?: number | null;
+    mostMoved?: 'up' | 'down' | null; // which way most moved; never the counts
     changed: boolean;
   }[];
-  result?: { change: ChangeFigure; higher: number; lower: number; pValue?: number | null } | null;
+  result?: {
+    change: ChangeFigure;
+    mostMoved?: 'up' | 'down' | null;
+    pValue?: number | null;
+  } | null;
   withheld?: string | null; // fewer than the minimum: why there is no figure
   // A team change's result only: its baseline's meaning and the outcome its card shows.
   baselineLabel?: string | null;
@@ -947,9 +950,8 @@ export interface TeamMetricEvidence {
   madeOn?: ISODate | null;
   figureLabel?: string | null;
   change?: ChangeFigure | null;
-  higher?: number | null;
-  lower?: number | null;
-  unchanged?: number | null;
+  mostMoved?: 'up' | 'down' | null; // which way most contributors moved; never the counts
+  mostShare?: number | null; // what "most" means: at least this share of them
   coverage?: { contributors: number; minimum: number; roster: number; withAnyData: number } | null;
   withheld?: string | null;
   measured?: string | null;
