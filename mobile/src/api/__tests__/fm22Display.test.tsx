@@ -26,6 +26,9 @@ jest.mock('@/theme', () => ({ useColors: () => ({}), column: {}, radius: {}, spa
 
 describe('FM-22: fail-safe screen state', () => {
   it.each([
+    'Could not reach the server.',
+    'The server took too long to answer.',
+    'Request failed (503).',
     'The server returned an unreadable response. Please try again.',
     'The server returned incomplete or incompatible daily figures. Please try again.',
     'The server returned figures for a different requested date. Please try again.',

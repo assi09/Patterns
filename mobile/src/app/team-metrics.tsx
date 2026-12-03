@@ -15,6 +15,7 @@ export default function TeamMetricsScreen() {
   const { team, week } = useLocalSearchParams<{ team: string; week?: string }>();
   const [category, setCategory] = useState<string | undefined>();
   const [daily, setDaily] = useState(false);
+  const [typedDay, setTypedDay] = useState('');
   const [day, setDay] = useState<ISODate>(); // none: today, in the supervisor's timezone
   const dailyMetrics = useDailyTeamMetrics(daily ? team : undefined, day);
   const metrics = useTeamMetrics(daily ? undefined : team, week || undefined);
@@ -23,7 +24,12 @@ export default function TeamMetricsScreen() {
       <Screen refreshing={dailyMetrics.isRefetching} onRefresh={dailyMetrics.refetch}>
         <Button label="Weekly figures" variant="secondary" onPress={() => setDaily(false)} />
         <QueryState query={dailyMetrics}>
-          {() => <DailyTeamMetricsView data={dailyMetrics.data!} onDay={setDay} />}
+          {() => <DailyTeamMetricsView
+              data={dailyMetrics.data!}
+              onDay={setDay}
+              typedDay={typedDay}
+              onTypedDay={setTypedDay}
+            />}
         </QueryState>
       </Screen>
     );
