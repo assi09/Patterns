@@ -4,7 +4,8 @@
 Use this checklist after Karim identifies the final candidate. It covers setup, app behavior and
 the review record for the team product. Pair it with [security scenarios](security-scenarios.md)
 and [reliability checks](reliability-test-plan.md). Nothing checked here is a recorded pass yet.
-Refreshed 2026-11-30 against main `a04db4a`; this is a preparation snapshot, not a frozen release.
+Refreshed 2026-11-30 against main `a04db4a`; routing and consent expectations reconciled
+2026-12-03 with checkin-v4. This is preparation, not a claim that every app case was executed.
 
 ## Before the final run
 
@@ -54,7 +55,7 @@ remove only fixtures the run created; do not delete an existing database or a te
 | QA-14 | Historical report and change follow-up | Requested week's as-of state, evidence and outcome caveats remain; no current-week substitution |
 | QA-15 | HR invite, pending replacement, accept and invalid/expired link | Current HR stays until valid replacement; wrong account cannot claim role; old HR loses access |
 | QA-16 | Member waiting check-in with controllable clock | Exact due time; Send now and Stop work; turning consent off withdraws the waiting alert |
-| QA-17 | Supervisor and HR recipient views | Generic inbox/email notice; permitted identity only after role check; no health metric or reason |
+| QA-17 | HR-only recipient view; supervisor denial | Generic inbox/email goes only to HR; permitted identity only after the current HR-role check, no metric or reason. Supervisor receives no notice, email, alert count or MCP access, including historical deliveries and prior sharing consent; no supervisor fallback without HR |
 | QA-18 | MCP connect/allow/deny, submission approval and revocation | Correct account scope; pending content has no effect; revoked connection fails next request |
 | QA-19 | Backend offline, slow response, validation error and retry | Visible actionable error; no silent mock fallback or stale success; repeat action is safe |
 | QA-20 | Refresh, deep link, back navigation and role change | Correct route and role; protected cached content is cleared or inaccessible after logout/role loss |
@@ -71,18 +72,18 @@ assistant flow, and a mocked UI does not prove backend authorization.
 
 ### QA-08 and QA-16 under the current consent rule
 
-The November checklist covered the v1-to-v2 change. On main `c4ab9a2`, the current rule
-is `checkin-v3`. Use a synthetic member who agreed to v2. Record what the member sees and
-what happens to their alerts in each case on the selected release.
+The November checklist covered v1-to-v2; the December 2 backend record below measured
+v3 on `c4ab9a2`. The current candidate uses **checkin-v4**. Use a synthetic member who agreed
+to an older rule. Record the member and HR screens; the supervisor gets no individual alert.
 
 | Starting state | Action | Expected outcome |
 |---|---|---|
-| Old consent, no waiting alert | Open the membership and renew consent to v3 | New alerts are paused until renewal. After renewal the pause clears and the eligible synthetic case can raise an alert. |
+| Old consent, no waiting alert | Open the membership and renew consent to v4 | New alerts are paused until renewal. After renewal the pause clears and the eligible synthetic case can raise an alert. |
 | Old consent, no waiting alert | Turn check-ins off | The pause clears, check-ins stay off and the eligible case raises no alert. |
-| An alert was already waiting when the rule changed | Leave it waiting | Its original deadline stays visible. It is delivered when due. |
-| Same waiting alert | Stop it before its deadline | Neither recipient gets the notification when the deadline passes. |
+| An alert was already waiting when the rule changed | Leave it waiting | Its original deadline stays visible. It is delivered to the current HR contact only when due; never to a supervisor. |
+| Same waiting alert | Stop it before its deadline | HR gets no notification when the deadline passes; the supervisor never receives one. |
 
-On December 2, all four backend fixture cases passed on `c4ab9a2`. The final app walkthrough
+Historical evidence: on December 2, the four corresponding v3 backend fixtures passed on `c4ab9a2`; that is not a v4 app walkthrough. The final app walkthrough
 still needs observations from the member and recipient screens. [Backend tests](../backend/tests/test_checkin.py).
 
 ## Display and interaction coverage

@@ -554,8 +554,13 @@ export interface CheckinEvidence {
   id: string;
   metric: string;
   direction: 'up' | 'down';
-  usualLow: number;
-  usualHigh: number;
+  // checkin-v4: the person's own median of the 28 days before and the line a day had to reach;
+  // alerts raised under v1-v3 carry the usual range (25th-75th percentile) instead
+  usualLow?: number | null;
+  usualHigh?: number | null;
+  usualMedian?: number | null;
+  threshold?: number | null;
+  daysTogether?: number | null;
   margin: number;
   daysFar: number;
   daysWorn: number;
@@ -661,7 +666,7 @@ export interface HarnessSubmission {
   createdAt: ISODateTime;
 }
 
-/** A sent alert as HR or the supervisor sees it: who, which team, when; never why. */
+/** A sent alert as HR sees it: who, which team, when; never why. */
 export interface ReceivedCheckin {
   id: string;
   person: string;
@@ -1103,7 +1108,7 @@ export interface ApiClient {
   getTeamCalendar(teamId: string, week?: ISODate): Promise<TeamCalendar>; // supervisors
   sendCheckinNow(id: string): Promise<OwnCheckin>; // before the hour is up
   stopCheckin(id: string): Promise<OwnCheckin>; // this alert only; the switch stays on
-  getReceivedCheckins(): Promise<ReceivedCheckin[]>; // HR and supervisors
+  getReceivedCheckins(): Promise<ReceivedCheckin[]>; // HR only
   openCheckin(id: string): Promise<ReceivedCheckin>;
   markCheckin(id: string, outcome: CheckinOutcome, note?: string): Promise<ReceivedCheckin>;
   setTeamHr(

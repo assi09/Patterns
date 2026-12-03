@@ -15,7 +15,9 @@ export function goesOut(iso: string, now: Date = new Date()): string {
   return `at ${hh}:${mm}${day} (in ${minutes} min)`;
 }
 
-const RECIPIENTS = "your supervisor and the team's HR contact";
+// checkin-v4: the person and the team's HR contact only; the supervisor is never told (Dr. Romani's
+// review, 2026-12-03, docs/escalation.md).
+const RECIPIENTS = "the team's HR contact";
 
 /**
  * The line under "Check-in alerts" on the Teams screen. After a rule change only new alerts are
@@ -28,7 +30,7 @@ export function checkinSwitchDetail(
   now: Date = new Date(),
 ): string {
   if (membership.checkinAlerts) {
-    return `If your data shows a sustained, extreme change, you are told first; then ${RECIPIENTS} are asked to check in. No values are shared`;
+    return `If your data shows a sustained, extreme change, you are told first; then ${RECIPIENTS} is asked to check in. Your supervisor is never told. No values are shared`;
   }
   if (!membership.checkinRuleChanged) return 'Off: nobody is ever asked to check in with you';
   const paused =

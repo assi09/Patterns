@@ -65,7 +65,6 @@ export function connectAbilities(role: 'member' | 'supervisor' | 'hr'): string[]
     return [
       "Read your teams' figures, built from at least 5 people",
       'Read weekly and daily figures, the fixed brief, survey aggregates and action follow-ups',
-      'Read sent check-in alerts only with each member’s separate assistant-sharing permission',
       'Request team decisions and event changes, held until you approve them here',
     ];
   }

@@ -205,8 +205,8 @@ def delivered_once(engine, alert_id) -> None:
         .where(Notification.title == checkin.RECIPIENT_TITLE)
     )
     assert count(engine, sent) == 1
-    assert count(engine, marks) == 2  # the supervisor and the HR contact, once each
-    assert count(engine, asked) == 2
+    assert count(engine, marks) == 1  # the HR contact, once (checkin-v4: never the supervisor)
+    assert count(engine, asked) == 1
 
 
 def test_sending_one_alert_at_once_delivers_once_and_refuses_the_rest(engine):

@@ -20,7 +20,7 @@ const TABS: {
   icon: IconName;
   iconActive: IconName;
   supervisors?: boolean; // shown only to supervisors
-  recipients?: boolean; // shown only to HR and supervisors: check-in alerts (docs/escalation.md)
+  recipients?: boolean; // shown only to HR: check-in alerts (docs/escalation.md; never supervisors)
   personal?: boolean; // part of the individual side, hidden when it is off (docs/pivot.md)
   notHr?: boolean; // hidden from HR accounts, which see check-in alerts only
 }[] = [
@@ -57,7 +57,8 @@ export default function TabLayout() {
   const supervisor = account?.role === 'supervisor';
   const personal = usePersonal();
   const hr = account?.role === 'hr';
-  const recipient = supervisor || hr;
+  // checkin-v4: a supervisor never receives an individual alert, so has no Check-ins tab
+  const recipient = hr;
   // HR opens on Check-ins: Today is someone's own data, which an HR account does not have.
   useEffect(() => {
     if (hr) router.replace('/checkins');

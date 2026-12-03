@@ -161,7 +161,7 @@ def accept(db: Session, user: User, token: str, now: datetime) -> Team:
 
 
 def notice_email(to: str, app_url: str) -> Email:
-    """What the supervisor and HR contact are emailed for a check-in request: no name, nothing
+    """What the HR contact is emailed for a check-in request: no name, nothing
     else, as in the app's inbox; the name is shown only on Check-ins, behind the role check."""
     link = f"{app_url.rstrip('/')}/checkins"
     text = (

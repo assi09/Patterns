@@ -2,7 +2,7 @@
 
 Every function checks the caller's current role, as the app does, and returns only what the app
 would show that person: a supervisor's own teams in aggregates from at least 5 people, a member's
-own days. Sent check-in metadata needs separate member permission for assistant sharing.
+own days. Individual check-in alerts are never available to assistants.
 What a harness sends is untrusted: checked against the schemas below and held as pending until
 the person approves it in the app.
 """
@@ -139,13 +139,19 @@ def who_am_i(db: Session, user: User) -> dict:
         own = db.scalars(select(Team).where(Team.supervisor_id == user.id)).all()
         return {
             "role": "supervisor",
+            "weekly_defaults": {
+                "team_overview": "latest_stored_report",
+                "team_metrics": "last_completed_week",
+                "team_metric": "last_completed_week",
+                "team_meeting_load": "last_completed_week",
+            },
             "teams": [
                 {"team_id": str(t.id), "name": t.name, "members": teams.active_members(db, t)}
                 for t in own
             ],
             "can": (
                 "read your teams' weekly and daily figures, fixed brief, survey aggregates and "
-                "action follow-ups; read separately consented sent check-in alerts; "
+                "action follow-ups; no individual check-in alerts; "
                 "request team decisions and event changes for app confirmation"
             ),
         }
@@ -189,6 +195,14 @@ def team_overview(
     asked = _week(week)
     cutoff = _date(as_of, "as_of")
     out = view.overview(db, team, asked, today, as_of=cutoff)
+    out["selection"] = {
+        "mode": "explicit_week" if asked is not None else "latest_stored_report",
+        "requested_week": str(asked) if asked is not None else None,
+        "selected_week": out.get("report", {}).get("week")
+        if out.get("report", {}).get("report_id")
+        else None,
+        "note": "Use the selected report dates. Latest stored does not mean last completed week.",
+    }
     selected = view.week_report(db, team, asked, made_by=cutoff)
     if selected is not None and selected.status == "ready":
         weekly = out.get("this_week_vs_previous_four") or {}
@@ -266,7 +280,13 @@ NOT_TESTED = (
     "this figure. How many people moved each way is not published, so no one member's direction "
     "can be told: do not say which way any member moved, even as an if, and do not give a share "
     'or a count of people who moved: "most" is a minimum (see most_means), not the split.'
+    " Not tested or not flagged does not mean no real change; do not call a descriptive "
+    "change real or not real. No sensitivity analysis is returned: contributor count is "
+    "coverage, not a guarantee of how much a result would change if contributors changed."
 )
+
+
+STATISTICAL_SCOPE = {"significance": "not_tested", "sensitivity": "not_computed"}
 
 
 def team_metrics(
@@ -283,7 +303,7 @@ def team_metrics(
     it has none."""
     team = _supervised(db, user, team_id)
     out = explorer.metrics_view(db, team, _week(week), now, _date(as_of, "as_of"), today)
-    return out | {"statistics": NOT_TESTED}
+    return out | {"statistics": NOT_TESTED, "statistical_scope": dict(STATISTICAL_SCOPE)}
 
 
 def team_metric(
@@ -300,7 +320,7 @@ def team_metric(
     team = _supervised(db, user, team_id)
     try:
         out = explorer.metric_view(db, team, _week(week), metric, now, _date(as_of, "as_of"), today)
-        return out | {"statistics": NOT_TESTED}
+        return out | {"statistics": NOT_TESTED, "statistical_scope": dict(STATISTICAL_SCOPE)}
     except explorer.NotRecorded:
         raise HarnessError(
             f"{metric} was added to the metrics after this week's figures were stored, and a "
@@ -329,7 +349,7 @@ def team_daily_metrics(
     if metric is not None and metric not in explorer.BY_KEY:
         raise HarnessError("No such team metric.")
     out = explorer.daily_metrics(db, team, selected, today, zone(store.timezone_of(user)), metric)
-    return out | {"statistics": NOT_TESTED}
+    return out | {"statistics": NOT_TESTED, "statistical_scope": dict(STATISTICAL_SCOPE)}
 
 
 def team_meeting_load(
@@ -786,6 +806,12 @@ def team_surveys(
     return {
         "who5": wellbeing.aggregate(db, team, window, today),
         "workload": pulse.pulse_evidence(db, team, window).model_dump(mode="json"),
+        "disclosure": {
+            "respondent_counts": "reported_even_below_minimum",
+            "averages": "withheld_below_minimum",
+            "individual_answers": "never_returned",
+            "participation_lists": "never_returned",
+        },
     }
 
 
@@ -802,20 +828,6 @@ def team_action_followup(
     if action is None or action.team_id != team.id:
         raise HarnessError("No such action for this team.")
     return followup.result(db, action, today)
-
-
-def team_checkin_alerts(db: Session, user: User, team_id: str) -> dict:
-    from app.teams import assistant_alerts
-
-    team = _supervised(db, user, team_id)
-    return {
-        "alerts": assistant_alerts.received(db, user, team),
-        "note": (
-            "Only already-sent alerts with separate member permission for assistant sharing. "
-            "No readings, reasons or private notes. An empty result does not mean there "
-            "are no alerts in the app."
-        ),
-    }
 
 
 def team_events(db: Session, user: User, team_id: str) -> dict:
@@ -848,7 +860,10 @@ def change_team_event(
     try:
         note = event_changes.find(db, team, change.event_id)
         if len(note.revisions) != change.revision:
-            raise ValueError("The event revision has changed. Read team_events again.")
+            raise ValueError(
+                "Revision mismatch. Nothing was changed. The supplied revision may never have "
+                "existed; no edit history can be inferred. Read team_events for current state."
+            )
         if change.replacement:
             event = TeamEventIn.model_validate(change.replacement)
             if event.ends_on and event.ends_on < event.starts_on:

@@ -2,8 +2,11 @@
 
 Prepared 2026-12-02 against application revision `a086ccf`. This records existing behavior,
 not new thresholds or an expert recommendation. Thresholds and score were sent for review,
-as reported by Karim on 2026-12-02; Dr. Romani's answer is awaited. The values specified for
-that email are recorded separately from implemented settings below.
+as reported by Karim on 2026-12-02. **Dr. Romani answered in writing on 2026-12-03**; her words
+are quoted in [expert-feedback.md](expert-feedback.md), and the column below summarises them.
+The rows describe `checkin-v3` as it was reviewed; `checkin-v4` (2026-12-03, not deployed)
+implements her answers ([escalation.md](escalation.md#4-what-counts-as-extreme)). The values
+specified for that email are recorded separately from implemented settings below.
 
 ## What the implemented rule does
 
@@ -12,17 +15,17 @@ delivery functions. Rule and consent are both `checkin-v3`.
 
 | Setting | Implemented behavior | Code reference | Reviewer's answer/date |
 |---|---|---|---|
-| Comparison | Last available 7-day window against the immediately preceding 28 days | `WINDOW_DAYS`, `BASELINE_DAYS`, `detect` | Awaited |
-| Signals | Less time asleep, lower HRV, higher resting heart rate; a personal comparison, not population cutoffs | `SIGNALS` | Awaited |
-| Usual range | Baseline 25th to 75th percentiles, computed separately for each signal | `detect` | Awaited |
-| Far outside | Beyond the worse edge by `max(0.5 × range width, signal floor)`; equality counts | `FAR`, `detect` | Awaited |
-| Signal floors | Sleep 45 min, HRV 8 ms, resting heart rate 5 bpm; floors apply to the gap beyond the range edge | `SIGNALS` | Awaited |
-| Persistence | At least 2 signals, each qualifying on at least 4 worn days in that window; they need not qualify on the same dates | `MIN_SIGNALS`, `DAYS_FAR`, `detect` | Awaited |
-| Coverage | At least 5 of 7 days with recorded wear of at least 600 min, plus 14 nonmissing baseline values per qualifying signal | `MIN_WORN`, `MIN_BASELINE`, `_worn` | Awaited |
-| Freshness | Latest data ends today or yesterday | `FRESH_DAYS`, `detect` | Awaited |
-| Repeat interval | No new alert within 28 days | `COOLDOWN`, `_recent_alert`, `_raise` | Awaited |
-| Authority | Member must opt in to the current rule; first told privately with one hour to send or stop | `CONSENT_VERSION`, `WAIT` | Awaited |
-| Recipients | Current supervisor and HR contact see the member's email address, without values or reasons; email/inbox notices are generic | `received` returns `person.email`; `RECIPIENT_BODY`, `send_due`, `send_now` | Awaited |
+| Comparison | Last available 7-day window against the immediately preceding 28 days | `WINDOW_DAYS`, `BASELINE_DAYS`, `detect` | Kept: 28-day baseline, 2026-12-03 |
+| Signals | Less time asleep, lower HRV, higher resting heart rate; a personal comparison, not population cutoffs | `SIGNALS` | Kept: sleep, HRV, resting heart rate, 2026-12-03 |
+| Usual range | Baseline 25th to 75th percentiles, computed separately for each signal | `detect` | Her thresholds are from baseline; v4 measures from the person's median, 2026-12-03 |
+| Far outside | Beyond the worse edge by `max(0.5 × range width, signal floor)`; equality counts | `FAR`, `detect` | Sleep −60 min or 1 SD; HRV −15 to −20% or −1 SD; resting heart rate +6 or +7, 2026-12-03 |
+| Signal floors | Sleep 45 min, HRV 8 ms, resting heart rate 5 bpm; floors apply to the gap beyond the range edge | `SIGNALS` | Replaced by the row above ("if the employee is 55 y.o, -8 is a massive crash"), 2026-12-03 |
+| Persistence | At least 2 signals, each qualifying on at least 4 worn days in that window; they need not qualify on the same dates | `MIN_SIGNALS`, `DAYS_FAR`, `detect` | "2 of 3 signals" kept; v4 counts them on the same day (team's reading after testing both), 2026-12-03 |
+| Coverage | At least 5 of 7 days with recorded wear of at least 600 min, plus 14 nonmissing baseline values per qualifying signal | `MIN_WORN`, `MIN_BASELINE`, `_worn` | Not addressed in her reply |
+| Freshness | Latest data ends today or yesterday | `FRESH_DAYS`, `detect` | Not addressed in her reply |
+| Repeat interval | No new alert within 28 days | `COOLDOWN`, `_recent_alert`, `_raise` | Not addressed in her reply |
+| Authority | Member must opt in to the current rule; first told privately with one hour to send or stop | `CONSENT_VERSION`, `WAIT` | Not addressed in her reply |
+| Recipients | Current supervisor and HR contact see the member's email address, without values or reasons; email/inbox notices are generic | `received` returns `person.email`; `RECIPIENT_BODY`, `send_due`, `send_now` | "biometric alerts go exclusively to the employee and HR"; supervisors only aggregated team-level trends, 2026-12-03 |
 
 The signal floors, window lengths and persistence rule are engineering choices, not established
 medical thresholds. The rule describes unusual readings and requests a check-in; it does not

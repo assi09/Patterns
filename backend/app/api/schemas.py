@@ -753,8 +753,13 @@ class CheckinEvidence(ApiModel):
     id: str
     metric: str
     direction: Literal["up", "down"]
-    usual_low: float
-    usual_high: float
+    # checkin-v4: the person's own 28-day median and the value a day had to reach; alerts raised
+    # under v1-v3 carry the usual range (25th-75th percentile) instead
+    usual_low: float | None = None
+    usual_high: float | None = None
+    usual_median: float | None = None
+    threshold: float | None = None
+    days_together: int | None = None  # checkin-v4: days with two signals past their line together
     margin: float
     days_far: int
     days_worn: int
@@ -772,7 +777,7 @@ class OwnCheckin(ApiModel):
     send_after: datetime
     sent_at: datetime | None
     withdrawn_at: datetime | None
-    recipients: str  # "your supervisor (…) and HR (…)"
+    recipients: str  # "the team's HR contact" (the supervisor is not a recipient since checkin-v4)
     evidence: list[CheckinEvidence]
 
 
@@ -783,7 +788,7 @@ class CheckinMark(ApiModel):
 
 
 class ReceivedCheckin(ApiModel):
-    """A sent alert as HR or the supervisor sees it: who, which team, when; never why."""
+    """A sent alert as HR sees it: who, which team, when; never why."""
 
     id: str
     person: str

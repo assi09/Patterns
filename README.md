@@ -22,9 +22,12 @@ The supervisor sees:
 Team figures come only from at least 5 people and never show one person's values. Two things
 name a person, each under its own rule: **named weekly levels**, only for members who turn that
 on themselves, and **check-in alerts**: when a member who opted in shows a sustained, extreme
-change in their own data, the supervisor and the team's HR contact are asked to check in. The
-member is told first and can stop it; the recipients see the member's email address, never a value
-([docs/escalation.md](docs/escalation.md)).
+change in their own data, the team's HR contact is asked to check in. The member is told first and
+can stop it; HR sees the member's email address, never a value. **The supervisor never receives an
+individual alert**, only team-level figures: Dr. Maya Romani (AUB Health and Wellness Center)
+reviewed the rule on 2026-12-03 and recommended that biometric alerts go to the employee and HR
+only, and her thresholds are in rule `checkin-v4` ([docs/escalation.md](docs/escalation.md),
+[docs/expert-feedback.md](docs/expert-feedback.md)).
 
 An **MCP server** lets Claude, Codex and other assistants read the same team figures, surveys
 and follow-ups, and record team decisions and event changes, each confirmed in the app
@@ -115,9 +118,10 @@ The deployed setup (Railway and Vercel) is in [docs/deployment.md](docs/deployme
 in [docs/api.md](docs/api.md).
 
 [Expert feedback](docs/expert-feedback.md) separates team-reported meetings from measured
-results. The [alert review packet](docs/alert-thresholds-for-review.md) records the current
-rule and questions sent for review. The experimental weekly score remains in
-[draft PR #300](https://github.com/assi09/Patterns/pull/300), pending Dr. Romani's answer.
+results. The [alert review packet](docs/alert-thresholds-for-review.md) records the rule and
+questions sent for review; Dr. Romani's written answers of 2026-12-03 are quoted in
+[expert-feedback.md](docs/expert-feedback.md). She called the experimental weekly score's
+weights ([PR #300](https://github.com/assi09/Patterns/pull/300)) "all reasonable".
 
 ## Repository layout
 

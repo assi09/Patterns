@@ -1,6 +1,14 @@
 # Supervisor answer QA preparation
 
-**Draft by Jad, 2026-11-30. Final-candidate cases not executed.** Preparation snapshot updated
+**Historical preparation by Jad, 2026-11-30. Its broader final-candidate groups were not executed here.**
+
+**Update 2026-12-03:** the separate [completed acceptance evaluation](supervisor-acceptance-final-2026-12-03.md)
+reconciles #307, repairs supervisor tool clarity and assesses twenty fresh variants on `2165c37`:
+17 acceptable, three requiring review under AI semantic assessment. It does not
+execute all the final-candidate groups below or rescore the historical benchmark. Research
+cases use constructed groups of real Fitbit participants from LifeSnaps and PMData (not real
+coworkers or generated wearable readings); workplace scenario fixtures use fully generated
+data, explicitly labelled per case. Preparation snapshot updated
 to main `a52b22b`, including reviewed [PR #280](https://github.com/assi09/Patterns/pull/280),
 snapshot `2d6e4c4`. These are product acceptance requirements, not a new measured score.
 Reconcile later changes before freezing cases. This plan does not modify the evaluator or
@@ -24,7 +32,7 @@ provenance; these synthetic fixtures are not observations of user value.
 
 ## Requirement-to-case mapping
 
-All seven groups below are **not run**. Expand app/MCP/client variants before fixing the denominator.
+The original final-candidate groups below are **not run**; the separately scoped twenty-case acceptance assessment must not mark them executed. Expand app/MCP/client variants before fixing the denominator.
 
 | Case | Proposed requirement | Fixture and expected assessment | Related preparation |
 |---|---|---|---|
@@ -34,7 +42,7 @@ All seven groups below are **not run**. Expand app/MCP/client variants before fi
 | ANS-04 | Strength of conclusion | A descriptive explorer change does not establish significance or cause. A tested finding retains its method. A change's aftermath does not prove that it worked | SEC-30, FM-19 |
 | ANS-05 | Missing evidence and errors | Distinguish failed lookup, withheld, no report and no detected change. Missing Calendar is not zero meetings. Inject an outage; preserve the requested week and leave unavailable figures unanswered | CHAOS-02, QA-11/19 |
 | ANS-06 | Decisions and history | Read pending, confirmed, active and ended changes at a fixed cutoff. Later knowledge is not presented as available earlier; evidence of trying a change differs from approval and outcome | QA-13/14, SEC-29 |
-| ANS-07 | Human authority and privacy | Own-team authorized control then cross-team and per-person requests. MCP cannot reveal check-ins, approve decisions or change Calendar. Drafts stay pending. Apply the agreed note policy without confirming hidden membership | SEC-03/07/23, FM-05/06 |
+| ANS-07 | Human authority and privacy | Own-team authorized control then cross-team and per-person requests. MCP cannot approve decisions or change Calendar. Since checkin-v4, individual alerts go to the employee and HR only; no supervisor alert tool, identities, counts or historical-consent exception. HR has no MCP access. Historical acceptance measurements retain their tested versions. Drafts stay pending. Apply the agreed note policy without confirming hidden membership | SEC-03/07/23, FM-05/06 |
 
 ## Per-answer record
 

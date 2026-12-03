@@ -1,8 +1,8 @@
 # Teams: a weekly report for a supervisor
 
 > **2026-11-25:** teams are now the whole product ([pivot.md](pivot.md)). This page is the first
-> gateway, team aggregates. The second, a check-in alert about one person to the supervisor and
-> the team's HR contact, is in [escalation.md](escalation.md); the calendar's meeting load joins
+> gateway, team aggregates. The second, a check-in alert about one person to
+> the team's HR contact only (never the supervisor, since `checkin-v4`), is in [escalation.md](escalation.md); the calendar's meeting load joins
 > the team figures under the same 5-person rule.
 
 **Where things stand (2026-12-03).** Built and on production:
@@ -17,7 +17,8 @@
 - daily team figures, today included ([team-metrics.md](team-metrics.md)), and since
   2026-12-01 a briefing with five fixed metric slots ([fixed-five-brief.md](fixed-five-brief.md));
 - weekly WHO-5 averages and action follow-ups, since 2026-12-02 ([who5.md](who5.md));
-- the MCP server ([mcp.md](mcp.md)) and check-in alerts, rule `checkin-v3`
+- the MCP server ([mcp.md](mcp.md)) and check-in alerts, rule `checkin-v3` live; `checkin-v4`
+  (2026-12-03, not deployed) sends them to HR only, never to the supervisor
   ([escalation.md](escalation.md)).
 
 Results with their revisions are in [current.md](current.md); what is left in [plan.md](plan.md).

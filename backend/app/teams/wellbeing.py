@@ -162,6 +162,8 @@ def aggregate(db: Session, team: Team, week: Window, today: date) -> dict:
         "evidence": evidence.model_dump(mode="json"),
         "note": (
             "Weekly collection rounds overlap in two-week recall; they are not independent "
-            "weekly measurements. This is general reported well-being, not an action outcome."
+            "weekly measurements. This is general reported well-being, not an action outcome. "
+            "The returned recall span uses actual completion dates, not the collection week's "
+            "start or end. Do not invent a future round's recall dates."
         ),
     }

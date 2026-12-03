@@ -36,7 +36,7 @@ describe('the check-in switch after a rule change', () => {
   it('says when an alert raised before the change still goes, and that it can be stopped', () => {
     const text = checkinSwitchDetail(paused, due, now);
     expect(text).toContain('New alerts paused');
-    expect(text).toContain("still goes to your supervisor and the team's HR contact at 12:00");
+    expect(text).toContain("still goes to the team's HR contact at 12:00");
     expect(text).toContain('unless you stop it');
   });
 
@@ -51,7 +51,7 @@ describe('the check-in switch after a rule change', () => {
 
   it('gives a waiting alert its time', () => {
     expect(waitingDetail(due, now)).toBe(
-      "Goes to your supervisor and the team's HR contact at 12:00 (in 43 min) unless you stop it. Open it to see why, or stop it",
+      "Goes to the team's HR contact at 12:00 (in 43 min) unless you stop it. Open it to see why, or stop it",
     );
   });
 });

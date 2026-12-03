@@ -124,12 +124,14 @@ def test_the_mcp_endpoint_refuses_a_missing_or_revoked_token(engine, client):
 # Who may read what
 
 
-def test_only_restricted_sent_checkin_read_is_registered(engine):
-    catalog = asyncio.run(build(engine).list_tools())
-    names = [t.name for t in catalog if "checkin" in t.name]
-    assert names == ["team_checkin_alerts"]
-    description = next(t.description for t in catalog if t.name == "team_checkin_alerts")
-    assert "separately opted" in description and "already sent" in description
+def test_no_individual_checkin_tool_is_registered(engine):
+    server = build(engine)
+    catalog = asyncio.run(server.list_tools())
+    assert not any("checkin" in tool.name for tool in catalog)
+    team_id = make_team(engine)
+    boss = user_id(engine, "boss@example.com")
+    error, _ = call(server, boss, "team_checkin_alerts", team_id=team_id)
+    assert error  # A cached tool call cannot reopen the retired capability.
 
 
 def test_a_supervisor_reads_their_own_team_in_aggregates(engine):

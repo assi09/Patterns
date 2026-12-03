@@ -170,7 +170,7 @@ def test_recipients_are_emailed_without_the_persons_name(engine):  # noqa: F811
     box = Outbox()
     with session_scope(engine) as db:
         checkin.send_due(db, NOW + timedelta(hours=25), box, "https://app.example")
-    assert sorted(e.to for e in box.sent) == ["boss@example.com", "hr@example.com"]
+    assert [e.to for e in box.sent] == ["hr@example.com"]  # never the supervisor (checkin-v4)
     for email in box.sent:
         assert "member00" not in email.text + email.subject + email.html
         assert "https://app.example/checkins" in email.text
@@ -220,7 +220,8 @@ def test_the_current_hr_contact_stays_until_the_replacement_accepts(client, engi
     box = Outbox()
     with session_scope(engine) as db:
         assert checkin.remind_due(db, NOW + timedelta(days=5), box, "https://app.example") == 1
-    assert [e.to for e in box.sent] == ["boss@example.com"]  # not the former contact
+    # Not the former contact, and since checkin-v4 not the supervisor either: nobody is emailed.
+    assert box.sent == []
     # The new contact holds the role for new alerts; this one was sent before they joined.
     with session_scope(engine) as db:
         team = db.get(Team, uuid.UUID(team_id))
@@ -254,6 +255,6 @@ def test_send_now_emails_the_recipients_without_the_name(client, engine):  # noq
     me = signed_in(client, engine, "member00@example.com")
     alert_id = client.get("/me/checkins", headers=me).json()[0]["id"]
     assert client.post(f"/me/checkins/{alert_id}/send", headers=me).status_code == 200
-    assert sorted(e.to for e in box.sent) == ["boss@example.com", "hr@example.com"]
+    assert [e.to for e in box.sent] == ["hr@example.com"]  # never the supervisor (checkin-v4)
     assert all("member00" not in e.subject + e.text + e.html for e in box.sent)
     assert all(e.subject == "You have a check-in request" for e in box.sent)

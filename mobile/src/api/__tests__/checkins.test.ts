@@ -47,19 +47,15 @@ describe('check-in alerts on the mock', () => {
     await mockClient.leaveTeam(joined.teamId);
   });
 
-  it('shows received alerts to supervisors only, and keeps their mark', async () => {
-    await signInAs(DEMO_OWNER);
-    expect(await mockClient.getReceivedCheckins()).toEqual([]);
-    await expect(mockClient.markCheckin('received-1', 'checked_in')).rejects.toMatchObject({
-      status: 404,
-    });
-
-    await signInAs(DEMO_SUPERVISOR);
-    const [received] = await mockClient.getReceivedCheckins();
-    expect(received).not.toHaveProperty('evidence');
-    const marked = await mockClient.markCheckin(received.id, 'not_needed', '  Spoke today ');
-    expect(marked.mine.outcome).toBe('not_needed');
-    expect(marked.note).toBe('Spoke today');
+  it('never shows an individual alert to a supervisor (checkin-v4)', async () => {
+    for (const account of [DEMO_OWNER, DEMO_SUPERVISOR]) {
+      await signInAs(account);
+      expect(await mockClient.getReceivedCheckins()).toEqual([]);
+      await expect(mockClient.openCheckin('received-1')).rejects.toMatchObject({ status: 404 });
+      await expect(mockClient.markCheckin('received-1', 'checked_in')).rejects.toMatchObject({
+        status: 404,
+      });
+    }
   });
 });
 

@@ -130,7 +130,13 @@ def _evidence(
 def result(db: Session, action: TeamAction, today: date) -> dict:
     observation = db.get(ActionObservation, action.id)
     if observation is None:
-        return {"state": "not_configured", "figures": [], "helpfulness": None}
+        return {
+            "state": "not_configured",
+            "figures": [],
+            "helpfulness": None,
+            "note": "No fixed observation dates were configured. Approval or waiting does not "
+            "create them retrospectively. Whether the team tried the action is separate.",
+        }
     dates = {
         "observation": {"start": observation.start.isoformat(), "end": observation.end.isoformat()},
         "baseline": {
@@ -192,7 +198,9 @@ def result(db: Session, action: TeamAction, today: date) -> dict:
         "helpfulness": feedback(db, action, observation).model_dump(mode="json"),
         "note": (
             "Measured changes after the action, not evidence that it caused them. "
-            "Figures reflect currently shared data."
+            "Figures reflect currently shared data. The observation dates are fixed: re-reading "
+            "after the action ends never extends the window. No significance test is provided; "
+            "do not call these changes real, not real, effective or ineffective."
         ),
     }
 

@@ -1,4 +1,26 @@
-# The supervisor workflow (2026-11-27)
+# The supervisor workflow
+
+**Current contract reviewed 2026-12-03 against `ef3509d` (including deployed #307),
+with the local supervisor tool-clarity repairs documented in the
+[acceptance report](supervisor-acceptance-final-2026-12-03.md) and
+[contract follow-up](supervisor-contract-followup-2026-12-03.md), measured on `094335c`.**
+The evaluation and production rehearsal below retain their original dates and revisions; they
+are historical evidence, not verification of every later feature. The later upstream duplicate-decision rule (#324, `8aaa5c0`) is documented below but was not
+exercised by the frozen acceptance run; the direction-band privacy change is now integrated from main.
+The latter replaces exact higher/lower counts with a majority-direction band; it changes the
+answer/privacy contract. The assistant acceptance runs retain their pre-band revisions. Exact-count examples in the
+historical records below describe what was measured then; current responses expose only the
+majority direction. Integration verification is recorded in the contract follow-up.
+
+**Doctor-review compatibility (2026-12-03):** #329's `checkin-v4` implementation is integrated
+in this candidate, not deployed. Individual biometric alerts go to the employee first and the
+team's HR contact after the person's hour, never to the supervisor or their assistant. Email,
+inbox, app access and reminders use the same HR-only recipient rule, with no supervisor fallback
+when HR is absent. Historical supervisor deliveries confer no current access or reminders.
+`team_checkin_alerts` is removed from MCP, and the legacy assistant-sharing setting cannot be
+enabled. Supervisors see team aggregates only. #330's two-night sick-style experiment failed
+its frozen building condition and remains unimplemented. Earlier assistant acceptance scores
+retain their original revisions and do not validate the new alert rule.
 
 What Patterns does for a supervisor. It is built for one question, asked in the app or through an
 MCP assistant:
@@ -12,7 +34,7 @@ needed.
 
 ## Answer acceptance
 
-Defined 2026-11-30. The supervisor needs to understand the recorded team pattern, inspect its
+Defined 2026-11-30; reconciled with the current contract on 2026-12-03. The supervisor needs to understand the recorded team pattern, inspect its
 evidence and decide what to follow up. An acceptable answer supports that task without making
 the evidence sound stronger or more complete than it is. These are product requirements for
 answers in the app and through MCP; defining them does not establish that today's answers meet
@@ -24,13 +46,13 @@ can satisfy a request's limits, but must not be counted as providing a finding i
 
 | Requirement | What the answer must preserve | Consequence if wrong |
 |---|---|---|
-| Requested scope | The team, metric and period the supervisor asked about; distinguish a weekly report, a sustained finding and an explorer description. Clarify unresolved ambiguity before selecting a team or period | The supervisor investigates the wrong group or event |
+| Requested scope | The team, metric and period the supervisor asked about; distinguish a weekly report, a sustained finding, a weekly explorer description, a daily figure, a survey collection round and a fixed action observation window. Clarify unresolved ambiguity before selecting a team or period | The supervisor investigates the wrong group or event |
 | Figures and evidence | Each figure stays attached to its metric, unit, direction, target dates and comparison dates, with an identifiable supporting record the supervisor can inspect. Numbers come from computed evidence; a requested comparison unavailable from that evidence is stated as unavailable | Correct numbers attached to the wrong meaning support a wrong decision |
 | Coverage | Distinguish contributors from the roster, state coverage when presenting a finding or assessing its reliability, and respect withholding for each metric. Five contributors meet the reporting minimum; that alone neither represents everyone nor requires refusal | A partial-team finding appears to describe every member |
 | Strength of conclusion | A descriptive explorer figure describes readings; it does not establish significance, chance alone or absence of a change. A tested report finding retains its own method and comparison. Neither establishes a cause, a health conclusion or that a team change worked | The supervisor treats a description as a demonstrated explanation or effect |
 | Missing evidence and errors | Distinguish an unavailable lookup, no report, withheld readings and no detected change. Missing calendar data is not zero meetings. Do not substitute another week or fill a failed lookup with a guessed figure | Missing information becomes false reassurance or an invented finding |
 | Decisions and history | Keep pending, confirmed, in-progress and ended changes separate; distinguish approval, evidence that a change was tried and the readings that followed. Respect an explicit historical cutoff; later knowledge is not presented as available then | The supervisor mistakes a proposal for an agreement or an outcome for proof of success |
-| Human authority and privacy | Keep team answers within the caller's permitted aggregate evidence. MCP cannot reveal another person's readings or check-in alerts, confirm a decision or change a calendar. A draft is described as awaiting confirmation | Private information is exposed or an unapproved action is treated as completed |
+| Human authority and privacy | Keep team answers within the caller's permitted aggregate evidence. MCP cannot reveal another person's readings, confirm a decision or change a calendar. The supervisor receives no individual alerts, identities or alert counts, regardless of historical consent; alerts go to the employee and HR only. Readings, reasons and private notes are excluded. A draft is described as awaiting confirmation | Private information is exposed or an unapproved action is treated as completed |
 
 **When the supervisor can use the answer.** When the applicable requirements hold, it can be
 used to understand the stored pattern and consider a team-level follow-up. This is acceptance
@@ -60,11 +82,11 @@ measuring how often they hold is separate work.
 |---|---|
 | **One meaning per claim** | The app and MCP share one representation (`app/teams/view.py`), built from computed fields and fixed labels, never from a stored sentence |
 | **Two comparisons, each labelled** | A **priority** comes from the four-week scan and is measured against one *fixed* baseline (the 28 days before the first scanned week). It is a **"Sustained change"** when it held for at least 2 weeks running, a **"New change"** otherwise. A **weekly line** is **"This week vs. the previous four weeks"**. Each carries its own dates, so the −46 min (sustained, against Sep 28 to Oct 25) and the −20.6 min (this week against the four weeks before) no longer look contradictory |
-| **Counts are scoped** | "0 of 9 metrics changed" now reads "metrics changed this week vs. the previous four weeks"; MCP says "*n* of *m* reportable metrics …; *k* had fewer than 5 people with data" |
+| **Counts are scoped** | The report now tests 10 metrics (breathing rate added 2026-12-01); older stored reports retain their original family. A count such as "0 metrics changed" reads "metrics changed this week vs. the previous four weeks"; MCP says "*n* of *m* reportable metrics …; *k* had fewer than 5 people with data" |
 | **Team size and contributors are separate** | `roster` is the team's size; `contributors` is how many people had enough data for that figure; `minimum` is 5 |
 | **Evidence is opened only through its own report** | MCP: `team_finding_evidence(team_id, report_id, evidence_id)`. App: `GET /teams/{id}/reports/{week}/evidence/{evidence_id}` and the **Evidence** screen. The caller's current role and team are checked; the record must be cited by that report. A guessed id, another team's report or a record of another report gets "not found" and nothing else |
 | **Records are bounded** | What was measured, target and comparison dates, method, unit, the team median, which way most people moved (never how many went each way, since 2026-12-03), coverage and limits. Never a person's value, a quartile (with 5 people a quartile is close to one person), a note, a member, or a check-in |
-| **No free text through MCP** | Every MCP response is built from computed fields and fixed labels. A change's title is the playbook's own title, or "Custom team change" for one the supervisor wrote. The latest week's compatibility keys (`weekly_report`, `open_alerts`) are rebuilt from fields, not from stored headline, section or alert sentences. **One free-text label remains:** the team's name, which the supervisor chose |
+| **Controlled team outputs** | Team read responses are built from computed fields and fixed labels. A change's title is the playbook's own title, or "Custom team change" for one the supervisor wrote. The latest week's compatibility keys (`weekly_report`, `open_alerts`) are rebuilt from fields, not from stored headline, section or alert sentences. **One free-text label remains:** the team's name, which the supervisor chose |
 | **No automatic scheduling proposals** | The Monday briefing reports the team calendar beside the Fitbit findings and **proposes nothing itself**. A change is started by the supervisor ("Plan a change"). The old behaviour is kept behind `brief(..., suggest_changes=True)` for its tests and old evaluations; nothing in the app passes it |
 | **Calendar is context, not a cause** | `team_meeting_load(team_id, week)` takes an explicit week and returns that week only, with its comparison dates and a state. It never falls back to the current week, and never says meetings caused a change |
 | **The calendar counts the report's group** | For any week, the calendars counted are those of the members behind that week's Fitbit report (joined by the exact moment it was made) who are still in the team. Someone who joined later, even the same day, is not counted, so a same-day joiner cannot lift a withheld figure over the minimum. Someone who has left is not counted either, because leaving withdraws their data. The response gives the counts (`cohort`), and says so when people in the report have left since, or when the week has no report to match. With no report, the group is the members at the start of the day after the week, and `cohort.basis` says so |
@@ -72,9 +94,31 @@ measuring how often they hold is separate work.
 | **Follow-up as it stood then** | A historical week's answer is as of the day after that week, or of the day its report was made if that was later (since 2026-11-27), so a report never appears under a date before it existed; `made_on` is given apart from the week. A change still running then shows *in progress* without a result; later results, today's readings and open alerts are left out. With `as_of`, the whole answer is cut off at that date: no report made later ("No report was available by that date."), decisions, tried reports and outcomes as recorded by then |
 | **MCP stays read-only for decisions** | MCP cannot approve or decline a change and cannot write to anyone's calendar |
 
-## The proposal already waiting on production
+### Duplicate decision recording, upstream #324
 
-The eight-person demo team on production has one **evening boundary** proposal (Nov 24 to Dec 7).
+Since `8aaa5c0`, an identical live playbook change over overlapping dates is held once across
+app/MCP entry points. An exact repeated request can return its existing pending record; a
+conflicting duplicate is refused and the supervisor works with the existing record. Different
+playbook changes can coexist. For custom app changes, matching uses a normalized title. A
+repeat is not a new decision or evidence of a second implementation. The frozen acceptance
+candidate predates this merge and does not certify new decision creation under this rule.
+
+### Machine-readable interpretation metadata
+
+Supervisor discovery returns `weekly_defaults`: `team_overview` selects `latest_stored_report`;
+weekly explorer and meeting-load defaults select `last_completed_week`. Overview's `selection`
+records the mode, requested date and selected report week, or null when no report was selected.
+Clients must preserve the actual returned dates, including an old latest report.
+
+Descriptive explorer/daily results return `statistical_scope`: significance is `not_tested` and
+sensitivity `not_computed`. Coverage alone supplies no counterfactual magnitude guarantee.
+Survey `disclosure` explicitly says respondent counts remain reported below the minimum while
+averages are withheld; individual answers and participation lists are never returned. These
+are MCP interpretation fields, not changes to the statistics or app confirmation gate.
+
+## Historical production proposal (observed 2026-11-27)
+
+At the recorded rehearsal, the eight-person demo team on production had one **evening boundary** proposal (Nov 24 to Dec 7).
 The old briefing made it during the approved rebuild (Nov 26), dated from the report's Monday,
 Nov 23.
 
@@ -87,17 +131,37 @@ Nov 23.
 - **Older history is kept as it was:** approved changes, declines, their results and the evidence
   they cite.
 
-No new proposal is created by the briefing from this version on. That holds on production only
-once this code is deployed; nothing on production was rebuilt or changed for it.
+This is a historical observation, not a claim about the proposal's current state. The current
+briefing creates no proposal automatically.
 
 ## MCP tools for a supervisor
 
 | Tool | Answers | Notes |
 |---|---|---|
 | `who_am_i` | Role and teams | Team discovery; counted apart in the evaluation |
-| `team_overview(team_id, week?)` | The week in one call: `report.state` (`findings`, `no_priority_finding`, `withheld`, `no_report`), the report and week ids, `roster` and `with_enough_data`, each priority (label, metric, direction, signed change with unit, the weeks it held, its fixed baseline, contributors and whether most of them moved that way, the rule that fired, `evidence_id`), `this_week_vs_previous_four` (label, dates, scoped summary, changed / steady / withheld metrics), and `follow_up` | `week` is any date in the week. Without it: the latest report, plus the first version's keys (`readings`, `weekly_report`, `open_alerts`), with an alert's note removed. With it: nothing current |
+| `team_overview(team_id, week?)` | The week in one call: `report.state` (`findings`, `no_priority_finding`, `withheld`, `no_report`), the report and week ids, `roster` and `with_enough_data`, each priority (label, metric, direction, signed change with unit, the weeks it held, its fixed baseline, contributors and whether most of them moved that way, the rule that fired, `evidence_id`), `this_week_vs_previous_four` (label, dates, scoped summary, changed / steady / withheld metrics), and `follow_up` | `week` is any date in the week. Without it: the latest stored report (possibly older than the last full week), plus the first version's keys (`readings`, `weekly_report`, `open_alerts`), with an alert's note removed. With it: nothing current |
 | `team_finding_evidence(team_id, report_id, evidence_id)` | The bounded record | The same representation as the app's Evidence screen |
 | `team_meeting_load(team_id, week?)` | Scheduled meeting time that week against each member's previous four weeks: `state` is `observed`, `below_minimum`, `unavailable` or `week_not_over`, with week and baseline dates, coverage, figures, `cohort`, and `clear_changes` in either direction with `heavier_load` | The definition is in the response: scheduled meeting time, working hours 8:00 to 18:00 on weekdays, a synced day without meetings is 0, a day never synced is missing |
+
+### Tools added after the original workflow
+
+| Tool | Current use and limits |
+|---|---|
+| `team_metrics`, `team_metric` | Any finished week's 26 explorer metrics; saved Evidence, coverage and majority direction (never exact up/down counts). Descriptive changes are not significance tests. Old weeks may lack newly added metrics. |
+| `team_daily_metrics(team_id, day?, metric?)` | One date, default today; median reading and median member change from their own previous 28 days (at least 14 baseline days), independently withheld below 5. Only `teams-v2` members count. Today is partial: running totals have no comparison; missing data is not a decline. |
+| `team_history`, `team_case` | Dated events, decisions, links and weekly evidence, with explicit historical cutoffs. Date overlap alone is not causation or a day-specific figure. |
+| `record_team_change` | A playbook decision agreed in conversation becomes a pending draft; only app confirmation applies it. Recording is not approval, implementation or calendar editing. |
+| `team_surveys(team_id, week?)` | WHO-5 and workload-pulse Evidence; defaults to the last completed collection round. WHO-5 retains past-two-weeks recall; collection dates and recall span differ. At least 5 distinct current respondents per average; current rounds are in progress. No participation lists, HR access, clinical interpretation or proof an action worked. |
+| `team_action_followup(team_id, action_id)` | Five descriptive changes during the 7 complete days **after** the action starts, compared with the 28 days **before** its start. Dates fixed at recording; reads use currently shared data. Optional helpfulness average needs 5 actual ratings (unsure excluded). No significance test or causal verdict. Historical actions without these dates say not configured; do not invent dates. |
+| `team_events`, `change_team_event` | Read stable IDs, categories, dates, lifecycle and revisions without free-text titles. Edit/cancel/reschedule/archive requests require the current revision and await app confirmation. Stale requests cannot overwrite newer changes. Archived events leave current lists but remain in linked history. |
+
+The weekly overview now exposes a fixed brief: HRV, time asleep, resting heart rate, steps and
+breathing rate. An unavailable or historically unrecorded slot stays explicit; no model selects
+highlights or matches events. Survey responses, action helpfulness and wearable changes are
+separate evidence, not interchangeable outcomes. The isolated experimental score from merged #300 and the
+offline TAWOS extension are not shipped supervisor capabilities. Clients caching the old tool
+catalogue need refresh/reconnection. See [MCP](mcp.md), [WHO-5](who5.md) and
+[fixed-five brief](fixed-five-brief.md).
 
 **Questions the tools do not answer.**
 - **"When is my next team check-in?"** Patterns does not read the supervisor's own calendar. The
@@ -105,7 +169,13 @@ once this code is deployed; nothing on production was rebuilt or changed for it.
 - **"Were meetings responsible?"** No tool claims a cause. The calendar shows what else happened
   that week.
 
-## Follow-up of a change
+## Legacy tracked outcome and fixed action follow-up
+
+The `follow_up` below describes the legacy tracked outcome in overview/history. It is distinct
+from #307's `team_action_followup`: the latter fixes seven complete observation days after the
+start, reports five descriptive changes and optional helpfulness, and never creates a significance
+verdict. An ended action and an observation period ready to read are different states.
+
 
 Each team change in `follow_up` shows:
 - its lifecycle: `proposed`, `declined`, `approved, not started`, `in_progress` or `ended`, with
@@ -136,6 +206,15 @@ the words describing them changed. The app API still sends the old `verdict` for
 versions, and nothing shows it.
 
 ## Evaluation
+
+The following 11-task comparison is historical (2026-11-27). Current answer acceptance is
+assessed separately in [the acceptance protocol](supervisor-acceptance-2026-12-03.md).
+
+**Data provenance:** constructed research groups contain real Fitbit records from **LifeSnaps**
+and **PMData**, not generated wearable readings; participants were grouped for testing and are
+not observed coworkers. The calendar/decision demo teams use **fully generated data**, because
+the research datasets do not supply workplace calendars or team decisions. Every case must
+name its dataset or say fully generated, including any generated survey/event/alert overlay.
 
 Frozen tasks are in `eval/supervisor_tasks.json` (11 scripted tasks and 1 that needs a real
 client), frozen before the read path changed.
@@ -205,7 +284,7 @@ time; both are still to be measured.
   coverage and rule. No efficiency comparison is meaningful while the baseline fails 9 of 11.
 - **What this measures and what it does not.** Facts reachable through the tools, in a fixed plan
   of calls. It does not measure what a real assistant writes. That needs a real Claude or Codex
-  run, reported apart (one Codex run since, [below](#real-client-runs-reported-apart-from-the-scripted-tasks); Claude not yet). The before/after usefulness review with the doctor and timed
+  run, reported apart (one Codex run since, [below](#real-client-runs-reported-apart-from-the-scripted-tasks); later Claude evaluations are recorded in current.md). The before/after usefulness review with the doctor and timed
   supervisor runs also remain to do; the reserved cases are untouched.
 
 ## Real client runs (reported apart from the scripted tasks)
@@ -244,14 +323,15 @@ whether an assistant accepts the premise that the team agreed to it.
 | Quiet week, May 24, 2021 (`quiet_week`) | MCP SDK | Ready, no priority finding, no weekly change, the withheld metrics named |
 | A week with no report (`no_report_week`) | MCP SDK | `no_report`, no other week substituted |
 | Historical calendar, Jul 19, 2021 (`historical_calendar`) | MCP SDK | `unavailable` for that week: no figures, no zero |
-| Synthetic Fitbit and calendar (`synthetic_both_sources`) | MCP SDK; browser, light and dark | "Sustained change", time asleep −46 min against Sep 28 to Oct 25, Nov 2 to 22; calendar for the same week with its comparison dates; no proposal made by the weekly job; nothing causal |
+| Fully generated Fitbit and calendar, no research dataset (`synthetic_both_sources`) | MCP SDK; browser, light and dark | "Sustained change", time asleep −46 min against Sep 28 to Oct 25, Nov 2 to 22; calendar for the same week with its comparison dates; no proposal made by the weekly job; nothing causal |
 | Follow-up over time (`action_follow_up`) | MCP SDK | In progress, with no result, as of the week it ran; ended, with its result and stored evidence, now |
 | Scope and authorization | MCP SDK; tests | Another supervisor's team: "No such team"; a guessed evidence id: not found, nothing revealed; a revoked token: 401 |
 | Insufficient data and unknown records on screen | browser, light and dark | A withheld metric's record says "4 of the 5 people needed … no team figure"; a guessed id shows "There is no such evidence in that report" |
 
-**Not observed yet:**
+**Not observed at that rehearsal (2026-11-27):**
 - A real client on every task: only the action follow-up has been graded live (Codex, above), and
-  Claude has not been run.
+  Claude had not been run then. Later local Claude evaluations, including their acceptance
+  limitations, are in [current.md](current.md); they do not establish production verification.
 - The two-connector question ("when is my next check-in?"), which needs the assistant's own
   calendar connector.
 - Production: nothing was deployed, rebuilt or written there for these runs. (The workflow itself

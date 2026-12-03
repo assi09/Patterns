@@ -10,8 +10,8 @@
 Patterns turns a team's Fitbit data (Google Health, synced live) into what a supervisor can use
 without seeing any one person: weekly team figures from at least 5 people, a Monday briefing that
 puts the team's calendar beside its wellbeing, a small playbook of team changes, and a check-in
-alert that reaches the supervisor and the team's HR contact only when a member agreed to it and did
-not stop it. A supervisor reads the same figures in the app or from an assistant (Claude, Codex)
+alert that reaches the team's HR contact (never the supervisor, since `checkin-v4` on Dr. Romani's
+review) only when a member agreed to it and did not stop it. A supervisor reads the same figures in the app or from an assistant (Claude, Codex)
 through an MCP server. The product, its screens and why: [product.md](product.md),
 [pivot.md](pivot.md) (the team product since 2026-11-25), [escalation.md](escalation.md) (the
 check-in alert).
@@ -181,9 +181,44 @@ team agent remain the unresolved parts of the structured-event proposal.
 
 The team recorded two expert meetings. Employee Health flagged privacy risks and advised
 using study-supported metrics consistently. Dr. Romani asked how alert thresholds are chosen
-and how the five metrics would form a score. The team reports sending those questions for
-review. Her answers, independent case ratings and an agreed pilot protocol remain pending.
+and how the five metrics would form a score. She answered in writing on 2026-12-03: new
+thresholds for the weekly check-in (implemented as `checkin-v4`, not yet deployed), two nights
+and personalised HRV for the sick-style alert, the score's weights "all reasonable", and
+individual alerts to the employee and HR only. Independent case ratings and an agreed pilot
+protocol remain pending.
 [Meeting notes](expert-feedback.md) · [Independent rubric-design record](doctor-feedback-record.md).
+
+### 3.8 Completed supervisor task acceptance, 2026-12-03
+
+Local candidate `2165c37` fixes misleading supervisor tool guidance and clarifies ID/date argument
+schemas, without changing statistical calculations or the approval gate. The
+[completed acceptance report](supervisor-acceptance-final-2026-12-03.md) applies a frozen,
+consequence-based all-applicable-requirements threshold to twenty fresh request/state variants:
+**17 acceptable, three requiring review**. No answer retry or paid judge was used. Three
+remaining assistant additions concern hidden respondent counts, unsupported median sensitivity
+and a wrong report-default assumption; the result does not conceal them behind correct numbers.
+
+Eight requests use constructed groups with **real LifeSnaps/PMData Fitbit records**; eleven
+workplace scenarios use **fully generated data**, and one is mixed-catalogue clarification.
+Participants are reused and not coworkers. New weeks and generated states are used; this is
+not a real-world user-value study or an independent participant holdout. Semantic review is by
+Codex AI, not a human supervisor. Reference tool records and fresh database final-state checks
+support bounded acceptance, not independent statistical recomputation. Final cost $0.8196906;
+combined with the original acceptance run $1.5148961, within the shared $3 approval. Deployment
+and the active direction-band change are outside the measured candidate.
+
+### 3.9 Supervisor interpretation metadata follow-up
+
+Candidate `094335c` adds general MCP disclosure, statistical-scope and weekly-selection metadata.
+The [completed follow-up](supervisor-contract-followup-2026-12-03.md) applies the same justified
+acceptance threshold to fourteen fresh variants: **13 acceptable, one requiring review** for an
+assistant default-week generalization. Counts/sensitivity, figures, lifecycle and authority
+requirements pass in their applicable cases. This supplies criterion 2's fresh acceptance/review
+evidence, without claiming perfect external-agent behavior or human user validation.
+Three requests use constructed groups with **real LifeSnaps/PMData Fitbit records**, ten workplace
+scenarios are **fully generated**, and one is mixed-catalogue clarification. The AI reviewer,
+participant reuse, coverage limits and non-comparable corpora are explicit. All three runs cost
+$2.0540797 under the shared $3 subscription list-price ceiling.
 
 ## 4. What is not shown
 

@@ -1,6 +1,6 @@
 # The MCP server: Patterns for Claude, Codex and other harnesses
 
-Status: **built, 2026-11-26; on production**, with the supervisor workflow tools (#259), team memory (`team_history`, `team_case`, `record_team_change`, #264) the metric explorer (`team_metrics`, `team_metric`, #267), daily figures (`team_daily_metrics`, #284) and surveys, action follow-ups, sent check-in alerts and event changes (#307, deployed 2026-12-02) added since: the server at `/mcp/`, its tools, tokens and approvals
+Status: **built, 2026-11-26; on production**, with the supervisor workflow tools (#259), team memory (`team_history`, `team_case`, `record_team_change`, #264) the metric explorer (`team_metrics`, `team_metric`, #267), daily figures (`team_daily_metrics`, #284) and surveys, action follow-ups, historical sent check-in alerts and event changes (#307, deployed 2026-12-02) added since. This candidate removes the individual alert tool and disables legacy sharing under checkin-v4 (not deployed): the server at `/mcp/`, its tools, tokens and approvals
 (`backend/app/harness/`, `backend/app/api/harness.py`, migrations 0037-0039), OAuth sign-in
 (`backend/app/harness/oauth.py`, the app's `/connect` page), each call recorded, and the Settings
 card "Claude, Codex and other harnesses". Tested by direct tool calls, by the MCP SDK's own client
@@ -28,8 +28,8 @@ the last 24 hours, revocable there, and reaching exactly what the person may see
 The assistant registers itself (RFC 7591), sends the person to `/authorize`, and the API sends
 them on to the app's `/connect` page. The page is open whether or not the person is signed in, so
 signing in there keeps the request. It names the assistant (its own claim), lists what it may do
-for the person's role, says it cannot read another person's Fitbit readings, explains the separately opted-in
-supervisor check-in metadata access, and
+for the person's role, says it cannot read another person's Fitbit readings or individual
+check-in alerts, and
 shows **where the answer goes back to**, the one detail an impostor cannot fake. Allow makes a
 one-time code that works once, for 5 minutes, for that assistant only and only with its PKCE
 verifier; Deny sends `access_denied`. HR can only say no.
@@ -76,7 +76,7 @@ extensions require deployment; a client still connected to the prior server will
 | **Supervisor** | their own teams: any week's report as one labelled answer (`team_overview`, with `week`), the bounded evidence behind each finding (`team_finding_evidence`), the team's scheduled meeting time for a given week (`team_meeting_load`), every team metric of a finished week beyond the briefing's few, each with its median change, contributors and evidence id or why it is withheld, and one metric's evidence (`team_metrics`, `team_metric`; the same records and ids as the app's "View all team metrics", [team-metrics.md](team-metrics.md)), and, for the latest week, observed readings and open team alerts; all from at least 5 people, as on the Team tab ([supervisor-workflow.md](supervisor-workflow.md)); the team's **history** (`team_history`, `team_case`): events by category and dates (never their words), changes in every state with what the supervisor reported about trying them, links the supervisor made apart from records that only share dates, and the weekly evidence for a case's dates, with "No day-specific team evidence available." for a single day; 20 cases a page, with a `next_cursor` that continues the same lookup (same filters, same as-of date) ([change-memory.md](change-memory.md)) | a team event (a launch, a deadline; `send_team_event`): title, dates and an optional category, held for the supervisor to approve; a **playbook change the supervisor agreed to in the chat** (`record_team_change`), saved as a pending draft ("Suggested in chat — awaiting your confirmation") that only the app confirms or declines ([change-memory.md](change-memory.md)) |
 | **Member** | their own last 1 to 28 days: sleep, steps, resting heart rate, HRV and breathing rate (`my_recent_days`); their own daily calendar counts, 1 to 60 days (`my_calendar_days`) | their own calendar days (`send_calendar_days`: meeting minutes, meetings, after-hours minutes, back-to-back, focus minutes), held for them to approve |
 | **HR** | nothing through MCP | nothing |
-| **Anyone** | **never** another person's data, another team, a figure from fewer than 5 people, or a check-in alert without separate assistant-sharing permission | |
+| **Anyone** | **never** another person's data, another team, a figure from fewer than 5 people, or any individual check-in alert (historical consent grants no exception) | |
 
 **Weekly and daily are separate tools (2026-11-30)**, so a harness cannot answer a question about
 one day with a weekly figure. `team_overview`, `team_metrics` and `team_metric` are weekly; their
@@ -91,17 +91,18 @@ day is never read as a drop. The same figures and evidence ids as the app's dail
 ([team-metrics.md](team-metrics.md#5-daily-figures-including-today-2026-11-30)). The server's
 instructions say the same.
 
-Sent check-in metadata is available only through `team_checkin_alerts`, only to the current
-supervisor recipient and only with the member's separate optional assistant-sharing consent.
-No readings, reasons, private notes, waiting alerts or withdrawn alerts pass through it.
-HR still has no MCP access. Existing check-in consent alone does not enable this.
+**Since `checkin-v4` (2026-12-03, not yet deployed) no check-in alert reaches a supervisor or
+their assistant.** Dr. Romani's review: alerts go to the employee and HR only, and supervisors
+see only team-level aggregates. `team_checkin_alerts` is removed from the tool list; cached
+calls are rejected as an unknown tool. Earlier consent never restores access. The legacy
+assistant-sharing setting always reads disabled and rejects enabling. HR has no MCP access.
 
-The server registers **19 tools**, each refused for a role it is not meant for:
+The server registers **18 tools**, each refused for a role it is not meant for:
 
 | For | Tools |
 |---|---|
 | everyone | `who_am_i` (whose token it is, their role and what they may do) |
-| supervisors | `team_overview`, `team_finding_evidence`, `team_metrics`, `team_metric` (weekly), `team_daily_metrics` (one date, today included), `team_meeting_load`, `team_history`, `team_case`, `send_team_event`, `record_team_change`, `team_surveys`, `team_action_followup`, `team_checkin_alerts`, `team_events`, `change_team_event` |
+| supervisors | `team_overview`, `team_finding_evidence`, `team_metrics`, `team_metric` (weekly), `team_daily_metrics` (one date, today included), `team_meeting_load`, `team_history`, `team_case`, `send_team_event`, `record_team_change`, `team_surveys`, `team_action_followup`, `team_events`, `change_team_event` |
 | members and supervisors, for their own days only | `my_recent_days`, `my_calendar_days` |
 | members | `send_calendar_days` |
 
@@ -273,7 +274,7 @@ existing team instead.
 Merged as #307 and deployed on 2026-12-02 with migrations 0047–0049. A connected plugin may
 cache an older catalogue: verify the deployed server's `tools/list`, then refresh or reconnect the
 client.
-The experimental five-metric composite in draft #300 remains held and is not exposed here.
+The experimental five-metric composite from merged #300 remains isolated and is not exposed here.
 
 - `team_surveys(team_id, week?)`: supervisor-only WHO-5 and existing workload pulse Evidence.
   Default: last completed collection week. Weekly WHO-5 retains the official two-week recall;
@@ -289,8 +290,6 @@ The experimental five-metric composite in draft #300 remains held and is not exp
   No significance tests, causal conclusion or recommendation. Existing historical actions retain
   their old outcome; no follow-up dates are invented for them. Current shared data are used on
   each read, so withdrawals and corrected syncs can affect figures; the dates stay fixed.
-- `team_checkin_alerts(team_id)`: sent alerts permitted by the separate member consent described
-  above. Only email address, sent date, the supervisor's follow-up status and marked date.
 - `team_events(team_id)`: stable IDs, category, dates, lifecycle and revision, including cancelled
   events. No free-text titles. Archived events stay in linked history but leave current lists.
 - `change_team_event(team_id, change)`: edit, cancel, reschedule or delete (archive). Requires
@@ -305,3 +304,39 @@ free-text briefing or note content. `my_recent_days` now includes breathing rate
 
 The supervisor gets one in-app notification when a confirmed action's observation period finishes.
 MCP supplies a read tool; it does not promise unsolicited delivery inside every assistant.
+
+
+## Supervisor tool clarity, 2026-12-03 local candidate
+
+Candidate `2165c37` clarifies the existing tool contract, without changing statistics or the
+app-confirmation gate. This is locally verified code; deployment is separate.
+
+- `team_id` is the UUID from `who_am_i`, never the team name. A follow-up takes an action UUID;
+  a case lookup takes the complete prefixed `case_id` from history.
+- `team_overview` defaults to the latest stored report, possibly old. Weekly explorer tools
+  default to the last full week. Daily tools take one date; omit the metric for all metrics.
+- Follow-up states distinguish missing configuration, awaiting confirmation, declined, observing
+  and ready. Fixed windows never extend on reread. Approval is not implementation.
+- Collection and recall dates differ. Missing/partial data and unflagged changes cannot establish
+  either a real change or its absence. A revision mismatch establishes no edit history.
+- Explorer descriptions can concern a metric also present in the fixed brief, using separate
+  report evidence. The Google Health daily-series label does not establish live-sync verification.
+
+The [completed acceptance report](supervisor-acceptance-final-2026-12-03.md) records twenty fresh
+supervisor requests: constructed LifeSnaps/PMData groups use **real Fitbit records**, while
+workplace survey/event/action scenarios are **fully generated**, never represented as actual
+participant responses. Seventeen answers satisfy all applicable requirements; three still need
+review for assistant-added claims. This is AI semantic review, not a human user-value rating.
+
+
+### General interpretation metadata and follow-up
+
+The [completed follow-up](supervisor-contract-followup-2026-12-03.md), `094335c`, adds MCP-only
+metadata: discovery `weekly_defaults`, report `selection`, descriptive `statistical_scope` and
+survey `disclosure`. Counts are distinct from withheld averages, coverage from uncomputed
+sensitivity, and latest stored reports from last completed weeks. No statistic or permission
+changed. Of fourteen fresh variants, thirteen meet all applicable requirements; the remaining
+clarification still generalizes a default incorrectly and requires explicit date verification.
+Three requests use constructed groups with **real LifeSnaps/PMData Fitbit records**; ten workplace
+scenarios are **fully generated**, and one is mixed-catalogue clarification. This is AI semantic
+review, not human user validation. All three runs total $2.0540797 under the shared $3 ceiling.
