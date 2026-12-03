@@ -8,6 +8,7 @@ import { CalendarCard } from '@/components/CalendarCard';
 import { GoogleHealthCard } from '@/components/GoogleHealthCard';
 import { HarnessCard } from '@/components/HarnessCard';
 import { Row, Section } from '@/components/list';
+import { TeamAdmin } from '@/components/teamAdmin';
 import { WellbeingForms } from '@/components/wellbeing';
 import { Screen } from '@/components/Screen';
 import { SegmentedControl } from '@/components/SegmentedControl';
@@ -40,6 +41,7 @@ export default function SettingsScreen() {
   return (
     <Screen title="Settings">
       <WellbeingForms />
+      {account?.role === 'supervisor' ? <TeamAdmin /> : null}
       <Section title="Account">
         <Row icon="person-circle-outline" title={account?.email ?? 'Signed in'} />
         <Row
@@ -104,7 +106,7 @@ export default function SettingsScreen() {
       <Section title="Teams">
         <Row
           icon="people-circle-outline"
-          title="Your teams"
+          title="Teams you are in"
           detail="Join a team with a code, share or stop sharing, leave"
           onPress={() => router.push('/teams')}
         />

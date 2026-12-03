@@ -37,7 +37,7 @@ export function NoData({ shows }: { shows: string }) {
           <Row
             icon="people-outline"
             title="Open your team"
-            onPress={() => router.navigate('/team')}
+            onPress={() => router.navigate('/overview')}
           />
         </Section>
       ) : null}

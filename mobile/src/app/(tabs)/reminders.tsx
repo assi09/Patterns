@@ -22,6 +22,7 @@ import type {
 } from '@/api/types';
 import { Row, Section } from '@/components/list';
 import { InboxMemoryChoice } from '@/components/MemoryPrompt';
+import { PulseCard } from '@/components/pulse';
 import { QueryState, Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { Button, Chip } from '@/components/ui';
@@ -58,6 +59,8 @@ export default function RemindersScreen() {
         inbox.refetch();
       }}
     >
+      {/* The nightly team question lived on Today; without Today it opens the inbox. */}
+      {personal ? null : <PulseCard today />}
       <Inbox items={inbox.data?.items ?? []} unread={inbox.data?.unread ?? 0} />
       {personal && (
         <QueryState query={reminders}>

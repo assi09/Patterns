@@ -338,5 +338,5 @@ export function hrDetail(team: Pick<SupervisedTeam, 'hrEmail' | 'hrInvited'>): s
       ? `${team.hrInvited} is invited to take over; ${team.hrEmail} stays until they sign up (the link lasts 7 days)`
       : `${team.hrInvited} is invited; waiting for them to sign up (the link lasts 7 days)`;
   }
-  return 'Check-in alerts go to you and HR, only for people who turned them on';
+  return 'Check-in alerts go to HR only, never to you, and only for people who turned them on';
 }

@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -38,12 +38,26 @@ import { SyncLine } from '@/components/SyncLine';
 import { Text } from '@/components/Text';
 import { metricOf, shiftDate } from '@/lib/day';
 import { usePersonal } from '@/lib/features';
+import { useSession } from '@/lib/session';
 import { useWide } from '@/lib/layout';
 import { radius, spacing, useColors } from '@/theme';
 
 const HEART = ['resting_hr', 'hrv_ms', 'respiratory_rate', 'skin_temp_variation_c'];
 
-export default function TodayScreen() {
+/**
+ * The first tab. Today (one's own day of data) belongs to the individual side and shows only when
+ * it is on; otherwise each role opens on its own first tab.
+ */
+export default function Home() {
+  const personal = usePersonal();
+  const { account } = useSession();
+  if (personal && account?.role !== 'hr') return <TodayScreen />;
+  if (account?.role === 'hr') return <Redirect href="/checkins" />;
+  if (account?.role === 'supervisor') return <Redirect href="/overview" />;
+  return <Redirect href="/reminders" />;
+}
+
+function TodayScreen() {
   const [date, setDate] = useState<ISODate | 'latest'>('latest');
   const day = useDay(date);
   const report = useReport(usePersonal()); // findings belong to the individual side
