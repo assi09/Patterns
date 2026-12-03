@@ -1,0 +1,392 @@
+{
+ "ran": "2026-12-02",
+ "experiment_only": true,
+ "plan": "eval/sick_alert_plan_2026-12-02.md",
+ "plan_commit": "c521344",
+ "script_commit": "9c3e45a",
+ "script_uncommitted_changes": false,
+ "command": "PYTHONPATH=backend:eval python eval/sick_alert_real.py (repository root)",
+ "data": "LifeSnaps (Fitbit Sense, 2021), every person real_data.load_lifesnaps() returns",
+ "rules": {
+  "proposed": {
+   "far": 1.0,
+   "floors": {
+    "resting_hr": 8.0,
+    "hrv_ms": 15.0,
+    "respiratory_rate": 3.0,
+    "skin_temp_variation_c": 1.0
+   },
+   "min_signals": 3
+  },
+  "current": {
+   "far": 0.5,
+   "floors": {
+    "resting_hr": 3.0,
+    "hrv_ms": 8.0,
+    "respiratory_rate": 1.0,
+    "skin_temp_variation_c": 0.5
+   },
+   "min_signals": 3
+  }
+ },
+ "planted_changes": {
+  "sizes": {
+   "medium": {
+    "change": "resting heart rate +5 bpm, HRV -10 ms, breathing rate +1 /min, skin temperature variation +0.5 \u00b0C",
+    "why": "the medium size the current rule was chosen on (eval/unusual_night.py)"
+   },
+   "test_large": {
+    "change": "resting heart rate +8 bpm, HRV -15 ms, breathing rate +2 /min, skin temperature variation +1 \u00b0C",
+    "why": "the large change in backend/tests/test_unusual_night.py"
+   },
+   "large": {
+    "change": "resting heart rate +8 bpm, HRV -15 ms, breathing rate +3 /min, skin temperature variation +1 \u00b0C",
+    "why": "the proposed floors exactly"
+   },
+   "double": {
+    "change": "resting heart rate +16 bpm, HRV -30 ms, breathing rate +6 /min, skin temperature variation +2 \u00b0C",
+    "why": "twice the proposed floors"
+   }
+  },
+  "sizes_raw": {
+   "medium": {
+    "resting_hr": 5,
+    "hrv_ms": -10,
+    "respiratory_rate": 1.0,
+    "skin_temp_variation_c": 0.5
+   },
+   "test_large": {
+    "resting_hr": 8,
+    "hrv_ms": -15,
+    "respiratory_rate": 2.0,
+    "skin_temp_variation_c": 1.0
+   },
+   "large": {
+    "resting_hr": 8,
+    "hrv_ms": -15,
+    "respiratory_rate": 3.0,
+    "skin_temp_variation_c": 1.0
+   },
+   "double": {
+    "resting_hr": 16,
+    "hrv_ms": -30,
+    "respiratory_rate": 6.0,
+    "skin_temp_variation_c": 2.0
+   }
+  },
+  "one_night": "added to one eligible night that did not fire under the rule tested, on every signal with a reading that night; its 28-night baseline as recorded",
+  "two_nights": "the same change added to both nights of an eligible pair (t-1, t) that did not fire; night t's baseline therefore holds the planted night t-1, as in production",
+  "not_changed": "signals without a reading that night stay missing; no clipping",
+  "found_means": "the rule fires on the planted night (both nights, two-night variant)",
+  "source": "eval/sick_alert_plan_2026-12-02.md, check b"
+ },
+ "target": "fewer than 1 fire per 1,000 eligible ordinary person-nights",
+ "runs": {
+  "1_as_first_executed_temperature_not_joined": {
+   "nights_checked_against_module": 5636,
+   "proposed_one_night": {
+    "a_false_alarms": {
+     "fires": 0,
+     "eligible_nights": 1747,
+     "rate": 0.0,
+     "per_1000_nights": 0.0,
+     "upper_95": 0.001713,
+     "upper_95_per_1000": 1.713,
+     "per_person_per_1000_max": 0.0,
+     "per_person_per_1000_median": 0.0,
+     "met_as_observed": true,
+     "shown_at_95": false,
+     "nights_needed_to_show_with_zero_fires": 2995
+    },
+    "b_planted_found": {
+     "medium": {
+      "found": 7,
+      "of": 1747,
+      "share": 0.004
+     },
+     "test_large": {
+      "found": 35,
+      "of": 1747,
+      "share": 0.02
+     },
+     "large": {
+      "found": 143,
+      "of": 1747,
+      "share": 0.0819
+     },
+     "double": {
+      "found": 1361,
+      "of": 1747,
+      "share": 0.779
+     }
+    }
+   },
+   "c_proposed_two_nights_in_a_row": {
+    "a_false_alarms": {
+     "fires": 0,
+     "eligible_nights": 1527,
+     "rate": 0.0,
+     "per_1000_nights": 0.0,
+     "upper_95": 0.00196,
+     "upper_95_per_1000": 1.96,
+     "per_person_per_1000_max": 0.0,
+     "per_person_per_1000_median": 0.0,
+     "met_as_observed": true,
+     "shown_at_95": false,
+     "nights_needed_to_show_with_zero_fires": 2995
+    },
+    "b_planted_found": {
+     "medium": {
+      "found": 2,
+      "of": 1527,
+      "share": 0.0013
+     },
+     "test_large": {
+      "found": 8,
+      "of": 1527,
+      "share": 0.0052
+     },
+     "large": {
+      "found": 40,
+      "of": 1527,
+      "share": 0.0262
+     },
+     "double": {
+      "found": 1051,
+      "of": 1527,
+      "share": 0.6883
+     }
+    }
+   },
+   "d_coverage": {
+    "people": 51,
+    "days_in_data": 5636,
+    "per_signal": {
+     "resting_hr": {
+      "people_with_a_reading": 51,
+      "people_with_14_or_more": 51,
+      "nights_with_a_reading": 3830
+     },
+     "hrv_ms": {
+      "people_with_a_reading": 39,
+      "people_with_14_or_more": 38,
+      "nights_with_a_reading": 2413
+     },
+     "respiratory_rate": {
+      "people_with_a_reading": 39,
+      "people_with_14_or_more": 38,
+      "nights_with_a_reading": 2444
+     },
+     "skin_temp_variation_c": {
+      "people_with_a_reading": 0,
+      "people_with_14_or_more": 0,
+      "nights_with_a_reading": 0
+     }
+    },
+    "people_with_an_eligible_night": 36,
+    "eligible_nights_by_readable_signals": {
+     "missing_skin_temp_variation_c": 1747
+    },
+    "share_of_eligible_nights_needing_all_three_others": 1.0
+   },
+   "e_current_one_night": {
+    "a_false_alarms": {
+     "fires": 9,
+     "eligible_nights": 1747,
+     "rate": 0.005152,
+     "per_1000_nights": 5.152,
+     "upper_95": 0.008973,
+     "upper_95_per_1000": 8.973,
+     "per_person_per_1000_max": 117.65,
+     "per_person_per_1000_median": 0.0,
+     "met_as_observed": false,
+     "shown_at_95": false,
+     "nights_needed_to_show_with_zero_fires": 2995
+    },
+    "b_planted_found": {
+     "medium": {
+      "found": 229,
+      "of": 1738,
+      "share": 0.1318
+     },
+     "test_large": {
+      "found": 863,
+      "of": 1738,
+      "share": 0.4965
+     },
+     "large": {
+      "found": 991,
+      "of": 1738,
+      "share": 0.5702
+     },
+     "double": {
+      "found": 1529,
+      "of": 1738,
+      "share": 0.8797
+     }
+    }
+   },
+   "e_same_nights": {
+    "both": 0,
+    "proposed_only": 0,
+    "current_only": 9,
+    "neither": 1738
+   }
+  },
+  "2_temperature_joined_on_the_loader_key": {
+   "nights_checked_against_module": 5636,
+   "proposed_one_night": {
+    "a_false_alarms": {
+     "fires": 2,
+     "eligible_nights": 1791,
+     "rate": 0.001117,
+     "per_1000_nights": 1.117,
+     "upper_95": 0.003511,
+     "upper_95_per_1000": 3.511,
+     "per_person_per_1000_max": 48.78,
+     "per_person_per_1000_median": 0.0,
+     "met_as_observed": false,
+     "shown_at_95": false,
+     "nights_needed_to_show_with_zero_fires": 2995
+    },
+    "b_planted_found": {
+     "medium": {
+      "found": 15,
+      "of": 1789,
+      "share": 0.0084
+     },
+     "test_large": {
+      "found": 98,
+      "of": 1789,
+      "share": 0.0548
+     },
+     "large": {
+      "found": 230,
+      "of": 1789,
+      "share": 0.1286
+     },
+     "double": {
+      "found": 1688,
+      "of": 1789,
+      "share": 0.9435
+     }
+    }
+   },
+   "c_proposed_two_nights_in_a_row": {
+    "a_false_alarms": {
+     "fires": 1,
+     "eligible_nights": 1578,
+     "rate": 0.000634,
+     "per_1000_nights": 0.634,
+     "upper_95": 0.003003,
+     "upper_95_per_1000": 3.003,
+     "per_person_per_1000_max": 25.64,
+     "per_person_per_1000_median": 0.0,
+     "met_as_observed": true,
+     "shown_at_95": false,
+     "nights_needed_to_show_with_zero_fires": 2995
+    },
+    "b_planted_found": {
+     "medium": {
+      "found": 3,
+      "of": 1577,
+      "share": 0.0019
+     },
+     "test_large": {
+      "found": 19,
+      "of": 1577,
+      "share": 0.012
+     },
+     "large": {
+      "found": 67,
+      "of": 1577,
+      "share": 0.0425
+     },
+     "double": {
+      "found": 1429,
+      "of": 1577,
+      "share": 0.9062
+     }
+    }
+   },
+   "d_coverage": {
+    "people": 51,
+    "days_in_data": 5636,
+    "per_signal": {
+     "resting_hr": {
+      "people_with_a_reading": 51,
+      "people_with_14_or_more": 51,
+      "nights_with_a_reading": 3830
+     },
+     "hrv_ms": {
+      "people_with_a_reading": 39,
+      "people_with_14_or_more": 38,
+      "nights_with_a_reading": 2413
+     },
+     "respiratory_rate": {
+      "people_with_a_reading": 39,
+      "people_with_14_or_more": 38,
+      "nights_with_a_reading": 2444
+     },
+     "skin_temp_variation_c": {
+      "people_with_a_reading": 50,
+      "people_with_14_or_more": 50,
+      "nights_with_a_reading": 3164
+     }
+    },
+    "people_with_an_eligible_night": 36,
+    "eligible_nights_by_readable_signals": {
+     "all_four": 1675,
+     "missing_skin_temp_variation_c": 72,
+     "missing_respiratory_rate": 3,
+     "missing_hrv_ms": 34,
+     "missing_resting_hr": 7
+    },
+    "share_of_eligible_nights_needing_all_three_others": 0.0648
+   },
+   "e_current_one_night": {
+    "a_false_alarms": {
+     "fires": 16,
+     "eligible_nights": 1791,
+     "rate": 0.008934,
+     "per_1000_nights": 8.934,
+     "upper_95": 0.013537,
+     "upper_95_per_1000": 13.537,
+     "per_person_per_1000_max": 121.95,
+     "per_person_per_1000_median": 0.0,
+     "met_as_observed": false,
+     "shown_at_95": false,
+     "nights_needed_to_show_with_zero_fires": 2995
+    },
+    "b_planted_found": {
+     "medium": {
+      "found": 356,
+      "of": 1775,
+      "share": 0.2006
+     },
+     "test_large": {
+      "found": 1212,
+      "of": 1775,
+      "share": 0.6828
+     },
+     "large": {
+      "found": 1326,
+      "of": 1775,
+      "share": 0.747
+     },
+     "double": {
+      "found": 1736,
+      "of": 1775,
+      "share": 0.978
+     }
+    }
+   },
+   "e_same_nights": {
+    "both": 2,
+    "proposed_only": 0,
+    "current_only": 14,
+    "neither": 1775
+   }
+  }
+ }
+}

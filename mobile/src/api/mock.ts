@@ -1688,7 +1688,9 @@ function mockTeamMetric(teamId: string, week: ISODate, metric: string): TeamMetr
     figureLabel: "Median change from each person's own previous 28 days",
     change: row.change,
     mostMoved: up != null && down != null ? band(up, down, n) : null,
-    mostShare: row.change ? 0.6 : null,
+    mostMeans: row.change
+      ? 'Most means at least 60% of the people counted moved that way, and more than moved the other way. That is a minimum, not the share that moved: how many moved each way is not published, so it may have been all of them or just over the bar.'
+      : null,
     coverage: {
       contributors: n,
       minimum: listed.minimumMembers,

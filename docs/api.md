@@ -1596,7 +1596,7 @@ One explorer metric's evidence, bounded as MCP gives it: what was measured, its 
 | `figureLabel` | string or null |  |  |
 | `change` | [ChangeFigure](#changefigure) or null |  |  |
 | `mostMoved` | `up` \| `down` or null |  |  |
-| `mostShare` | number or null |  |  |
+| `mostMeans` | string or null |  |  |
 | `coverage` | [TeamMetricCoverage](#teammetriccoverage) or null |  |  |
 | `withheld` | string or null |  |  |
 | `measured` | string or null |  |  |

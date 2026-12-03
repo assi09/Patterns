@@ -956,7 +956,7 @@ export interface TeamMetricEvidence {
   figureLabel?: string | null;
   change?: ChangeFigure | null;
   mostMoved?: 'up' | 'down' | null; // which way most contributors moved; never the counts
-  mostShare?: number | null; // what "most" means: at least this share of them
+  mostMeans?: string | null; // what "most" means, in words: a minimum, not the share that moved
   coverage?: { contributors: number; minimum: number; roster: number; withAnyData: number } | null;
   withheld?: string | null;
   measured?: string | null;

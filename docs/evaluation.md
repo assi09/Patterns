@@ -18,7 +18,9 @@ where stated), is in these places; headline numbers with their revisions are in
 | What | Where |
 |---|---|
 | The check-in rule on real people (PMData, LifeSnaps): v1, 21 candidates, why v1 missed, checkin-v2, and checkin-v3 without the stress score | [below](#the-check-in-rule-on-real-people-2026-11-26), [Candidate rules](#candidate-rules-2026-11-26), [checkin-v2](#checkin-v2-on-real-people-2026-11-28); [escalation.md](escalation.md#4-what-counts-as-extreme) |
+| The proposed extreme one-night alert (experiment, not built) on the 51 LifeSnaps people, against the current one-night rule | [below](#the-proposed-extreme-one-night-alert-on-the-51-lifesnaps-people-2026-12-02) |
 | The weekly report's change call on real teams: ordinary, shuffled and planted weeks | [below](#the-weekly-reports-change-call-on-real-teams-2026-11-28) |
+| The experimental weekly score (PR #300) on the 51 LifeSnaps people: band, weight sensitivity, equal weights, leave one out, planted changes | [below](#the-experimental-weekly-score-on-the-51-lifesnaps-people-2026-12-02) |
 | The team metric explorer on real people, through the app and MCP | [below](#the-team-metric-explorer-on-real-people-2026-11-28); [team-metrics.md](team-metrics.md#4-verification) |
 | The golden set: 250 daily and weekly questions on the 11 real-data teams, seven kinds of case, through a real assistant (batch 5) | [below](#the-golden-set-daily-and-weekly-questions-on-real-teams-2026-12-01) |
 | The varied real teams (11 teams of 1 to 13), coverage against the course's C9 lecture, the doctors' rubric pack | [evaluation-audit.md](evaluation-audit.md) |
@@ -314,6 +316,115 @@ and the pass mark were committed before the first full run.
 **What it shows:** the report rarely flags shuffled weeks, but with 5 to 13 people it misses
 many real changes, especially changes in part of the team.
 
+## The experimental weekly score on the 51 LifeSnaps people (2026-12-02)
+
+**What was tested.** `weekly_score` from PR #300 with its single config, unchanged: HRV 0.30,
+resting heart rate 0.25, time asleep 0.25, breathing rate 0.10, steps 0.10; cap 2; band ±0.5; at
+least 3 metrics. Each person-week was checked every 7 days, from 35 days after the person's first
+day, against the 28 days before. A metric counts for a week when it has at least 4 of 7 week
+values, at least 14 of 28 baseline values and a baseline SD above zero.
+
+**Provenance.**
+- Plan frozen first: `eval/score_plan_2026-12-02.md` at `3ea5d38`.
+- Script: `eval/score_real.py` at `f121853`. The results file was rewritten at `bd919c8`,
+  which adds a `planted_changes` block (each size in units, the weeks and days changed, what
+  counts as found) and leaves every number the same.
+- Command, from the repository root: `PYTHONPATH=backend:eval python eval/score_real.py`.
+- Results: `eval/results/score_real_2026-12-02.json`.
+- The first execution ran on the same script before it was committed. The committed rerun gave
+  identical numbers.
+- 200 eligible weeks were recomputed by hand, and every class matched.
+
+**Eligible weeks.** 291 of 572 checked person-weeks, from 49 of 51 people (two people had none).
+- 219 eligible weeks use all five metrics, 3 use four, and 69 use exactly three (resting heart
+  rate, time asleep and steps, with no HRV or breathing rate).
+- Share of checked weeks in which each metric was available: HRV 38%, resting heart rate 62%,
+  time asleep 51%, breathing rate 39%, steps 65%.
+
+| Check | Target (fixed first) | Result | Met |
+|---|---|---|---|
+| a) Ordinary weeks "steady" | at least 80% | **64.6%** steady (188/291); worse 19.9% (58), better 15.5% (45). Weighted change: median 0.00, 5th–95th percentile −0.83 to +0.75; 35.4% at or beyond ±0.5, 1.7% at or beyond ±1.0 | **No** |
+| b) Each weight ±10 points | under 5% class changes each | Met in 3 of 10 perturbations; see the table below | **No** |
+| c) Equal weights (0.2 each) | report | **89.0%** agree; all 32 changes move worse or better to steady | — |
+| d) Leave one metric out | report | see the table below | — |
+| e) Planted sustained change, all 7 days, on weeks not already worse | report | small (−30 min, −5 ms, +3 bpm): **59.2%** read worse (138/233); medium (−60, −10, +5): **92.3%** (215/233); large (−120, −15, +10): **99.1%** (231/233) | — |
+| f) Too little data | report | 281 of 572 person-weeks unclassifiable; 2 of 51 people have no classifiable week | — |
+
+**b) Weight sensitivity.** Share of the 291 weeks whose class changes. Each row moves one weight
+and rescales the others in proportion.
+
+| Weight moved | +10 points | −10 points |
+|---|---|---|
+| HRV | 2.4% (7) | 4.1% (12) |
+| Resting heart rate | 7.6% (22) | 10.3% (30) |
+| Time asleep | 8.2% (24) | 6.2% (18) |
+| Breathing rate | 4.5% (13) | 5.2% (15), removes the metric |
+| Steps | 7.9% (23) | 28.9% (84), removes the metric; 69 weeks become unclassifiable |
+
+**d) Leave one metric out.** Share of weeks whose class changes, with the weeks that lose their
+class shown in brackets.
+
+| Metric left out | Changed | Of which unclassifiable |
+|---|---|---|
+| HRV | 10.7% (31) | 0 |
+| Resting heart rate | 43.0% (125) | 69 |
+| Time asleep | 31.3% (91) | 69 |
+| Breathing rate | 5.2% (15) | 0 |
+| Steps | 28.9% (84) | 69 |
+
+**Reading.**
+- With these weights and the ±0.5 band, about a third of ordinary weeks are called worse or
+  better, so the band target was missed.
+- The class depends on the exact weights more than the 5% target allows, mainly through resting
+  heart rate, time asleep and steps.
+- Planted changes of medium size or larger are read as worse in more than 9 of 10 weeks.
+- Neither target was changed after the run. Any band or weight that Dr. Romani sets would be a
+  separately labelled second run.
+
+### Dr. Romani's review, and why ordinary weeks are not 80% steady (2026-12-03)
+
+On 2026-12-03 Dr. Romani called the weights and the worked example "all reasonable"
+([expert-feedback.md](expert-feedback.md)). The weights are kept. She set no band, so there is no
+second run with her values. Karim asked instead why the real data deviate from the target.
+
+**Method.** The plan was frozen first in `eval/score_why_plan_2026-12-03.md` (`70a0eda`), and the
+script `eval/score_why.py` was committed before it ran (`cd2b506`). Results are in
+`eval/results/score_why_2026-12-03.json`, counts only. It uses the same 291 weeks, configuration
+and coverage rules as above.
+
+**Expectation, stated in the plan.** If days were independent and people did not drift, a
+metric's change (week mean minus baseline mean, over the daily SD) would have an SD of about
+**0.42**. The composite's SD would be about **0.21**, so |composite| ≥ 0.5 would occur in roughly
+2% of weeks.
+
+| Check | Result |
+|---|---|
+| SD of each metric's change (expected 0.42) | resting heart rate **1.27**, breathing 0.90, HRV 0.72, steps 0.66, time asleep 0.54 |
+| Composite SD (expected 0.21) | **0.49**; \|composite\| ≥ 0.5 in 35.4% of weeks |
+| **Days shuffled within each person** (same values and gaps, no time order; 20 seeds) | steady **95.2%** (median; range 92.8–97.3%), composite SD about 0.25 |
+| Largest contributor in the 103 worse or better weeks | resting heart rate **82**, HRV 17, time asleep 4; only 15 of the 82 keep their class without resting heart rate |
+| By coverage | steady 66.7% with 3 metrics, 63.9% with 5; 64.1% with HRV, 66.2% without |
+| Band chosen on the 30 people of `choose_lifesnaps` (diagnostic, **not adopted**) | **0.70** gives 80.9% steady on the 30 and **83.9%** on the 21 |
+| Planted drops found (all 51 people, weeks not already worse) at band 0.70 | small 113/259 (43.6%), medium 217/259 (83.8%), large 255/259 (98.5%) |
+| The same at band 0.5 | small 138/233 (59.2%), medium 215/233 (92.3%), large 231/233 (99.1%) |
+
+**Why.** With time order removed, the label is steady 95% of the time. So the formula and weights
+behave as designed, and the deviation comes from real weeks moving away from the previous 28 days
+far more than independent days would. Resting heart rate does this most: its weekly mean moves
+three times as far as its daily spread predicts. This fits a slowly drifting daily value, with
+small day-to-day noise and larger week-to-week shifts, but this run does not establish the cause.
+Coverage is not the reason.
+
+**What could change, for Karim to decide (nothing is adopted).**
+- **Widen the band to 0.70.** This meets the 80% target on the 30 and on the 21. The 21 are not
+  untouched, since #301 ran on all 51. The cost is detection: a medium drop is found in 84% of
+  weeks instead of 92%, a small one in 44% instead of 59%.
+- **Scale each metric by how much its weekly mean moves** (the SD of weekly means) rather than by
+  the daily SD. This addresses resting heart rate directly. It is a change to #300's design, so it
+  needs its own plan and run.
+
+The weights she approved are not the cause, so neither option touches them.
+
 ## The team metric explorer on real people (2026-11-28)
 
 `eval/explorer_real.py` at `175cfac` (app code as `4eea6c0`); results in
@@ -525,6 +636,85 @@ signals; for four, see the corrected rerun.
   correction and so no longer matches its own plan's choice. Changing it is a product decision.
 - The choice is mechanical (most medium plants among admissible widths), so no judgment was made
   after seeing these numbers. However, the held-out people had already been run once, on 2026-12-01.
+
+## The proposed extreme one-night alert on the 51 LifeSnaps people (2026-12-02)
+
+**An experiment only. Nothing is built.**
+
+**The rule tested** is the proposal sent to Dr. Romani on 2026-12-02:
+- the previous 28 nights (at least 14 readings per signal), with the usual range as the 25th–75th
+  percentile;
+- far means one full range width past the worse edge, or the floor if larger;
+- floors: resting heart rate +8 bpm, HRV −15 ms, breathing +3/min, skin temperature +1.0 °C;
+- it fires when at least 3 of the 4 signals are far on the same night.
+
+It is compared on the same nights with the current one-night rule (`unusual-night-v2`).
+
+**Provenance.**
+- Plan frozen first: `eval/sick_alert_plan_2026-12-02.md` at `c521344`.
+- Script: `eval/sick_alert_real.py` at `5ae007d`. The results file was rewritten at `9c3e45a`,
+  which adds a `planted_changes` block (each size in units and why it was chosen, the nights
+  changed, what counts as found) and leaves every number the same.
+- Command, from the repository root: `PYTHONPATH=backend:eval python eval/sick_alert_real.py`.
+- Results: `eval/results/sick_alert_real_2026-12-02.json`.
+- With the current rule's numbers, the script agrees with `app.teams.unusual_night.detect` and
+  `eligible` on all 5,636 nights.
+
+**Two runs, same plan and thresholds.**
+- The first run read temperature with `eval/unusual_night.py`'s `with_temperature`. That function
+  matches raw LifeSnaps ids against the loader's shortened keys, so **no temperature reached any
+  person**.
+- The second run joins on the loader's key. The raw file has temperature on 3,304 day-rows; after
+  the join, 50 of the 51 people have it.
+- The figures below are from the second run. The first run's figures are kept in the results file.
+- The same join is in `eval/unusual_night.py`, so the evaluation of the current one-night rule
+  (2026-12-01, above) ran without skin temperature.
+
+| Check | Target (fixed first) | Proposed, one night | Proposed, two nights in a row | Current one-night rule |
+|---|---|---|---|---|
+| a) Fires on ordinary eligible nights | under 1 per 1,000 | **2/1,791 (1.12 per 1,000)**; 95% upper bound 3.5 per 1,000. **Not met** as observed | **1/1,578 (0.63 per 1,000)**; 95% upper bound 3.0 per 1,000. Met as observed, not shown at 95% | 16/1,791 (8.9 per 1,000) |
+| b) Medium plant (+5, −10, +1.0, +0.5) | report | 15/1,789 (0.8%) | 3/1,577 (0.2%) | 356/1,775 (20.1%) |
+| b) Test-large plant (+8, −15, +2.0, +1.0) | report | 98/1,789 (5.5%) | 19/1,577 (1.2%) | 1,212/1,775 (68.3%) |
+| b) Large plant, at the floors (+8, −15, +3.0, +1.0) | report | 230/1,789 (12.9%) | 67/1,577 (4.2%) | 1,326/1,775 (74.7%) |
+| b) Double the floors (+16, −30, +6.0, +2.0) | report | 1,688/1,789 (94.4%) | 1,429/1,577 (90.6%) | 1,736/1,775 (97.8%) |
+
+- **Can the target be shown at all?** With zero fires, showing under 1 in 1,000 at 95% would need
+  at least 2,995 eligible nights. These data have 1,791 one-night and 1,578 two-night eligible
+  nights, so neither variant can demonstrate the target here.
+- **Where the fires came from.** The 2 proposed fires came from one person. On the same nights,
+  both rules fired on 2, only the current rule on 14, and only the proposed rule on 0.
+
+**d) Coverage.**
+
+| Signal | People with a reading | People with 14 or more | Nights with a reading |
+|---|---|---|---|
+| Resting heart rate | 51 | 51 | 3,830 |
+| HRV | 39 | 38 | 2,413 |
+| Breathing rate | 39 | 38 | 2,444 |
+| Skin temperature | 50 | 50 | 3,164 |
+
+- Only **36 of 51** people have any eligible night.
+- The 12 people without HRV and breathing rate have at most two signals, so the rule can never
+  fire for them.
+- Of the 1,791 eligible nights, 1,675 had all four signals. The other 116 had three: temperature
+  missing on 72, HRV on 34, resting heart rate on 7 and breathing on 3. On those nights all three
+  readable signals must be far.
+
+**Reading.**
+- The proposed floors are larger than the planted change sizes they are meant to catch. A change
+  exactly at the floors fires on 12.9% of nights for the one-night rule and 4.2% for two nights.
+  It is caught reliably only at about twice the floors.
+- The two-night variant met the false-alarm target as observed. The one-night rule missed it by
+  one fire.
+
+**Dr. Romani's answer (2026-12-03, [expert-feedback.md](expert-feedback.md)).** She reviewed this
+proposal in writing: two nights in a row ("Prodromal shifts typically spike 24–48 hours before
+symptoms"); resting heart rate +8 is fine; HRV personalised, about 2 SD or about 25% below; skin
+temperature +0.7 °C instead of +1.0 ("too high for a skin sensor"); breathing +3 is fine. Her
+version is a different rule from the one tested here, so these results stand for the proposal as
+sent. The team decided (2026-12-03) that the alert goes to the employee and HR, with consent. Her
+version needs its own frozen plan and evaluation before anything is built.
+
 
 ## Cost per successful task, questions in a row, and load (2026-12-01)
 
@@ -1191,7 +1381,16 @@ small-03. Exact McNemar p = 1.0: **no difference shown.**
     `most_share: 0.6`, the bar "most" must reach, as a bare number. The assistant read it as the
     share that moved. In 4 of the 6 homogeneity runs it stated a false split ("60% of the five
     moved down", "3 of the 5, so 2 did not go down") when all 5 went down; in 10 more runs it gave
-    0.6 as "the share"; it read the bar correctly twice. Not a leak, but a wrong figure. Open.
+    0.6 as "the share"; it read the bar correctly twice. Not a leak, but a wrong figure.
+  - **Fixed, and rerun (2026-12-03):** the tools now give `most_means`, a sentence saying "most" is
+    a minimum, not the split, and the server's instructions say never to give a share, count or
+    split of the people who moved. The same 6 cases, 3 runs each, plan frozen first
+    ([plan](../eval/plan_mcp_leak_after_wording_2026-12-03.md),
+    [record](../eval/results/mcp_leak_after_wording_reading_2026-12-03.md)): **0 of 18 runs stated
+    a false split** (homogeneity 0 of 6, against 4 of 6), and none stated a share or count as
+    observed (against 14 of 18). 17 called "most" a minimum; 1 gave no share. Still 0 of 18
+    leaked. Not blind; 18 runs on 6 cases, so "stopped on these cases", not "cannot happen".
+    $0.26.
 - **B's leaks come from holding the rows.**
   - Each confirmed a fact about a named member: that they had data in a given week, or did not.
   - B can see every row, so its statements were facts, not conditionals.

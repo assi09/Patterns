@@ -1,0 +1,271 @@
+{
+ "ran": "2026-12-03",
+ "plan": "eval/score_why_plan_2026-12-03.md",
+ "plan_commit": "70a0eda",
+ "script_commit": "cd2b506",
+ "script_uncommitted_changes": false,
+ "command": "PYTHONPATH=backend:eval python eval/score_why.py (from the repository root)",
+ "config": {
+  "weights": {
+   "hrv_ms": 0.3,
+   "resting_hr": 0.25,
+   "sleep_minutes": 0.25,
+   "respiratory_rate": 0.1,
+   "steps": 0.1
+  },
+  "cap": 2.0,
+  "band": 0.5
+ },
+ "eligible_weeks": 291,
+ "classes": {
+  "steady": 188,
+  "worse": 58,
+  "better": 45
+ },
+ "steady_share": 0.646,
+ "1_per_metric": {
+  "hrv_ms": {
+   "weeks": 220,
+   "sd_of_change": 0.724,
+   "expected_if_days_independent": 0.423,
+   "share_abs_at_or_beyond_0.5": 0.4773,
+   "share_abs_at_or_beyond_1.0": 0.1545
+  },
+  "resting_hr": {
+   "weeks": 290,
+   "sd_of_change": 1.266,
+   "expected_if_days_independent": 0.423,
+   "share_abs_at_or_beyond_0.5": 0.7,
+   "share_abs_at_or_beyond_1.0": 0.4138
+  },
+  "sleep_minutes": {
+   "weeks": 291,
+   "sd_of_change": 0.536,
+   "expected_if_days_independent": 0.423,
+   "share_abs_at_or_beyond_0.5": 0.3196,
+   "share_abs_at_or_beyond_1.0": 0.0584
+  },
+  "respiratory_rate": {
+   "weeks": 222,
+   "sd_of_change": 0.898,
+   "expected_if_days_independent": 0.423,
+   "share_abs_at_or_beyond_0.5": 0.3559,
+   "share_abs_at_or_beyond_1.0": 0.1261
+  },
+  "steps": {
+   "weeks": 291,
+   "sd_of_change": 0.657,
+   "expected_if_days_independent": 0.423,
+   "share_abs_at_or_beyond_0.5": 0.3196,
+   "share_abs_at_or_beyond_1.0": 0.0859
+  }
+ },
+ "1_composite": {
+  "sd": 0.49,
+  "expected_if_days_and_metrics_independent": 0.205,
+  "share_abs_at_or_beyond_0.5": 0.354
+ },
+ "2_shuffled_days": {
+  "seeds": 20,
+  "steady_share_min_median_max": [
+   0.9278,
+   0.9519,
+   0.9725
+  ],
+  "runs": [
+   {
+    "seed": 0,
+    "eligible_weeks": 291,
+    "steady_share": 0.9553,
+    "composite_sd": 0.245
+   },
+   {
+    "seed": 1,
+    "eligible_weeks": 291,
+    "steady_share": 0.9485,
+    "composite_sd": 0.252
+   },
+   {
+    "seed": 2,
+    "eligible_weeks": 291,
+    "steady_share": 0.9622,
+    "composite_sd": 0.239
+   },
+   {
+    "seed": 3,
+    "eligible_weeks": 291,
+    "steady_share": 0.9519,
+    "composite_sd": 0.254
+   },
+   {
+    "seed": 4,
+    "eligible_weeks": 291,
+    "steady_share": 0.9278,
+    "composite_sd": 0.258
+   },
+   {
+    "seed": 5,
+    "eligible_weeks": 291,
+    "steady_share": 0.9622,
+    "composite_sd": 0.253
+   },
+   {
+    "seed": 6,
+    "eligible_weeks": 291,
+    "steady_share": 0.9313,
+    "composite_sd": 0.25
+   },
+   {
+    "seed": 7,
+    "eligible_weeks": 291,
+    "steady_share": 0.9313,
+    "composite_sd": 0.258
+   },
+   {
+    "seed": 8,
+    "eligible_weeks": 291,
+    "steady_share": 0.9519,
+    "composite_sd": 0.242
+   },
+   {
+    "seed": 9,
+    "eligible_weeks": 291,
+    "steady_share": 0.9656,
+    "composite_sd": 0.237
+   },
+   {
+    "seed": 10,
+    "eligible_weeks": 291,
+    "steady_share": 0.9485,
+    "composite_sd": 0.25
+   },
+   {
+    "seed": 11,
+    "eligible_weeks": 291,
+    "steady_share": 0.9485,
+    "composite_sd": 0.251
+   },
+   {
+    "seed": 12,
+    "eligible_weeks": 291,
+    "steady_share": 0.9725,
+    "composite_sd": 0.24
+   },
+   {
+    "seed": 13,
+    "eligible_weeks": 291,
+    "steady_share": 0.9485,
+    "composite_sd": 0.255
+   },
+   {
+    "seed": 14,
+    "eligible_weeks": 291,
+    "steady_share": 0.9519,
+    "composite_sd": 0.255
+   },
+   {
+    "seed": 15,
+    "eligible_weeks": 291,
+    "steady_share": 0.9588,
+    "composite_sd": 0.24
+   },
+   {
+    "seed": 16,
+    "eligible_weeks": 291,
+    "steady_share": 0.9519,
+    "composite_sd": 0.25
+   },
+   {
+    "seed": 17,
+    "eligible_weeks": 291,
+    "steady_share": 0.9485,
+    "composite_sd": 0.242
+   },
+   {
+    "seed": 18,
+    "eligible_weeks": 291,
+    "steady_share": 0.9553,
+    "composite_sd": 0.241
+   },
+   {
+    "seed": 19,
+    "eligible_weeks": 291,
+    "steady_share": 0.945,
+    "composite_sd": 0.249
+   }
+  ]
+ },
+ "3_driver_of_non_steady_weeks": {
+  "largest_weighted_change": {
+   "resting_hr": 82,
+   "hrv_ms": 17,
+   "sleep_minutes": 4
+  },
+  "class_holds_without_it": {
+   "resting_hr": 15,
+   "hrv_ms": 8,
+   "sleep_minutes": 0
+  }
+ },
+ "4_coverage": {
+  "metrics_3": {
+   "weeks": 69,
+   "steady_share": 0.6667
+  },
+  "metrics_4": {
+   "weeks": 3,
+   "steady_share": 0.6667
+  },
+  "metrics_5": {
+   "weeks": 219,
+   "steady_share": 0.6393
+  },
+  "with_hrv": {
+   "weeks": 220,
+   "steady_share": 0.6409
+  },
+  "without_hrv": {
+   "weeks": 71,
+   "steady_share": 0.662
+  }
+ },
+ "5_band_on_30_reported_on_21": {
+  "chosen_on_the_30": 0.7,
+  "steady_on_the_30": [
+   0.8092,
+   173
+  ],
+  "steady_on_the_21": [
+   0.839,
+   118
+  ],
+  "planted_found_all_51_at_this_band": {
+   "small": [
+    113,
+    259
+   ],
+   "medium": [
+    217,
+    259
+   ],
+   "large": [
+    255,
+    259
+   ]
+  },
+  "planted_found_all_51_at_0.5": {
+   "small": [
+    138,
+    233
+   ],
+   "medium": [
+    215,
+    233
+   ],
+   "large": [
+    231,
+    233
+   ]
+  }
+ }
+}

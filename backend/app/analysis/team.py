@@ -117,6 +117,17 @@ def most_moved(up: int, down: int, members: int, share: float = BREADTH) -> str 
     return None
 
 
+def most_means(share: float) -> str:
+    """What "most" means, in words, wherever a figure's band is shown to a reader. The share is
+    a bar, never the share that moved: given as a bare 0.6, an assistant read it as "60% of the
+    five moved down" when all five had (the leak test's rerun after the band, 2026-12-03)."""
+    return (
+        f"Most means at least {round(share * 100)}% of the people counted moved that way, and "
+        "more than moved the other way. That is a minimum, not the share that moved: how many "
+        "moved each way is not published, so it may have been all of them or just over the bar."
+    )
+
+
 def majority(stats: dict, metric: str | None = None) -> str:
     """How a figure's breadth reads: "most of the 5 people lower" ("later" or "earlier" for
     bedtime), or "5 people, no clear majority either way"."""
