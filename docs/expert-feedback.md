@@ -2,7 +2,7 @@
 
 Recorded 2026-12-02. These are team-reported meeting notes, not transcripts, independent
 ratings or evidence that the product improves outcomes. No direct quotation is asserted.
-The December 2 improvement handoff supplied by Karim is the source for the Romani meeting;
+Karim's notes of 2 December are the source for the Romani meeting;
 the Sakr advice is also recorded in [D9](decisions-2026-12-01.md#d9-what-we-say-and-to-whom).
 
 ## Employee Health, 2026-12-01

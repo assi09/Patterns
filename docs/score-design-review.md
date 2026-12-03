@@ -2,7 +2,7 @@
 
 # Five-metric weekly score: design review
 
-Prepared 2026-12-02 from the supplied improvement handoff and score-evidence draft. This is
+Prepared 2026-12-02 from Karim's improvement proposal and score-evidence draft. This is
 an experimental proposal, not a product score, calibration result or expert review.
 The [fixed briefing](fixed-five-brief.md) displays five metrics separately. The existing
 daily `recovery_score` in [day.py](../backend/app/analysis/day.py) averages available personal
@@ -17,11 +17,11 @@ The isolated implementation and locked worked examples are in
 Its 43 tests pass with 100% module coverage; the combined daily/weekly score selection passes
 59/59 (`cd backend && ../.venv/bin/python -m pytest tests/test_scores.py tests/test_weekly_score.py -q`).
 This resolves the missing arithmetic inputs, not empirical calibration or expert ratings.
-The original audit below retains why the handoff alone was insufficient.
+The original audit below retains why the proposal alone was insufficient.
 
 ## Proposed experiment, not a product decision
 
-The handoff proposes a clipped, weighted mean of personal weekly standardized changes:
+The proposal is a clipped, weighted mean of personal weekly standardized changes:
 HRV 30%, resting heart rate 25%, sleep 25%, breathing rate 10%, steps 10%, capped at ±2
 per metric, with a class boundary of ±0.5 and at least three available metrics. Those exact
 weights, cap, minimum and boundaries are unverified design choices. No such score should
@@ -40,7 +40,7 @@ drive alerts or enter the app/MCP as an established measure.
 | Calibration and evaluation | Selecting a band on all participants and reporting performance on the same people is optimistic | Freeze targets, split by participant, tune on development only, then evaluate held out once |
 | Repeated weeks | Overlapping windows are dependent | Report participants and eligible person-weeks; quantify uncertainty with participant-level resampling where applicable |
 
-The handoff alone did not establish that E lands exactly on −0.5. The supplied SDs now make it
+The proposal alone did not establish that E lands exactly on −0.5. The supplied SDs now make it
 reproducible, and the inclusive boundary is tested. No expert-agreement rate is claimed.
 The proposed work-load recommendation pipeline is also future work, not a working prototype.
 

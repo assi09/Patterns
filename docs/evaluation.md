@@ -385,7 +385,8 @@ class shown in brackets.
 
 On 2026-12-03 Dr. Romani called the weights and the worked example "all reasonable"
 ([expert-feedback.md](expert-feedback.md)). The weights are kept. She set no band, so there is no
-second run with her values. Karim asked instead why the real data deviate from the target.
+second run with her values. The question examined instead is why the real data deviate from
+the target.
 
 **Method.** The plan was frozen first in `eval/score_why_plan_2026-12-03.md` (`70a0eda`), and the
 script `eval/score_why.py` was committed before it ran (`cd2b506`). Results are in
