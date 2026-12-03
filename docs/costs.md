@@ -163,6 +163,8 @@ Larger evaluation and user-testing runs in the final week need a top-up, decided
 | 2026-12-01 | Load stages (`eval/load/`): Locust against a local API on a disposable database; no model called | $0 |
 | 2026-12-02 | Load-label evaluation on TAWOS (`eval/load_label_jev.py`), Jev `jev-1.14.0` on the **separate experiment key** (`FA_TYPESAFE_EVAL_API_KEY`), not the app's; one smoke call ($0.00004), five tuning wordings on 1,809 tuning weeks ($0.34), golden main 3 × 3,744 ($0.42), golden secondary 3 × 6,471 ($0.66), DM check 1,897 ($0.07); 41,588 calls. Kept out of the app's cost-per-success figures | $1.49 (TypeSafe experiment key) |
 | 2026-12-03 | Raw-export baseline against Patterns (`eval/mcp_baseline.py`, `eval/mcp_baseline_b.py`): arm A 214 runs ($1.06 dev and pilot, $8.90 for 190 held-out attempts), arm B 210 runs ($0.81 dev, $6.56 for 190 held-out attempts), arm B2 191 runs ($0.20 dev, $6.99 for 186); one Claude subscription, list price, single-turn runs | $24.52 (subscription) |
+| 2026-12-03 | Decision workflow through MCP against a baseline with a scratch folder (`eval/mcp_workflow.py`): smoke test 3 turns ($0.11), graded runs Patterns $0.34, arm A $0.27, arm B2 $0.28, 11 turns an arm; two Claude subscriptions (the first's weekly limit was hit midway), list price | $1.00 (subscription) |
+| 2026-12-03 | Decision workflow, arm B added (`eval/mcp_workflow.py`): smoke 1 turn ($0.02), graded 11 turns ($0.19); second Claude subscription, list price | $0.21 (subscription) |
 
 These implementation checks total **$0.254653954** (OpenAI $0.232608700, Jev $0.022045254).
 Including the earlier independently requested audits (about $0.4588 and $1.330020434), the shared
