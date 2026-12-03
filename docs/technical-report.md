@@ -188,5 +188,5 @@ a person only in the 30-question pilot; asked how strong a change is, the assist
 Before 2026-11-25 Patterns was a chat about one's own data (router, experts, verifier, memory,
 logging), evaluated on public data (PHIA held out: 97.0% against a single agent's 92.3%). It is off
 behind `FA_PERSONAL_FEATURES` and kept with its tests; its results, as measured, are in
-[current.md](current.md#the-individual-side-benchmarks-and-component-tests-retired-as-measured)
+[legacy/current-individual.md](legacy/current-individual.md#the-individual-side-benchmarks-and-component-tests-retired-as-measured)
 and [evaluation.md](evaluation.md).

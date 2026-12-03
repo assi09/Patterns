@@ -1,5 +1,7 @@
 # Supervisor and MCP rehearsal (2026-11-26 to 27)
 
+> **Historical record** (2026-11-26 to 27), kept as written. For what is true now, see [current.md](current.md).
+
 What was verified through each interface, how, and what was not. Every account and team here is
 synthetic, except the read-only research page, which is built from public LifeSnaps data and
 stays on this computer.

@@ -78,7 +78,7 @@ Besides the codes listed under [Error codes](#error-codes):
   together reaches `FA_CHAT_DAILY_CAP_TOTAL_USD` ([costs.md](costs.md)).
 - **Writes to Google** happen only through `POST /actions/{action_id}/confirm` on a draft the
   person reviewed, and only with `FA_GOOGLE_WRITES_ENABLED=true` and the write scope granted
-  ([agent-actions.md](agent-actions.md)).
+  ([agent-actions.md](legacy/agent-actions.md)).
 
 ## Routes not in the schema
 
@@ -87,7 +87,7 @@ Besides the codes listed under [Error codes](#error-codes):
 | `GET /google/callback` | where Google sends the browser after the sign-in; the `state` ties it to the person who started it, then it redirects to the app's Settings with `?google=<result>` |
 | `GET /metrics` | Prometheus metrics, only when `FA_METRICS_TOKEN` is set and sent as a Bearer token ([monitoring.md](monitoring.md)) |
 | `POST /alerts/grafana` | Grafana's alert webhook (same token), forwarded to the owners by email |
-| `/mcp/` (mounted) | the MCP server for Codex and Claude: 14 tools, each refused for a role it is not meant for, reached with a personal token from Settings or an OAuth sign-in ([mcp.md](mcp.md)) |
+| `/mcp/` (mounted) | the MCP server for Codex and Claude: 19 tools, each refused for a role it is not meant for, reached with a personal token from Settings or an OAuth sign-in ([mcp.md](mcp.md)) |
 | `GET /.well-known/oauth-protected-resource/mcp`, `GET /.well-known/oauth-authorization-server` | OAuth discovery for the MCP server: which address it is and where an assistant signs in |
 | `POST /register`, `GET`/`POST /authorize`, `POST /token`, `POST /revoke` | the OAuth flow itself: an assistant registers, the person approves it in the app, and it gets an expiring, refreshable token ([mcp.md](mcp.md#connecting)) |
 

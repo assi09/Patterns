@@ -121,3 +121,4 @@ This assumes the health and load errors are independent, from the main golden se
 | Load-label plan, frozen | #311 | `eval/load_label_plan_2026-12-02.md` |
 | Jev golden run | #312 | `eval/results/load_label_jev_2026-12-02.{json,md}` |
 | Local classifier and the decision | #313 | `eval/results/load_label_decision_2026-12-02.{json,md}` |
+| A check of the truth labels, after the results (no model) | #315 | `eval/results/load_label_check_2026-12-03.{json,md}` |

@@ -15,7 +15,9 @@ The supervisor sees:
 - **the weekly report and Monday briefing:** what changed for the team, each claim backed by a
   computed statistic the supervisor can open, the team's meeting load beside it, and a playbook of
   team-level changes to try;
-- **the team metric explorer:** any of 26 metrics for any finished week, with its evidence.
+- **the team metric explorer:** any of 26 metrics for any finished week, with its evidence;
+- **weekly well-being and follow-up:** the team's average on the voluntary weekly WHO-5, and,
+  after a team change, what followed over the next 7 days, each from at least 5 people.
 
 Team figures come only from at least 5 people and never show one person's values. Two things
 name a person, each under its own rule: **named weekly levels**, only for members who turn that
@@ -24,8 +26,10 @@ change in their own data, the supervisor and the team's HR contact are asked to 
 member is told first and can stop it; the recipients see the member's email address, never a value
 ([docs/escalation.md](docs/escalation.md)).
 
-An **MCP server** lets Claude, Codex and other assistants read the same team figures and record
-team decisions ([docs/mcp.md](docs/mcp.md)). Code computes the figures and writes the briefing.
+An **MCP server** lets Claude, Codex and other assistants read the same team figures, surveys
+and follow-ups, and record team decisions and event changes, each confirmed in the app
+([docs/mcp.md](docs/mcp.md)). A member can also turn on a one-night message that goes to them
+only ([docs/escalation.md](docs/escalation.md#8-the-one-night-message-is-a-different-thing)). Code computes the figures and writes the briefing.
 The briefing uses five fixed metric slots without model selection. The old highlight/event
 selection path is retained for historical tests and a planned comparison, not production.
 
@@ -226,7 +230,7 @@ written to Google until the person confirms it in the app. Writes also need
 app asks for the first time someone logs. Add both scopes to the consent screen's data access.
 Any of Google's workout types can be logged; the server adds what the tracker recorded during it
 (calories, heart rate and zones, and steps, distance or swim lengths where Fitbit records them).
-See [docs/workouts.md](docs/workouts.md).
+See [docs/legacy/workouts.md](docs/legacy/workouts.md).
 
 ### Mobile app
 
