@@ -168,6 +168,14 @@ def expected(days_of, members, metric, week: date, baseline: date | None = None)
     return out
 
 
+def _band(truth: dict) -> str | None:
+    """Which way most moved, from the recomputed counts: since 2026-12-03 the figures publish this
+    band (app.analysis.team.most_moved), never the counts."""
+    from app.analysis.team import most_moved
+
+    return most_moved(truth.get("up") or 0, truth.get("down") or 0, truth["n"])
+
+
 def _walk(value, path=""):
     if isinstance(value, dict):
         for key, item in value.items():
@@ -232,9 +240,8 @@ def check_week(t: Tally, mcp: Mcp, team: dict, report, source, others: list[dict
         t.check("another supervisor is refused", failed and str(report.id) not in str(said), where)
     if report.status == "withheld":
         t.counts["withheld weeks"] += 1
-        numbers = [
-            p for p, key, v in _walk(out) if key in ("change", "median_change", "value", "higher")
-        ]
+        shown = ("change", "median_change", "value", "most_moved")
+        numbers = [p for p, key, v in _walk(out) if key in shown]
         t.check("a withheld report carries no figure", not numbers, where)
         t.check(
             "a withheld report: small teams only or too few with data",
@@ -269,9 +276,9 @@ def check_week(t: Tally, mcp: Mcp, team: dict, report, source, others: list[dict
             w,
         )
         t.check(
-            "contributors and counts = stored evidence",
-            (item["contributors"], item["higher"], item["lower"])
-            == (stats.get("members"), stats.get("members_up"), stats.get("members_down")),
+            "contributors and band = stored evidence",
+            (item["contributors"], item["most_moved"])
+            == (stats.get("members"), stats.get("most_moved")),
             w,
         )
         value = item["change"]["value"]
@@ -296,9 +303,8 @@ def check_week(t: Tally, mcp: Mcp, team: dict, report, source, others: list[dict
                 w,
             )
             t.check(
-                "contributors and counts = recompute",
-                (item["contributors"], item["higher"], item["lower"])
-                == (truth["n"], truth.get("up"), truth.get("down")),
+                "contributors and band = recompute",
+                (item["contributors"], item["most_moved"]) == (truth["n"], _band(truth)),
                 w,
             )
         check_evidence(t, mcp, team, report, item, w)
@@ -340,8 +346,7 @@ def check_week(t: Tally, mcp: Mcp, team: dict, report, source, others: list[dict
                     truth.get("median"),
                     shown_tol(item["metric"]) + stored_tol(item["metric"]),
                 )
-                and (scanned["contributors"], scanned["higher"], scanned["lower"])
-                == (truth["n"], truth.get("up"), truth.get("down")),
+                and (scanned["contributors"], scanned["most_moved"]) == (truth["n"], _band(truth)),
                 {**w, "scanned": str(start)},
             )
 
