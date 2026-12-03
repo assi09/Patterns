@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.analysis.team import MIN_MEMBERS as TEAM_MINIMUM
 from app.api.errors import ApiError
+from app.auth.accounts import AuthError, normalize_email
 from app.db.models import Team, TeamEvent, TeamMembership, User
 
 MIN_MEMBERS = TEAM_MINIMUM  # no team figure is built from fewer people
@@ -74,6 +75,32 @@ def create_team(
     db.add(team)
     db.flush()
     _event(db, team, supervisor, "created", now)
+    return team
+
+
+def set_emails(
+    db: Session,
+    team: Team,
+    address: str | None,
+    report: bool,
+    alerts: bool,
+    disconnects: bool,
+) -> Team:
+    """Which of the team's emails go out, and where: an address, or none for the supervisor's
+    own. Turning one off stops only its email: the report stays in the app, and alerts and the
+    not-syncing count still reach the inbox."""
+    if address is not None and address.strip():
+        try:
+            address = normalize_email(address)
+        except AuthError:
+            raise ApiError(422, "invalid_email", "Enter an email address.") from None
+    else:
+        address = None
+    team.report_email = address
+    team.email_report = report
+    team.email_alerts = alerts
+    team.email_disconnects = disconnects
+    db.flush()
     return team
 
 

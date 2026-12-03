@@ -9,19 +9,19 @@ comes from a team where everyone moved one way and from one where some moved the
 
 import importlib.util
 import math
+import uuid
 from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, select, text
 
 from app.analysis.team import BREADTH, MIN_MEMBERS, majority, most_means, most_moved
 from app.analysis.team_calendar import LOAD_BREADTH
 from app.db.models import Notification, TeamAlert, TeamMetricWeek, TeamReport, User
 from app.db.session import session_scope
-from app.teams import memberships
 
 NOW = datetime(2026, 11, 30, 9, tzinfo=UTC)
 MIGRATION = Path(__file__).parents[1] / "migrations" / "versions" / "0050_direction_band.py"
@@ -96,8 +96,9 @@ def test_stored_counts_become_the_band(tmp_path):
     url = f"sqlite:///{tmp_path / 'm.db'}"
     config = Config("alembic.ini")
     config.set_main_option("sqlalchemy.url", url)
-    command.upgrade(config, "0049")  # 0050 changes data only, so today's models fit 0049
+    command.upgrade(config, "0049")  # 0050 changes data only
     engine = create_engine(url)
+    team_id = uuid.uuid4()
     sections = [
         {
             "metric": "sleep_minutes",
@@ -118,10 +119,21 @@ def test_stored_counts_become_the_band(tmp_path):
         boss = User(email="boss@example.com", status="approved", role="supervisor")
         db.add(boss)
         db.flush()
-        team = memberships.create_team(db, boss, "Design", None, NOW)
+        # The team as it stood at 0049: later migrations add columns today's model writes.
+        db.execute(
+            text(
+                "INSERT INTO teams (id, supervisor_id, name, invite_code, created_at)"
+                " VALUES (:id, :boss, 'Design', 'DESIGN01', :now)"
+            ),
+            {
+                "id": team_id.hex,
+                "boss": boss.id.hex,
+                "now": NOW.replace(tzinfo=None).isoformat(" "),
+            },
+        )
         db.add(
             TeamReport(
-                team_id=team.id,
+                team_id=team_id,
                 week_start=date(2026, 11, 23),
                 status="ready",
                 members_total=5,
@@ -158,7 +170,7 @@ def test_stored_counts_become_the_band(tmp_path):
         )
         db.add(
             TeamMetricWeek(
-                team_id=team.id,
+                team_id=team_id,
                 week_start=date(2026, 11, 23),
                 members_total=5,
                 members_with_data=5,
@@ -169,7 +181,7 @@ def test_stored_counts_become_the_band(tmp_path):
         )
         db.add(
             TeamAlert(
-                team_id=team.id,
+                team_id=team_id,
                 metric="sleep_minutes",
                 direction="down",
                 text="Time asleep fell across the team over the past week: median change -30 min "

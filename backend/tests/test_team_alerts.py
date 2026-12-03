@@ -327,3 +327,18 @@ def test_an_alert_names_the_note_it_lined_up_with(engine, team_id, monkeypatch):
     with session_scope(engine) as db:
         text = db.scalar(select(TeamAlert.text))
     assert "lined up with your note: Release deadline" in text and "Offsite" not in text
+
+
+def test_with_its_email_off_an_alert_still_reaches_the_inbox(engine, team_id):
+    mail = Mail()
+    with session_scope(engine) as db:
+        team = db.get(Team, team_id)
+        team.email_alerts = False
+        alert = TeamAlert(
+            team_id=team.id, metric="steps", direction="down", text="x", evidence={}, raised_at=NOW
+        )
+        db.add(alert)
+        db.flush()
+        alerts.deliver(db, team, [alert], NOW, mail, "https://app.example")
+        assert db.scalar(select(Notification)) is not None
+    assert mail.sent == []

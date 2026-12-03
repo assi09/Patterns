@@ -23,6 +23,7 @@ from sqlalchemy import (
     Uuid,
     false,
     text,
+    true,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -571,6 +572,10 @@ class Team(Base):
     name: Mapped[str] = mapped_column(String(80))
     invite_code: Mapped[str] = mapped_column(String(16), unique=True)
     report_email: Mapped[str | None] = mapped_column(String(320), default=None)
+    # Which of the team's emails go out; off stops only the email (docs/teams.md).
+    email_report: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    email_alerts: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    email_disconnects: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     # Who receives the team's check-in alerts (HR only) (docs/escalation.md).
     hr_id: Mapped[uuid.UUID | None] = mapped_column(
@@ -609,6 +614,11 @@ class TeamMembership(Base):
     consent_version: Mapped[str] = mapped_column(String(32))
     share_levels: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     levels_consent_version: Mapped[str | None] = mapped_column(String(32), default=None)
+    # When this member was last counted in a supervisor's "not syncing" message
+    # (app/teams/disconnects.py); a later successful sync starts a new stretch. Never shown.
+    disconnect_reported_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), default=None
+    )
     levels_changed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), default=None
     )

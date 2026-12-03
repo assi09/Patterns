@@ -22,6 +22,7 @@ from app.db.models import Notification, Team, TeamAlert, User
 from app.email import Email, Mailer, MailError
 from app.reminders import store
 from app.reminders.schedule import zone
+from app.teams import disconnects
 from app.teams.memberships import overlap_problem
 from app.teams.reports import _direction, _member_frames, lined_up
 
@@ -153,7 +154,7 @@ def deliver(
             created_at=now,
         )
     )
-    if store.notification_settings(db, supervisor.id).email:
+    if team.email_alerts and store.notification_settings(db, supervisor.id).email:
         try:
             mailer.send(compose(team, alerts, team.report_email or supervisor.email, app_url))
         except MailError as error:
@@ -190,5 +191,13 @@ def run_due(sessions: Sessions, now: datetime, mailer: Mailer, app_url: str) -> 
                 counts["alerts"] += len(new)
         except Exception:
             logger.exception("Checking one team for alerts failed")
+            counts["errors"] += 1
+        try:  # apart, so a failure in one never stops the other
+            with sessions() as db:
+                team = db.get(Team, team_id)
+                if found := disconnects.notify(db, team, now, mailer, app_url):
+                    counts["disconnected"] += found
+        except Exception:
+            logger.exception("Checking one team for members not syncing failed")
             counts["errors"] += 1
     return counts
