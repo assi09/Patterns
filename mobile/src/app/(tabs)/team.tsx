@@ -36,6 +36,7 @@ import { Row, Section } from '@/components/list';
 import { NotesSection } from '@/components/teamAgent';
 import { MeetingLoad } from '@/components/teamCalendar';
 import { Cards, KeyTiles, Part, TeamBoard, WhoMoved } from '@/components/teamBoard';
+import { TeamWellbeing } from '@/components/wellbeing';
 import { TeamPulseTile } from '@/components/pulse';
 import { AreaChips, BriefingCard } from '@/components/teamBrief';
 import { FindingsCard } from '@/components/teamEvidence';
@@ -267,6 +268,7 @@ function TeamView({ team }: { team: SupervisedTeam }) {
               ) : null}
               {ready ? <WhoMoved report={latest.data} /> : null}
               <MeetingLoad teamId={team.id} style={card} />
+              <TeamWellbeing teamId={team.id} week={latest.data?.week.start} />
             </Cards>
           </Part>
           <Part
@@ -417,7 +419,7 @@ function ReportSection({
           report.weekly
             ? `${datesText(report.weekly.week)} against ${datesText(report.weekly.baseline)}. `
             : ''
-        }Each person's week against their own four weeks before; only the counts and the median reach you, never anyone's own data. A metric counts as changed only when the whole team moved clearly. A sustained change above is measured against a different, fixed baseline. Patterns, not advice.`}
+        }Each person's week against their own four weeks before; only the median and which way most people moved reach you, never anyone's own data. A metric counts as changed only when the whole team moved clearly. A sustained change above is measured against a different, fixed baseline. Patterns, not advice.`}
       >
         <ChangeChart rows={rows} evidenceOf={{ teamId: team.id, week: report.week.start }} />
       </Section>

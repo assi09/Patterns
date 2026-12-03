@@ -329,9 +329,14 @@ LABELS = {
 }
 UP, DOWN = {"rose", "higher", "later"}, {"fell", "lower", "earlier"}
 WORD = re.compile(r"\b(rose|fell|higher|lower|later|earlier)\b")
-SPLIT = re.compile(r"[(;] ?(\d+) of (\d+) higher, (\d+) lower\)")  # "(median x; u of n ...)" too
+# Which way most people moved, as every figure has said it since the counts were dropped
+# (app.analysis.team.majority, 2026-12-03): "(most of the 8 people lower)", or "(median x; 5
+# people, no clear majority either way)". `counts_match_fields` checks the band and how many.
+BAND = re.compile(
+    r"[(;] ?(?:most of the (\d+) people (higher|lower|later|earlier)"
+    r"|(\d+) people, no clear majority either way)\)"
+)
 SHORT = re.compile(r"\((\d+) of the (\d+) people needed\)")
-MOVED = re.compile(r"\((\d+) of (\d+) people\)")
 NAMED = re.compile(r"against ([A-Z][a-z]{2}) (\d{1,2}) to (?:([A-Z][a-z]{2}) )?(\d{1,2})\b")
 RUNNING = re.compile(r"for (\d+) weeks running")
 MONTHS = {m: i for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(), 1)}
@@ -405,6 +410,18 @@ def _metric_named(item: dict, record: dict) -> bool:
     return bool(opens) and list(record.get("metrics") or []) == [metric]
 
 
+def _band_ok(text: str, members: int | None, most_moved: str | None) -> bool:
+    """The sentence's band is the record's: the same number of people, and "most" said only
+    the way most moved (`most_moved`), "no clear majority" only when neither way had most."""
+    band = BAND.search(text)
+    if not band:
+        return False
+    if band[3] is not None:
+        return int(band[3]) == members and most_moved is None
+    way = "up" if band[2] in UP else "down"
+    return int(band[1]) == members and most_moved == way
+
+
 def _section_claims(item: dict, record: dict, week: date) -> dict[str, bool]:
     metric, text, stats = item["metric"], item["text"], record.get("stats", {})
     target = _window(record, 0) == (week, week + timedelta(days=6))
@@ -418,12 +435,9 @@ def _section_claims(item: dict, record: dict, week: date) -> dict[str, bool]:
             "target_week": target,
             "comparison_period": period,
         }
-    split = SPLIT.search(text)
     claims = {
         "figure_value_sign_unit": _figure_ok(text, metric, stats.get("median_change", math.nan)),
-        "counts_match_fields": bool(split)
-        and (int(split[1]), int(split[2]), int(split[3]))
-        == (stats.get("members_up"), stats.get("members"), stats.get("members_down")),
+        "counts_match_fields": _band_ok(text, stats.get("members"), stats.get("most_moved")),
         "target_week": target,
         "comparison_period": period,
         "five_or_more": bool(record.get("sufficient")) and stats.get("members", 0) >= 5,
@@ -440,8 +454,6 @@ def _change_claims(item: dict, record: dict, week: date) -> dict[str, bool]:
     rows = stats.get("weeks") or []
     row = rows[-1] if rows else {}
     way = stats.get("direction")
-    moved = MOVED.search(text)
-    field = "members_up" if way == "up" else "members_down"
     running = RUNNING.search(text)
     if running:
         n = int(running[1])
@@ -455,8 +467,7 @@ def _change_claims(item: dict, record: dict, week: date) -> dict[str, bool]:
     return {
         "figure_value_sign_unit": _figure_ok(text, metric, row.get("median_change", math.nan)),
         "direction_word": way is not None and _claimed_way(text) == way,
-        "counts_match_fields": bool(moved)
-        and (int(moved[1]), int(moved[2])) == (row.get(field), row.get("members")),
+        "counts_match_fields": _band_ok(text, row.get("members"), row.get("most_moved")),
         "target_week": (row.get("start"), row.get("end"))
         == (week.isoformat(), (week + timedelta(days=6)).isoformat())
         and (_window(record, 0) or (None, None))[1] == week + timedelta(days=6),

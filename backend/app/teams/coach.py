@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 
 from app.analysis.evidence import Evidence, Window
 from app.analysis.team import MIN_BASELINE_DAYS, MIN_MEMBERS
-from app.analysis.team_calendar import LOAD, team_load
+from app.analysis.team_calendar import LOAD, LOAD_BREADTH, team_load
 from app.db.models import Team, TeamAction
 from app.sync import calendar
 from app.teams import memberships
@@ -34,7 +34,7 @@ WATCHED = {
     "back_to_back": "up",
     "focus_minutes": "down",
 }
-BROAD = 0.5  # at least half the members with a calendar moved that way
+BROAD = LOAD_BREADTH  # at least half the members with a calendar moved that way
 # The smallest change a week the coach mentions, for the typical person: enough to notice in a
 # working week, well above week-to-week noise (one more back-to-back meeting was not). Higher
 # than the Team tab's per-person bar (team_calendar.MIN_CHANGE), which only sorts people up or
@@ -73,8 +73,7 @@ def moved(load: list[Evidence]) -> dict[str, Evidence]:
         if way is None or not evidence.sufficient:
             continue
         change = stats["median_change"] if way == "up" else -stats["median_change"]
-        count = stats["members_up" if way == "up" else "members_down"]
-        if change >= NOTICEABLE[metric] and count >= BROAD * stats["members"]:
+        if change >= NOTICEABLE[metric] and stats.get("most_moved") == way:  # at least BROAD
             found[metric] = evidence
     return found
 
@@ -94,11 +93,10 @@ def _part(evidence: Evidence, first: bool) -> str:
     metric = evidence.metrics[0]
     stats = evidence.stats
     way = WATCHED[metric]
-    count = stats["members_up" if way == "up" else "members_down"]
     people = " people" if first else ""
     return (
         f"{LOAD[metric][0].lower()} {way} {amount(metric, stats['median_change'])} "
-        f"({count} of {stats['members']}{people})"
+        f"(most of {stats['members']}{people})"
     )
 
 

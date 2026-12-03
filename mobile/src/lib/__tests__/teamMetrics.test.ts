@@ -73,16 +73,15 @@ describe('team metric links and choices', () => {
     const record = {
       change: { value: 20, unit: 'min', text: '+20 min' },
       coverage: { contributors: 5, minimum: 5, roster: 7, withAnyData: 7 },
-      higher: 5,
-      lower: 0,
-      unchanged: 0,
+      mostMoved: 'up',
+      mostMeans: 'Most means at least 60% of the people counted moved that way.',
     } as TeamMetricEvidence;
     expect(metricFigures(record)).toEqual([
       { label: 'Median change', value: '+20 min' },
       { label: 'People counted', value: '5 of 7' },
-      { label: 'Higher · lower · same', value: '5 · 0 · 0' },
+      { label: 'Which way most moved', value: 'Most higher' },
     ]);
-    const withheld = { ...record, change: null, higher: null, lower: null } as TeamMetricEvidence;
+    const withheld = { ...record, change: null, mostMoved: null } as TeamMetricEvidence;
     expect(metricFigures(withheld)).toEqual([{ label: 'People counted', value: '5 of 7' }]);
   });
 });

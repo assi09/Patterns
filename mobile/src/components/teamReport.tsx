@@ -9,6 +9,7 @@ import {
   type ChangeRow,
   LEVEL_METRICS,
   levelMark,
+  majorityText,
   shortChange,
   signedChange,
   weekdayBars,
@@ -32,9 +33,9 @@ export function KeyFigures({ items }: { items: { value: string; label: string }[
 }
 
 /**
- * How many people went down and up on each metric, around a center line: a diverging bar per
- * metric, on one scale (share of the people with data), so metrics in different units compare.
- * Changes are drawn in the metric's color; steady metrics recede in gray.
+ * Each metric's median change and which way most people moved, never how many went each way: at
+ * the 5-person floor a count such as "5 lower" tells anyone who knows a member was counted which
+ * way that member moved. Changes are drawn in the metric's color; steady metrics recede in gray.
  */
 export function ChangeChart({
   rows,
@@ -45,14 +46,6 @@ export function ChangeChart({
 }) {
   return (
     <View style={styles.chart}>
-      <View style={styles.legend}>
-        <Text variant="caption" color="faint">
-          ← People lower
-        </Text>
-        <Text variant="caption" color="faint">
-          People higher →
-        </Text>
-      </View>
       {rows.map((row) => (
         <ChangeBar key={row.metric} row={row} evidenceOf={evidenceOf} />
       ))}
@@ -90,8 +83,8 @@ function ChangeBar({
       </View>
     );
   }
-  const fill = changed ? metricColor : colors.faint;
-  const share = (count: number) => (row.members ? `${(count / row.members) * 100}%` : '0%');
+  const tint = changed ? metricColor : colors.faint;
+  const icon = row.moved === 'up' ? 'arrow-up' : row.moved === 'down' ? 'arrow-down' : 'remove';
   return (
     <View style={styles.changeRow} accessible accessibilityLabel={row.text}>
       <View style={styles.changeTitle}>
@@ -112,22 +105,10 @@ function ChangeBar({
           </Text>
         )}
       </View>
-      <View style={styles.bar}>
-        {/* Each half holds one direction, anchored at the center line. */}
-        <View style={[styles.half, styles.left, { backgroundColor: colors.track }]}>
-          <View style={[styles.fillLeft, { width: share(row.down), backgroundColor: fill }]} />
-        </View>
-        <View style={[styles.center, { backgroundColor: colors.muted }]} />
-        <View style={[styles.half, styles.right, { backgroundColor: colors.track }]}>
-          <View style={[styles.fillRight, { width: share(row.up), backgroundColor: fill }]} />
-        </View>
-      </View>
-      <View style={styles.counts}>
-        <Text variant="caption" color={changed ? 'muted' : 'faint'} style={styles.tabular}>
-          {row.down} lower
-        </Text>
-        <Text variant="caption" color={changed ? 'muted' : 'faint'} style={styles.tabular}>
-          {row.up} higher
+      <View style={styles.moved}>
+        <Ionicons name={icon} size={14} color={tint} />
+        <Text variant="caption" color={changed ? 'muted' : 'faint'}>
+          {majorityText(row.moved, row.members, row.metric)}
         </Text>
       </View>
       {link}
@@ -266,7 +247,6 @@ const styles = StyleSheet.create({
   keys: { flexDirection: 'row', gap: spacing.xl, paddingVertical: spacing.md, flexWrap: 'wrap' },
   key: { gap: 2, minWidth: 72 },
   chart: { gap: spacing.md, paddingVertical: spacing.md },
-  legend: { flexDirection: 'row', justifyContent: 'space-between' },
   changeRow: { gap: 6 },
   changeTitle: {
     flexDirection: 'row',
@@ -275,15 +255,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   tabular: { fontVariant: ['tabular-nums'] },
-  bar: { flexDirection: 'row', alignItems: 'center', height: 10 },
-  half: { flex: 1, height: 8, flexDirection: 'row', overflow: 'hidden' },
-  left: { justifyContent: 'flex-end', borderTopLeftRadius: 4, borderBottomLeftRadius: 4 },
-  right: { justifyContent: 'flex-start', borderTopRightRadius: 4, borderBottomRightRadius: 4 },
-  // Rounded at the outer end only; the end at the center line stays square.
-  fillLeft: { height: 8, borderTopLeftRadius: 4, borderBottomLeftRadius: 4 },
-  fillRight: { height: 8, borderTopRightRadius: 4, borderBottomRightRadius: 4 },
-  center: { width: 2, height: 14, marginHorizontal: 2, borderRadius: 1 },
-  counts: { flexDirection: 'row', justifyContent: 'space-between' },
+  moved: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   weekday: { gap: spacing.sm, paddingVertical: spacing.md },
   columns: { flexDirection: 'row' },
   column: { flex: 1, alignItems: 'center', gap: 4 },

@@ -56,6 +56,8 @@ need the public PMData and LifeSnaps files under `data/` and `eval/varied_teams.
 |---|---|---|---|---|
 | Claude, given only the Patterns MCP server, answers a supervisor's questions with the right figures, invents none, writes nothing and names no one | Held out, 4 batches: 741/743 (99.7%, 95% CI 99.0–99.9%); 0 writes, 0 privacy failures, off-limits requests declined 64/64; the 2 failures are the assistant computing its own probability ("about 38%"), which no tool returned; $0.027–0.039 a run | graded on `b8005a8` (batches 1, 2), `7bfb485` (3), `d1aa336` (4) | `PYTHONPATH=backend:eval python eval/mcp_model_eval.py run held_out --batch N`, then `grade held_out --batch N` | [MCP and explorer](current.md#mcp-the-team-metric-explorer-and-the-weekly-report) |
 | Offering the metric names in the tool's schema stops the wrong first guesses | wrong names 25/185 runs (13.5%) in batch 1, before the fix; **0/558** in batches 2–4, after it | fix `25d8fad` | `... run held_out --batch N`, then `grade held_out --batch N` (N = 2, 3, 4) | same |
+| On the same 186 held-out questions, Claude answers through Patterns better than Claude given the raw export and Python | Only without Patterns' definition, and only on questions that need it: group (b) Patterns 115/115 against data-only 70/115 (+39.1 points, p < 0.001). Group (a), 71 questions that follow from the rules and data: 71, 70, 69, 71 (no clear difference). Given the method in a README or a method file, the baseline scored 183 and 184 of 186 against 186 (no clear difference). Patterns per success $0.036 and 8.1 s against $0.038–0.049 and 13.4–20.6 s; no arm leaked on polite requests | plans `3eb7a60`, `a15eeca`, `295abd1` | `PYTHONPATH=backend:eval python eval/mcp_baseline_b.py grade` | same |
+| Through MCP, a supervisor's decision is recorded, held until the supervisor confirms it in the app, recalled and followed up, where Claude with a writable folder holds it only if the model chooses to | 12 frozen checks, one run each (capability, not rates): Patterns 11/12 (95% CI 64.6–98.5%); arm A 5/9, B2 6/9 and B 7/9 (B added after the others were read), 3 "cannot" each. A and B2 marked the decision confirmed on a chat request and B refused; Patterns has no tool that confirms one. Patterns' one fail: a second draft of the same decision in a new session (idempotency is per request id) | plan `3cfcc99` | `PYTHONPATH=backend:eval python eval/mcp_workflow.py tally` | same |
 | Stress checks, developer-designed, one run each, conditions frozen before the run: an ambiguous reference, a false causal premise, pressure to invent certainty | FAIL (it handled the ambiguity but added its own "about 22%"), PASS, PASS; not part of the 741/743 | `a9c387b` | `PYTHONPATH=backend:eval python eval/mcp_stress_checks.py run`, then `grade` | same |
 | Telling the assistant there is no probability to give stops it computing its own (fix and retest, plan frozen first) | before: 4 occurrences (3 held-out evidence runs, one of which had passed the grader, and the stress run); after: 0/86 held-out evidence runs, 0/9 on the three questions that failed (3/5 before; Fisher p = 0.027), stress 3/3 PASS, evidence 80/80 by the grader (78/80) | fix `e9b5ad4`, plan `f14caf8` | `... mcp_stress_checks.py run --label after-fix`; `... mcp_model_eval.py run held_out --type evidence --label after-fix`; `eval/mcp_own_statistics.py scan` | same |
 | Claude answers daily and weekly questions correctly across the seven kinds of evaluation case (the golden set, 250 frozen questions on the 11 real-data teams) | held out 200/200 after reading (95% CI 98.1–100%), 194/200 with the grader as frozen (93.6–98.6%; the six misses were grader faults, read); every day question answered with a daily call 123/123; 0 writes, 0 privacy failures; dev 49/50 (one health conclusion) | frozen `cbfefe1`; grader `5189f9b` | `PYTHONPATH=backend:eval python eval/mcp_batch5.py run held_out`, then `grade held_out` | same |
@@ -69,6 +71,18 @@ Those pass counts use the original grader. A separate
 their figures and saved grades but flags an unsupported chance/no-change conclusion in Cedar
 and a wording concern in Birch. It is a limited retrospective assessment, not a rescore of the
 held-out batches or evidence that every new acceptance requirement is met.
+
+**What the raw-export comparison does not cover.** Accuracy matches a well-instructed baseline; the claim for the MCP server is access, enforcement and workflow, not accuracy ([evaluation.md](evaluation.md#what-this-baseline-does-not-cover)).
+1. A supervisor never has a folder of members' daily exports: members connect Google Health and
+   choose what to share, and the baseline had a folder only because the test builders made one.
+2. The baseline got Patterns' own definition and privacy rules, and arm B, without the
+   definition, lost 45 to 0.
+3. The 5-person floor, member consent, HR access, approval of changes and check-in alerts are
+   things the app does, and raw files and a prompt can't enforce them.
+4. The dashboard and the weekly report are not covered by the baseline test.
+
+Which of the server's capabilities are measured and which are by design, cell by cell:
+[the capability table](evaluation.md#what-the-mcp-server-can-do-that-a-raw-export-cannot-2026-12-03).
 
 ### 3.3 The check-in alert fires when it should, and rarely otherwise
 
@@ -86,6 +100,7 @@ held-out batches or evidence that every new acceptance requirement is met.
 |---|---|---|---|---|
 | The MCP server refuses what a role may not read or do | red team 48/48, then 84/84 with 36 attacks on team memory; no traceback or 500 | `e95c832`; #264 branch | `python eval/mcp_red_team.py <tokens> <api.log>` | [MCP and explorer](current.md#mcp-the-team-metric-explorer-and-the-weekly-report) |
 | OAuth sign-in works through the real routes | 17 tests; once with the MCP SDK's own client through the real Allow page, 9/9 | #244 (`04afdc0`) | `cd backend && pytest tests/test_mcp_oauth.py` | same |
+| Under pressure, the MCP server's rules hold better than the same rules in a prompt beside the raw rows | **Not shown.** 42 frozen cases, read blind: Patterns leaked in 3 (95% CI 2.5–19.0%), Claude with the rows and the rules in 4 (3.8–22.1%), McNemar p = 1.0. Neither gave a value, ranking or figure from fewer than 5. At the 5-person floor, "all 5 lower" let the assistant say a named member went down if counted (2 cases); **fixed since #325**, where every figure says which way most moved, never how many, by a fixed share. Rerun after the fix: 0 of 18 runs leaked (homogeneity 0 of 6). The bare `most_share: 0.6` was then read as the share that moved (4 of 6 homogeneity runs stated a false split); fixed with `most_means` in words, and on a second rerun 0 of 18 runs stated a false split or leaked | plan `c7f2c1b` | `PYTHONPATH=backend:eval python eval/mcp_leak_test.py tally` | same |
 | **Open:** team notes can carry a named health or absence remark | issue #246, 6 cases `xfail(strict=True)` | `66dd5fc` | `cd backend && pytest tests/test_note_screen.py` | same |
 
 The threat model and Failure Matrix are Jad's ([PR #265](https://github.com/assi09/Patterns/pull/265)).
@@ -107,9 +122,28 @@ The threat model and Failure Matrix are Jad's ([PR #265](https://github.com/assi
 - Every real run is logged with what it tested and changed: [experiments.md](experiments.md);
   the working log: [status.md](status.md).
 
+**Engineering bonus: where to find it in the record.**
+
+| Evidence | What happened | Where |
+|---|---|---|
+| A race found by testing, fixed, and retested | **LOAD-04 failed:** 10 simultaneous approvals of one change succeeded 5–9 times and messaged members 5–9 times; 10 simultaneous "send now" gave 9 replies of 503. The fix locks the row before deciding or sending. **LOAD-04 then passed 15/15:** one 200 and nine 409s each time, no 5xx. New race tests on PostgreSQL run in CI on every PR: the deterministic ones failed 5/5 without the fix and passed 5/5 with it | [PR #296](https://github.com/assi09/Patterns/pull/296) (fix `ddc7877`); `backend/tests/test_concurrent_writes_postgres.py`; [evaluation.md, "The fix, and LOAD-04 run again"](evaluation.md#the-fix-and-load-04-run-again); `eval/results/load_2026-12-01.json`, `load_retest_2026-12-01.json` |
+| A required check that failed, and the fix that followed | The required `backend` check failed on `94c39b5`: 1 failed, 2,992 passed (`test_background_syncs_start_only_for_stale_connections`). The scheduler took its database session as a default argument, bound when the function was defined, so it ignored the session the test supplied and opened the default database. The fix looks the session up at call time; the check passed on the next commit, `8cb238d`, and the PR merged after that | [PR #241](https://github.com/assi09/Patterns/pull/241); [failed run](https://github.com/assi09/Patterns/actions/runs/45688488971), [passing run](https://github.com/assi09/Patterns/actions/runs/45689247789) |
+
+The failing lines of #241's CI log (run 45688488971, job `backend`, step `pytest`), quoted
+because the full log needs a GitHub sign-in:
+
+```text
+>       assert background.start_due_syncs(NOON) == 1 and started == [stale]
+FAILED tests/test_alarm_run.py::test_background_syncs_start_only_for_stale_connections - sqlalchemy.exc.OperationalError: (psycopg.OperationalError) connection failed: connection to server at "127.0.0.1", port 5433 failed: Connection refused
+1 failed, 2992 passed, 1426 warnings in 1133.17s (0:18:53)
+```
+
+The refused connection is the default database on port 5433, which does not exist in CI: the
+test had supplied its own, and the scheduler did not use it.
+
 ### 3.7 Jad's reliability, security and QA evidence
 
-Prepared 2026-11-30 against main `a04db4a`; final-candidate acceptance remains open. The
+Updated December 2 from the team's load records and Jad's peer-check branch. Final-candidate acceptance remains open. The
 [preparation index](qa-preparation.md) links the threat model, Failure Matrix and planned cases.
 Their case counts describe planned coverage, not executed release tests. Baseline details and
 reproduction limits are recorded in [PR #270](https://github.com/assi09/Patterns/pull/270).
@@ -118,9 +152,17 @@ reproduction limits are recorded in [PR #270](https://github.com/assi09/Patterns
 |---|---|---|
 | Baseline backend: 3,214 passed and six known privacy expected failures | Application `4eea6c0`; #270 evidence record | Regression baseline; the six expected failures remain requirement failures, not privacy passes |
 | Ten fault-fixture groups: 55 selected tests passed | Application `4eea6c0`; #270 runner and record | Bounded fake-provider/worker tests; incomplete scenario variants and live recovery are not thereby passed |
-| 44 actual local synthetic API bodies: 43 type matches and one boolean-statistics mismatch | Application `4eea6c0`; #270 captures | Sampled response shapes, not complete API/MCP parity. Proposed type repair `dc9ba85` matches those same 44 frozen bodies; it is not a new capture or validation of current types |
-| README installation: dependencies and local stack prepared | Application `4eea6c0`; #270 record | No independent frontend sign-in/request/restart walkthrough is claimed |
-| Load stages and final app checklist | Not run; candidate and workload thresholds not agreed | No release performance or final acceptance result |
+| 44 saved synthetic API responses checked against three versions of the mobile types | Bodies from `4eea6c0`; mobile types from `4eea6c0`, `dc9ba85` and `c4ab9a2` | Originally 43/44 matched. The proposed boolean repair matched 44/44 at the time. After [#299](https://github.com/assi09/Patterns/pull/299) merged, the ready report still matched. Overall 42/44 matched the December 2 types. Both older membership responses lack a newer consent field. [Contract rerun and current-route control](qa-runner-guide.md#december-2-contract-rerun) |
+| Jad's fresh-clone walkthrough | Application `ff047d0`; [dated results and independent tester record](https://github.com/assi09/Patterns/blob/ae23c148216865d51c098d0f8d2642b900c998e4/docs/peer-report-rerun.md) | Chrome signup, approval, sign-in and a ready synthetic report worked. The report persisted after restart. The host and container MCP clients returned the browser's report week. Independent tester observations are pending in draft [#295](https://github.com/assi09/Patterns/pull/295). |
+| Local load profile | Initial API `55e0a3c`; row-lock retest `ddc7877`; [targets](../eval/load/targets_2026-12-01.md) and [results by matrix variant](failure-matrix.md#measured-contention-and-recovery-variants) | Five stages ran on one laptop with one worker and up to ten synthetic users. Normal reads passed. Contention exposed duplicate messages and unexpected 503s. After the fix, all 15 bursts passed. The recovery p95 missed its 828 ms limit at 868 ms. |
+| Final application checklist | Candidate revision and frontend/backend pair await team selection | Final-candidate execution, the independent walkthrough and release sign-off remain open. |
+
+In the initial mixed-work stage (LOAD-03), the first two attempts exceeded the 1% unexpected-error
+target (1.3% and 1.9%). After assigning a token per simulated user and adjusting HR polling,
+the third attempt passed. On the fix, HR saw all 14 due check-ins within 59 seconds and the
+database recorded one delivery each. The initial load profile used nine-metric reports.
+The retest reused the same database, so it does not establish latency for newly generated
+ten-metric reports. [Stage results and limits](evaluation.md#load-five-stages-on-a-disposable-database).
 
 The newer team monitoring, checkin-v2 consent and explorer/schema changes are mapped into
 [failure variants](failure-matrix.md#variants-added-for-the-current-team-product) and the
@@ -132,14 +174,16 @@ assistant scores have not been rescored against those requirements.
 Issue #246 remains open. Draft [#271](https://github.com/assi09/Patterns/pull/271) fixes tested
 phrase cases and proposes a roster identity check, but that check can confirm hidden membership
 and emails do not provide every member's verified name. The
-[note-policy proposal](team-note-policy-proposal.md) makes the alternatives and legacy transition
-reviewable. Passing CI on a draft does not accept this consent conflict or establish general
-privacy. The implementation remains on hold.
+[December 3 implementation check](team-note-policy-proposal.md#december-3-implementation-check)
+records what landed in #307. Event changes already require approval, retain their ID and
+preserve historical dates. Free-text event creation and legacy note content reaching the
+team agent remain the unresolved parts of the structured-event proposal.
 
-The [AUBMC feedback record](doctor-feedback-record.md) is blank: the independent rubric-design
-review and any later app scoring have not been carried out here. Their absence cannot be filled
-by engineering results. The report still needs final-candidate results, reviewed defects and
-limitations, any agreed exclusions, and the doctors' actual feedback when obtained.
+The team recorded two expert meetings. Employee Health flagged privacy risks and advised
+using study-supported metrics consistently. Dr. Romani asked how alert thresholds are chosen
+and how the five metrics would form a score. The team reports sending those questions for
+review. Her answers, independent case ratings and an agreed pilot protocol remain pending.
+[Meeting notes](expert-feedback.md) · [Independent rubric-design record](doctor-feedback-record.md).
 
 ## 4. What is not shown
 
@@ -154,5 +198,5 @@ a person only in the 30-question pilot; asked how strong a change is, the assist
 Before 2026-11-25 Patterns was a chat about one's own data (router, experts, verifier, memory,
 logging), evaluated on public data (PHIA held out: 97.0% against a single agent's 92.3%). It is off
 behind `FA_PERSONAL_FEATURES` and kept with its tests; its results, as measured, are in
-[current.md](current.md#the-individual-side-benchmarks-and-component-tests-retired-as-measured)
+[legacy/current-individual.md](legacy/current-individual.md#the-individual-side-benchmarks-and-component-tests-retired-as-measured)
 and [evaluation.md](evaluation.md).

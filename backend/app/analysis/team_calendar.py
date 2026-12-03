@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 
 from app.analysis.evidence import Evidence, Window
-from app.analysis.team import BASELINE_DAYS, MIN_BASELINE_DAYS, MIN_MEMBERS, WEEK_DAYS
+from app.analysis.team import BASELINE_DAYS, MIN_BASELINE_DAYS, MIN_MEMBERS, WEEK_DAYS, most_moved
 
 # metric -> (what a supervisor reads, its unit)
 LOAD = {
@@ -24,6 +24,7 @@ LOAD = {
 }
 CHANGE_SHARE = 0.10  # a member counts as up or down when their week moved by 10% of their usual
 MIN_CHANGE = {"min": 30.0, "count": 1.0}  # and by at least this much
+LOAD_BREADTH = 0.5  # the coach's bar: at least half the members with a calendar moved that way
 
 
 def _week_total(frame: pd.DataFrame, metric: str, window: Window) -> float | None:
@@ -66,8 +67,14 @@ def team_load(frames: list[pd.DataFrame], week: Window) -> list[Evidence]:
                 "q1_week": round(float(np.percentile(totals, 25)), 1),
                 "q3_week": round(float(np.percentile(totals, 75)), 1),
                 "median_change": round(float(np.median(changes)), 1),
-                "members_up": sum(c >= t for c, t in zip(changes, moved, strict=True)),
-                "members_down": sum(c <= -t for c, t in zip(changes, moved, strict=True)),
+                # Which way most moved past their own bar, never the counts (`most_moved`).
+                "most_moved": most_moved(
+                    sum(c >= t for c, t in zip(changes, moved, strict=True)),
+                    sum(c <= -t for c, t in zip(changes, moved, strict=True)),
+                    n,
+                    LOAD_BREADTH,
+                ),
+                "most_share": LOAD_BREADTH,
             }
             if len(planned) >= MIN_MEMBERS:
                 stats |= {

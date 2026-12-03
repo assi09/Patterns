@@ -5,6 +5,8 @@ import {
   changeRows,
   latestTeamWeek,
   levelMark,
+  majorityText,
+  movedLabel,
   shortChange,
   signedChange,
   teamStatus,
@@ -28,7 +30,7 @@ describe('team report figures', () => {
     expect(shortChange('steps', 610)).toBe('+610 steps');
   });
 
-  it('puts changes first and reads the counts from each section’s evidence', () => {
+  it('puts changes first and reads which way most moved from each section’s evidence', () => {
     const report = {
       minimumMembers: 5,
       sections: [
@@ -37,8 +39,8 @@ describe('team report figures', () => {
         { metric: 'sleep_minutes', status: 'changed', text: 'Sleep…', evidenceId: 'b' },
       ],
       evidence: {
-        a: evidence('a', { members: 6, members_up: 1, members_down: 5, median_change: -1148 }),
-        b: evidence('b', { members: 6, members_up: 0, members_down: 6, median_change: -64 }),
+        a: evidence('a', { members: 6, most_moved: 'down', median_change: -1148 }),
+        b: evidence('b', { members: 6, most_moved: null, median_change: -64 }),
         c: evidence('c', { members: 3, minimum_members: 5 }, false),
       },
     } as unknown as TeamReport;
@@ -50,12 +52,12 @@ describe('team report figures', () => {
     ]);
     expect(rows[0]).toMatchObject({
       label: 'Time asleep',
-      up: 0,
-      down: 6,
+      moved: null,
       members: 6,
       median: -64,
     });
-    expect(rows[2]).toMatchObject({ members: 3, minimum: 5, median: null });
+    expect(rows[1]).toMatchObject({ moved: 'down' });
+    expect(rows[2]).toMatchObject({ members: 3, minimum: 5, median: null, moved: null });
   });
 
   it('scales weekday bars to the largest and marks the highest and lowest day', () => {
@@ -241,8 +243,7 @@ describe('latestTeamWeek', () => {
   const week = (median: number) => ({
     median_change: median,
     members: 8,
-    members_up: 7,
-    members_down: 1,
+    most_moved: 'up' as const,
   });
 
   it('reads the last week of a scan', () => {
@@ -252,11 +253,23 @@ describe('latestTeamWeek', () => {
 
   it('reads a single change as it is', () => {
     const evidence = { ...base, tool: 'team_change', stats: week(-38) };
-    expect(latestTeamWeek(evidence)?.members_down).toBe(1);
+    expect(latestTeamWeek(evidence)?.most_moved).toBe('up');
   });
 
   it('gives nothing without figures', () => {
     expect(latestTeamWeek(undefined)).toBeNull();
     expect(latestTeamWeek({ ...base, stats: { members: 3 } })).toBeNull();
+  });
+});
+
+describe('which way most moved', () => {
+  it('says the band in the backend words, and never a count', () => {
+    expect(majorityText('down', 5, 'steps')).toBe('most of the 5 people lower');
+    expect(majorityText('up', 7, 'bedtime_hour')).toBe('most of the 7 people later');
+    expect(majorityText(null, 5)).toBe('5 people, no clear majority either way');
+    expect(majorityText(undefined, 6)).toBe('6 people, no clear majority either way');
+    expect(movedLabel('down', 'bedtime_hour')).toBe('Most earlier');
+    expect(movedLabel('up')).toBe('Most higher');
+    expect(movedLabel(null)).toBe('No clear majority');
   });
 });

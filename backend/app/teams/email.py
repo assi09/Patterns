@@ -14,6 +14,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from app.analysis.report import change_text
+from app.analysis.team import majority
 from app.db.models import Team, TeamReport, User
 from app.email import (  # noqa: F401  (re-exported for the CLI and tests)
     RESEND_URL,
@@ -38,7 +39,6 @@ COLORS = {
     "stress_score": "#7C4DCC",
 }
 STEADY = "#A0958A"
-TRACK = "#EFE7DC"
 INK, MUTED = "#1F1A16", "#6F655C"
 
 
@@ -53,9 +53,7 @@ class _Line:
     metric: str
     label: str
     changed: bool
-    up: int
-    down: int
-    members: int
+    breadth: str  # "most of the 5 people lower": never the counts (analysis.team.most_moved)
     median: str
 
 
@@ -70,9 +68,7 @@ def _lines(report: TeamReport) -> list[_Line]:
                 metric=section["metric"],
                 label=section["label"],
                 changed=section["status"] == "changed",
-                up=stats["members_up"],
-                down=stats["members_down"],
-                members=stats["members"],
+                breadth=majority(stats, section["metric"]),
                 median=change_text(section["metric"], stats["median_change"]),
             )
         )
@@ -106,16 +102,13 @@ def compose(team: Team, report: TeamReport, to: str, app_url: str) -> Email:
         text += [counts, ""]
         for line in lines:
             mark = "*" if line.changed else "-"
-            text.append(
-                f"{mark} {line.label}: median {line.median} "
-                f"({line.down} lower, {line.up} higher of {line.members})"
-            )
+            text.append(f"{mark} {line.label}: median {line.median} ({line.breadth})")
         text.append("")
     text += [
         f"The full report, with weekday patterns: {link}",
         "",
-        "Each person is compared with their own four weeks before; only the team's counts and "
-        "medians are reported, never anyone's own data. Patterns, not advice.",
+        "Each person is compared with their own four weeks before; only the team's medians and "
+        "which way most people moved are reported, never anyone's own data. Patterns, not advice.",
     ]
 
     rows = "".join(_html_row(line) for line in lines)
@@ -134,46 +127,30 @@ color:{MUTED}">{html.escape(team.name)} · week of {week}</p>
 background:{INK};color:#FFFFFF;text-decoration:none;padding:10px 18px;border-radius:999px;\
 font-size:14px">Open the full report</a></p>
 <p style="margin:0;color:{MUTED};font-size:12px;line-height:17px">Each person is compared with \
-their own four weeks before; only the team's counts and medians are reported, never anyone's own \
-data. Patterns, not advice.</p>
+their own four weeks before; only the team's medians and which way most people moved are \
+reported, never anyone's own data. Patterns, not advice.</p>
 </td></tr></table></body></html>"""
     return Email(to=to, subject=subject, text="\n".join(text), html=body)
 
 
 def _html_table(rows: str) -> str:
-    return (
-        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'
-        f'<tr><td style="font-size:12px;color:{MUTED};padding-bottom:8px">&larr; People lower</td>'
-        f'<td style="font-size:12px;color:{MUTED};padding-bottom:8px;text-align:right">'
-        "People higher &rarr;</td></tr>"
-        f"{rows}</table>"
-    )
+    return f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{rows}</table>'
 
 
 def _html_row(line: _Line) -> str:
-    """A metric's diverging bar in table cells, which email clients draw reliably."""
+    """A metric's median and which way most people moved. No bar of people higher and lower:
+    those counts are not published (analysis.team.most_moved)."""
     color = COLORS.get(line.metric, INK) if line.changed else STEADY
     weight = "600" if line.changed else "400"
     ink = INK if line.changed else MUTED
-    down = round(100 * line.down / line.members) if line.members else 0
-    up = round(100 * line.up / line.members) if line.members else 0
     return (
-        f'<tr><td style="padding-top:12px;font-size:14px;font-weight:{weight};color:{ink}">'
-        f"{html.escape(line.label)}</td>"
+        f'<tr><td style="padding-top:12px;font-size:14px;font-weight:{weight};color:{ink};'
+        f'border-left:3px solid {color};padding-left:8px">{html.escape(line.label)}</td>'
         f'<td style="padding-top:12px;font-size:14px;font-weight:{weight};color:{ink};'
         f'text-align:right">{html.escape(line.median)} '
         f'<span style="font-size:12px;color:{MUTED};font-weight:400">median</span></td></tr>'
-        '<tr><td colspan="2" style="padding:6px 0 2px">'
-        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
-        f'<td width="50%" style="background:{TRACK};height:8px;line-height:8px;font-size:0">'
-        f'<div style="float:right;width:{down}%;height:8px;background:{color}"></div></td>'
-        f'<td width="2" style="width:2px;min-width:2px;background:{MUTED};font-size:0">'
-        "&nbsp;</td>"
-        f'<td width="50%" style="background:{TRACK};height:8px;line-height:8px;font-size:0">'
-        f'<div style="width:{up}%;height:8px;background:{color}"></div></td>'
-        "</tr></table></td></tr>"
-        f'<tr><td style="font-size:12px;color:{MUTED}">{line.down} lower</td>'
-        f'<td style="font-size:12px;color:{MUTED};text-align:right">{line.up} higher</td></tr>'
+        f'<tr><td colspan="2" style="font-size:12px;color:{MUTED};padding:2px 0 0 11px">'
+        f"{html.escape(line.breadth.capitalize())}</td></tr>"
     )
 
 

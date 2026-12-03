@@ -1,6 +1,7 @@
 // Client for the real backend API. Endpoints the backend does not serve yet fall back to
 // `fallback` (the mock), so the app can move to the real API one endpoint at a time.
 import { getToken } from './token';
+import { isDailyResponse } from './dailyResponse';
 import type {
   AccessRequest,
   Account,
@@ -14,7 +15,6 @@ import type {
   MemoryPage,
   Credentials,
   DataStatus,
-  DailyTeamMetrics,
   DaySummary,
   DayWorkouts,
   Evidence,
@@ -24,6 +24,11 @@ import type {
   NightStages,
   FeedbackRow,
   OpsMetrics,
+  ActionFollowup,
+  ActionFeedbackForm,
+  AssistantAlertSharing,
+  Who5Form,
+  TeamSurveys,
   PulseToday,
   TeamPulse,
   Inbox,
@@ -104,7 +109,16 @@ export async function request<T>(
     clearTimeout(timer);
   }
 
-  const body = await response.json().catch(() => null);
+  const body = await response.json().catch(() => {
+    if (response.ok && response.status !== 204 && response.status !== 205) {
+      throw new ApiError(
+        'The server returned an unreadable response. Please try again.',
+        'invalid_response',
+        response.status,
+      );
+    }
+    return null;
+  });
   if (!response.ok) {
     // The backend answers errors as {"error": {"code", "message"}}.
     const error = body?.error;
@@ -288,11 +302,25 @@ export function httpClient(baseUrl: string, fallback: ApiClient): ApiClient {
       post<Membership>(baseUrl, `/me/teams/${encodeURIComponent(id)}/agreement`, {
         consentVersion,
       }),
-    getDailyTeamMetrics: (id, day) =>
-      request<DailyTeamMetrics>(
+    getDailyTeamMetrics: async (id, day) => {
+      const result = await request<unknown>(
         baseUrl,
         `/teams/${encodeURIComponent(id)}/daily-metrics${day ? '?day=' + encodeURIComponent(day) : ''}`,
-      ),
+      );
+      if (!isDailyResponse(result)) {
+        throw new ApiError(
+          'The server returned incomplete or incompatible daily figures. Please try again.',
+          'invalid_response',
+        );
+      }
+      if ((day && result.day !== day) || (!day && !result.partial)) {
+        throw new ApiError(
+          'The server returned figures for a different requested date. Please try again.',
+          'stale_response',
+        );
+      }
+      return result;
+    },
     getTeamMetrics: (teamId, week) =>
       request<TeamMetrics>(
         baseUrl,
@@ -358,6 +386,58 @@ export function httpClient(baseUrl: string, fallback: ApiClient): ApiClient {
     getHourlySteps: (date) => request<HourlySteps>(baseUrl, `/days/${date}/hourly`),
     getSleepStages: (date) => request<NightStages>(baseUrl, `/days/${date}/sleep`),
     getCheckIn: (date) => request<CheckIn | null>(baseUrl, `/checkins/${date}`),
+    getActionFollowup: (teamId, actionId) =>
+      request<ActionFollowup>(
+        baseUrl,
+        `/teams/${encodeURIComponent(teamId)}/actions/${encodeURIComponent(actionId)}/followup`,
+      ),
+    getActionFeedback: (teamId) =>
+      request<ActionFeedbackForm[]>(
+        baseUrl,
+        `/teams/${encodeURIComponent(teamId)}/action-feedback`,
+      ),
+    saveActionFeedback: async (teamId, actionId, rating, consentVersion) => {
+      await request<unknown>(
+        baseUrl,
+        `/teams/${encodeURIComponent(teamId)}/actions/${encodeURIComponent(actionId)}/feedback`,
+        { method: 'PUT', body: JSON.stringify({ rating, consentVersion }) },
+      );
+    },
+    withdrawActionFeedback: async (teamId, actionId) => {
+      await request<unknown>(
+        baseUrl,
+        `/teams/${encodeURIComponent(teamId)}/actions/${encodeURIComponent(actionId)}/feedback`,
+        { method: 'DELETE' },
+      );
+    },
+    getAssistantAlertSharing: (teamId) =>
+      request<AssistantAlertSharing>(
+        baseUrl,
+        `/teams/${encodeURIComponent(teamId)}/assistant-alert-sharing`,
+      ),
+    setAssistantAlertSharing: (teamId, enabled, consentVersion) =>
+      request<AssistantAlertSharing>(
+        baseUrl,
+        `/teams/${encodeURIComponent(teamId)}/assistant-alert-sharing`,
+        { method: 'PUT', body: JSON.stringify({ enabled, consentVersion }) },
+      ),
+    getWho5: (teamId) =>
+      request<Who5Form>(baseUrl, `/teams/${encodeURIComponent(teamId)}/who5/mine`),
+    saveWho5: (teamId, answers, consentVersion, roundStart) =>
+      request<Who5Form>(baseUrl, `/teams/${encodeURIComponent(teamId)}/who5/mine`, {
+        method: 'PUT',
+        body: JSON.stringify({ answers, consentVersion, roundStart }),
+      }),
+    withdrawWho5: async (teamId) => {
+      await request<unknown>(baseUrl, `/teams/${encodeURIComponent(teamId)}/who5/mine`, {
+        method: 'DELETE',
+      });
+    },
+    getTeamSurveys: (teamId, week) =>
+      request<TeamSurveys>(
+        baseUrl,
+        `/teams/${encodeURIComponent(teamId)}/surveys${week ? `?week=${encodeURIComponent(week)}` : ''}`,
+      ),
     getPulse: () => request<PulseToday>(baseUrl, '/pulse/today'),
     getOpsMetrics: (days) => request<OpsMetrics>(baseUrl, `/admin/metrics?days=${days}`),
     sendFeedback: async (feedback) => {

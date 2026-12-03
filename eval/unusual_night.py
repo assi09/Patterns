@@ -35,8 +35,18 @@ from app.teams import unusual_night as rule
 HERE = Path(__file__).parent
 SIZES = {
     "small": {"resting_hr": 3, "hrv_ms": -5, "respiratory_rate": 0.5, "skin_temp_variation_c": 0.3},
-    "medium": {"resting_hr": 5, "hrv_ms": -10, "respiratory_rate": 1.0, "skin_temp_variation_c": 0.5},
-    "large": {"resting_hr": 8, "hrv_ms": -15, "respiratory_rate": 2.0, "skin_temp_variation_c": 1.0},
+    "medium": {
+        "resting_hr": 5,
+        "hrv_ms": -10,
+        "respiratory_rate": 1.0,
+        "skin_temp_variation_c": 0.5,
+    },
+    "large": {
+        "resting_hr": 8,
+        "hrv_ms": -15,
+        "respiratory_rate": 2.0,
+        "skin_temp_variation_c": 1.0,
+    },
 }
 ALONE = {"resting_hr": 8}
 BUDGET = 1 / 30
@@ -53,11 +63,17 @@ def with_temperature(people: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]
         usecols=["id", "date", "daily_temperature_variation"],
         low_memory=False,
     )
+    # The loader keys a person as "ls_" + the last 6 characters of their id. Until 2026-12-02 this
+    # matched the full 24-character id against that key, so no temperature reached anyone and
+    # the 2026-12-01 run had three signals, not four (docs/evaluation.md).
+    ids = raw["id"].astype(str)
+    assert ids.str[-6:].nunique() == ids.nunique()  # the shortened key is still one person
+    raw["key"] = "ls_" + ids.str[-6:]
     raw["date"] = pd.to_datetime(raw["date"])
     raw["value"] = pd.to_numeric(raw["daily_temperature_variation"], errors="coerce")
     out = {}
     for pid, frame in people.items():
-        rows = raw[raw["id"] == pid].drop_duplicates("date").set_index("date")["value"]
+        rows = raw[raw["key"] == pid].drop_duplicates("date").set_index("date")["value"]
         out[pid] = frame.assign(skin_temp_variation_c=rows.reindex(frame.index))
     return out
 

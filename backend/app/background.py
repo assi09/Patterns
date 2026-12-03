@@ -128,6 +128,7 @@ class Background:
     def _run(self) -> None:
         tick = 0
         while not self._stop.wait(self.tick_s):
+            self._followups()
             self._checkins()  # every minute: a check-in alert goes out when its hour is up
             if settings.personal_features:  # reminders belong to the individual side
                 run_once()
@@ -136,6 +137,16 @@ class Background:
                 self._alarms()
                 if settings.personal_features:
                     self._memory()
+
+    @staticmethod
+    def _followups() -> None:
+        from app.teams.followup import notify_ready
+
+        try:
+            with session_scope() as db:
+                notify_ready(db, datetime.now(UTC), lambda user: user.timezone or settings.timezone)
+        except Exception:
+            logger.exception("The action follow-up notification pass failed")
 
     @staticmethod
     def _checkins() -> None:

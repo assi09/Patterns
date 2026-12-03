@@ -106,8 +106,7 @@ def team_calendar(
                 q1_week=e.stats.get("q1_week"),
                 q3_week=e.stats.get("q3_week"),
                 median_change=e.stats.get("median_change"),
-                members_up=e.stats.get("members_up"),
-                members_down=e.stats.get("members_down"),
+                most_moved=e.stats.get("most_moved"),
                 median_planned=e.stats.get("median_planned"),
                 evidence_id=e.id,
             )

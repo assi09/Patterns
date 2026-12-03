@@ -13,10 +13,10 @@ START, END = date(2026, 10, 5), date(2026, 10, 18)
 WORDS = ("better", "worse", "worked", "improv", "returned", "back to", "normal")
 
 
-def record(sufficient=True, median=12.0, p=0.01, members=6, up=5, down=1) -> dict:
+def record(sufficient=True, median=12.0, p=0.01, members=6, moved="up") -> dict:
     stats = {"members": members}
     if sufficient:
-        stats |= {"median_change": median, "p_value": p, "members_up": up, "members_down": down}
+        stats |= {"median_change": median, "p_value": p, "most_moved": moved, "most_share": 0.6}
     return {
         "id": "e1",
         "tool": "team_change",
@@ -74,7 +74,7 @@ def test_the_reference_dates_are_the_records_own():
 
 def test_insufficient_data_gives_no_figure():
     described = outcome.describe(change(), record(sufficient=False, members=4))
-    assert "difference" not in described and "higher" not in described
+    assert "difference" not in described and "most_moved" not in described
     assert described["text"] == "Time asleep: insufficient data (4 people with data; 5 needed)."
 
 

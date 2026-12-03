@@ -501,7 +501,7 @@ describe('the team agent in the mock', () => {
       'meeting_breaks',
       'step_goal',
     ]);
-    const { action, membersTold } = await mockClient.planTeamChange(id, { play: 'meeting_free_day' });
+    const { action, membersTold } = await mockClient.planTeamChange(id, { play: 'meeting_breaks' });
     expect(action).toMatchObject({
       status: 'approved',
       source: 'supervisor',
@@ -509,6 +509,17 @@ describe('the team agent in the mock', () => {
     });
     expect(membersTold).toBeGreaterThan(0);
     expect((await mockClient.getTeamActions(id))[0].id).toBe(action.id);
+  });
+
+  it('refuses to plan a change already on record for overlapping days', async () => {
+    const id = await teamId();
+    const before = (await mockClient.getTeamActions(id)).length;
+    await mockClient.planTeamChange(id, { play: 'step_goal' });
+    await expect(mockClient.planTeamChange(id, { play: 'step_goal' })).rejects.toMatchObject({
+      code: 'duplicate_change',
+      status: 409,
+    });
+    expect((await mockClient.getTeamActions(id)).length).toBe(before + 1);
   });
 
   it('refuses a change of their own that is incomplete, personal or too long', async () => {

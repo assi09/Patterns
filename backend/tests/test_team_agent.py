@@ -570,7 +570,7 @@ def test_a_real_but_small_team_change_is_told_as_steady():
     from app.teams.agent import TeamClaim, check_claim
 
     week = Window(start=TODAY - timedelta(days=6), end=TODAY)
-    stats = {"members": 8, "members_up": 6, "members_down": 2, "p_value": 0.001}
+    stats = {"members": 8, "most_moved": "up", "p_value": 0.001}
 
     def evidence(median, typical):
         return Evidence(

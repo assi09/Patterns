@@ -45,7 +45,8 @@ Write a headline (one sentence) and 2 to 8 paragraphs of one or two plain senten
 change first, then the most notable steady metrics and weekday patterns. Each paragraph is one \
 of:
 - change: a metric whose team change is marked changed=true, in its direction ("up" when the \
-median change is positive). Quote the median change and how many people were higher and lower.
+median change is positive). Quote the median change and, from most_moved, whether most people \
+moved that way ("most of the team"); never a count of people higher or lower.
 - no_change: a metric marked changed=false. Say there was no clear change; you may give the median.
 - pattern: a weekday pattern, describing which days ran higher or lower than people's usual.
 Cover every metric marked changed=true. Leave out metrics with too little data.
@@ -119,8 +120,8 @@ def payload(statistics: TeamStatistics) -> list[dict]:
             item |= {
                 "changed": evidence.id in changed,
                 "median_change": change_text(metric, stats["median_change"]),
-                "members_higher": stats["members_up"],
-                "members_lower": stats["members_down"],
+                # Which way most people moved ("up", "down" or none), never the counts.
+                "most_moved": stats["most_moved"],
                 "p_value_adjusted": stats["p_value_adjusted"],
             }
         else:

@@ -1,8 +1,7 @@
 # Decisions for Jad and Karim before final execution
 
-**Prepared 2026-11-30, snapshot main `a52b22b`. Joint decisions remain pending; Jad's note-format preference is recorded.**
-This is a discussion sheet, not consent, risk acceptance, deployment approval or authorization
-to run load. Record an actual agreed choice, approver and date before implementing or measuring.
+**Prepared 2026-11-30 against main `a52b22b`. Updated December 2 with the local load decision.**
+The team still needs to agree on the note format and select a final candidate.
 
 ## 1. Team note policy
 
@@ -32,9 +31,11 @@ and tests. Do not silently waive a P0 failure or mark the issue completed.
 
 ## 2. Load profile, in plain English
 
-The existing [reliability plan](reliability-test-plan.md) proposes five local/staging stages.
-Agree the machine, fixture sizes, request mix and exact definitions before measuring. A number
-chosen after seeing performance cannot be treated as a pre-agreed pass mark.
+Karim agreed the disposable local profile on December 1 before the run. The
+[frozen workload](../eval/load/targets_2026-12-01.md) gives the actual definitions. The
+[matrix](failure-matrix.md#measured-contention-and-recovery-variants) links each measured
+failure to its retest. The table below preserves the November 30 proposal and its status
+on that date. A recovery deadline after a stopped worker resumes remains open.
 
 | Question | Existing proposal and meaning | Actual agreement / approver / date |
 |---|---|---|
@@ -48,8 +49,8 @@ chosen after seeing performance cannot be treated as a pre-agreed pass mark.
 
 The stages are proposed as baseline (1 user), ordinary use (5 then 10), mixed reads/writes
 (10), bounded contention (at most 10), and recovery (1). See the plan for proposed durations.
-No executable load runner or completed stage is claimed by this sheet. Provider syncs and model
-turns are outside the ordinary-read latency target and need their own scope and budget.
+The [Locust runner](../eval/load/locustfile.py) exercises the local profile.
+Provider syncs and model turns are outside its ordinary-read latency target.
 
 Use fake providers, synthetic accounts, an email sink and disabled Google writes. Do not point
 this profile at production. Resolve affected privacy or feature-scope gates before a mixed-write
@@ -62,7 +63,7 @@ run. Preserve failed stages and retests; a stalled runner with few successful re
 | Final application revision/tag and frontend/backend pair | Not selected |
 | Environment, schema head, flags, timezone, machine resources and fixture seed | Not frozen |
 | Owners and dates for final security, fault, contract, README and UI cases | Not recorded |
-| Agreed load profile, runner choice and targets | Not recorded |
+| Final-candidate workload and environment | Confirm whether the December 1 local targets and Locust setup apply to the selected candidate |
 | Local demo rehearsal and any separately approved production rehearsal | Not scheduled here |
 | AUBMC rubric-design packet/version, review slot and independent-answer lock | Not recorded |
 | Final report/presentation review and remaining issue decisions | Not recorded |
@@ -72,7 +73,5 @@ behavior changes, retain the earlier record and retest the affected areas on the
 revision. Keep the doctors' rubric-design questions separate from later app scoring; actual
 feedback belongs in [the feedback record](doctor-feedback-record.md), with original answers kept.
 
-The decision request can be discussed as: "Can we agree the note policy, final candidate and
-load targets before I run acceptance? The draft notes proposal and workload definitions are
-here; all decision fields are still pending." Preparing this wording does not send a message
-or imply that Karim has accepted a policy or threshold.
+For the release discussion, decide which supervisor events the note policy must cover, select
+the candidate, and confirm its workload and thresholds before measuring it.
