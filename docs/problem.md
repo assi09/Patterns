@@ -161,8 +161,9 @@ many real changes, and it says so when readings are too thin.
 
 The model never computes a number. Code computes every figure, writes the briefing and decides
 when a figure may be shown. The model is used where language helps: answering a supervisor's
-free-form questions through MCP, selecting highlights when there are several priority findings,
-and judging whether two team events are similar.
+free-form questions through MCP. Until 2026-12-01 it also selected highlights when there were
+several priority findings and matched team events; that was removed because on real weeks it never
+had a choice to make ([architecture.md](architecture.md#where-the-agent-decides-and-why-not-rules)).
 
 - **Research supports this split.** A Google study of an LLM agent for wearable data found that
   plain LLMs struggle with the numerical reasoning wearable data needs. Tool use and code
