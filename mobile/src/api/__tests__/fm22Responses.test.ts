@@ -181,6 +181,40 @@ describe('FM-22: malformed and stale upstream responses', () => {
     }
   });
 
+  it.each(['network', 'timeout', 'unavailable'])(
+    'reports a failed refresh after %s failure and recovers on retry',
+    async (failure) => {
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      const options = {
+        queryKey: ['FM-22-outage', DAY],
+        queryFn: () => httpClient(BASE, mockClient).getDailyTeamMetrics('synthetic-team', DAY),
+      };
+      const observer = new QueryObserver(client, options);
+      respond(figures());
+      const unsubscribe = observer.subscribe(() => undefined);
+      try {
+        await client.fetchQuery(options);
+        if (failure === 'unavailable') respond(null, 503);
+        else globalThis.fetch = jest.fn().mockRejectedValue(
+          Object.assign(new Error('Synthetic transport failure'), {
+            name: failure === 'timeout' ? 'AbortError' : 'TypeError',
+          }),
+        );
+        await expect(client.fetchQuery({ ...options, staleTime: 0 })).rejects.toMatchObject({
+          code: failure === 'unavailable' ? 'http_error' : failure,
+        });
+        expect(observer.getCurrentResult().isError).toBe(true);
+        respond(figures());
+        await client.fetchQuery({ ...options, staleTime: 0 });
+        expect(observer.getCurrentResult().isError).toBe(false);
+        expect(observer.getCurrentResult().data?.day).toBe(DAY);
+      } finally {
+        unsubscribe();
+        client.clear();
+      }
+    },
+  );
+
   it('keeps legitimate historical data and withheld readings, without making up a figure', async () => {
     const body = figures();
     body.metrics[0].evidence = { ...body.metrics[0].evidence, n: 3, sufficient: false, stats: {} };

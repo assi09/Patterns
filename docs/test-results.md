@@ -27,3 +27,12 @@ Every run free, no model call. Method and every count in the document linked.
 | **Team memory** ([change-memory.md](change-memory.md)) | past cases and decisions retrieved with their actual state and evidence | 11 frozen cases, 5 review regressions | `main` before it | 11/11, 5/5 (0/11, 0/5) | 2026-11-27 |
 | **The coach's calendar line** (`tests/test_coach.py`) | busier weeks mentioned, quiet ones not | 200 made-up teams of 7 | — | quiet 0/200, busier 200/200 | 2026-11-26 |
 
+
+
+## App recovery, current contracts and duplicate drafts (2026-12-03)
+
+See [the completed follow-up](reliability-followup-2026-12-03.md) for revisions and limits:
+12/12 daily-screen browser fault/retry variants across light/dark themes; 29/29 FM-22 unit
+cases; 45/45 new API response shapes in 11 groups; 33/33 decision-record tests with a new
+fresh-server duplicate regression. Fully generated fixtures only, no LifeSnaps/PMData records.
+The historical 42/44 replay and 11/12 assistant workflow are not replaced or rescored.

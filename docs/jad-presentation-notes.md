@@ -28,9 +28,11 @@ the backend baseline had 3,214 passes and six known privacy expected failures. T
 still requirement failures, not privacy passes. The selected fault-fixture groups passed 55
 tests, with their coverage limits recorded."
 
-"I checked 44 saved responses against the updated mobile types. The ready report now passes.
-Two older responses lack a newer consent field. I checked both routes on the current backend
-and saw the field change as expected when a member renewed consent."
+"The older 44-response replay had two missing consent fields. A separate current-API capture
+now passes 45 of 45 shape checks across 11 groups, using fully generated fixtures. Both consent
+responses include the field. The daily app flow also passes six controlled faults in both
+themes: cached figures are hidden, and retry retains the date and input. This is local evidence,
+not a production outage or a complete phone rehearsal."
 
 Use the [#270 evidence record](https://github.com/assi09/Patterns/pull/270) and its named
 revisions. The later 11-test compatibility selection is scoped evidence, not full acceptance.

@@ -6,9 +6,14 @@ const crypto = require('node:crypto');
 const { parseArgs } = require('node:util');
 const ts = require('typescript');
 const root = path.resolve(__dirname, '..');
-const { values } = parseArgs({ options: { types: { type: 'string' } } });
-const rows = JSON.parse(fs.readFileSync(path.join(root, 'data/qa-2026-11-28/contracts-input.json')));
-const folder = path.join(root, 'data/qa-2026-11-28/contracts', new Date().toISOString().replace(/[:.]/g, '-'));
+const { values } = parseArgs({ options: { types: { type: 'string' }, input: { type: 'string' }, candidate: { type: 'string' } } });
+if (values.input && !/^[0-9a-f]{40}$/.test(values.candidate || '')) {
+  throw new Error('A custom input requires its full capture --candidate revision');
+}
+const input = values.input ? path.resolve(values.input) : path.join(root, 'data/qa-2026-11-28/contracts-input.json');
+const candidate = values.input ? values.candidate : '4eea6c0d2952806ac6815be98b60784476953c07';
+const rows = JSON.parse(fs.readFileSync(input));
+const folder = path.join(path.dirname(input), 'contracts', new Date().toISOString().replace(/[:.]/g, '-'));
 fs.mkdirSync(folder, { recursive: true });
 fs.chmodSync(folder, 0o700);
 const types = values.types ? path.resolve(values.types) : path.join(root, 'mobile/src/api/types.ts');
@@ -54,7 +59,7 @@ const cases = rows.map((row, index) => {
 const groups = [...new Set(cases.map(row => row.group))].sort();
 const required = Array.from({ length: 11 }, (_, i) => `CONTRACT-${String(i + 1).padStart(2, '0')}`);
 const missing = required.filter(group => !groups.includes(group));
-const result = { captureCandidate: '4eea6c0d2952806ac6815be98b60784476953c07', date: new Date().toISOString(),
+const result = { captureCandidate: candidate, inputsSha256: crypto.createHash('sha256').update(fs.readFileSync(input)).digest('hex'), date: new Date().toISOString(),
   typescript: ts.version, typesSha256: crypto.createHash('sha256').update(fs.readFileSync(types)).digest('hex'),
   payloads: rows.length, groups, missing, globalDiagnosticCodes: globalErrors.map(error => error.code), cases,
   pass: !missing.length && !globalErrors.length && cases.every(row => row.status === 'pass') };

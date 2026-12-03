@@ -1,6 +1,6 @@
 # Jad's demo failure stories
 
-**Prepared 2026-11-30 against main `a52b22b`. All three stories are planned, not rehearsed.**
+**Prepared 2026-11-30 against main `a52b22b`. The original three stories are preparation; a daily-screen variant of DEMO-02 is now observed (below).**
 Use a named final candidate and disposable synthetic fixtures when the team agrees the rehearsal.
 These are presenter notes and expected outcomes, not screenshots or completed QA. The older
 [rehearsal](rehearsal-2026-11-26.md) records its own results and gaps on earlier revisions.
@@ -59,7 +59,11 @@ should recover the connection before relying on a fresh result; missing data is 
 **Evidence to capture later:** backend mode, sanitized request outcome, error screen, any cached
 state and recovery response. Never capture authorization headers or tokens. The existing client
 distinguishes network/timeout errors in `mobile/src/api/http.ts`; whether the final screen makes
-them clear still needs observation. Related: QA-19 and FM-22. **Actual outcome: not observed.**
+them clear was subsequently observed for the daily supervisor view. Related: QA-19 and FM-22.
+**Measured variant:** [December 3 follow-up](reliability-followup-2026-12-03.md), 12/12 controlled
+fault/retry cases in light and dark mode, including connection failure and 503 after a cached
+success. The selected date/input is retained after retry. The ready-weekly-report version of
+this original story and a production outage remain unobserved; do not relabel the daily run.
 
 ## DEMO-03: an assistant submits; a human decides
 
@@ -90,7 +94,7 @@ tokens out of the recording. Related: QA-18, SEC-23/24 and FM-06. **Actual outco
 | Story | Candidate / fixture / client | Expected | Actual | Status | Sanitized recording / issue |
 |---|---|---|---|---|---|
 | DEMO-01 | Not selected | Withholding and valid control as above | Not observed | not run | None |
-| DEMO-02 | Not selected | Visible failure and verified recovery | Not observed | not run | None |
+| DEMO-02 | Daily variant `af583be`, fully generated local fixture | Hide cached result, retain date/input and reread on retry | 12/12 fault/theme variants | daily variant pass; original weekly story not run | [follow-up](reliability-followup-2026-12-03.md) |
 | DEMO-03 | Not selected | Pending before human decision; at most one application | Not observed | not run | None |
 
 Stop on a privacy or unauthorized-state failure and record the defect. Do not disguise a failed

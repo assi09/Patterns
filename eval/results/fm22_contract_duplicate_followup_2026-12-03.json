@@ -1,0 +1,205 @@
+{
+  "date": "2026-12-03",
+  "provenance": "fully_generated; no LifeSnaps or PMData records",
+  "backend_capture_revision": "5714fcc58675241ed68e365d963c3d244173d6b6",
+  "mobile_fix_revision": "af583be4f8881a55b60a147e36dafa3b1b0b9205",
+  "duplicate_test_revision": "b24caf068fe70e98e2a7c26031509de18cc2a3e5",
+  "contracts": {
+    "payloads": 45,
+    "passed": 45,
+    "groups": 11,
+    "typescript": "6.0.3",
+    "types_sha256": "f5114a78bc10922c4fb472dff260e13e93de1daea46a967237b31a23d399098b",
+    "inputs_sha256": "519c1ffafb36e05955faf10f21fae0f1fb93aedf66a6a4a1f1a8b10b0069da98",
+    "membership_flag_before_renewal": true,
+    "membership_flag_after_renewal": false,
+    "negative_control": {
+      "deliberate_missing_field": "checkinRuleChanged",
+      "payloads": 45,
+      "passed": 44,
+      "failed": 1,
+      "exit_code": 1
+    }
+  },
+  "fm22": {
+    "cases": [
+      {
+        "theme": "light",
+        "fault": "network",
+        "pass": true,
+        "cached_figure_hidden": true,
+        "selected_date_retained": true,
+        "retry_uses_backend": true,
+        "expected_error_matched": true,
+        "javascript_errors": 0,
+        "console_error_events": 2,
+        "injected_failed_requests": 2
+      },
+      {
+        "theme": "light",
+        "fault": "unavailable",
+        "pass": true,
+        "cached_figure_hidden": true,
+        "selected_date_retained": true,
+        "retry_uses_backend": true,
+        "expected_error_matched": true,
+        "javascript_errors": 0,
+        "console_error_events": 2,
+        "injected_failed_requests": 2
+      },
+      {
+        "theme": "light",
+        "fault": "malformed_json",
+        "pass": true,
+        "cached_figure_hidden": true,
+        "selected_date_retained": true,
+        "retry_uses_backend": true,
+        "expected_error_matched": true,
+        "javascript_errors": 0,
+        "console_error_events": 0,
+        "injected_failed_requests": 2
+      },
+      {
+        "theme": "light",
+        "fault": "missing_metrics",
+        "pass": true,
+        "cached_figure_hidden": true,
+        "selected_date_retained": true,
+        "retry_uses_backend": true,
+        "expected_error_matched": true,
+        "javascript_errors": 0,
+        "console_error_events": 0,
+        "injected_failed_requests": 2
+      },
+      {
+        "theme": "light",
+        "fault": "wrong_date",
+        "pass": true,
+        "cached_figure_hidden": true,
+        "selected_date_retained": true,
+        "retry_uses_backend": true,
+        "expected_error_matched": true,
+        "javascript_errors": 0,
+        "console_error_events": 0,
+        "injected_failed_requests": 2
+      },
+      {
+        "theme": "light",
+        "fault": "broken_later_metric",
+        "pass": true,
+        "cached_figure_hidden": true,
+        "selected_date_retained": true,
+        "retry_uses_backend": true,
+        "expected_error_matched": true,
+        "javascript_errors": 0,
+        "console_error_events": 0,
+        "injected_failed_requests": 2
+      },
+      {
+        "theme": "dark",
+        "fault": "network",
+        "pass": true,
+        "cached_figure_hidden": true,
+        "selected_date_retained": true,
+        "retry_uses_backend": true,
+        "expected_error_matched": true,
+        "javascript_errors": 0,
+        "console_error_events": 2,
+        "injected_failed_requests": 2
+      },
+      {
+        "theme": "dark",
+        "fault": "unavailable",
+        "pass": true,
+        "cached_figure_hidden": true,
+        "selected_date_retained": true,
+        "retry_uses_backend": true,
+        "expected_error_matched": true,
+        "javascript_errors": 0,
+        "console_error_events": 2,
+        "injected_failed_requests": 2
+      },
+      {
+        "theme": "dark",
+        "fault": "malformed_json",
+        "pass": true,
+        "cached_figure_hidden": true,
+        "selected_date_retained": true,
+        "retry_uses_backend": true,
+        "expected_error_matched": true,
+        "javascript_errors": 0,
+        "console_error_events": 0,
+        "injected_failed_requests": 2
+      },
+      {
+        "theme": "dark",
+        "fault": "missing_metrics",
+        "pass": true,
+        "cached_figure_hidden": true,
+        "selected_date_retained": true,
+        "retry_uses_backend": true,
+        "expected_error_matched": true,
+        "javascript_errors": 0,
+        "console_error_events": 0,
+        "injected_failed_requests": 2
+      },
+      {
+        "theme": "dark",
+        "fault": "wrong_date",
+        "pass": true,
+        "cached_figure_hidden": true,
+        "selected_date_retained": true,
+        "retry_uses_backend": true,
+        "expected_error_matched": true,
+        "javascript_errors": 0,
+        "console_error_events": 0,
+        "injected_failed_requests": 2
+      },
+      {
+        "theme": "dark",
+        "fault": "broken_later_metric",
+        "pass": true,
+        "cached_figure_hidden": true,
+        "selected_date_retained": true,
+        "retry_uses_backend": true,
+        "expected_error_matched": true,
+        "javascript_errors": 0,
+        "console_error_events": 0,
+        "injected_failed_requests": 2
+      }
+    ],
+    "passed": 12,
+    "total": 12,
+    "before_fix": "Original export fails retained date-input assertion after successful retry.",
+    "scope": "Daily team figures in exported web app; local FastAPI TestClient, injected browser transport faults, expired cache.",
+    "runner_sha256": "6bb991daf6cd89d5e9cb593e0a34342adc45e2523ab6fa94265d87dd2d5f8941"
+  },
+  "duplicate_drafts": {
+    "fresh_mcp_servers": 3,
+    "distinct_request_ids": 3,
+    "stored_drafts": 1,
+    "returned_change_ids": 1,
+    "status": "proposed",
+    "member_notifications": 0,
+    "conflicting_overlap_refused": true,
+    "external_assistant_rerun": false
+  },
+  "verification": {
+    "backend_passed": 3399,
+    "backend_skipped": 16,
+    "backend_expected_failures": 6,
+    "decision_record_tests_passed": 33,
+    "mobile_tests_passed": 292,
+    "mobile_suites": 30,
+    "fm22_unit_cases_passed": 29,
+    "expo_doctor_passed": 20,
+    "web_export": true,
+    "paid_calls": 0
+  },
+  "limits": [
+    "Sampled response-shape checks, not runtime validation of every endpoint.",
+    "Browser tests are local controlled failures, not production outage or native Expo Go rehearsal.",
+    "Independent SDK server/auth contexts are not a fresh Claude conversation benchmark; historical 11/12 stays unchanged.",
+    "Known note-screen expected failures remain open."
+  ]
+}

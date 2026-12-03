@@ -1,5 +1,4 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import type { DailyTeamMetrics, ISODate, TeamMetricEvidence, TeamMetrics } from '@/api/types';
@@ -155,12 +154,15 @@ export function TeamMetricsView({
 export function DailyTeamMetricsView({
   data,
   onDay,
+  typedDay,
+  onTypedDay,
 }: {
   data: DailyTeamMetrics;
   onDay: (day?: ISODate) => void;
+  typedDay: string;
+  onTypedDay: (day: string) => void;
 }) {
   const colors = useColors();
-  const [typed, setTyped] = useState('');
   return (
     <View style={styles.page}>
       <View style={{ gap: spacing.xs }}>
@@ -200,8 +202,8 @@ export function DailyTeamMetricsView({
           accessibilityLabel="Date, as YYYY-MM-DD"
           placeholder="YYYY-MM-DD"
           placeholderTextColor={colors.faint}
-          value={typed}
-          onChangeText={setTyped}
+          value={typedDay}
+          onChangeText={onTypedDay}
           autoCapitalize="none"
           style={[styles.dateInput, { color: colors.text, borderColor: colors.border }]}
         />
@@ -209,8 +211,8 @@ export function DailyTeamMetricsView({
           <Button
             label="Go to date"
             variant="secondary"
-            disabled={!/^\d{4}-\d{2}-\d{2}$/.test(typed)}
-            onPress={() => onDay(typed)}
+            disabled={!/^\d{4}-\d{2}-\d{2}$/.test(typedDay)}
+            onPress={() => onDay(typedDay)}
           />
         </View>
       </View>

@@ -1551,3 +1551,13 @@ lost to a limit or timeout.
 [the reading record](../eval/results/mcp_leak_reading_2026-12-03.md). Commands:
 `PYTHONPATH=backend:eval python eval/mcp_leak_test.py run patterns` (and `run arm_b`), then
 `flags`, `blind` and, after the reading, `tally`.
+
+
+## Duplicate drafts: fresh-server follow-up, 2026-12-03
+
+The historical workflow above remains 11/12 at its measured revision. Its C4 duplicate was
+fixed in #324. A new SDK regression at `b24caf0` recreates the MCP server and auth context for
+each of three calls with different request IDs: one proposed draft, one returned change ID,
+zero notifications; conflicting overlap refused. All 33 decision-record tests pass. This is
+persistent server-state verification, not a new external-assistant conversation or a rescore
+of C4. [Protocol, current app/contract results and limits](reliability-followup-2026-12-03.md).

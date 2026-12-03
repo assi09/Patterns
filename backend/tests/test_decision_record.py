@@ -538,3 +538,46 @@ def test_the_start_route_answers_409_for_a_change_already_on_record(engine):
     assert again.status_code == 409 and again.json()["error"]["code"] == "duplicate_change"
     with session_scope(engine) as db:
         assert len(drafts(db, team_id)) == 1
+
+
+def test_fresh_mcp_servers_do_not_duplicate_a_decision_or_notify_members(engine):
+    """A later assistant session has no prior calls or request id to reuse."""
+    team_id = make_team(engine)
+    with session_scope(engine) as db:
+        boss_id = boss(db).id
+    start = date.today() + timedelta(days=3)
+    change = {
+        "play": "evening_boundary",
+        "starts_on": str(start),
+        "ends_on": str(start + timedelta(days=13)),
+    }
+    ids = []
+    for index in range(3):
+        # A new MCP server and auth context each time; only database state persists.
+        server = build_mcp(engine)
+        error, out = call_mcp(
+            server,
+            boss_id,
+            "record_team_change",
+            team_id=team_id,
+            change=change | {"request_id": str(uuid.uuid4())},
+        )
+        assert not error
+        ids.append(out["change_id"])
+        assert out["status"] == "pending" and out["members_notified"] == 0
+        if index:
+            assert out["repeat"] is True and out["already_on_record"] is True
+    assert len(set(ids)) == 1
+    error, reason = call_mcp(
+        build_mcp(engine),
+        boss_id,
+        "record_team_change",
+        team_id=team_id,
+        change=change
+        | {"request_id": str(uuid.uuid4()), "ends_on": str(start + timedelta(days=14))},
+    )
+    assert error and "already on record" in reason
+    with session_scope(engine) as db:
+        [stored] = drafts(db, team_id)
+        assert str(stored.id) == ids[0] and stored.status == "proposed"
+        assert notified(db) == 0

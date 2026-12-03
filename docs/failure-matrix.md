@@ -43,7 +43,7 @@ what to inspect, not a promise that a production alert already exists.
 | FM-19 | Historical request accidentally returns current readings or outcome | Requested week versus response and evidence dates | Preserve requested week, baseline and as-of state; never silently substitute latest | Old-week request beside a different current-week control | `backend/tests/test_supervisor_view.py` | P1 |
 | FM-20 | Model-dependent path fails or exceeds its budget | Call accounting and report state | Preserve computed report; no invented findings or automatic approval; respect caps | Fake model error and exhaustion; affected feature recorded | `backend/tests/test_team_briefing.py`, `test_llm.py` | P1 |
 | FM-21 | Telemetry includes an exception carrying synthetic private values | In-memory telemetry transport and metric labels | Strip values, identity, credentials and query bodies; retain useful error category | Canary absent from outbound payload, present in injected fixture | `backend/tests/test_observability.py`, `test_prometheus.py` | P0 |
-| FM-22 | Frontend receives an unavailable backend or incompatible response | Visible error state and browser console | Explain failure, preserve input where applicable, avoid exposing stale data as current | Screen evidence and captured response contract | `mobile/src/api/http.ts`, `mobile/src/api/types.ts` | P1 |
+| FM-22 | Frontend receives an unavailable backend or incompatible response | Visible error state and browser console | Explain failure, preserve input where applicable, avoid exposing stale data as current | Screen evidence and captured response contract | `mobile/src/api/__tests__/fm22Responses.test.ts`, `fm22Display.test.tsx`; [completed browser/contract follow-up](reliability-followup-2026-12-03.md) | P1 |
 | FM-23 | Disabled personal feature is reached by URL or direct request | Feature response, route and background jobs | Respect server flag; no hidden route bypass or personal background execution | Flag off/on controls in isolated config | `backend/tests/test_personal_features.py` | P1 |
 | FM-24 | Excess requests or very large input exhaust a worker | Limits, latency, queue and denial response | Reject over-limit input predictably; preserve other users' access and state | Bounded local load and normal-client control | `backend/tests/test_limits.py`, `test_mcp.py` | P1 |
 
@@ -109,3 +109,14 @@ Every row needs a recorded result or a justified exclusion tied to the final pro
 For a failure, link the issue, impact, affected feature and retest. Do not treat earlier suite
 totals as coverage of newly planned faults. Jad supplies the matrix and evidence; Karim reviews
 feature restrictions and remaining release risks before merge or release approval.
+
+
+## FM-22 measured app recovery (2026-12-03)
+
+Merged #320 already supplied malformed/stale daily-response guards. The later
+[completed follow-up](reliability-followup-2026-12-03.md) measures 12/12 daily-screen browser
+fault/retry cases across light and dark themes on `af583be`, plus 29/29 unit cases. Cached
+figures leave the error screen; retry rereads the selected date and retains date-entry text.
+The input reset observed on the original export is fixed by keeping input state outside the
+error gate. All fixtures are fully generated, not LifeSnaps/PMData records. These are local
+controlled browser faults, not a production outage, native-phone run or full-matrix sign-off.
