@@ -129,7 +129,8 @@ def test_only_restricted_sent_checkin_read_is_registered(engine):
     names = [t.name for t in catalog if "checkin" in t.name]
     assert names == ["team_checkin_alerts"]
     description = next(t.description for t in catalog if t.name == "team_checkin_alerts")
-    assert "separately opted" in description and "already sent" in description
+    # checkin-v4: kept for older assistants, and always empty for a supervisor
+    assert "always returns no alerts" in description and "never to a" in description
 
 
 def test_a_supervisor_reads_their_own_team_in_aggregates(engine):

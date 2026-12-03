@@ -615,8 +615,11 @@ One signal behind a person's own check-in alert; shown to that person only.
 | `id` | string | yes |  |
 | `metric` | string | yes |  |
 | `direction` | `up` \| `down` | yes |  |
-| `usualLow` | number | yes |  |
-| `usualHigh` | number | yes |  |
+| `usualLow` | number or null |  |  |
+| `usualHigh` | number or null |  |  |
+| `usualMedian` | number or null |  |  |
+| `threshold` | number or null |  |  |
+| `daysTogether` | integer or null |  |  |
 | `margin` | number | yes |  |
 | `daysFar` | integer | yes |  |
 | `daysWorn` | integer | yes |  |
@@ -1185,7 +1188,7 @@ Thumbs up or down on an answer; null takes it back.
 
 ### ReceivedCheckin
 
-A sent alert as HR or the supervisor sees it: who, which team, when; never why.
+A sent alert as HR sees it: who, which team, when; never why.
 
 | Field | Type | Required | Limits |
 |---|---|---|---|

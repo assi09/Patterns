@@ -1,4 +1,6 @@
-"""Supervisor assistant access is separately opted in, never inferred from app disclosure."""
+"""Supervisor assistant access to check-in alerts: unused since checkin-v4, when a supervisor
+stopped receiving alerts (Dr. Romani, 2026-12-03). The setting is kept so stored choices still
+read back."""
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session

@@ -99,15 +99,16 @@ def test_due_checkin_recovers_with_a_new_worker_without_early_or_duplicate_send(
     with session_scope(engine) as db:
         alert = db.scalar(select(CheckinAlert))
         assert alert.status == "sent" and alert.send_after == original_due
-        assert db.scalar(select(func.count()).select_from(CheckinMark)) == 2
+        # checkin-v4: HR is the only recipient (was HR and the supervisor)
+        assert db.scalar(select(func.count()).select_from(CheckinMark)) == 1
         assert (
             db.scalar(
                 select(func.count()).select_from(CheckinEvent).where(CheckinEvent.event == "sent")
             )
             == 1
         )
-    assert len(mail.sent) == 2
-    assert len(inbox(engine, "boss@example.com")) == 1
+    assert len(mail.sent) == 1
+    assert len(inbox(engine, "boss@example.com")) == 0
     assert len(inbox(engine, "hr@example.com")) == 1
 
 
@@ -129,12 +130,13 @@ def test_mail_failure_preserves_checkin_state_without_blind_resend(engine, accep
     sessions = lambda: session_scope(engine)  # noqa: E731
     assert checkin.run_due(sessions, due, UncertainMailer())["sent"] == 1
     assert not checkin.run_due(sessions, due + timedelta(minutes=1), UncertainMailer())
-    assert len(attempts) == 2
-    assert len(accepted) == (2 if accepted_before_timeout else 0)
-    assert len(inbox(engine, "boss@example.com")) == 1
+    assert len(attempts) == 1  # checkin-v4: HR is the only recipient
+    assert len(accepted) == (1 if accepted_before_timeout else 0)
+    assert len(inbox(engine, "hr@example.com")) == 1
+    assert len(inbox(engine, "boss@example.com")) == 0
     with session_scope(engine) as db:
         assert db.scalar(select(CheckinAlert)).status == "sent"
-        assert db.scalar(select(func.count()).select_from(CheckinMark)) == 2
+        assert db.scalar(select(func.count()).select_from(CheckinMark)) == 1
 
 
 def test_failing_telemetry_transport_does_not_break_the_api_response(client):

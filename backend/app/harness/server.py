@@ -54,8 +54,8 @@ INSTRUCTIONS = (
     "figures only. Call who_am_i first. Supervisors read their own teams' figures, built from at "
     "least 5 people, and may send team events. Members read their own days and may send their "
     "own calendar days. Anything sent is held until the person approves it in the app. There is "
-    "no way to read another person's readings. team_checkin_alerts reads only sent alerts "
-    "with separate member consent for supervisor assistant sharing. Team figures come per week "
+    "no way to read another person's readings. Check-in alerts go to the member and HR only, "
+    "never to a supervisor or their assistant. Team figures come per week "
     "(team_overview, team_metrics, team_metric) or per calendar date (team_daily_metrics); "
     "never answer a question about one day with a weekly figure. Every number in an answer "
     "must be one a tool returned: never compute your own statistics (a probability, p-value, "
@@ -339,10 +339,9 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         )
 
     @server.tool(
-        description="Supervisor-only check-in alerts already sent to you, only for members "
-        "who separately opted into assistant sharing. Returns email address, sent date and "
-        "follow-up status; no readings, reasons, notes, waiting or withdrawn alerts. "
-        "An empty result does not mean there are no alerts in the app."
+        description="Kept for older assistants: always returns no alerts. Since checkin-v4 a "
+        "check-in alert goes to the member and the team's HR contact only, never to a "
+        "supervisor or their assistant; a supervisor sees team-level aggregates only."
     )
     def team_checkin_alerts(team_id: str) -> dict:
         return use(
