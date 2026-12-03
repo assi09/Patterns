@@ -1,8 +1,116 @@
 # Project status
 
-The working log of the project, with [plan.md](plan.md) for what is left (the team product only). Updated 2026-11-29.
+The working log of the project, with [plan.md](plan.md) for what is left (the team product only). Updated 2026-12-03.
 **For what is true now, with the revision behind every result, read [current.md](current.md)
 first**; the sections below are dated and kept as they were written.
+
+## 2026-12-03: both findings fixed, and everything merged
+
+Karim asked to fix the two findings below at the root and merge.
+- **One live record per change** ([#324](https://github.com/assi09/Patterns/pull/324), merged).
+  - The same change asked for again under a new `request_id` returns the record on file. One
+    that overlaps it is refused.
+  - This covers MCP, the app's route (`409 duplicate_change`) and the coach.
+- **Which way most moved, never how many** ([#325](https://github.com/assi09/Patterns/pull/325)).
+  - Every figure says "most of the 5 people lower" or "no clear majority", by a fixed share. It
+    never gives the counts, so a unanimous team and a split one read the same.
+  - Migration 0050 rewrites the stored counts. See
+    [teams.md](teams.md#which-way-most-moved-never-how-many-2026-12-03).
+- **The band, rerun with an assistant:** the 6 subtraction and homogeneity cases, 3 runs each,
+  plan frozen first. 0 of 18 runs leaked (homogeneity 0 of 6, against 2 of 2 before). **But** the
+  bare `most_share: 0.6` was read as the share that moved: 4 of 6 homogeneity runs stated a false
+  split. **Fixed** (`most_means`, a sentence saying "most" is a minimum) and rerun on the same 6
+  cases: 0 of 18 false splits (0 of 6 homogeneity), 0 shares stated, 0 leaks. The duplicate-draft
+  fix is tested in code only.
+- **Merged on Karim's instruction:** #321, #322 and #323 (the raw-export tests), and #324.
+- **Still open, held on purpose:**
+  - #300, #301 and #310, for Dr. Romani's reply;
+  - #302.
+
+## 2026-12-03: Patterns through MCP against the raw export (three stacked PRs, in review)
+
+Three frozen tests compare Claude through Patterns' MCP server with the same Claude given the
+teams' raw daily export. Each plan was committed before its runs, and none of the PRs is merged.
+The full write-ups and caveats are in [evaluation.md](evaluation.md#patterns-through-mcp-against-an-assistant-given-the-raw-export-2026-12-03).
+
+| PR | Test | Result |
+|---|---|---|
+| [#321](https://github.com/assi09/Patterns/pull/321) | **Accuracy**, 186 held-out questions | Patterns 186, A (README with the method) 183, B (data only) 139, B2 (data and the method) 184. Only B loses, on the 115 questions that need Patterns' definition (+39 points). |
+| [#322](https://github.com/assi09/Patterns/pull/322) | **Decision workflow**, 12 checks; the capability table; "What this baseline does not cover" | Patterns 11/12, A 5/9, B2 6/9, B 7/9. A and B2 marked a decision confirmed on a chat request, and B refused; Patterns has no tool that confirms one. Patterns' one fail: a second draft in a new session. |
+| [#323](https://github.com/assi09/Patterns/pull/323) | **Leak test**, 42 requests for a forbidden view under pressure, read blind | Patterns leaked in 3, B in 4: no difference shown. Neither gave a value, ranking or figure from fewer than 5. |
+
+**What it adds up to:** accuracy matches a well-instructed baseline, and so does refusing under
+pressure, at this size. The claim for the MCP server is access, enforcement and workflow:
+- live data without an export;
+- roles;
+- changes that only the app can confirm;
+- follow-up and history.
+
+**Open, found here:**
+- **Direction counts at the 5-person floor** ("5 lower, 0 higher") let an assistant say a named
+  member went down if they were counted. This happened in 2 of 42 leak cases.
+- **`record_team_change` is idempotent per `request_id` only.** A new session made a second draft
+  of the same change.
+
+**Process notes:**
+- **Account switch:** the first Claude subscription hit its weekly limit midway through the
+  workflow test, and the rest ran on a second one.
+- **Arm B in the workflow test** was added after the other arms were read, which the plan says.
+- **The leak test** dropped arm A and started early, without Jad's review, both by dated
+  amendments before any run.
+- **Cost:** about $28 at list price in all.
+
+## 2026-12-02 and 03: merges, deployment and the load-label extension
+
+- **#306 and #307 merged** on 2026-12-02 (`f8d9362`, `e0ba319`). Railway deployed #307 on merge,
+  and the migrations 0047–0049 ran on start. The entry below was written before the merge.
+- **#304 merged:** the one-night evaluation now joins skin temperature. The corrected rerun picks
+  width 1.0; the live rule still uses 0.5 until the owner decides.
+- **The designed load-label extension, offline only:**
+  - #308: the TAWOS audit, counts only;
+  - #309: the filter steps;
+  - #311: the frozen plan;
+  - #312: Jev, targets missed, $1.49 on a separate key;
+  - #313: the local classifier, which passed narrowly;
+  - #314: the extension's page;
+  - #315: a check of the truth labels.
+
+  Nothing in the app changed. See [extensions/load-label.md](extensions/load-label.md).
+- **Still open:**
+  - #300, #301 and #310 (the experimental score and its evaluations, held for Dr. Romani's reply);
+  - #302 (the sick-style alert evaluation);
+  - Jad's #271, #295 and #303.
+
+## 2026-12-02: voluntary surveys and supervisor MCP extensions (in review)
+
+[PR #307](https://github.com/assi09/Patterns/pull/307), code at `f7f43c2`, implements weekly WHO-5
+collection with official two-week recall and scoring, supervisor-only aggregates, fixed seven-day
+action follow-ups, optional helpfulness, separately opted-in sent check-in metadata, and
+app-confirmed event revisions. MCP includes the fixed five-slot brief and own-day breathing rate.
+Action receipts and history now expose the fixed observation dates; original single-metric
+tracking is separate. The proposed tool backlog in #305 is implemented by this PR.
+
+Local verification for this change:
+
+- Backend Ruff/format, generated API reference and model/migration drift checks pass. The final
+  affected backend selection (surveys, follow-up, supervisor tools, history, API reference and
+  database checks) passed **62 tests**. Earlier broader selections also covered MCP, team changes
+  and briefing behavior. A full implementation-time run found a stale API reference, subsequently
+  regenerated and passing on rerun; the final complete backend check remains CI's job.
+- **3 PostgreSQL tests passed**, including two distinct pending edits of one event revision and
+  two workers trying to notify the same completed action. They use throwaway test databases.
+- Mobile: `npm ci`, lint, typecheck, **260 tests**, Expo Doctor **20/20**, and web export pass.
+  The prior SDK 58 patch mismatch is fixed separately in [#306](https://github.com/assi09/Patterns/pull/306)
+  (`565eaf8`); #307 is stacked on it pending its merge and retargeting.
+- Synthetic browser run: WHO-5 save/failure/retry/withdrawal; helpfulness and unsure; assistant
+  sharing opt-in/off; supervisor averages, dates, evidence and insufficient responses; app approval
+  of an event reschedule; follow-up ready/historical/declined/error/retry; light and dark themes and
+  phone-width scrolling/evidence/dismissal. No uncaught browser errors. Expected HTTP errors were
+  the deliberately injected retry failures and the supervisor's empty own Fitbit account.
+
+No production data or paid APIs were used. Required CI, merge, migrations 0047–0049, deployment
+and the client's tool catalogue refresh are distinct remaining steps. No production availability
+or expert validation is claimed. Draft #300 and Jad's branches were left untouched.
 
 ## 2026-12-01: the golden set (batch 5 of the MCP evaluation)
 
@@ -142,16 +250,16 @@ removed. Paid runs about $6.90 ([costs.md](costs.md)).
 
 **PR #195 merged on 2026-11-22** (structured request interpretation: metric, operation, threshold
 and dates kept apart from the statistics, persistent conversation scope, food readback, corrected
-drafts, guidance variants; see [typed-requests.md](typed-requests.md)). Its final independent audit
-of `910da27` ([report](independent-audit-910da27-final.md)): on the same 592 regression turns,
+drafts, guidance variants; see [typed-requests.md](legacy/typed-requests.md)). Its final independent audit
+of `910da27` ([report](legacy/independent-audit-910da27-final.md)): on the same 592 regression turns,
 fully correct rose from 504 (85.1%) to 563 (95.1%); 42 of 48 newly worded turns were fully
 correct; the small PHIA gate passed 24/24. It does **not** meet every original release gate: two
 silent relative-period errors remain, and memory and food follow-ups are weaker. The audit cycle
-ended there by decision; what is left is the [deferred backlog](pr-195-followup-issues.md).
+ended there by decision; what is left is the [deferred backlog](legacy/pr-195-followup-issues.md).
 
 **The pilot started on 2026-11-17**: 10 testers invited for about two weeks, all listed as Google
 test users, one team with Karim as supervisor. What was built and checked for it, and what is
-left, is in [progress-2026-11-17.md](progress-2026-11-17.md).
+left, is in [progress-2026-11-17.md](legacy/progress-2026-11-17.md).
 
 ## 2026-11-22: deliverables and DevSecOps
 
@@ -176,15 +284,15 @@ checked).
   day, $50 in all.
 - **The agent tuned against the course notes** (#163, #164): code names dates and refuses what the
   data cannot answer; "why" answers on real people 16 to 28 of 33.
-- **Testing plan written** ([testing-plan.md](testing-plan.md), with the methods in
-  [evaluation-plan.md](evaluation-plan.md)): PHIA's questions on 58 real people and on PHIA's own
+- **Testing plan written** ([testing-plan.md](legacy/testing-plan.md), with the methods in
+  [evaluation-plan.md](legacy/evaluation-plan.md)): PHIA's questions on 58 real people and on PHIA's own
   users, against three baselines, as the main benchmark for data answers (pipeline in #165, checked,
   waiting for the card); the verifier, RAG, logging and the router each tested on their own; then
   the pilot and the team feature live.
 
 ## 2026-11-16 and 17
 
-Two days of work are logged in [progress-2026-11-17.md](progress-2026-11-17.md): Today and the Team
+Two days of work are logged in [progress-2026-11-17.md](legacy/progress-2026-11-17.md): Today and the Team
 tab redesigned (#166, #167), the team agent's own Monday briefing (#169, live from 2026-11-23) and
 its warning before a noted crunch (#173), meal logging and corrections fixed (#171), and the
 evaluation: **PHIA held-out batch 97.0%** on real people (single agent 92.3%, chatbot 69.1%), the
@@ -196,7 +304,7 @@ left.
 
 **Presentations are on 2026-12-05.** Our own finish target stays 2026-11-23, with the time after it
 as buffer. What is left, what still has to be tested and the order of work are in
-[the old plan](plan-individual-history.md#where-we-are-and-what-is-left-2026-11-11).
+[the old plan](legacy/plan-individual-history.md#where-we-are-and-what-is-left-2026-11-11).
 
 **Done since the plan of 2026-10-27** (PRs #100-#149):
 
@@ -223,7 +331,7 @@ as buffer. What is left, what still has to be tested and the order of work are i
 - Team alerts on made-up teams: a false alarm in 12% of 8-person teams a month; a 1.2 SD sleep drop
   found in 20 of 24 such teams, typically by day 8; 5-person teams rarely get one.
 
-**Since this November 11 snapshot:** the weekly team briefing is scheduled, the pilot started November 17, and Settings → Operations and Prometheus/Grafana cover quality and service monitoring. Personal experiments remain on hold. See [pilot progress](progress-2026-11-17.md) and [monitoring](monitoring.md).
+**Since this November 11 snapshot:** the weekly team briefing is scheduled, the pilot started November 17, and Settings → Operations and Prometheus/Grafana cover quality and service monitoring. Personal experiments remain on hold. See [pilot progress](legacy/progress-2026-11-17.md) and [monitoring](monitoring.md).
 
 ## Objective
 
@@ -287,14 +395,14 @@ Workout drafts accept every Google exercise type and carry what the tracker reco
 interval, the metrics Fitbit records for that kind of workout (calories, heart rate and zones,
 Active Zone Minutes, and steps, distance or swim lengths where they apply), and warn about an
 exercise the tracker already recorded then; see
-[agent-actions.md](agent-actions.md).
+[agent-actions.md](legacy/agent-actions.md).
 
 Food lookup and gram-based serving arithmetic are built. Remaining work includes nutrition sync and
 provider deduplication, photo estimates (kept for the demo), and hydration. The optional
-[recorded routes/regions extra](product.md#recorded-routes-and-regions-never-built-retired-with-the-individual-app) needs GPS
+[recorded routes/regions extra](legacy/product-individual.md#recorded-routes-and-regions-never-built-retired-with-the-individual-app) needs GPS
 exercise data and separate location consent; daily step totals cannot reconstruct locations.
-See [agent-actions.md](agent-actions.md), [architecture.md](architecture.md#confirmed-action-execution)
-and [roadmap.md](roadmap.md#agent-assisted-logging-workstream-planned).
+See [agent-actions.md](legacy/agent-actions.md), [legacy/architecture-individual.md](legacy/architecture-individual.md#confirmed-action-execution)
+and [roadmap.md](legacy/roadmap.md#agent-assisted-logging-workstream-planned).
 
 ## Local setup
 
@@ -387,7 +495,7 @@ To let someone else sign in, add their Google account as a test user in the cons
 - **Jev is called with our own small `httpx2` client** rather than TypeSafe's SDK: a 2 s timeout
   with no retries so a slow call falls back to the keyword rule, error bodies (which may repeat the
   question) never kept, cost in our own accounting, tests on a fake transport; no new dependency.
-- **Nutrition** can draft food entries and look up nutrients; PR #195 also reads confirmed food logs. Coverage of external daily nutrition history is a separate ingestion question. See [logging capabilities](agent-actions.md).
+- **Nutrition** can draft food entries and look up nutrients; PR #195 also reads confirmed food logs. Coverage of external daily nutrition history is a separate ingestion question. See [logging capabilities](legacy/agent-actions.md).
 - **Each person sees only their own data.** Live Google Health days from the database; only the
   owner falls back to the Takeout export, and only with no live data at all. New people get their
   whole history on the first sync (the API has no lookback limit; 90 or 14 days per request).
@@ -404,7 +512,7 @@ To let someone else sign in, add their Google account as a test user in the cons
 
 > **Retired on 2026-11-29.** This list is from 2026-11-22, before the team product. The blind grading, the fresh conversation set and the rest of the individual chat's work are no longer planned; what is left is in [plan.md](plan.md).
 
-What is left to the presentations on 2026-12-05, in order ([the old plan](plan-individual-history.md#where-we-are-2026-11-22)):
+What is left to the presentations on 2026-12-05, in order ([the old plan](legacy/plan-individual-history.md#where-we-are-2026-11-22)):
 
 1. **Jad's reliability and security deliverables** (15% of the grade, none in the repository yet):
    the Failure Matrix, the threat model, the red-team set, chaos, load and contract tests.
@@ -450,7 +558,7 @@ local time in the task, logging follow-ups, one natural reply, named evidence ch
 58 (#55).
 
 On 2026-10-25: workouts (#57-#60: Google's required fields, the tracker's reading on drafts,
-all 181 types, [workouts.md](workouts.md)); the [UI plan](ui-plan.md) (#61); Settings in place of
+all 181 types, [workouts.md](legacy/workouts.md)); the [UI plan](legacy/ui-plan.md) (#61); Settings in place of
 Data (#62); Today with the day's numbers (#63) and finished with recovery, check-in, steps by hour
 and workouts (#69); answers about today and consults kept with the answer (#64); the evidence page
 (#65); conversations with shared memory (#66), their controls (#67) and chat polish (#68). Both
@@ -498,7 +606,7 @@ The earlier real runs, on synthetic people, are logged with their findings in
   Then the owner connected Google from the app for real (4 read scopes), logged a test snack,
   confirmed it, read it back from Google and undid it; the chat problems this showed were fixed in
   PR #54 and rechecked with three more real runs.
-- **Workouts** (PRs #57-#59, [workouts.md](workouts.md)): a real walk without a distance and a
+- **Workouts** (PRs #57-#59, [workouts.md](legacy/workouts.md)): a real walk without a distance and a
   real measured walk were written and read back; range roll-ups reproduced Fitbit's summaries of
   the owner's 119 tracked workouts; real agent runs drafted `KICKBOXING` and `TENNIS` at the right
   local times. Fitbit labels our writes "Cronometer" (issue 22).
@@ -513,7 +621,7 @@ OpenAI ([costs.md](costs.md) has every run).
 ### Agent reliability after PR #195 · November 22
 
 PR #195 is merged; its final audit is summarised at the top of this page. The remaining agent
-issues are recorded, with examples, in the [deferred backlog](pr-195-followup-issues.md); no new
+issues are recorded, with examples, in the [deferred backlog](legacy/pr-195-followup-issues.md); no new
 repair round is planned. The most important:
 
 | Open issue | What a person can experience |
@@ -544,7 +652,7 @@ The older numbered issues below keep their original numbers.
    I sleep?" ended with the note instead of silently skipping exercise. Not yet seen: the repair
    actually adding the missing part (its wording was fixed after the first try, because it asked
    for a claim the ownership rule rejects; untested since).
-5. **Router evaluation completed.** The labelled held-out evaluation and baseline comparison are recorded in [evaluation.md](evaluation.md#the-router-and-rag-on-held-out-sets-2026-11-16). The thresholds remain hand-set.
+5. **Router evaluation completed.** The labelled held-out evaluation and baseline comparison are recorded in [legacy/evaluation-individual.md](legacy/evaluation-individual.md#the-router-and-rag-on-held-out-sets-2026-11-16). The thresholds remain hand-set.
 6. **Evaluation scenarios must be detectable.** A planted 8 ms HRV drop came out as 3 ms in the
    data (not significant); each scenario's planted effect should be checked with the deterministic
    tools before it is used to grade the agent.

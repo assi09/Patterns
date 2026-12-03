@@ -547,6 +547,9 @@ class TeamTools:
         )
         self.db.add(action)
         self.db.flush()
+        from app.teams.followup import configure
+
+        configure(self.db, action)
         self.actions.append(action)
         record = Evidence(
             tool="team_action",
@@ -609,7 +612,9 @@ def forget_note(db: Session, team: Team, note: TeamNote) -> None:
 def notes_of(db: Session, team: Team) -> list[TeamNote]:
     return list(
         db.scalars(
-            select(TeamNote).where(TeamNote.team_id == team.id).order_by(TeamNote.created_at)
+            select(TeamNote)
+            .where(TeamNote.team_id == team.id, TeamNote.lifecycle == "active")
+            .order_by(TeamNote.created_at)
         )
     )
 

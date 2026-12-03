@@ -107,8 +107,7 @@ def test_evidence_holds_only_aggregates():
         "members",
         "median_change",
         "median_standardized_change",  # a median across at least five people, as the others
-        "members_up",
-        "members_down",
+        "most_moved",  # which way most moved, never the counts
         "changed",
         "direction",
         "enough_people",

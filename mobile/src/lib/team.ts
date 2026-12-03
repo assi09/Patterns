@@ -27,15 +27,40 @@ export function shortChange(metric: string, value: number): string {
   return signedChange(metric, value);
 }
 
-/** One metric of a team report, as its figure draws it: how many people went each way. */
+/** Which way most of a figure's people moved; never how many went each way (backend most_moved). */
+export type MostMoved = 'up' | 'down' | null;
+
+/**
+ * "most of the 5 people lower" ("later" or "earlier" for bedtime), or "5 people, no clear
+ * majority either way": the backend's `majority`, word for word. A count of who went which way is
+ * never shown, since at the 5-person floor "5 lower" tells anyone who knows a member was counted
+ * which way that member moved.
+ */
+export function majorityText(moved: MostMoved | undefined, members: number, metric?: string) {
+  if (!moved) return `${members} people, no clear majority either way`;
+  const [up, down] = metric === 'bedtime_hour' ? ['later', 'earlier'] : ['higher', 'lower'];
+  return `most of the ${members} people ${moved === 'up' ? up : down}`;
+}
+
+/** "Most lower", "Most later" for bedtime, or "No clear majority": a figure's short label. */
+export function movedLabel(moved: MostMoved | undefined, metric?: string): string {
+  if (!moved) return 'No clear majority';
+  const [up, down] = metric === 'bedtime_hour' ? ['later', 'earlier'] : ['higher', 'lower'];
+  return `Most ${moved === 'up' ? up : down}`;
+}
+
+function mostMoved(value: unknown): MostMoved {
+  return value === 'up' || value === 'down' ? value : null;
+}
+
+/** One metric of a team report, as its figure draws it: which way most of the people went. */
 export interface ChangeRow {
   metric: string;
   label: string;
   status: 'changed' | 'steady' | 'not_enough_data';
   text: string; // the report's sentence, for screen readers
   members: number;
-  up: number;
-  down: number;
+  moved: MostMoved;
   median: number | null;
   minimum?: number; // with too little data: how many people were needed
   evidenceId?: string; // the record behind it, opened from the report
@@ -43,7 +68,7 @@ export interface ChangeRow {
 
 const ORDER = { changed: 0, steady: 1, not_enough_data: 2 };
 
-/** The report's metrics with the counts their evidence holds: changes first, then steady ones. */
+/** The report's metrics with the figures their evidence holds: changes first, then steady ones. */
 export function changeRows(report: TeamReport): ChangeRow[] {
   return report.sections
     .map((section) =>
@@ -62,8 +87,7 @@ function changeRow(section: ReportSection, evidence: Evidence | undefined, minim
     status,
     text: section.text,
     members: number('members'),
-    up: number('members_up'),
-    down: number('members_down'),
+    moved: mostMoved(stats.most_moved),
     median: typeof stats.median_change === 'number' ? stats.median_change : null,
     ...(status === 'not_enough_data' && { minimum }),
     evidenceId: section.evidenceId,
@@ -253,8 +277,7 @@ export function briefingItems(
 export interface TeamWeekFigures {
   median_change: number;
   members: number;
-  members_up: number;
-  members_down: number;
+  most_moved: MostMoved;
 }
 
 /** The latest week's figures: a scan keeps them per week, a single change holds them itself. */

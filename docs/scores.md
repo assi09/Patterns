@@ -146,11 +146,12 @@ Minute heart rate is never stored, only the daily values.
 
 - Whether stress also uses skin temperature, as Oura does. It is nightly only in the API.
 - The constants rest on one person's 60 days; revisit them with more people.
-- **Validation is incomplete.** The PMData evaluation found median within-person correlation of −0.03 between the physical stress score and reported stress. Strain versus perceived effort and validation against pilot check-ins remain open. See [the team evaluation](evaluation.md#the-team-agent-privacy-attacks-planted-changes-real-people-2026-11-12).
+- **Validation is incomplete.** The PMData evaluation found median within-person correlation of −0.03 between the physical stress score and reported stress. Strain versus perceived effort and validation against pilot check-ins remain open. See [the team evaluation](legacy/evaluation-individual.md#the-team-agent-privacy-attacks-planted-changes-real-people-2026-11-12).
 
 ## Separate weekly experiment
 
 The [provisional five-metric weekly composite](experimental-weekly-score.md) is an isolated
 experiment over supplied summary statistics. It does not replace any score described here and
-is not used by the app, reports, alerts or MCP. Worked examples are synthetic, with no calibration
-or expert rating yet.
+is not used by the app, reports, alerts or MCP. Worked examples are synthetic, with no calibration. Dr. Romani called its weights "all
+reasonable" on 2026-12-03 ([expert-feedback.md](expert-feedback.md)); that is a review of the
+weights, not a calibration or a validation.

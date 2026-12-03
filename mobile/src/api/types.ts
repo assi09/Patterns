@@ -16,7 +16,7 @@ export interface Evidence {
   windows: Window[];
   n: number;
   sufficient: boolean; // false: too few days for the statistics to be trusted
-  stats: Record<string, number | string | null | Record<string, unknown> | unknown[]>;
+  stats: Record<string, number | string | boolean | null | Record<string, unknown> | unknown[]>;
 }
 
 export interface Point {
@@ -615,8 +615,8 @@ export interface TeamCalendarMetric {
   q1Week?: number | null;
   q3Week?: number | null;
   medianChange?: number | null; // against each person's own usual week
-  membersUp?: number | null;
-  membersDown?: number | null;
+  // Which way at least half the members moved from their own usual week; never the counts.
+  mostMoved?: 'up' | 'down' | null;
   medianPlanned?: number | null; // next week, as planned so far
   evidenceId: string;
 }
@@ -844,7 +844,7 @@ export interface TeamFindingView {
   weeksRunning: number;
   baseline?: Window | null; // the fixed baseline it was measured against
   contributors?: number | null; // people with enough data in the latest week
-  movedThatWay?: number | null;
+  mostMovedThatWay?: boolean | null; // most of the contributors moved its way; never a count
   roster: number;
   why: string; // the rule that fired
   evidenceId: string;
@@ -879,11 +879,14 @@ export interface TeamFindingEvidence {
     week: Window;
     contributors: number;
     change?: ChangeFigure | null;
-    higher?: number | null;
-    lower?: number | null;
+    mostMoved?: 'up' | 'down' | null; // which way most moved; never the counts
     changed: boolean;
   }[];
-  result?: { change: ChangeFigure; higher: number; lower: number; pValue?: number | null } | null;
+  result?: {
+    change: ChangeFigure;
+    mostMoved?: 'up' | 'down' | null;
+    pValue?: number | null;
+  } | null;
   withheld?: string | null; // fewer than the minimum: why there is no figure
   // A team change's result only: its baseline's meaning and the outcome its card shows.
   baselineLabel?: string | null;
@@ -947,9 +950,8 @@ export interface TeamMetricEvidence {
   madeOn?: ISODate | null;
   figureLabel?: string | null;
   change?: ChangeFigure | null;
-  higher?: number | null;
-  lower?: number | null;
-  unchanged?: number | null;
+  mostMoved?: 'up' | 'down' | null; // which way most contributors moved; never the counts
+  mostMeans?: string | null; // what "most" means, in words: a minimum, not the share that moved
   coverage?: { contributors: number; minimum: number; roster: number; withAnyData: number } | null;
   withheld?: string | null;
   measured?: string | null;
@@ -1014,6 +1016,30 @@ export interface ApiClient {
   getSleepStages(date: ISODate): Promise<NightStages>;
   getCheckIn(date: ISODate): Promise<CheckIn | null>;
   saveCheckIn(checkIn: CheckIn): Promise<CheckIn>; // today only
+  getActionFollowup(teamId: string, actionId: string): Promise<ActionFollowup>;
+  getActionFeedback(teamId: string): Promise<ActionFeedbackForm[]>;
+  saveActionFeedback(
+    teamId: string,
+    actionId: string,
+    rating: number | null,
+    consentVersion: string,
+  ): Promise<void>;
+  withdrawActionFeedback(teamId: string, actionId: string): Promise<void>;
+  getAssistantAlertSharing(teamId: string): Promise<AssistantAlertSharing>;
+  setAssistantAlertSharing(
+    teamId: string,
+    enabled: boolean,
+    consentVersion?: string,
+  ): Promise<AssistantAlertSharing>;
+  getWho5(teamId: string): Promise<Who5Form>;
+  saveWho5(
+    teamId: string,
+    answers: number[],
+    consentVersion: string,
+    roundStart: ISODate,
+  ): Promise<Who5Form>;
+  withdrawWho5(teamId: string): Promise<void>;
+  getTeamSurveys(teamId: string, week?: ISODate): Promise<TeamSurveys>;
   getPulse(): Promise<PulseToday>;
   savePulse(rating: number): Promise<PulseToday>; // today only
   getTeamPulse(teamId: string): Promise<TeamPulse>; // the last five full weeks, oldest first
@@ -1183,4 +1209,55 @@ export interface HealthAction {
   pendingOperation: 'create' | 'delete' | null;
   createdAt: ISODateTime;
   updatedAt: ISODateTime;
+}
+
+export interface Who5Form {
+  teamId: string;
+  round: Window;
+  recall: Window;
+  instruction: string;
+  questions: string[];
+  scale: string[];
+  source: string;
+  sharing: string;
+  consentVersion: string;
+  answers: number[] | null;
+}
+
+export interface TeamSurveys {
+  who5: {
+    collection: Window;
+    partial: boolean;
+    recallDays: number;
+    source: string;
+    evidence: Evidence;
+    note: string;
+  };
+  workload: Evidence;
+}
+
+export interface ActionFollowup {
+  state: 'not_configured' | 'awaiting_confirmation' | 'declined' | 'observing' | 'ready';
+  observation?: Window | null;
+  baseline?: Window | null;
+  figures: Evidence[];
+  helpfulness: Evidence | null;
+  note?: string | null;
+}
+
+export interface ActionFeedbackForm {
+  actionId: string;
+  title: string;
+  observation: Window;
+  question: string;
+  sharing: string;
+  consentVersion: string;
+  answered: boolean;
+  rating: number | null;
+}
+
+export interface AssistantAlertSharing {
+  enabled: boolean;
+  consentVersion: string;
+  wording: string;
 }

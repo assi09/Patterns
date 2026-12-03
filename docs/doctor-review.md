@@ -1,5 +1,7 @@
 # For the doctors: what deserves a supervisor's attention (draft rubric, 2026-11-26)
 
+> **Historical record** (2026-11-26), kept as written. For what is true now, see [current.md](current.md).
+
 **Purpose:** to help us design the rubric. This is not to rate the app. The app's own answers to
 the cases are in a separate file, opened only after you have given yours. These cases are for
 designing the rubric and are kept apart from the cases we will score with it.

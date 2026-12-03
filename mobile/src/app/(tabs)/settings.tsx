@@ -8,6 +8,7 @@ import { CalendarCard } from '@/components/CalendarCard';
 import { GoogleHealthCard } from '@/components/GoogleHealthCard';
 import { HarnessCard } from '@/components/HarnessCard';
 import { Row, Section } from '@/components/list';
+import { WellbeingForms } from '@/components/wellbeing';
 import { Screen } from '@/components/Screen';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { Skeleton } from '@/components/Skeleton';
@@ -38,6 +39,7 @@ export default function SettingsScreen() {
 
   return (
     <Screen title="Settings">
+      <WellbeingForms />
       <Section title="Account">
         <Row icon="person-circle-outline" title={account?.email ?? 'Signed in'} />
         <Row

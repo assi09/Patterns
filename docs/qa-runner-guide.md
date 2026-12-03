@@ -85,6 +85,30 @@ file into the container and pass `--types /path/in/container/types.ts`. The summ
 `captureCandidate` for the API bodies and a separate SHA-256 for the types actually checked.
 Changing the types does not create a new API capture or establish a pass on a new app revision.
 
+### December 2 contract rerun
+
+The original capture from API `4eea6c0` contained 44 synthetic responses in 11 groups.
+The December 2 rerun used the same inputs with mobile types from `c4ab9a2` and TypeScript
+6.0.3. The checker reported **42 passed, 2 failed**. The ready report with boolean statistics
+passed after the mobile fix merged. Only these two cases failed:
+
+| Frozen case | Expected by the December 2 types | Actual result with the older response |
+|---|---|---|
+| Membership list, `GET /me/teams` | Each membership includes the boolean `checkinRuleChanged` | Missing in the captured list item (TS2741) |
+| Consent update, `POST /me/teams/{team_id}/checkin` | The returned membership includes the same boolean | Missing in the captured response (TS2345) |
+
+As a separate check on the backend at `c4ab9a2`, the existing synthetic consent test read the
+membership before renewal and submitted the current consent version. The GET returned the
+flag as true and the POST returned it as false. The test passed. Repeat from `backend/`:
+
+```sh
+python -m pytest -q \
+  tests/test_checkin.py::test_a_rule_change_pauses_whoever_agreed_to_the_old_one_until_they_agree_again
+```
+
+Keep the original [43/44 result and 44/44 repair check](qa-evidence-2026-11-28.md).
+The full contract checklist still needs fresh responses from the release candidate.
+
 This is a sampled shape check. Date semantics, units, all empty/withheld/null variants, all
 permission transitions and comparisons with the MCP read tools still need explicit cases.
 Passing existing mock/HTTP-client tests is useful separate evidence, not complete parity.
@@ -119,9 +143,10 @@ feedback, engineering regressions and final release acceptance remain separate e
   that the app/container pair, migrations, types, fixtures and named tests still agree.
 - Complete the four acceptance areas on one named final candidate, preserving failures and
   retests. Run the frontend login and restart walkthrough independently of API setup.
-- Agree workload and pass thresholds with Karim before any load measurement. The proposed
-  10-user ceiling, read p95 under two seconds and under 1% unexpected errors remain proposals;
-  the five load stages have not run and no executable load runner is claimed here.
+- For the final candidate, confirm the environment and whether to reuse the December 1
+  [frozen local profile](../eval/load/targets_2026-12-01.md). Its five stages ran with Locust.
+  The [matrix](failure-matrix.md#measured-contention-and-recovery-variants) records the
+  initial failures, the contention fix and the recovery latency miss.
 - Give Karim synthetic examples, technical limitations and open defects for the doctors'
   review. Record their actual feedback later. Technical results cannot supply that feedback or
   establish a real-world false-positive rate.

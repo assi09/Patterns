@@ -1,5 +1,6 @@
 import { ApiError, httpClient, request } from '../http';
 import { mockClient } from '../mock';
+import type { Evidence } from '../types';
 
 const BASE = 'http://api.test';
 
@@ -96,15 +97,15 @@ describe('httpClient', () => {
 });
 
 describe('evidence', () => {
-  it('fetches evidence from the backend', async () => {
-    const evidence = {
+  it('fetches evidence and preserves true and false statistics from the backend', async () => {
+    const evidence: Evidence = {
       id: 'abc',
       tool: 'trend',
       metrics: [],
       windows: [],
       n: 1,
       sufficient: true,
-      stats: {},
+      stats: { changed: true, significant: false },
     };
     const fetchMock = respond(200, evidence);
     globalThis.fetch = fetchMock;

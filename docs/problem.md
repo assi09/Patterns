@@ -26,6 +26,12 @@ data always gives the same figure and anyone can recompute it.
 
 **Primary:** a supervisor or department head responsible for a team of at least 5 people.
 **Secondary:** the team's HR contact, who sees check-in alerts only.
+**Prospective programme owner:** an employee or campus wellness-centre director, who could
+coordinate a pilot while supervisors remain the users of the team view. Dr. Maya Romani's
+[AUB faculty profile](https://www.aub.edu/Pages/profile.aspx?memberid=mr39) documents such an
+institutional role. Her interest in a possible pilot is [reported by the team](expert-feedback.md),
+not an agreed pilot or evidence of use. No institutional workflow has yet been observed or
+measured, so this role does not supply a second verified workflow trace.
 **Members** wear a Fitbit, connect it, and choose what to share. They are the people the product
 serves, but they are not the ones who use the team view.
 

@@ -59,8 +59,7 @@ remove only fixtures the run created; do not delete an existing database or a te
 | QA-19 | Backend offline, slow response, validation error and retry | Visible actionable error; no silent mock fallback or stale success; repeat action is safe |
 | QA-20 | Refresh, deep link, back navigation and role change | Correct route and role; protected cached content is cleared or inaccessible after logout/role loss |
 
-Expand QA-08/16 for old checkin-v1 consent paused under v2, renewal, explicit withdrawal and an
-already-waiting alert's unchanged deadline. Expand QA-09/10/11/14 for the explorer's 24 metrics,
+Expand QA-09/10/11/14 for the explorer's 24 metrics,
 historical roster, per-metric coverage and cached evidence. Record these as separate variants.
 For QA-18 check the metric names offered by MCP's schema and validate the final agreed note
 policy. Keep #271's membership-dependent prototype on hold until that policy is reviewed.
@@ -69,6 +68,22 @@ Use fake OAuth responses for local preparation and controlled integration checks
 assistant or Google sign-in is a separately labelled final rehearsal with its client version,
 candidate and provider configuration recorded. A scripted client does not prove the real
 assistant flow, and a mocked UI does not prove backend authorization.
+
+### QA-08 and QA-16 under the current consent rule
+
+The November checklist covered the v1-to-v2 change. On main `c4ab9a2`, the current rule
+is `checkin-v3`. Use a synthetic member who agreed to v2. Record what the member sees and
+what happens to their alerts in each case on the selected release.
+
+| Starting state | Action | Expected outcome |
+|---|---|---|
+| Old consent, no waiting alert | Open the membership and renew consent to v3 | New alerts are paused until renewal. After renewal the pause clears and the eligible synthetic case can raise an alert. |
+| Old consent, no waiting alert | Turn check-ins off | The pause clears, check-ins stay off and the eligible case raises no alert. |
+| An alert was already waiting when the rule changed | Leave it waiting | Its original deadline stays visible. It is delivered when due. |
+| Same waiting alert | Stop it before its deadline | Neither recipient gets the notification when the deadline passes. |
+
+On December 2, all four backend fixture cases passed on `c4ab9a2`. The final app walkthrough
+still needs observations from the member and recipient screens. [Backend tests](../backend/tests/test_checkin.py).
 
 ## Display and interaction coverage
 

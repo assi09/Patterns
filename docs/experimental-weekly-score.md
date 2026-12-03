@@ -2,9 +2,14 @@
 
 **Proposed and uncalibrated.** Implemented only as an isolated analysis function in
 [weekly_score.py](../backend/app/analysis/weekly_score.py). It is not connected to the existing
-daily recovery score, reports, alerts, app or MCP. No expert ratings or 51-person analysis
-are recorded. The values below are synthetic design assumptions supplied by Karim, not data
-from a participant or a clinician's recommendation.
+daily recovery score, reports, alerts, app or MCP. The values below are synthetic design
+assumptions supplied by Karim, not data from a participant or a clinician's recommendation.
+
+**Expert review, 2026-12-03.** Dr. Maya Romani reviewed the weights (HRV 30%, resting heart rate
+25%, sleep 25%, breathing 10%, steps 10%) and the worked example in writing: "all reasonable"
+([expert-feedback.md](expert-feedback.md)). The weights are kept. Her answer reviews the design;
+it is not a case rating, a calibration or evidence that the label is correct. The 51-person run is
+in [evaluation.md](evaluation.md) (#301, #310).
 
 ## Frozen worked-example assumptions
 

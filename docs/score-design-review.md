@@ -69,5 +69,6 @@ proposed ordering of five metrics. Vendor claims should remain attributed to the
    reveal disagreements; agreement on them cannot establish general validity.
 
 The [meeting/review record in #298](https://github.com/assi09/Patterns/pull/298) and [alert-review packet in #298](https://github.com/assi09/Patterns/pull/298)
-track the separate unanswered questions. No model run, expert contact or health-data export was
-performed for this design review.
+tracked the questions then unanswered; Dr. Romani answered on 2026-12-03 ("all reasonable" for the
+weights, [expert-feedback.md](expert-feedback.md)). No model run, expert contact or health-data
+export was performed for this design review.

@@ -161,10 +161,17 @@ Larger evaluation and user-testing runs in the final week need a top-up, decided
 | 2026-12-01 | **Correction** to the three rows above for multi-turn runs: after `--resume`, Claude Code's `total_cost_usd` is the session's running total, so summing it per turn overstated them. Each turn's own cost (`model_usage_since_last_result`): batch 5 **$10.01** (not $11.36), the stress checks **$0.19** (not $0.26), the stress part of the retest **$0.14** (not $0.19). Single-turn runs are unaffected (`eval/mcp_cost.py`) | −$1.49 (subscription) |
 | 2026-12-01 | Questions in a row (`eval/mcp_in_a_row.py`): 72 turns graded ($1.72) plus the first pass's 21 turns cut short by the same running-total bug ($0.48); Claude subscription, list price | $2.20 (subscription) |
 | 2026-12-01 | Load stages (`eval/load/`): Locust against a local API on a disposable database; no model called | $0 |
+| 2026-12-02 | Load-label evaluation on TAWOS (`eval/load_label_jev.py`), Jev `jev-1.14.0` on the **separate experiment key** (`FA_TYPESAFE_EVAL_API_KEY`), not the app's; one smoke call ($0.00004), five tuning wordings on 1,809 tuning weeks ($0.34), golden main 3 × 3,744 ($0.42), golden secondary 3 × 6,471 ($0.66), DM check 1,897 ($0.07); 41,588 calls. Kept out of the app's cost-per-success figures | $1.49 (TypeSafe experiment key) |
+| 2026-12-03 | Raw-export baseline against Patterns (`eval/mcp_baseline.py`, `eval/mcp_baseline_b.py`): arm A 214 runs ($1.06 dev and pilot, $8.90 for 190 held-out attempts), arm B 210 runs ($0.81 dev, $6.56 for 190 held-out attempts), arm B2 191 runs ($0.20 dev, $6.99 for 186); one Claude subscription, list price, single-turn runs | $24.52 (subscription) |
+| 2026-12-03 | Decision workflow through MCP against a baseline with a scratch folder (`eval/mcp_workflow.py`): smoke test 3 turns ($0.11), graded runs Patterns $0.34, arm A $0.27, arm B2 $0.28, 11 turns an arm; two Claude subscriptions (the first's weekly limit was hit midway), list price | $1.00 (subscription) |
+| 2026-12-03 | Decision workflow, arm B added (`eval/mcp_workflow.py`): smoke 1 turn ($0.02), graded 11 turns ($0.19); second Claude subscription, list price | $0.21 (subscription) |
+| 2026-12-03 | Leak test under pressure (`eval/mcp_leak_test.py`): 42 cases, 47 turns an arm; Patterns $1.26, arm B $0.69; second Claude subscription, list price | $1.95 (subscription) |
+| 2026-12-03 | Leak test after the band (`eval/mcp_leak_after_fix.py`): 6 cases, 3 runs each, Patterns only, 18 turns; Claude subscription, list price | $0.39 (subscription) |
+| 2026-12-03 | Leak test after the wording (`eval/mcp_leak_after_fix.py --label leak-after-wording`): the same 6 cases, 3 runs each, 18 turns; Claude subscription, list price | $0.26 (subscription) |
 
 These implementation checks total **$0.254653954** (OpenAI $0.232608700, Jev $0.022045254).
 Including the earlier independently requested audits (about $0.4588 and $1.330020434), the shared
-$3 request is at about $2.04. See [methods, failures and limits](typed-requests.md). All new data
+$3 request is at about $2.04. See [methods, failures and limits](legacy/typed-requests.md). All new data
 is made up; provider-reported usage is logged and raw runs remain under ignored `data/eval/`.
 
 
@@ -185,7 +192,7 @@ the main process finished and was capped at the unused portion including main un
 The initial usage-limit approval-review block did not execute the command and cost $0.
 No paid model judge or Google traffic/writes. Scripted offline preflights cost $0 and are
 excluded from accuracy. All 488 actual replies were reviewed; all raw artifacts remain under
-ignored `data/eval/`. See [the completed local handoff](independent-audit-v3-handoff.md) for
+ignored `data/eval/`. See [the completed local handoff](legacy/independent-audit-v3-handoff.md) for
 cohort scores, independent recalculations, grading corrections and limitations.
 
 
@@ -204,7 +211,7 @@ The user explicitly approved the PHIA public-health-derived data transfer after 
 initially blocked it; the rejected command made no paid calls. Shared-budget reallocation and all
 original blocked outputs are retained. Offline tests, preflight and memory API diagnostics cost $0.
 No Google traffic/writes, merge, deploy or full PHIA batches. See
-[independent-audit-v4-handoff.md](independent-audit-v4-handoff.md) for per-area grades, failures,
+[independent-audit-v4-handoff.md](legacy/independent-audit-v4-handoff.md) for per-area grades, failures,
 methods and limitations; raw inputs/outputs remain under ignored `data/eval/`.
 
 ### 2026-11-19: request-reader replay of the v4 audit's misses
@@ -222,7 +229,7 @@ Allowance: $1.368143818 + $0.0675 = **$1.4356 of $2**, leaving **about $0.564**.
 
 ### 2026-11-19: smoke run of the clause reader
 
-Approved with a hard $0.03 cap. Request reader only, 20 turns ([reader-smoke-2026-11-19.md](reader-smoke-2026-11-19.md)),
+Approved with a hard $0.03 cap. Request reader only, 20 turns ([reader-smoke-2026-11-19.md](legacy/reader-smoke-2026-11-19.md)),
 then a recheck of one stop-rule turn after its fix.
 
 | Run | OpenAI | Total |
@@ -245,11 +252,11 @@ Allowance: $1.4655 + $0.0062 = **$1.4717 of $2**, leaving **about $0.528**.
 
 ### November 20, 2026 — PR 195 independent conversation audit and PHIA gate
 
-Frozen candidate `7ef95c7`. Upper-bound spend was $0.192801780 for the initial conversation run, $0.028625010 to complete the 22 budget-blocked turns and $0.031907418 for the 24-question B1 gate. Total **$0.253334208**. Cumulative spend is approximately **$1.7250 of $2**, leaving **$0.2750**. Results and limitations are in [the audit handoff](independent-audit-v5-handoff.md).
+Frozen candidate `7ef95c7`. Upper-bound spend was $0.192801780 for the initial conversation run, $0.028625010 to complete the 22 budget-blocked turns and $0.031907418 for the 24-question B1 gate. Total **$0.253334208**. Cumulative spend is approximately **$1.7250 of $2**, leaving **$0.2750**. Results and limitations are in [the audit handoff](legacy/independent-audit-v5-handoff.md).
 
 ### November 20, 2026 — PR 195 v6 fresh audit and PHIA gate
 
-Frozen candidate `9684d77`. The first 36 conversation turns cost $0.122029424 and the 24-question PHIA B1 run cost $0.038393718. Four expansion shards cost $0.105157540, $0.135743342, $0.099541266 and $0.072930334. Replacing six meal turns after correcting the evaluation fixture cost $0.008667570. Total **$0.582463194**. With the approved additional $2, cumulative spend is approximately **$2.3075 of $4**, leaving **$1.6925**. Results are in the [v6 audit handoff](independent-audit-v6-handoff.md).
+Frozen candidate `9684d77`. The first 36 conversation turns cost $0.122029424 and the 24-question PHIA B1 run cost $0.038393718. Four expansion shards cost $0.105157540, $0.135743342, $0.099541266 and $0.072930334. Replacing six meal turns after correcting the evaluation fixture cost $0.008667570. Total **$0.582463194**. With the approved additional $2, cumulative spend is approximately **$2.3075 of $4**, leaving **$1.6925**. Results are in the [v6 audit handoff](legacy/independent-audit-v6-handoff.md).
 
 ### November 20, 2026 — Claude's own live checks while Codex was away (v7, v8)
 
@@ -258,15 +265,15 @@ independent. v7 on `4582185` (226 turns): $0.381964. v8 on `5f51a36` with the gp
 read-back, stopped after 34 turns when it rejected correct readings: $0.093391. The same frozen
 v8 deck on `0d858a0` with the read-back off (94 turns): $0.256848. Total **$0.732203**. Cumulative
 spend is approximately **$3.0397 of $4**, leaving **$0.9603**. Results are in
-[typed-requests.md](typed-requests.md#explicit-anchors-instead-of-word-checks-2026-11-20).
+[typed-requests.md](legacy/typed-requests.md#explicit-anchors-instead-of-word-checks-2026-11-20).
 
 ### November 20, 2026 — independent audit of the frozen redesigned reader
 
-On `b730fda`, 110 fresh synthetic conversation turns cost $0.325881382. The separate 24-question B1 gate cost $0.034121418. Total **$0.360002800** against the predeclared $0.935 ceiling. Cumulative spend is approximately **$3.3997 of $4**, leaving **$0.6003**. See the [independent audit handoff](independent-audit-b730fda-handoff.md).
+On `b730fda`, 110 fresh synthetic conversation turns cost $0.325881382. The separate 24-question B1 gate cost $0.034121418. Total **$0.360002800** against the predeclared $0.935 ceiling. Cumulative spend is approximately **$3.3997 of $4**, leaving **$0.6003**. See the [independent audit handoff](legacy/independent-audit-b730fda-handoff.md).
 
 ### November 21, 2026 — focused independent live audit on a196c6d
 
-86 fresh turns in 36 synthetic chats cost **$0.286983744** ($0.278319480 OpenAI and $0.008664264 Jev), within the $0.59 cap. The reopen checks incurred no paid calls. Cumulative audit spend is approximately **$3.6867 of $4**, leaving **$0.3133**. See the [audit handoff](independent-audit-a196c6d-handoff.md).
+86 fresh turns in 36 synthetic chats cost **$0.286983744** ($0.278319480 OpenAI and $0.008664264 Jev), within the $0.59 cap. The reopen checks incurred no paid calls. Cumulative audit spend is approximately **$3.6867 of $4**, leaving **$0.3133**. See the [audit handoff](legacy/independent-audit-a196c6d-handoff.md).
 
 ### November 21, 2026 — matched reader comparison on the edit slice (Claude)
 
@@ -275,11 +282,11 @@ edits: two price probes $0.009252, the edit reader $0.066747, the current reader
 $0.091011 (stopped at its $0.09 cap after 36 cases), and the edit reader with a required length
 $0.080902 (stopped at its $0.08 cap after 41 cases). Total **$0.247912**. Cumulative spend is
 approximately **$3.9346 of $4**, leaving **$0.0654**. Results are in
-[typed-requests.md](typed-requests.md#edits-to-an-earlier-result-or-card-2026-11-21).
+[typed-requests.md](legacy/typed-requests.md#edits-to-an-earlier-result-or-card-2026-11-21).
 
 ### November 21, 2026 — independent audit on 9228fe6
 
-88 fresh synthetic chat turns cost $0.232728534 and 24 frozen PHIA B1 questions cost $0.036339018. Total **$0.269067552** of this audit's $2 authorization. Offline grading and reopening incurred no API charges. See the [audit handoff](independent-audit-9228fe6-handoff.md).
+88 fresh synthetic chat turns cost $0.232728534 and 24 frozen PHIA B1 questions cost $0.036339018. Total **$0.269067552** of this audit's $2 authorization. Offline grading and reopening incurred no API charges. See the [audit handoff](legacy/independent-audit-9228fe6-handoff.md).
 
 ### November 21, 2026 — post-audit diagnostic probes on 9228fe6
 
@@ -295,7 +302,7 @@ The initial automatic approval rejection did not execute and cost $0. New unreso
 $0. Including the earlier $0.603452250 unresolved reservations, conservative cumulative usage
 is **$1.473573942 of $2**, leaving **$0.526426058**. No paid judge, Google traffic or writes;
 offline replays/tests/preflight/reopening cost $0. Results and limitations are in the
-[b3d64ca independent handoff](independent-audit-b3d64ca-handoff.md): HOLD; 83 full, 1 partial,
+[b3d64ca independent handoff](legacy/independent-audit-b3d64ca-handoff.md): HOLD; 83 full, 1 partial,
 6 failed of 90 fresh turns; PHIA 24/24. The prior diagnostic runs remain development results.
 
 ### November 21, 2026 — next-audit authorization and planning
@@ -306,7 +313,7 @@ is not added to it. Earlier usage and unresolved reservations remain recorded ab
 planning/code review cost **$0**, leaving the new **$5.00** unspent. Proposed allocations:
 $0.75 matched development diagnosis, $3.50 fresh broad conversations, $0.25 PHIA B1 and $0.50
 uncertainty/confirmation reserve, all under one combined meter. No paid run started. See
-[the general repair and expanded audit plan](pr-195-general-repair-plan.md).
+[the general repair and expanded audit plan](legacy/pr-195-general-repair-plan.md).
 
 ### November 21, 2026 — expanded independent audit of 689fa7c
 
@@ -319,7 +326,7 @@ tests, source-row checks, adapter probes and reopening cost $0. No paid judge or
 traffic/writes. Automatic approval review initially rejected the PHIA invocation before any
 calls; the user then specifically approved the public health-derived payload transfer to OpenAI
 within the existing cap. That gate ran once: **23/24**, one regression within the predeclared
-allowance. See the [689fa7c handoff](independent-audit-689fa7c-handoff.md): HOLD; 504 full,
+allowance. See the [689fa7c handoff](legacy/independent-audit-689fa7c-handoff.md): HOLD; 504 full,
 33 partial and 55 failed fresh turns, with every delivered answer reviewed and messages/citations
 reopened. The PHIA result does not clear the fresh audit's named-period and other release blockers.
 
@@ -336,7 +343,7 @@ with **$0 unresolved reservations**, leaving **$2.898242248**. Common-field requ
 improved 103/150 → 133/150 (42 improved, 12 spoiled); the two new duration-basis cases are
 reported separately. These are development extraction checks, not held-out answer accuracy.
 The successor-block category regressed 12/12 → 3/12, and a deterministic renderer issue remains.
-No fresh release audit ran. See the [e1c1eec handoff](independent-audit-e1c1eec-handoff.md).
+No fresh release audit ran. See the [e1c1eec handoff](legacy/independent-audit-e1c1eec-handoff.md).
 
 ### November 22, 2026 — bcdb0ff matched-reader development comparison
 
@@ -353,7 +360,7 @@ with **$0 unresolved reservations**, leaving **$2.286249298**. Strict request ma
 workout mismatch is action-equivalent in an independent actual-edit control; the frozen score is
 retained. This is development extraction coverage, not held-out answer accuracy. HOLD: coaching
 renderer, compound dispatch, duplicate state and semantic reader misses remain. No fresh release
-audit ran. See the [bcdb0ff independent handoff](independent-audit-bcdb0ff-handoff.md).
+audit ran. See the [bcdb0ff independent handoff](legacy/independent-audit-bcdb0ff-handoff.md).
 
 ### November 22, 2026 — final paid audit of 910da27
 
@@ -372,8 +379,8 @@ with **$0 unresolved reservations**, leaving **$0.441735616**. Same-592 full res
 four infrastructure completions. Development/regression and new-wording scores stay separate.
 All offline review and verification cost $0. Recommendation: stop repeated audit cycles and
 record remaining limitations; this is not a clean pass of the original zero-wrong-period gate.
-See the [final audit report](independent-audit-910da27-final.md) and
-[deferred issues](pr-195-followup-issues.md). No further paid audit is planned.
+See the [final audit report](legacy/independent-audit-910da27-final.md) and
+[deferred issues](legacy/pr-195-followup-issues.md). No further paid audit is planned.
 
 ### November 22, 2026 — Fitbit core scenario replay
 
@@ -381,7 +388,7 @@ See the [final audit report](independent-audit-910da27-final.md) and
 one corrected food fixture. Authorized maximum $6.50. Recorded usage: OpenAI $3.404335360 and
 Jev $0.060678534, total **$3.465013894**. Outstanding provider reservations **$0.120245250**
 give an upper bound of **$3.585259144**. Reported usage is metered cost, pending provider billing
-reconciliation. Local statistics and phone-width rendering cost $0. [Results](fitbit-replay-results.md).
+reconciliation. Local statistics and phone-width rendering cost $0. [Results](legacy/fitbit-replay-results.md).
 
 ### November 23, 2026 — reader-only check of picks by order
 
