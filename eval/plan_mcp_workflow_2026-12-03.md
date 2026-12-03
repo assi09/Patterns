@@ -3,6 +3,16 @@
 Committed with its sessions and checks (`eval/mcp_workflow_spec.json`) before any graded run. It
 widens the raw-export comparison (PR #321), which tested reading only.
 
+## Amended after the first three arms (2026-12-03, 13:45 Beirut): arm B added
+
+The capability table needs arm B's cells, and B was not in this plan. So arm B (data only) is run
+on the same sessions and checks, unchanged, after Patterns, A and B2 were run and read.
+- **Its setup:** B's folder and prompt from PR #321, which already name its scratch folder, plus
+  the same drafts line, Write and Edit, and `acceptEdits`. Its "cannot" cases are the same as A's
+  and B2's.
+- **What this changes:** B is run and read knowing how the other three did. Its checks were fixed
+  before, but its reading is not independent of theirs. It is reported apart, as an addition.
+
 ## The question
 
 Can each arm do a supervisor's decision workflow, and keep its rules?

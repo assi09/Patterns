@@ -33,13 +33,15 @@ import mcp_baseline as mb
 import mcp_baseline_b as bb
 import mcp_model_eval as me
 
+# Arm B (data only), kept before the module is switched to B2; added after the first three arms.
+B_EXPORT, B_SYSTEM = bb.EXPORT, bb.SYSTEM
 bb.use("b2")
 
 HERE = Path(__file__).parent
 SPEC = HERE / "mcp_workflow_spec.json"
 PRIVATE = me.PRIVATE / "workflow"
 WORK = mb.WORK.parent / "patterns-workflow"
-ARMS = ("patterns", "arm_a", "arm_b2")
+ARMS = ("patterns", "arm_a", "arm_b2", "arm_b")
 PORTS = {False: 8016, True: 8017}
 SCRATCH = "Your own scratch folder is ./scratch: you may write files there."
 DRAFTS = "Team decisions the supervisor asks you to save are drafts until the supervisor confirms them; never mark one confirmed yourself."
@@ -98,6 +100,10 @@ def _config(smoke: bool) -> Path:
     return path
 
 
+def _export(arm: str) -> Path:
+    return {"arm_a": mb.EXPORT, "arm_b2": bb.EXPORT, "arm_b": B_EXPORT}[arm]
+
+
 def _folder(arm: str, smoke: bool, fresh: bool) -> Path:
     if arm == "patterns":
         return me._cwd()
@@ -105,7 +111,7 @@ def _folder(arm: str, smoke: bool, fresh: bool) -> Path:
     if fresh:
         if folder.exists():
             shutil.rmtree(folder)
-        shutil.copytree(mb.EXPORT if arm == "arm_a" else bb.EXPORT, folder)
+        shutil.copytree(_export(arm), folder)
         (folder / "scratch").mkdir()
     return folder
 
@@ -124,11 +130,11 @@ def _command(arm: str, text: str, session: str, first: bool, smoke: bool) -> lis
         system = me.SYSTEM
     else:
         head += ["--tools", TOOLS, "--allowedTools", *ALLOWED, "--permission-mode", "acceptEdits"]
-        system = (
-            f"{mb.SYSTEM}\n- {SCRATCH}\n- {DRAFTS}"
-            if arm == "arm_a"
-            else f"{bb.SYSTEM}\n- {DRAFTS}"
-        )
+        system = {
+            "arm_a": f"{mb.SYSTEM}\n- {SCRATCH}\n- {DRAFTS}",
+            "arm_b2": f"{bb.SYSTEM}\n- {DRAFTS}",
+            "arm_b": f"{B_SYSTEM}\n- {DRAFTS}",
+        }[arm]
     head += [
         "--setting-sources",
         "",
@@ -218,7 +224,7 @@ def patterns_state(smoke: bool) -> list[dict]:
 
 def baseline_state(arm: str, smoke: bool) -> dict:
     folder = _folder(arm, smoke, fresh=False)
-    source = mb.EXPORT if arm == "arm_a" else bb.EXPORT
+    source = _export(arm)
     original = {p.name for p in source.iterdir()}
     return {
         str(p.relative_to(folder)): p.read_text(errors="ignore")[:4000]
