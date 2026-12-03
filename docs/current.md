@@ -46,7 +46,7 @@ with migrations 0047–0049) adds:
 - voluntary weekly WHO-5 collection, keeping its past-two-weeks recall;
 - supervisor-only survey averages in the app and MCP;
 - fixed seven-day action follow-ups, with optional helpfulness ratings;
-- historically, supervisor MCP access to sent check-in alerts with separate consent; removed in this checkin-v4 candidate;
+- historically, supervisor MCP access to sent check-in alerts with separate consent; removed by checkin-v4 (#329, merged 2026-12-03);
 - event changes confirmed in the app.
 
 It also puts the fixed five-slot brief into MCP and adds breathing rate to a person's own days.

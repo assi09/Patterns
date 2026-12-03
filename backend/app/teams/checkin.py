@@ -114,7 +114,10 @@ REMIND_AFTER = timedelta(days=3)
 # since checkin-v4: an individual flag never reaches them (Dr. Romani, 2026-12-03).
 RECIPIENTS = "the team's HR contact"
 ALERT_ROLES = ("hr",)
-CONSENT_VERSION = "checkin-v4"  # must match the stored one for the rule to run for someone
+# Must match the stored one for the rules to run for someone. The weekly rule's wording alone was
+# "checkin-v4"; adding the two-night rule changed what people agree to, so it has its own version
+# and anyone who agreed to the weekly wording alone is asked again.
+CONSENT_VERSION = "checkin-v4+two-nights"
 CONSENT_TEXT = (
     "If your own data shows a sustained, extreme change, at least two of these on at least 4 days "
     "of a week, on the same day: time asleep 60 minutes or more below your usual, heart rate "

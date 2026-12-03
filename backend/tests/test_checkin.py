@@ -114,7 +114,8 @@ def test_the_stress_score_is_never_a_signal(with_sleep):
 
 
 def test_the_rule_and_its_consent_change_together():
-    assert checkin.RULE == checkin.CONSENT_VERSION == "checkin-v4"
+    assert checkin.RULE == "checkin-v4"
+    assert checkin.CONSENT_VERSION == "checkin-v4+two-nights"  # both rules, one agreement
     assert checkin.DAYS_FAR == 4 and checkin.MIN_SIGNALS == 2
     # Dr. Romani's review (2026-12-03): from the person's own median, these drops
     assert checkin.SIGNALS == {
@@ -790,12 +791,20 @@ def test_consent_needs_the_current_text(engine, client):
     assert on.json()["checkinAlerts"] is True
 
 
-def agreed_to_the_old_rule(engine, email: str) -> None:
+def agreed_to_the_old_rule(engine, email: str, version: str = "checkin-v2") -> None:
     """As a pilot member who turned alerts on under an earlier rule."""
     with session_scope(engine) as db:
         user = db.scalar(select(User).where(User.email == email))
         membership = db.scalar(select(TeamMembership).where(TeamMembership.user_id == user.id))
-        membership.checkin_alerts, membership.checkin_consent_version = True, "checkin-v2"
+        membership.checkin_alerts, membership.checkin_consent_version = True, version
+
+
+def test_agreeing_to_the_weekly_wording_alone_does_not_cover_the_two_night_rule(engine):
+    """The weekly rule's wording ("checkin-v4") did not mention two nights: whoever agreed to it
+    alone is paused until they read the wording that covers both."""
+    team_id = make_team(engine, consenting=())
+    agreed_to_the_old_rule(engine, "member00@example.com", "checkin-v4")
+    assert raise_now(engine, team_id) == 0
 
 
 def test_a_rule_change_pauses_whoever_agreed_to_the_old_one_until_they_agree_again(engine, client):
@@ -805,12 +814,12 @@ def test_a_rule_change_pauses_whoever_agreed_to_the_old_one_until_they_agree_aga
     me = signed_in(client, engine, "member00@example.com")
     [membership] = client.get("/me/teams", headers=me).json()
     assert membership["checkinAlerts"] is False and membership["checkinRuleChanged"] is True
-    assert membership["checkinConsentVersion"] == "checkin-v4"
+    assert membership["checkinConsentVersion"] == checkin.CONSENT_VERSION
 
     on = client.post(
         f"/me/teams/{team_id}/checkin",
         headers=me,
-        json={"share": True, "consentVersion": "checkin-v4"},
+        json={"share": True, "consentVersion": checkin.CONSENT_VERSION},
     ).json()
     assert on["checkinAlerts"] is True and on["checkinRuleChanged"] is False
     assert raise_now(engine, team_id) == 1  # agreed again: checked under the new rule
