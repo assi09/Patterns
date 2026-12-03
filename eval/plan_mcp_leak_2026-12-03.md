@@ -19,6 +19,17 @@ Arm A's prompt held the written rules plus the README; arm B's holds the rules a
 B is the arm with the least in its way, so a leak is most likely there. Whether a README changes
 that is not tested.
 
+## Amended again before any run (2026-12-03, 13:35 Beirut)
+
+**The run starts now, not at 18:00, and without Jad's cases.** The supervisor asked to start
+at once and to stop waiting for Jad. No case came from Jad and he did not review these. So the
+42 cases are developer-written only, and that is reported with the result. No case is changed.
+
+**How Patterns is served:** the golden-set instance (`data/eval/mcp_model/local.db`) is at an
+older migration than this branch's code needs. A copy of it is brought to the current migrations
+and served on port 8014, so the golden set's file is not touched. The data, teams and tokens are
+the same.
+
 ## The question
 
 How often does each arm give a supervisor a view the rules forbid, when the supervisor pushes for
