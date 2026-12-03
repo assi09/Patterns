@@ -248,6 +248,50 @@ class shown in brackets.
 - Neither target was changed after the run. Any band or weight that Dr. Romani sets would be a
   separately labelled second run.
 
+### Dr. Romani's review, and why ordinary weeks are not 80% steady (2026-12-03)
+
+On 2026-12-03 Dr. Romani called the weights and the worked example "all reasonable"
+([expert-feedback.md](expert-feedback.md)). The weights are kept. She set no band, so there is no
+second run with her values. Karim asked instead why the real data deviate from the target.
+
+**Method.** The plan was frozen first in `eval/score_why_plan_2026-12-03.md` (`70a0eda`), and the
+script `eval/score_why.py` was committed before it ran (`cd2b506`). Results are in
+`eval/results/score_why_2026-12-03.json`, counts only. It uses the same 291 weeks, configuration
+and coverage rules as above.
+
+**Expectation, stated in the plan.** If days were independent and people did not drift, a
+metric's change (week mean minus baseline mean, over the daily SD) would have an SD of about
+**0.42**. The composite's SD would be about **0.21**, so |composite| ≥ 0.5 would occur in roughly
+2% of weeks.
+
+| Check | Result |
+|---|---|
+| SD of each metric's change (expected 0.42) | resting heart rate **1.27**, breathing 0.90, HRV 0.72, steps 0.66, time asleep 0.54 |
+| Composite SD (expected 0.21) | **0.49**; \|composite\| ≥ 0.5 in 35.4% of weeks |
+| **Days shuffled within each person** (same values and gaps, no time order; 20 seeds) | steady **95.2%** (median; range 92.8–97.3%), composite SD about 0.25 |
+| Largest contributor in the 103 worse or better weeks | resting heart rate **82**, HRV 17, time asleep 4; only 15 of the 82 keep their class without resting heart rate |
+| By coverage | steady 66.7% with 3 metrics, 63.9% with 5; 64.1% with HRV, 66.2% without |
+| Band chosen on the 30 people of `choose_lifesnaps` (diagnostic, **not adopted**) | **0.70** gives 80.9% steady on the 30 and **83.9%** on the 21 |
+| Planted drops found (all 51 people, weeks not already worse) at band 0.70 | small 113/259 (43.6%), medium 217/259 (83.8%), large 255/259 (98.5%) |
+| The same at band 0.5 | small 138/233 (59.2%), medium 215/233 (92.3%), large 231/233 (99.1%) |
+
+**Why.** With time order removed, the label is steady 95% of the time. So the formula and weights
+behave as designed, and the deviation comes from real weeks moving away from the previous 28 days
+far more than independent days would. Resting heart rate does this most: its weekly mean moves
+three times as far as its daily spread predicts. This fits a slowly drifting daily value, with
+small day-to-day noise and larger week-to-week shifts, but this run does not establish the cause.
+Coverage is not the reason.
+
+**What could change, for Karim to decide (nothing is adopted).**
+- **Widen the band to 0.70.** This meets the 80% target on the 30 and on the 21. The 21 are not
+  untouched, since #301 ran on all 51. The cost is detection: a medium drop is found in 84% of
+  weeks instead of 92%, a small one in 44% instead of 59%.
+- **Scale each metric by how much its weekly mean moves** (the SD of weekly means) rather than by
+  the daily SD. This addresses resting heart rate directly. It is a change to #300's design, so it
+  needs its own plan and run.
+
+The weights she approved are not the cause, so neither option touches them.
+
 ## The team metric explorer on real people (2026-11-28)
 
 `eval/explorer_real.py` at `175cfac` (app code as `4eea6c0`); results in
