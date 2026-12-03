@@ -43,3 +43,21 @@ export function checkinSwitchDetail(
 export function waitingDetail(sendAfter: string, now: Date = new Date()): string {
   return `Goes to ${RECIPIENTS} ${goesOut(sendAfter, now)} unless you stop it. Open it to see why, or stop it`;
 }
+
+// The two rules that can raise a check-in alert (backend app/teams/checkin.py): the weekly one
+// counts days of the last week, the two-night one the last two nights (Dr. Romani, 2026-12-03).
+export const TWO_NIGHT_RULE = 'two-nights-v1';
+
+/** "days" or "nights": what daysFar and daysWorn count for the rule that raised the alert. */
+export function countedUnit(rule: string | null | undefined): 'days' | 'nights' {
+  return rule === TWO_NIGHT_RULE ? 'nights' : 'days';
+}
+
+/** The footer under "What raised it", for the rule that raised the alert. */
+export function evidenceFooter(rule: string | null | undefined): string {
+  const usual =
+    rule === TWO_NIGHT_RULE
+      ? 'Your own data, each signal against your usual: your own median of the 28 nights before. It was raised because at least three signals were past their line on each of the last two nights.'
+      : 'Your own data, each signal against your usual: your own median of the four weeks before. A day counted when at least two signals were past their line on that same day.';
+  return `${usual} Only you see this. Patterns in your data, not medical advice.`;
+}

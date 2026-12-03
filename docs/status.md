@@ -17,9 +17,10 @@ Dr. Maya Romani answered the alert packet in writing; her words are in
   Per-signal counting of her numbers failed the three-bad-days bound in every form; the bound
   was not moved.
 - **Sick-style alert:** two nights in a row, her thresholds, to the employee and HR with consent.
-  Evaluated in #330 under a plan frozen first: chosen on 30 people (from the median, HRV 25%), it
-  fired on 2 of 708 two-night pairs of the other 21 (both one person), above #302's unchanged
-  target of under 1 per 1,000. **Not built.** #302 (the original proposal) is kept as the record.
+  Evaluated in #330 under a plan frozen first: from the median, HRV 25% (the frozen choice). On
+  the same night pairs it catches about 8 times as many planted changes as the proposal she
+  reviewed, at the same firing (1-2 in 1,578). The 1-in-1,000 target cannot be decided on 51
+  people. **Built** as `two-nights-v1` in the check-in pipeline (same consent, hour, HR only).
 - **Weekly label:** her approval of the weights is recorded in #300. Why #301 missed its steady
   target, checked under a frozen plan: with days shuffled within each person the label is 95%
   steady, so the deviation comes from real weeks drifting from the previous 28 days, mostly

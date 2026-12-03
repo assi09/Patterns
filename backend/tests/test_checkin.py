@@ -114,7 +114,8 @@ def test_the_stress_score_is_never_a_signal(with_sleep):
 
 
 def test_the_rule_and_its_consent_change_together():
-    assert checkin.RULE == checkin.CONSENT_VERSION == "checkin-v4"
+    assert checkin.RULE == "checkin-v4"
+    assert checkin.CONSENT_VERSION == "checkin-v4+two-nights"  # both rules, one agreement
     assert checkin.DAYS_FAR == 4 and checkin.MIN_SIGNALS == 2
     # Dr. Romani's review (2026-12-03): from the person's own median, these drops
     assert checkin.SIGNALS == {
@@ -266,6 +267,149 @@ def test_v4_too_little_data_is_not_the_same_as_nothing_unusual():
     extreme = set_days(known_person(worn=4), "sleep_minutes", range(7), 200.0)
     extreme = set_days(extreme, "resting_hr", range(7), 90.0)
     assert checkin.detect(extreme, TODAY) == []  # far off, but too few worn days to judge
+
+
+# --- the two-night rule (two-nights-v1, Dr. Romani 2026-12-03) ----------------------------------
+# A person built by hand: over the nights before, resting heart rate cycles 59/60/61 (median 60,
+# line 68), HRV 48/50/52 (median 50, line 25% below = 37.5), breathing 14/15/16 (median 15, line
+# 18) and skin temperature -0.1/0/0.1 (median 0, line 0.7). Three levels keep the median where it is
+# when the first planted night enters the second night's 28 nights.
+
+NIGHT_LINES = {
+    "resting_hr": 68.0,
+    "hrv_ms": 37.5,
+    "respiratory_rate": 18.0,
+    "skin_temp_variation_c": 0.7,
+}
+JUST_INSIDE = {
+    "resting_hr": 67.9,
+    "hrv_ms": 37.6,
+    "respiratory_rate": 17.9,
+    "skin_temp_variation_c": 0.69,
+}
+
+
+def nightly_person(baseline_nights: int = 30) -> pd.DataFrame:
+    days = pd.date_range(TODAY - timedelta(days=baseline_nights), TODAY)
+    step = np.arange(len(days)) % 3 - 1  # -1, 0, 1, ...
+    data = pd.DataFrame(
+        {
+            "resting_hr": 60.0 + step,
+            "hrv_ms": 50.0 + 2.0 * step,
+            "respiratory_rate": 15.0 + step,
+            "skin_temp_variation_c": np.round(0.1 * step, 1),
+        },
+        index=days,
+    )
+    # the last two nights at the usual median, so nothing is far until a test moves them
+    data.loc[data.index[-2:], list(NIGHT_LINES)] = [60.0, 50.0, 15.0, 0.0]
+    return data
+
+
+def set_nights(data: pd.DataFrame, values: dict, nights=(1, 0)) -> pd.DataFrame:
+    """`nights` counted back from today: 0 is last night, 1 the night before."""
+    for back in nights:
+        for metric, value in values.items():
+            data.loc[pd.Timestamp(TODAY - timedelta(days=back)), metric] = value
+    return data
+
+
+THREE_FAR = {"resting_hr": 70.0, "hrv_ms": 35.0, "respiratory_rate": 19.0}
+
+
+def test_two_nights_with_three_signals_far_raise_one_measured_from_the_median():
+    found = checkin.detect_two_nights(set_nights(nightly_person(), THREE_FAR), TODAY)
+    assert {e.metrics[0] for e in found} == set(THREE_FAR)
+    by = {e.metrics[0]: e.stats for e in found}
+    assert by["resting_hr"]["usual_median"] == 60.0 and by["resting_hr"]["threshold"] == 68.0
+    assert by["hrv_ms"]["threshold"] == 37.5  # 25% below the person's own median of 50
+    assert all(e.stats["rule"] == checkin.TWO_NIGHT_RULE for e in found)
+    assert all(e.stats["days_far"] == 2 and e.stats["days_worn"] == 2 for e in found)
+
+
+def test_one_night_alone_is_never_enough():
+    for nights in ((0,), (1,)):
+        data = set_nights(nightly_person(), THREE_FAR, nights)
+        assert checkin.detect_two_nights(data, TODAY) == []
+
+
+def test_two_signals_far_on_both_nights_are_not_enough():
+    two = {"resting_hr": 70.0, "hrv_ms": 35.0}
+    assert checkin.detect_two_nights(set_nights(nightly_person(), two), TODAY) == []
+
+
+def test_three_far_on_one_night_and_two_on_the_other_are_not_enough():
+    data = set_nights(nightly_person(), THREE_FAR, (0,))
+    data = set_nights(data, {"resting_hr": 70.0, "hrv_ms": 35.0}, (1,))
+    assert checkin.detect_two_nights(data, TODAY) == []
+
+
+def test_a_value_exactly_on_the_line_counts():
+    exact = dict(NIGHT_LINES)
+    assert len(checkin.detect_two_nights(set_nights(nightly_person(), exact), TODAY)) == 4
+
+
+@pytest.mark.parametrize("metric", list(NIGHT_LINES))
+def test_just_inside_the_line_does_not_count(metric):
+    """Three signals exactly on their line and the fourth at the median fire; moving one of the
+    three just inside its line leaves two far, which is not enough."""
+    others = [m for m in NIGHT_LINES if m != metric]
+    three = {m: NIGHT_LINES[m] for m in [metric, *others[:2]]}
+    assert checkin.detect_two_nights(set_nights(nightly_person(), three), TODAY)
+    three[metric] = JUST_INSIDE[metric]
+    assert checkin.detect_two_nights(set_nights(nightly_person(), three), TODAY) == []
+
+
+def test_with_one_signal_missing_the_other_three_must_all_be_far():
+    data = set_nights(nightly_person(), THREE_FAR)
+    data["skin_temp_variation_c"] = np.nan
+    assert len(checkin.detect_two_nights(data, TODAY)) == 3
+    data["respiratory_rate"] = np.nan  # two readable: the rule cannot apply
+    assert checkin.detect_two_nights(data, TODAY) == []
+
+
+def test_a_missing_reading_on_one_night_is_not_far():
+    data = set_nights(nightly_person(), THREE_FAR)
+    data.loc[pd.Timestamp(TODAY), "respiratory_rate"] = np.nan  # last night: 2 far, 3 readable
+    assert checkin.detect_two_nights(data, TODAY) == []
+
+
+def test_old_nights_or_too_little_history_raise_nothing():
+    data = set_nights(nightly_person(), THREE_FAR)
+    assert checkin.detect_two_nights(data, TODAY + timedelta(days=3)) == []
+    short = set_nights(nightly_person(baseline_nights=10), THREE_FAR)
+    assert checkin.detect_two_nights(short, TODAY) == []
+
+
+def test_the_two_night_numbers_are_hers():
+    assert checkin.NIGHTS == 2 and checkin.NIGHT_MIN_SIGNALS == 3
+    assert checkin.NIGHT_SIGNALS == {
+        "resting_hr": ("up", 8.0, False),
+        "hrv_ms": ("down", 0.25, True),
+        "respiratory_rate": ("up", 3.0, False),
+        "skin_temp_variation_c": ("up", 0.7, False),
+    }
+    text = checkin.consent_text()
+    assert "two nights in a row" in text and "0.7 degrees" in text and "25%" in text
+
+
+def test_a_two_night_alert_goes_through_the_same_hour_to_hr_only(engine):
+    """Consent, the person's hour, HR only and the shared cooldown, as for the weekly rule."""
+    team_id = make_team(engine, consenting=(2,), extreme=())
+    with session_scope(engine) as db:
+        person = db.scalar(select(User).where(User.email == "member02@example.com"))
+        save_daily(db, person.id, "google_health", set_nights(nightly_person(), THREE_FAR))
+    assert raise_now(engine, team_id) == 1
+    with session_scope(engine) as db:
+        alert = db.scalar(select(CheckinAlert))
+        assert alert.rule == checkin.TWO_NIGHT_RULE
+    told = inbox(engine, "member02@example.com")
+    assert len(told) == 1 and "the last two nights" in told[0].body
+    assert inbox(engine, "hr@example.com") == []  # nothing before the hour
+    assert send(engine, NOW + timedelta(minutes=61)) == 1
+    assert len(inbox(engine, "hr@example.com")) == 1
+    assert inbox(engine, "boss@example.com") == []
+    assert raise_now(engine, team_id, NOW + timedelta(days=1)) == 0  # one in four weeks
 
 
 def test_no_language_model_is_involved():
@@ -647,12 +791,20 @@ def test_consent_needs_the_current_text(engine, client):
     assert on.json()["checkinAlerts"] is True
 
 
-def agreed_to_the_old_rule(engine, email: str) -> None:
+def agreed_to_the_old_rule(engine, email: str, version: str = "checkin-v2") -> None:
     """As a pilot member who turned alerts on under an earlier rule."""
     with session_scope(engine) as db:
         user = db.scalar(select(User).where(User.email == email))
         membership = db.scalar(select(TeamMembership).where(TeamMembership.user_id == user.id))
-        membership.checkin_alerts, membership.checkin_consent_version = True, "checkin-v2"
+        membership.checkin_alerts, membership.checkin_consent_version = True, version
+
+
+def test_agreeing_to_the_weekly_wording_alone_does_not_cover_the_two_night_rule(engine):
+    """The weekly rule's wording ("checkin-v4") did not mention two nights: whoever agreed to it
+    alone is paused until they read the wording that covers both."""
+    team_id = make_team(engine, consenting=())
+    agreed_to_the_old_rule(engine, "member00@example.com", "checkin-v4")
+    assert raise_now(engine, team_id) == 0
 
 
 def test_a_rule_change_pauses_whoever_agreed_to_the_old_one_until_they_agree_again(engine, client):
@@ -662,12 +814,12 @@ def test_a_rule_change_pauses_whoever_agreed_to_the_old_one_until_they_agree_aga
     me = signed_in(client, engine, "member00@example.com")
     [membership] = client.get("/me/teams", headers=me).json()
     assert membership["checkinAlerts"] is False and membership["checkinRuleChanged"] is True
-    assert membership["checkinConsentVersion"] == "checkin-v4"
+    assert membership["checkinConsentVersion"] == checkin.CONSENT_VERSION
 
     on = client.post(
         f"/me/teams/{team_id}/checkin",
         headers=me,
-        json={"share": True, "consentVersion": "checkin-v4"},
+        json={"share": True, "consentVersion": checkin.CONSENT_VERSION},
     ).json()
     assert on["checkinAlerts"] is True and on["checkinRuleChanged"] is False
     assert raise_now(engine, team_id) == 1  # agreed again: checked under the new rule

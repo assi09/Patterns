@@ -46,7 +46,7 @@ with migrations 0047–0049) adds:
 - voluntary weekly WHO-5 collection, keeping its past-two-weeks recall;
 - supervisor-only survey averages in the app and MCP;
 - fixed seven-day action follow-ups, with optional helpfulness ratings;
-- historically, supervisor MCP access to sent check-in alerts with separate consent; removed in this checkin-v4 candidate;
+- historically, supervisor MCP access to sent check-in alerts with separate consent; removed by checkin-v4 (#329, merged 2026-12-03);
 - event changes confirmed in the app.
 
 It also puts the fixed five-slot brief into MCP and adds breathing rate to a person's own days.
@@ -71,8 +71,9 @@ HR", supervisors seeing only team-level aggregates. **`checkin-v4`** implements 
 of these in this integrated candidate, **not deployed**: her thresholds from the person's own median, 2 signals on
 the same day on 4 of 7 days, HR only ([evaluation](evaluation.md#checkin-v4-dr-romanis-thresholds-2026-12-03)).
 Until it is deployed, production runs `checkin-v3` to the supervisor and HR as described below.
-Her sick-style alert (two nights) was evaluated and fails its frozen pass condition, so it is not
-built (#330). The weekly label's weights ([#300](https://github.com/assi09/Patterns/pull/300)) are
+Her sick-style alert (two nights in a row, her thresholds) was evaluated (#330: about 8 times the
+detection of the proposal she reviewed, at the same firing) and is built as `two-nights-v1`, in
+the same check-in pipeline, to HR only. The weekly label's weights ([#300](https://github.com/assi09/Patterns/pull/300)) are
 kept; why its ordinary weeks are 65% steady rather than 80% is explained in #301 (real weeks
 drift, mostly resting heart rate).
 

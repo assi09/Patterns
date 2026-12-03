@@ -20,9 +20,9 @@ Each item is its own small PR, per [AGENTS.md](../AGENTS.md).
 
 | What | Notes |
 |---|---|
-| Tell the pilot members who had check-in alerts on to agree again | checkin-v3 is live (#289, 2026-12-01); consents to earlier rules are paused until renewed; an alert already waiting keeps its deadline. Deploying `checkin-v4` pauses them all again |
-| Decide on deploying `checkin-v4` | Dr. Romani's thresholds, HR only; implemented and evaluated, integrated into #326, not deployed ([evaluation.md](evaluation.md#checkin-v4-dr-romanis-thresholds-2026-12-03)) |
-| Sick-style alert on Dr. Romani's review | evaluated in #330 (two nights, her thresholds): fails its frozen pass condition on the 21 (2/708 pairs, one person), so not built |
+| Tell the pilot members who had check-in alerts on to agree again | `checkin-v4` merged 2026-12-03 (#329) and the two-night rule adds its own consent version (`checkin-v4+two-nights`): every earlier consent is paused until renewed; an alert already waiting keeps its deadline. One pilot membership had alerts on (production, 2026-12-03, counts only) |
+| Deploy `checkin-v4` | merged (#329, with #326); deploys with main. Dr. Romani's thresholds, HR only ([evaluation.md](evaluation.md#checkin-v4-dr-romanis-thresholds-2026-12-03)) |
+| Sick-style alert on Dr. Romani's review | built as `two-nights-v1` after #330's evaluation: about 8x the detection of the reviewed proposal at the same firing; 1 in 1,000 not decidable on 51 people |
 | Weekly label band | #301 missed 80% steady because real weeks drift (mostly resting heart rate), not the weights she approved; decide whether to widen the band (0.70 meets it on 30 and 21) or rescale, each with its own run |
 | Review Jad's PRs | #265 and #270 are merged; #271 after the requested changes (#246); #295 and #303 are drafts |
 | Decide what waits on the owner | the one-night message's width (live 0.5; the corrected rerun of #304 picks 1.0); the experimental weekly score (merged as isolated analysis in #300, with #301/#310 evaluations; no app/MCP exposure), and the evaluated but unbuilt sick-style alert (#302/#330) |

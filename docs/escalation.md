@@ -104,6 +104,18 @@ cannot judge (fewer than 5 worn days, under 14 days of history for 2 signals, or
 is reported by `checkable` with its reason: **too little data is not the same as nothing
 unusual**, and nobody is told either way.
 
+**The second trigger: two nights in a row** (`two-nights-v1`, `detect_two_nights`, Dr. Romani's
+review of the sick-style alert, 2026-12-03). The same alert, consent, hour and recipients, raised
+when the weekly rule is not met but the last two nights each have at least **3 of 4** signals far
+from the person's own median of the 28 nights before: resting heart rate **+8 bpm**, HRV **25%**
+below, breathing rate **+3 /min**, skin temperature **+0.7 °C** (equality counts; at least 3
+signals must be readable on each night; the nights must be the latest, ending today or
+yesterday). One alert of either kind in 28 days. Her reasons: "Prodromal shifts typically spike
+24–48 hours before symptoms"; a fixed HRV drop is too much for some people, so it is personal;
++1.0 °C was "too high for a skin sensor". Evaluated in
+[evaluation.md](evaluation.md#dr-romanis-sick-style-alert-two-nights-in-a-row-2026-12-03). The
+one-night message to the person only (`unusual-night-v2`, section 8) is separate and unchanged.
+
 **Why checkin-v4 replaced checkin-v3** (2026-12-03; [evaluation.md](evaluation.md#checkin-v4-dr-romanis-thresholds-2026-12-03)).
 Dr. Romani reviewed the rule: sleep −60 min or 1 SD below, HRV −15 to −20% or −1 SD, resting heart
 rate +6 or +7, "2 of 3 signals" kept. Her numbers are drops from the person's baseline; v3 measured
@@ -138,8 +150,9 @@ already measured without it. v3 reproduces every one of them exactly
 ([evaluation.md](evaluation.md#checkin-v3-without-the-stress-score-2026-12-01)). In production,
 where the score exists, v3 can only fire less often than v2; by how much is unknown.
 
-**Consent follows the rule.** The consent text names the rule (`CONSENT_VERSION` =
-`checkin-v4`), and only someone who agreed to the current wording is checked. Everyone who turned
+**Consent follows the rule.** The consent text names the rules (`CONSENT_VERSION` =
+`checkin-v4+two-nights`: the weekly wording alone was `checkin-v4`, and adding the two-night rule
+changed what people agree to, so it has its own version), and only someone who agreed to the current wording is checked. Everyone who turned
 alerts on under an earlier rule is paused: the app shows "Paused: the rule changed" until they read the new
 wording and turn it on again. Only new alerts are paused: one raised under v1 before the change
 keeps the time the person was told and still goes out unless they stop it (since `checkin-v4`,

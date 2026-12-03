@@ -46,6 +46,7 @@ def _evidence(record: dict) -> schemas.CheckinEvidence:
         id=record["id"],
         metric=record["metrics"][0],
         direction=stats["direction"],
+        rule=stats.get("rule"),
         # checkin-v4 measures from the person's median; alerts stored under v1-v3 kept a range
         usual_low=stats.get("usual_low"),
         usual_high=stats.get("usual_high"),
