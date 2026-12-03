@@ -173,3 +173,16 @@ def test_resend_needs_a_key(monkeypatch, tmp_path):
     with pytest.raises(MailError, match="FA_EMAIL_API_KEY"):
         mailer_from_settings(settings)
     assert isinstance(mailer_from_settings(Settings(data_dir=tmp_path)), OutboxMailer)
+
+
+def test_with_the_report_email_off_nothing_is_sent_until_it_is_on_again(engine):
+    team_id = made_report(engine)
+    box = Box()
+    with session_scope(engine) as db:
+        team, report = db.get(Team, team_id), db.scalar(select(TeamReport))
+        team.email_report = False
+        assert deliver(db, team, report, box, APP, NOW) is False
+        assert report.emailed_at is None  # kept, and in the app; not marked as emailed
+        team.email_report = True
+        assert deliver(db, team, report, box, APP, NOW) is True
+    assert len(box.sent) == 1

@@ -5,7 +5,6 @@ them that they are waiting) but cannot reach any data.
 """
 
 import hashlib
-import re
 import secrets
 import uuid
 from collections import defaultdict, deque
@@ -20,7 +19,6 @@ from app.db.models import AuthSession, User
 
 MIN_PASSWORD = 10
 MAX_PASSWORD = 128
-EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 class AuthError(Exception):
@@ -33,9 +31,19 @@ class AuthError(Exception):
         self.message = message
 
 
+def looks_like_email(text: str) -> bool:
+    r"""Something@something.something, without spaces or a second "@": what the old pattern
+    `^[^@\s]+@[^@\s]+\.[^@\s]+$` accepted, in one pass instead of backtracking on many dots
+    (CodeQL py/polynomial-redos)."""
+    local, at, domain = text.partition("@")
+    if not at or not local or "@" in domain or any(c.isspace() for c in text):
+        return False
+    return "." in domain[1:-1]
+
+
 def normalize_email(email: str) -> str:
     email = email.strip().lower()
-    if len(email) > 320 or not EMAIL.match(email):
+    if len(email) > 320 or not looks_like_email(email):
         raise AuthError(422, "invalid_email", "Enter a valid email address.")
     return email
 
