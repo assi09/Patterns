@@ -14,8 +14,15 @@ from app.teams.event_schema import TeamEventIn
 
 class EventChange(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    event_id: str = Field(min_length=1, max_length=64)
-    revision: int = Field(ge=0, strict=True)
+    event_id: str = Field(
+        min_length=1, max_length=64, description="Stable event_id from team_events."
+    )
+    revision: int = Field(
+        ge=0,
+        strict=True,
+        description="Exact revision returned by team_events, never a guess. "
+        "A mismatch proves no edit history.",
+    )
     operation: Literal["edit", "cancel", "reschedule", "delete"]
     replacement: TeamEventIn | None = None
 

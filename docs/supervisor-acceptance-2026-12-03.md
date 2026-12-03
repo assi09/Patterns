@@ -109,10 +109,11 @@ those mismatches are excluded from product defect counts. The aggregation tests 
 a wrong inference cannot be offset by a correct number, partial/not-assessable answers do not
 pass, and missing/duplicate reviews or blank reasons are rejected.
 
-**No assistant attempt has run; usage is $0.** Automatic approval review rejected external
-Claude execution because the evaluation goal did not explicitly authorize that health-derived
-payload and destination. A request is pending for only permitted LifeSnaps/PMData team aggregates
-and generated scenarios through the existing Claude subscription, maximum $3 at list price.
-No workaround, alternative provider or indirect execution is authorized by that rejection.
-The later direction-band candidate also needs a new freeze before claiming release acceptance.
-This preparation alone does not justify raising criterion 2's grade.
+The initial automatic approval rejection prevented any run until the user explicitly approved
+the payload, Claude destination and $3 ceiling. The first completed run is preserved in
+`eval/results/supervisor_acceptance_before_2026-12-03.json`: 20 attempts, $0.6952055 at list price,
+14 acceptable, six requiring review. These are Codex AI semantic judgements, not human ratings.
+The original runner docstring requested human semantic verdicts; the actual reviewer is disclosed
+so this result must not be represented as satisfying a human-review promise. A separate
+[final protocol and report](supervisor-acceptance-final-2026-12-03.md) records the tool repairs
+and fresh-variant run, without rewriting these original cases or the older benchmark.

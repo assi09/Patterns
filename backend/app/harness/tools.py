@@ -263,7 +263,8 @@ NOT_TESTED = (
     "and none should be given for it: do not compute one from the counts of people higher and "
     "lower or from the change. Asked how solid or how likely by chance it is, give the "
     "contributors, the split higher and lower, the comparison dates and these limits, and say "
-    "that Patterns does not test this figure."
+    "that Patterns does not test this figure. Not tested or not flagged does not mean "
+    "no real change; do not call a descriptive change real or not real."
 )
 
 
@@ -832,7 +833,10 @@ def change_team_event(
     try:
         note = event_changes.find(db, team, change.event_id)
         if len(note.revisions) != change.revision:
-            raise ValueError("The event revision has changed. Read team_events again.")
+            raise ValueError(
+                "Revision mismatch. Nothing was changed. The supplied revision may never have "
+                "existed; no edit history can be inferred. Read team_events for current state."
+            )
         if change.replacement:
             event = TeamEventIn.model_validate(change.replacement)
             if event.ends_on and event.ends_on < event.starts_on:

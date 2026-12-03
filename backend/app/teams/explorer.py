@@ -6,7 +6,8 @@ since; a week without a report has no such record and gets no figures (`roster_u
 Each figure is the median of eligible members' changes from their own 28 days before the week,
 with the same coverage rules as the weekly report applied to each metric on its own: a team can
 have a figure for time asleep and too few staged nights for REM. Figures are descriptive. None is
-tested, none enters the weekly report or its briefing, and browsing never makes a headline.
+tested; browsing adds no finding to the fixed brief. A metric may also appear in the brief
+with separate report evidence.
 
 A team week is computed once and stored (`TeamMetricWeek`), so the app and MCP read the same
 evidence id, and a figure once shown does not change when more days sync later. Only live Google
@@ -255,13 +256,14 @@ MEASURED = (
 )
 METHOD = (
     "A person counts on this metric with at least 4 days of it in the week and 14 in the 28 days "
-    "before; a figure needs at least 5 such people. Live Google Health data only."
+    "before; a figure needs at least 5 such people. Google Health daily series only."
 )
 LIMITS = (
     "Team aggregates from at least 5 people; no person's value is shown.",
     "A description of a change, not a test: browsing many metrics, some move by chance.",
     "Describes a change in readings; it does not establish a cause.",
-    "Not part of the weekly briefing; looking at it here does not make it a headline.",
+    "Browsing this description adds no finding to the fixed brief. The same metric may already "
+    "appear there with separate report evidence.",
 )
 
 
@@ -536,7 +538,7 @@ def metric_view(
         "method": METHOD,
         "zero_and_missing": info.zero,
         "derivation": info.note,
-        "source": "Google Health live sync",
+        "source": "Google Health daily series",
         "limitations": list(LIMITS),
     }
     if record["sufficient"]:
@@ -560,7 +562,11 @@ NIGHT_METRICS = frozenset(
     {m.key for m in CATALOG if m.category == "Sleep"}
     | {"hrv_ms", "resting_hr", "respiratory_rate", "skin_temp_variation_c", "recovery_score"}
 )
-UNFINISHED = "Today is not over, so this is not compared with usual yet."
+UNFINISHED = (
+    "Today is not over, so this is not compared with usual yet. No comparison is returned; "
+    "this neither establishes nor rules out a drop, and does not explain missing readings. "
+    "A different day's baseline must be obtained with a separate call for that day."
+)
 
 
 def _with_id(record: Evidence, team: Team) -> dict:

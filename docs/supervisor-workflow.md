@@ -1,6 +1,8 @@
 # The supervisor workflow
 
-**Current contract reviewed 2026-12-03 against `ef3509d` (including deployed #307).**
+**Current contract reviewed 2026-12-03 against `ef3509d` (including deployed #307),
+with the local supervisor tool-clarity repairs documented in the
+[final acceptance report](supervisor-acceptance-final-2026-12-03.md).**
 The evaluation and production rehearsal below retain their original dates and revisions; they
 are historical evidence, not verification of every later feature. The parallel, uncommitted
 one-live-change work and the newly observed `fix/direction-band` work are not part of this snapshot.

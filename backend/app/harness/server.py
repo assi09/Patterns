@@ -46,6 +46,42 @@ MetricName = Annotated[
     ),
 ]
 
+TeamId = Annotated[
+    str,
+    Field(description="Exact team_id UUID returned by who_am_i; never pass a team name."),
+]
+
+ActionId = Annotated[
+    str,
+    Field(
+        description="Action UUID: change_id from record_team_change or the UUID after "
+        "change: in team_history case_id."
+    ),
+]
+Day = Annotated[
+    str,
+    Field(
+        description="One date, YYYY-MM-DD, or today in the supervisor's timezone. "
+        "Never a week. Future dates are refused."
+    ),
+]
+
+WeekDate = Annotated[
+    str,
+    Field(
+        description="YYYY-MM-DD: any day in the requested Monday-Sunday week. "
+        "Omitted defaults differ by tool; always preserve the returned dates."
+    ),
+]
+AsOfDate = Annotated[
+    str,
+    Field(description="YYYY-MM-DD historical knowledge cutoff, not the measurement week."),
+]
+CaseId = Annotated[
+    str,
+    Field(description="Exact case_id from team_history, including event: or change: prefix."),
+]
+
 Sessions = Callable[[], AbstractContextManager[Session]]
 logger = logging.getLogger(__name__)
 
@@ -60,7 +96,19 @@ INSTRUCTIONS = (
     "never answer a question about one day with a weekly figure. Every number in an answer "
     "must be one a tool returned: never compute your own statistics (a probability, p-value, "
     "odds, chance percentage, sign test or confidence interval) from the figures or counts. "
-    "When asked for one that no tool returned, say Patterns does not compute it."
+    "When asked for one that no tool returned, say Patterns does not compute it. "
+    "Not flagged or not tested never means no real change: describe the readings and the "
+    "test's limits without asserting either reality or absence of a change. Missing or partial "
+    "readings neither rule out a decline nor explain why data is missing. Use only returned "
+    "dates for the selected request; never reuse one day's baseline for another day. A latest "
+    "stored report need not cover the last full week. Survey collection dates are not recall "
+    "dates; future recall depends on when members answer, so do not invent it. Approval is "
+    "not evidence an action was implemented. A not_configured follow-up has no dates; approval "
+    "or waiting does not create them. Fixed observation dates never extend when re-read after "
+    "an action ends. A nearby event or change is not a confound unless its actual dates and "
+    "implementation support that, and date overlap never establishes a cause. A revision "
+    "mismatch establishes only that the supplied revision does not match, not who edited "
+    "anything or when; the supplied revision might never have existed."
 )
 
 
@@ -200,14 +248,17 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "team changes as known then, plus the current fixed five-slot brief reconstructed from "
         "saved evidence (including missing historical metrics). `week`: any date in the week "
         "(e.g. 2021-07-19); left out, "
-        "the latest report plus today's readings and open alerts. The report gives the week it "
+        "the latest stored report (possibly old) plus today's readings and open alerts. "
+        "The report gives the week it "
         "covers and the day it was made (made_on) apart. `as_of`: what was known by that day, "
         "for the whole answer: only a report made by then ('No report was available by that "
         "date.' otherwise), decisions and outcomes as recorded by then. Aggregates from at least "
         "5 people; never a person's value. A p-value appears only where the report tested "
         "something; quote it as returned and compute none of your own."
     )
-    def team_overview(team_id: str, week: str | None = None, as_of: str | None = None) -> dict:
+    def team_overview(
+        team_id: TeamId, week: WeekDate | None = None, as_of: AsOfDate | None = None
+    ) -> dict:
         return use(
             "team_overview",
             lambda db, user, _: tools.team_overview(
@@ -221,7 +272,7 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "Use the report_id and evidence_id from team_overview. Quote the p-value it returns, "
         "with what it tested; compute no other probability."
     )
-    def team_finding_evidence(team_id: str, report_id: str, evidence_id: str) -> dict:
+    def team_finding_evidence(team_id: TeamId, report_id: str, evidence_id: str) -> dict:
         return use(
             "team_finding_evidence",
             lambda db, user, _: tools.team_finding_evidence(
@@ -238,12 +289,15 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "from their own 28 days before, with its unit, contributors and evidence id, or why it "
         "is withheld (fewer than 5 people) or unavailable. Descriptive, not tested: no "
         "probability, p-value or odds exists for these figures, so give none and compute none "
-        "from the counts. Not a briefing headline. Live Google Health data only. `week`: any "
+        "from the counts. Browsing adds no finding to the fixed brief; the same metric may already "
+        "appear there with separate report evidence. Google Health daily series only. `week`: any "
         "date in the week; left out, the last full week. `as_of`: only figures stored by that "
         "day. A weekly figure is never one day's value: for one date, last night or today, use "
         "team_daily_metrics."
     )
-    def team_metrics(team_id: str, week: str | None = None, as_of: str | None = None) -> dict:
+    def team_metrics(
+        team_id: TeamId, week: WeekDate | None = None, as_of: AsOfDate | None = None
+    ) -> dict:
         return use(
             "team_metrics",
             lambda db, user, _: tools.team_metrics(
@@ -261,7 +315,10 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "date, use team_daily_metrics with `metric`."
     )
     def team_metric(
-        team_id: str, metric: MetricName, week: str | None = None, as_of: str | None = None
+        team_id: TeamId,
+        metric: MetricName,
+        week: WeekDate | None = None,
+        as_of: AsOfDate | None = None,
     ) -> dict:
         return use(
             "team_metric",
@@ -282,10 +339,10 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "so they carry no `change` (see `change_note`) and must not be read as a drop. One day "
         "is noisy: descriptive, not tested: no probability, p-value or odds exists for these "
         "figures, so give none and compute none from the counts. `metric`: one name from "
-        "team_metrics, or all."
+        "team_metrics; omit metric for all metrics, never pass the literal all."
     )
     def team_daily_metrics(
-        team_id: str, day: str = "today", metric: MetricName | None = None
+        team_id: TeamId, day: Day = "today", metric: MetricName | None = None
     ) -> dict:
         return use(
             "team_daily_metrics",
@@ -302,7 +359,7 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "team_overview finding; left out, the last full week. Shows what else happened that "
         "week, not a cause. It does not read the supervisor's own calendar."
     )
-    def team_meeting_load(team_id: str, week: str | None = None) -> dict:
+    def team_meeting_load(team_id: TeamId, week: WeekDate | None = None) -> dict:
         return use(
             "team_meeting_load",
             lambda db, user, _: tools.team_meeting_load(
@@ -316,9 +373,10 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "Also returns the workload pulse. Each figure needs five distinct respondents. "
         "No individual answers or participation list. Optional week is a date in the "
         "collection week; default is the last completed week. Current rounds are partial. "
-        "Quote returned evidence; do not infer an action caused it."
+        "Quote returned evidence; do not infer an action caused it. The recall span depends on "
+        "actual completion dates, so do not invent the recall of a future collection round."
     )
-    def team_surveys(team_id: str, week: str | None = None) -> dict:
+    def team_surveys(team_id: TeamId, week: WeekDate | None = None) -> dict:
         return use(
             "team_surveys",
             lambda db, user, _: tools.team_surveys(db, user, team_id, _today(user, timezone), week),
@@ -327,10 +385,13 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
     @server.tool(
         description="The five descriptive metric changes after a confirmed team action, "
         "with frozen seven-day observation and pre-action 28-day comparison dates, "
-        "units, contributor counts and evidence. Includes voluntary aggregated helpfulness "
+        "units, contributor counts and evidence. Re-reading never extends those dates. States: "
+        "not_configured (no dates; approval does not create them), awaiting_confirmation, "
+        "declined, observing or ready. Ready is independent of the action end date. "
+        "Approval never proves implementation. Includes voluntary aggregated helpfulness "
         "from five ratings. No causal verdict. Returns observing until the window ends."
     )
-    def team_action_followup(team_id: str, action_id: str) -> dict:
+    def team_action_followup(team_id: TeamId, action_id: ActionId) -> dict:
         return use(
             "team_action_followup",
             lambda db, user, _: tools.team_action_followup(
@@ -344,7 +405,7 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "follow-up status; no readings, reasons, notes, waiting or withdrawn alerts. "
         "An empty result does not mean there are no alerts in the app."
     )
-    def team_checkin_alerts(team_id: str) -> dict:
+    def team_checkin_alerts(team_id: TeamId) -> dict:
         return use(
             "team_checkin_alerts", lambda db, user, _: tools.team_checkin_alerts(db, user, team_id)
         )
@@ -354,16 +415,18 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "and revision number; no free-text titles. Includes cancelled events. Use the "
         "revision when requesting a change; archived events are omitted."
     )
-    def team_events(team_id: str) -> dict:
+    def team_events(team_id: TeamId) -> dict:
         return use("team_events", lambda db, user, _: tools.team_events(db, user, team_id))
 
     @server.tool(
         description="Request an edit, cancellation, reschedule or removal of a saved team "
         "event. Requires its stable ID and current revision. Edits/reschedules require a "
         "complete replacement (title, dates, category), never guessed dates. Held for "
-        "confirmation in the app. Removal archives the event and preserves linked history."
+        "confirmation in the app. A revision mismatch proves no edit history: the supplied "
+        "revision might never have existed. Read team_events for current state; do not retry "
+        "a different revision without authorization. Removal archives and preserves history."
     )
-    def change_team_event(team_id: str, change: EventChange) -> dict:
+    def change_team_event(team_id: TeamId, change: EventChange) -> dict:
         return use(
             "change_team_event",
             lambda db, user, token_id: tools.change_team_event(
@@ -406,7 +469,7 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "title, dates and an optional category (deadline, launch, travel, holiday, "
         "reorganisation, onboarding, other). Held until you approve it in the Patterns app."
     )
-    def send_team_event(team_id: str, event: TeamEventIn) -> dict:
+    def send_team_event(team_id: TeamId, event: TeamEventIn) -> dict:
         return use(
             "send_team_event",
             lambda db, user, token: tools.send_team_event(
@@ -429,13 +492,13 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "to legacy single-metric tracking; fixed_followup gives the new observation dates."
     )
     def team_history(
-        team_id: str,
+        team_id: TeamId,
         start: str | None = None,
         end: str | None = None,
         category: str | None = None,
         play: str | None = None,
         metric: str | None = None,
-        as_of: str | None = None,
+        as_of: AsOfDate | None = None,
         cursor: str | None = None,
     ) -> dict:
         return use(
@@ -464,7 +527,7 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "known that day."
     )
     def team_case(
-        team_id: str, case_id: str, day: str | None = None, as_of: str | None = None
+        team_id: TeamId, case_id: CaseId, day: str | None = None, as_of: AsOfDate | None = None
     ) -> dict:
         return use(
             "team_case",
@@ -488,7 +551,7 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "five-metric follow-up and pre-action 28-day baseline, returned in fixed_followup. "
         "Read its later figures with team_action_followup; legacy tracking is separate."
     )
-    def record_team_change(team_id: str, change: TeamChangeIn) -> dict:
+    def record_team_change(team_id: TeamId, change: TeamChangeIn) -> dict:
         return use(
             "record_team_change",
             lambda db, user, token: tools.record_team_change(

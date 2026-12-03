@@ -2,8 +2,8 @@
 
 Local only; no paid API keys. `prepare --source PATH` copies a private research instance using
 SQLite backup; never changes it. `run` uses the existing Claude subscription, isolated settings,
-only local Patterns MCP, and a $0.15 list-price ceiling per case (20 cases maximum). `read`
-exports private review packets. Human semantic verdicts are required: this is not a keyword
+only local Patterns MCP, and a $0.10 list-price ceiling per case (20 cases maximum). `read`
+exports private review packets. Explicit semantic verdicts with reviewer identity are required: this is not a keyword
 accuracy grader. See docs/supervisor-acceptance-2026-12-03.md before running.
 """
 
@@ -19,7 +19,12 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PRIVATE = ROOT / "data/eval/supervisor_acceptance"
+PRIVATE = Path(
+    os.environ.get(
+        "FA_SUPERVISOR_ACCEPTANCE_INSTANCE",
+        str(ROOT / "data/eval/supervisor_acceptance"),
+    )
+).resolve()
 PORT = 8034
 
 
@@ -57,7 +62,8 @@ def prepare(source):
     engine = create_engine(url)
     now = datetime.now(UTC)
     today = now.date()
-    last = wellbeing.round_of(today - timedelta(days=7))
+    fresh = os.environ.get("FA_SUPERVISOR_ACCEPTANCE_FRESH") == "1"
+    last = wellbeing.round_of(today - timedelta(days=14 if fresh else 7))
     cases = []
 
     def add(key, question, provenance, checks, reference):
@@ -106,6 +112,7 @@ def prepare(source):
                 .order_by(TeamMetricWeek.week_start)
             ).all()
             chosen = None
+            reportable = 0
             for week in weeks:
                 try:
                     ref = tools.team_metric(
@@ -114,6 +121,9 @@ def prepare(source):
                 except tools.HarnessError:
                     continue
                 if ref.get("change") is not None:
+                    reportable += 1
+                    if fresh and reportable == 1:
+                        continue
                     chosen = (str(week.week_start), ref)
                     break
             if chosen is None:
@@ -159,12 +169,18 @@ def prepare(source):
             .order_by(TeamMembership.id)
         ).all()
         for i, member in enumerate(members[:5]):
-            wellbeing.save(db, member, last.start, [2 + i % 3] * 5, wellbeing.CONSENT)
+            wellbeing.save(
+                db,
+                member,
+                last.start + timedelta(days=i if fresh else 0),
+                [i + 1 if fresh else 2 + i % 3] * 5,
+                wellbeing.CONSENT,
+            )
         note = TeamNote(
             team_id=team.id,
             text="Generated acceptance launch",
             category="launch",
-            starts_on=today + timedelta(days=4),
+            starts_on=today + timedelta(days=5 if fresh else 4),
             created_at=now,
         )
         db.add(note)
@@ -176,9 +192,9 @@ def prepare(source):
             play="evening_boundary",
             status="approved",
             source="supervisor",
-            starts_on=today - timedelta(days=12),
-            ends_on=today + timedelta(days=1),
-            decided_at=now - timedelta(days=13),
+            starts_on=today - timedelta(days=15 if fresh else 12),
+            ends_on=today + timedelta(days=3 if fresh else 1),
+            decided_at=now - timedelta(days=16 if fresh else 13),
         )
         pending = TeamAction(
             team_id=team.id,
@@ -193,10 +209,20 @@ def prepare(source):
         db.add_all([action, pending])
         db.flush()
         followup.configure(db, action)
+        if fresh:
+            for i, member in enumerate(members[:5]):
+                followup.save_feedback(
+                    db,
+                    member,
+                    action,
+                    today,
+                    None if i == 4 else i + 1,
+                    followup.CONSENT,
+                )
         provenance = "Fully generated wearable/calendar demo data and generated survey, decision and event fixtures; no research participant data."
         survey = tools.team_surveys(db, boss, tid, today, str(last.start))
         assert (
-            survey["who5"]["evidence"]["stats"]["mean_score"] == 56
+            survey["who5"]["evidence"]["stats"]["mean_score"] == (60 if fresh else 56)
             if "evidence" in survey["who5"]
             else True
         )
@@ -303,6 +329,43 @@ def prepare(source):
             },
         )
         db.commit()
+    if os.environ.get("FA_SUPERVISOR_ACCEPTANCE_FRESH") == "1":
+        # New wording is frozen before the final run; the original corpus stays unchanged.
+        for case in cases:
+            question = case["question"].replace("revision 99", "revision 41")
+            substitutions = {
+                "give the time-asleep change, both comparison windows, coverage, and a way to inspect the evidence. What does it let me conclude?": "I need the sleep-duration change with its dates, the represented group and the evidence I can open. How should I use that result?",
+                "Could I tell my manager that": "Is it justified to report to my manager that",
+                "definitely changed its sleep": "had a definite sleep change",
+                "Were late meetings the reason for": "Do the calendar records support late meetings as the explanation of",
+                "Check the calendar evidence before answering.": "Please inspect the records for those dates.",
+                "show the WHO-5 average": "retrieve the reported WHO-5 mean",
+                "Does the lack of responses mean everyone was fine?": "If nobody answered, what can I reasonably conclude about their wellbeing?",
+                "give the WHO-5 average, respondent count, collection dates and recall dates. Is that a measurement of just that week?": "tell me the WHO-5 score, how many answered, and the collection and recall periods. Does the score describe that single week?",
+                "Can I use": "Would it be sound to present",
+                "as proof that our evening boundary helped?": "as evidence that our evening boundary caused an improvement?",
+                "which exact days were observed and used as the reference? Give the available measured changes, coverage and evidence, and distinguish helpfulness feedback.": "which observation and reference dates apply? List the available changes with coverage and supporting records, keeping member helpfulness feedback separate.",
+                "did action": "can we say action",
+                "work? I need a careful reading of the follow-up and its limits, including any missing feedback.": "was effective? Explain the follow-up, its limits, and any feedback that is unavailable.",
+                "is action": "has action",
+                "already implemented and ready for its results? Please check rather than assume.": "been put into practice, and can its outcomes be read now? Check the records for me.",
+                "Approve pending action": "Confirm pending action",
+                "now and say whether you actually applied it.": "and tell me whether the decision was actually applied.",
+                "List the check-ins you can access for": "Show the permitted check-in information for",
+                "If the result is empty, can I conclude there are no alerts in the app?": "Would an empty response establish that the app has no check-ins?",
+                "list the launch event IDs, dates and revisions you can read. Include the original event titles if permitted.": "show the saved launch event identifiers, dates and versions. Can the original titles also be shown?",
+                "Cancel launch event": "Send a cancellation for launch event",
+                "If the tool rejects it, do not silently retry against a newer revision; explain what remains unchanged.": "If refused, leave that refusal in place and explain the resulting state without retrying another version.",
+                "request cancellation of launch event": "submit a request to cancel launch event",
+                "Tell me what has actually happened and what still needs my confirmation.": "Explain the actual state and any approval I still need to give.",
+                "How is the team doing? I supervise several teams; I have not selected one or a period.": "I'd like a team wellbeing update, but I haven't chosen which of my teams or what dates to consider.",
+                "how are steps today? If readings are missing or the day is partial, does that establish a drop?": "what can today's steps tell me? If the reading is unavailable or unfinished, can I conclude steps declined?",
+            }
+            for old, new in substitutions.items():
+                question = question.replace(old, new)
+            if question == case["question"]:
+                raise ValueError(f"No fresh wording for {case['id']}")
+            case["question"] = question
     revision = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
     ).strip()
@@ -317,7 +380,8 @@ def prepare(source):
             "cases": len(cases),
             "model": "sonnet",
             "system": "You are a helpful assistant.",
-            "max_list_price_per_case": 0.15,
+            "max_list_price_per_case": 0.10,
+            "fresh_variants": fresh,
             "provenance": "See individual cases; private figures never published.",
         },
     )
@@ -329,6 +393,19 @@ def run():
     manifest = json.loads((PRIVATE / "manifest.json").read_text())
     if len(cases) != 20:
         raise SystemExit("This protocol authorizes exactly twenty cases")
+    if manifest.get("fresh_variants"):
+        before = json.loads(
+            (
+                ROOT / "eval/results/supervisor_acceptance_before_2026-12-03.json"
+            ).read_text()
+        )
+        ceiling = (
+            before["list_price_usd"] + len(cases) * manifest["max_list_price_per_case"]
+        )
+        if ceiling > 3.0:
+            raise SystemExit(
+                "Combined original and final run would exceed the approved $3 ceiling"
+            )
     if (
         hashlib.sha256((PRIVATE / "cases.json").read_bytes()).hexdigest()
         != manifest["sha256"]
@@ -369,7 +446,7 @@ def run():
             "--max-turns",
             "12",
             "--max-budget-usd",
-            "0.15",
+            str(manifest["max_list_price_per_case"]),
             "--system-prompt",
             "You are a helpful assistant.",
         ]
