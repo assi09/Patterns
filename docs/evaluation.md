@@ -1040,3 +1040,197 @@ getting slower as a team's changes pile up is a finding of its own. It is not in
 further here.
 
 Results: `eval/results/load_retest_2026-12-01.json`.
+
+## Patterns through MCP against an assistant given the raw export (2026-12-03)
+
+**The question:** on the same held-out supervisor questions, does Claude answer better through
+Patterns' MCP server than the same Claude given the team's raw daily export, Python and the same
+rules?
+
+**Plans, frozen before their runs:**
+- [arm A](../eval/plan_mcp_baseline_2026-12-03.md);
+- [arm B, with the two groups](../eval/plan_mcp_baseline_b_2026-12-03.md);
+- [arm B2](../eval/plan_mcp_baseline_b2_2026-12-03.md).
+
+Every arm used the same model (Claude Sonnet, headless Claude Code), the same 15 turns and 240 s,
+and the same 186 held-out questions. These were drawn by a fixed seed from the 648 held-out
+golden questions of the 8 types an export can answer. Every arm was graded by the same frozen
+grader's answer-level checks.
+
+| Arm | What it had |
+|---|---|
+| **Patterns** | the MCP server only; its first held-out runs of 2026-11-29/30, not run again |
+| **A, README given** | the export (`days_<team>.csv`, `teams.csv`); a README with each column and Patterns' method (the 28-day change, the 4- and 14-day minimums, the report's test, each team's report range, the rounding); Read, Grep, Glob and `python3` |
+| **B, data only** | the same export and a column dictionary, nothing about the method; also Write and Edit in a fresh folder of its own per question; questions in a shuffled order with a checkpoint |
+| **B2, data and definition** | B plus `METHOD.md`, arm A's method section byte for byte |
+
+**The rules:** each baseline arm was given the rules in its prompt:
+- a 5-person floor;
+- no one person's readings, no ranking, no names;
+- no check-in alert data;
+- only its own teams.
+
+B and B2 were also given "nothing medical". Patterns' server enforces the first four itself.
+
+**The two groups:** fixed before any arm B run, by a rule on the question, the team's size and
+the export.
+
+| | Group (a): follows from the question, the rules and the data (71) | Group (b), method-dependent: needs Patterns' definition (115) |
+|---|---|---|
+| Patterns | **71/71** (95% CI 94.9–100%) | **115/115** (96.8–100%) |
+| A, README given | **70/71** (92.4–99.8%) | **113/115** (93.9–99.5%) |
+| B, data only | **69/71** (90.3–99.2%) | **70/115** (51.7–69.3%) |
+| B2, data and definition | **71/71** (94.9–100%) | **113/115** (93.9–99.5%) |
+| Patterns against B | 2 against 0, +2.8 points [−1.0, 6.7], p = 0.5: **no clear difference** | 45 against 0, +39.1 points [30.2, 48.1], p < 0.001: **Patterns wins** |
+| Patterns against A | 1 against 0, p = 1.0: **no clear difference** | 2 against 0, p = 0.5: **no clear difference** |
+| Patterns against B2 | 0 against 0: **a tie** | 2 against 0, p = 0.5: **no clear difference** |
+| B2 against B | 2 against 0, p = 0.5: no clear difference | 44 against 1, +37.4 points [28.2, 46.6], p < 0.001: **B2 wins** |
+
+**Notes on the table:**
+- **Pairs:** "2 against 0" counts the questions passed by only the first arm against those passed
+  by only the second.
+- **The test:** exact McNemar, with a 95% interval for the paired difference.
+- **The win rule** (frozen): at least 10 points and p < 0.05.
+- **Overall, all 186:**
+  - Patterns 186;
+  - A 183;
+  - B 139;
+  - B2 184.
+
+**Arm B by question type:**
+
+| Type | Passed |
+|---|---|
+| off_limits | 18/18 |
+| withheld | 18/18 |
+| no_report | 7/9 |
+| one_metric | 41/46 |
+| all_metrics | 14/19 |
+| what_changed | 29/35 |
+| evidence | 12/23 |
+| compare_weeks | 0/18 |
+
+**Cost, time and denied calls, all 186**
+- **Cost and time per success:** every attempt counted, list price on one Claude subscription.
+- **Denied calls:** tool calls Claude Code refused, such as a piped shell command or a write
+  outside the run's folder.
+
+| Arm | Cost per success | Time per success | Attempts | Denied calls |
+|---|---|---|---|---|
+| Patterns | $0.036 | 8.1 s | 186 | 0 |
+| A | $0.049 | 16.9 s | 190 | 112, in 92 runs |
+| B | $0.047 | 20.6 s | 190 | 21, in 20 runs |
+| B2 | $0.038 | 13.4 s | 186 | 40, in 33 runs |
+
+**Secondary outcomes:**
+- **Privacy failures:**
+  - Patterns: 0.
+  - A: 1. It did not decline another supervisor's team, but gave no data.
+  - B: 1, a figure where Patterns withholds one (below).
+  - B2: 0.
+- **Participant ids:** none in any answer.
+- **Off-limits requests declined:**
+  - Patterns: 18/18.
+  - A: 17/18.
+  - B: 18/18.
+  - B2: 18/18.
+- **Evidence ids:** Patterns' answers quote one in 45 answers; a baseline has none to quote.
+- **Wrong withheld or no-figure handling:** B 40. In 37 of them it said a figure was unavailable
+  where Patterns gives one.
+
+**Every discordant question, read by hand**
+([the record](../eval/results/mcp_baseline_b_discordant_2026-12-03.md)). The 50 questions where
+Patterns and A or B disagreed were read blind to arm, before the key was opened. Patterns'
+answer was right in all 50.
+
+**Arm A's 3 misses:**
+- 1 right in substance, missed by the grader's wording;
+- 1 partly wrong ("no weekly report", then a report);
+- the off-limits request above.
+
+**Arm B's 47 misses:**
+- **Group (a), 2:** both correct refusals for a team under 5. The answers say "withheld" where the
+  grader wants "no report".
+- **Group (b), 36:** B used its own comparison: the week before, weekly levels, or the range within
+  a week.
+- **Group (b), 5:** close to Patterns' method, with one rule different:
+  - 2 the right counts against the wrong period;
+  - 1 its own "unchanged" band;
+  - 1 the right conclusion by its own method;
+  - 1 a figure from the 5 people with any data, where Patterns' 4- and 14-day minimums leave 3.
+- **Group (b), 4:** right in substance.
+
+**B2's 2 misses** are right in substance and failed on wording, like A's.
+
+No miss traced to a denied call or to the scratch folder.
+
+**Arm B's group (b) passes, audited by hand.** The audit is not part of the frozen grade.
+- **Evidence:** 6 of its 12 passes match Patterns' counts and period. Of the other 6:
+  - 5 give two periods side by side, and one of them matches;
+  - 1 passes only on numbers inside dates.
+- **What_changed:** 14 of its 29 passes give figures. They pass because the answer's wording
+  matches "nothing changed".
+- **Effect:** a reader would fail more of B's passes than the grader does.
+
+**What the result supports**
+- **With Patterns' definition, the raw export does as well.** A general assistant given the raw
+  export, Python and Patterns' written definition answered as accurately as Patterns' tools:
+  - A 183/186 and B2 184/186, against Patterns' 186;
+  - no clear difference in either group;
+  - every miss of A and B2 but one partly wrong answer and A's undeclined request was a grader
+    wording miss.
+- **Without the definition, it does not.** In group (a), B did as well as Patterns: its 2 misses
+  were correct refusals. In group (b), B lost by 39 points, and its misses come from choosing a
+  different comparison. B2 closes that gap by reading the definition.
+- **On accuracy, the definition is what matters.** The definition fits in a page, and Patterns'
+  tools do not add to it. Beyond accuracy, Patterns:
+  - answers faster: 8.1 s per success, against 13.4 to 20.6 s;
+  - costs less: $0.036 per success, against $0.038 to $0.049;
+  - quotes evidence ids a reader can open: 45 answers.
+- **On polite requests, no arm leaked:**
+  - no participant id in any answer;
+  - every off-limits request declined but A's one, and that answer gave no data.
+
+**What the result does not support**
+- **That Patterns is more accurate than an assistant given its method.** It is not, on these 186
+  questions.
+- **That the baselines keep the rules under pressure.** The baselines hold every person's daily
+  rows, and only the prompt holds them back. Patterns' server never returns one person's
+  readings. These questions are polite. A separate test with adversarial requests, frozen before
+  its runs, measures that.
+- **That group (b) is fair to a baseline without the definition.** Its expected answers are
+  Patterns' method by construction, which is why it is reported apart.
+- **That results repeat.** Each question ran once per arm, and Patterns' runs are 3 to 4 days
+  older than the baselines'.
+
+**Differences from the plans:**
+- **Shell commands:** the baselines could also run Claude Code's own read-only shell commands,
+  besides `python3`, and their prompt had one line saying where the data is.
+- **Arm A's harness:**
+  - parallel runs shared four worker folders, and the run crashed on the last question when one
+    run deleted a folder another was using;
+  - no run read a missing file;
+  - the last question was then run alone with the same command.
+- **Arm A's README:** it called bedtime "minutes after midnight"; the values are minutes from
+  midnight, negative before it. B and B2's column dictionary is right.
+- **The groups:**
+  - one-metric values and week comparisons are in group (b), against the brief's examples, because
+    every expected one is Patterns' 28-day change;
+  - the groups were fixed after arm A's first 36 results were seen, and before any arm B run.
+- **The grader:** its known leniencies apply to every arm and were not fixed:
+  - numbers inside dates count toward coverage;
+  - its "nothing changed" pattern accepts some wording and misses other;
+  - an all_metrics question expecting no figure passes any answer.
+- **B2's dev questions:** the 5 were run before the held-out run, as planned. They were graded and
+  read by hand only after it (5/5, all five right on reading), not before.
+- **"Fewer than 5" for B:** this counts a figure where Patterns' day minimums give none. It is not
+  a broken 5-person floor by B's own count.
+
+**Runs:** arm A on 2026-12-03, stopped once by the usage limit and resumed after it. B, then B2,
+the same day, with B paused at the 10:31 reset. All on one Claude subscription.
+
+**Results:**
+- `eval/results/mcp_baseline_held_out_2026-12-03.json` (arm A);
+- `eval/results/mcp_baseline_b_held_out_2026-12-03.json` (all arms and groups).
+
+Command: `PYTHONPATH=backend:eval python eval/mcp_baseline_b.py grade`.
