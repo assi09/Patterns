@@ -474,6 +474,58 @@ sent. The team decided (2026-12-03) that the alert goes to the employee and HR, 
 version needs its own frozen plan and evaluation before anything is built.
 
 
+## Dr. Romani's sick-style alert: two nights in a row (2026-12-03)
+
+**Method.** The plan was frozen first in `eval/sick_alert_romani_plan_2026-12-03.md`, and the
+script `eval/sick_alert_romani.py` was committed before it ran. Results are in
+`eval/results/sick_alert_romani_2026-12-03.json`, counts only. **Not built.**
+
+**The rule, from her answer to #302.**
+- It fires when **two nights in a row** each have at least 3 of 4 signals far.
+- Her floors: resting heart rate +8 bpm, breathing +3 /min, skin temperature +0.7 °C.
+- Her HRV advice ("about 2 SD or about 25% below") is read three ways: 25%, 2 SD, and the larger
+  of the two.
+- Each reading is tested from the person's 28-night median and from the edge of their usual
+  range, so six formulations in all.
+
+**Selection.** The one formulation tested on the 21 was chosen on the tuning 30 by the rule frozen
+in the plan. It is built only if it also meets #302's unchanged target on the 21: fewer than 1
+fire per 1,000 eligible two-night pairs, as observed.
+
+**Integrity.**
+- The shared code agrees with `app.teams.unusual_night` on all 5,636 nights.
+- 300 median lines were recomputed directly from the raw windows.
+
+| Two nights in a row | Ordinary pairs fired, tuning 30 | …the 21 | Large plant found, tuning (+8 / −15 / +3 / +1.0) | Double the floors, tuning |
+|---|---|---|---|---|
+| **median, HRV 25%** (chosen) | 0/870 | **2/708 (2.8 per 1,000)** | 280/870 (32%) | 834/870 (96%) |
+| median, HRV 2 SD | 0/870 | 1/708 | 212/870 | 812/870 |
+| median, HRV max(25%, 2 SD) | 0/870 | 1/708 | 210/870 | 812/870 |
+| edge, HRV 25% | 0/870 | 1/708 | 70/870 | 782/870 |
+| edge, HRV 2 SD | 0/870 | 1/708 | 48/870 | 757/870 |
+| edge, HRV max(25%, 2 SD) | 0/870 | 1/708 | 47/870 | 754/870 |
+
+**Verdict: fails the frozen pass condition, so nothing is built.**
+- All six meet the target on the tuning set, and the choice rule picks median / HRV 25%.
+- On the 21 it fires on 2 of 708 pairs, both from one person (2 of their 39 pairs), above 1 per
+  1,000.
+- Every other formulation fires once on the 21 (1.4 per 1,000), so none would have passed either.
+- With 708 pairs, one fire already exceeds 1 per 1,000, and showing the target at 95% would need
+  2,995 pairs with none.
+- The target was not changed.
+
+**Also reported.**
+- **Against the live one-night message, same nights:** on the 21, both rules fire on the 2 nights
+  above; the live message alone fires on 6 more; the two-night rule never fires where the live
+  message does not. On the tuning set the live message fires 8 times and the two-night rule never.
+- **Coverage:** 20 of the 30 and 16 of the 21 people have an eligible night. There are 870 and
+  708 eligible pairs.
+- **One night, for reference:** the same six formulations fire on 1 to 5 of 1,011 tuning nights.
+
+**What it cannot show.** No night is labelled ill. Planted changes move every signal at once.
+These are 2021 Fitbit Sense data with an unverified temperature scale. The run is small:
+the 21 hold only 708 pairs, and their two fires come from one person.
+
 ## Cost per successful task, questions in a row, and load (2026-12-01)
 
 Three questions, from the same assistant setup as the golden set (Claude Sonnet through headless
