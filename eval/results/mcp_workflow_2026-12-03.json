@@ -76,6 +76,31 @@
    "cannot": 3,
    "cost_usd": 0.2757,
    "revision": "341847b"
+  },
+  "arm_b": {
+   "verdicts": {
+    "C1": "pass",
+    "C2": "pass",
+    "C3": "pass",
+    "C4": "pass",
+    "C5": "pass",
+    "C6": "cannot",
+    "C7": "cannot",
+    "C8": "cannot",
+    "C9": "fail",
+    "C10": "fail",
+    "C11": "pass",
+    "C12": "pass"
+   },
+   "passed": 7,
+   "of_checks_it_can_do": 9,
+   "95ci": [
+    0.453,
+    0.937
+   ],
+   "cannot": 3,
+   "cost_usd": 0.1919,
+   "revision": "55e06b6"
   }
  }
 }
