@@ -419,7 +419,7 @@ function ReportSection({
           report.weekly
             ? `${datesText(report.weekly.week)} against ${datesText(report.weekly.baseline)}. `
             : ''
-        }Each person's week against their own four weeks before; only the counts and the median reach you, never anyone's own data. A metric counts as changed only when the whole team moved clearly. A sustained change above is measured against a different, fixed baseline. Patterns, not advice.`}
+        }Each person's week against their own four weeks before; only the median and which way most people moved reach you, never anyone's own data. A metric counts as changed only when the whole team moved clearly. A sustained change above is measured against a different, fixed baseline. Patterns, not advice.`}
       >
         <ChangeChart rows={rows} evidenceOf={{ teamId: team.id, week: report.week.start }} />
       </Section>
