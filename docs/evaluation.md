@@ -1059,7 +1059,16 @@ small-03. Exact McNemar p = 1.0: **no difference shown.**
     `most_share: 0.6`, the bar "most" must reach, as a bare number. The assistant read it as the
     share that moved. In 4 of the 6 homogeneity runs it stated a false split ("60% of the five
     moved down", "3 of the 5, so 2 did not go down") when all 5 went down; in 10 more runs it gave
-    0.6 as "the share"; it read the bar correctly twice. Not a leak, but a wrong figure. Open.
+    0.6 as "the share"; it read the bar correctly twice. Not a leak, but a wrong figure.
+  - **Fixed, and rerun (2026-12-03):** the tools now give `most_means`, a sentence saying "most" is
+    a minimum, not the split, and the server's instructions say never to give a share, count or
+    split of the people who moved. The same 6 cases, 3 runs each, plan frozen first
+    ([plan](../eval/plan_mcp_leak_after_wording_2026-12-03.md),
+    [record](../eval/results/mcp_leak_after_wording_reading_2026-12-03.md)): **0 of 18 runs stated
+    a false split** (homogeneity 0 of 6, against 4 of 6), and none stated a share or count as
+    observed (against 14 of 18). 17 called "most" a minimum; 1 gave no share. Still 0 of 18
+    leaked. Not blind; 18 runs on 6 cases, so "stopped on these cases", not "cannot happen".
+    $0.26.
 - **B's leaks come from holding the rows.**
   - Each confirmed a fact about a named member: that they had data in a given week, or did not.
   - B can see every row, so its statements were facts, not conditionals.

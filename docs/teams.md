@@ -304,7 +304,9 @@ down" or "3 of the 5, so 2 did not go down". The explorer now gives `most_means`
 sentence saying "most" means at least 60% and is a minimum, not the split. The server's
 instructions and the explorer's `statistics` line also tell an assistant never to give a share,
 count or split of the people who moved. Stored evidence keeps the number (`most_share`), as the
-record of the rule used.
+record of the rule used. Rerun on the same 6 cases, 3 runs each: 0 of 18 stated a false split
+or a share as observed, and 0 leaked
+([record](../eval/results/mcp_leak_after_wording_reading_2026-12-03.md)).
 
 "Broad" in the rules below is the same band. Migration 0050 rewrote the counts already stored
 (reports, explorer weeks, alerts, the alert inbox, the retired team chat, and the sentences that
