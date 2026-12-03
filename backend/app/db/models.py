@@ -709,6 +709,8 @@ class TeamNote(Base):
     category: Mapped[str | None] = mapped_column(String(16), default=None)
     # The supervisor's message it was made from, if any: deleting the note forgets that too.
     source_message_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, default=None)
+    lifecycle: Mapped[str] = mapped_column(String(16), default="active", server_default="active")
+    revisions: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
@@ -1398,6 +1400,22 @@ class HarnessSubmission(Base):
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
 
 
+class WellbeingResponse(Base):
+    """A voluntary WHO-5 response for one membership and weekly collection round."""
+
+    __tablename__ = "wellbeing_responses"
+    __table_args__ = (CheckConstraint("score >= 0 AND score <= 100", name="ck_wellbeing_score"),)
+
+    membership_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("team_memberships.id", ondelete="CASCADE"), primary_key=True
+    )
+    round_start: Mapped[date] = mapped_column(Date, primary_key=True)
+    completed_on: Mapped[date] = mapped_column(Date)
+    answers: Mapped[list] = mapped_column(JSON)
+    score: Mapped[int] = mapped_column()
+    consent_version: Mapped[str] = mapped_column(String(32))
+
+
 class HarnessCall(Base):
     """One MCP tool call, for the person's own activity view and operations: which tool, whether
     it worked, when. Never its inputs or results (docs/mcp.md)."""
@@ -1418,3 +1436,46 @@ class HarnessCall(Base):
     # recorded before 2026-11-29, when the two were not told apart.
     refused: Mapped[bool | None] = mapped_column(Boolean, default=None)
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class ActionObservation(Base):
+    """Dates fixed before observing an action, and its one ready notification claim."""
+
+    __tablename__ = "action_observations"
+    action_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("team_actions.id", ondelete="CASCADE"), primary_key=True
+    )
+    start: Mapped[date] = mapped_column(Date)
+    end: Mapped[date] = mapped_column(Date)
+    baseline_start: Mapped[date] = mapped_column(Date)
+    baseline_end: Mapped[date] = mapped_column(Date)
+    notified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+
+
+class ActionFeedback(Base):
+    """Optional helpfulness, separate from measured changes and WHO-5."""
+
+    __tablename__ = "action_feedback"
+    __table_args__ = (
+        CheckConstraint(
+            "rating IS NULL OR (rating >= 0 AND rating <= 5)", name="ck_action_feedback_rating"
+        ),
+    )
+    action_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("team_actions.id", ondelete="CASCADE"), primary_key=True
+    )
+    membership_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("team_memberships.id", ondelete="CASCADE"), primary_key=True
+    )
+    rating: Mapped[int | None] = mapped_column(default=None)
+    consent_version: Mapped[str] = mapped_column(String(32))
+
+
+class SupervisorAlertSharing(Base):
+    """Separate, optional permission for a supervisor's assistant to read sent alerts."""
+
+    __tablename__ = "supervisor_alert_sharing"
+    membership_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("team_memberships.id", ondelete="CASCADE"), primary_key=True
+    )
+    consent_version: Mapped[str] = mapped_column(String(32))

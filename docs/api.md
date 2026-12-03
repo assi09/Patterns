@@ -78,7 +78,7 @@ Besides the codes listed under [Error codes](#error-codes):
   together reaches `FA_CHAT_DAILY_CAP_TOTAL_USD` ([costs.md](costs.md)).
 - **Writes to Google** happen only through `POST /actions/{action_id}/confirm` on a draft the
   person reviewed, and only with `FA_GOOGLE_WRITES_ENABLED=true` and the write scope granted
-  ([agent-actions.md](agent-actions.md)).
+  ([agent-actions.md](legacy/agent-actions.md)).
 
 ## Routes not in the schema
 
@@ -87,7 +87,7 @@ Besides the codes listed under [Error codes](#error-codes):
 | `GET /google/callback` | where Google sends the browser after the sign-in; the `state` ties it to the person who started it, then it redirects to the app's Settings with `?google=<result>` |
 | `GET /metrics` | Prometheus metrics, only when `FA_METRICS_TOKEN` is set and sent as a Bearer token ([monitoring.md](monitoring.md)) |
 | `POST /alerts/grafana` | Grafana's alert webhook (same token), forwarded to the owners by email |
-| `/mcp/` (mounted) | the MCP server for Codex and Claude: 14 tools, each refused for a role it is not meant for, reached with a personal token from Settings or an OAuth sign-in ([mcp.md](mcp.md)) |
+| `/mcp/` (mounted) | the MCP server for Codex and Claude: 19 tools, each refused for a role it is not meant for, reached with a personal token from Settings or an OAuth sign-in ([mcp.md](mcp.md)) |
 | `GET /.well-known/oauth-protected-resource/mcp`, `GET /.well-known/oauth-authorization-server` | OAuth discovery for the MCP server: which address it is and where an assistant signs in |
 | `POST /register`, `GET`/`POST /authorize`, `POST /token`, `POST /revoke` | the OAuth flow itself: an assistant registers, the person approves it in the app, and it gets an expiring, refreshable token ([mcp.md](mcp.md#connecting)) |
 
@@ -105,7 +105,7 @@ that the deployed server keeps them off.
 
 ## Endpoints
 
-115 operations, grouped by area.
+125 operations, grouped by area.
 
 ### meta
 
@@ -298,6 +298,16 @@ that the deployed server keeps them off.
 | `GET` | `/me/teams` | approved |  |  | list[[Membership](#membership)] |  |
 | `POST` | `/me/teams/{team_id}/levels` | approved | `team_id` | [ShareLevels](#sharelevels) | [Membership](#membership) | Turns on or off showing one's own named weekly levels to the supervisor. |
 | `POST` | `/me/teams/{team_id}/leave` | approved | `team_id` |  | 204, no body |  |
+| `GET` | `/teams/{team_id}/who5/mine` | approved | `team_id` |  | [Who5Form](#who5form) |  |
+| `PUT` | `/teams/{team_id}/who5/mine` | approved | `team_id` | [Who5Answer](#who5answer) | [Who5Form](#who5form) |  |
+| `DELETE` | `/teams/{team_id}/who5/mine` | approved | `team_id` |  | 204, no body |  |
+| `GET` | `/teams/{team_id}/surveys` | supervisor | `team_id`, `week`? |  | [TeamSurveys](#teamsurveys) |  |
+| `GET` | `/teams/{team_id}/actions/{action_id}/followup` | supervisor | `team_id`, `action_id` |  | [ActionFollowup](#actionfollowup) |  |
+| `GET` | `/teams/{team_id}/action-feedback` | approved | `team_id` |  | list[[ActionFeedbackForm](#actionfeedbackform)] |  |
+| `PUT` | `/teams/{team_id}/actions/{action_id}/feedback` | approved | `team_id`, `action_id` | [ActionFeedbackAnswer](#actionfeedbackanswer) | 204, no body |  |
+| `DELETE` | `/teams/{team_id}/actions/{action_id}/feedback` | approved | `team_id`, `action_id` |  | 204, no body |  |
+| `GET` | `/teams/{team_id}/assistant-alert-sharing` | approved | `team_id` |  | [AssistantAlertSharing](#assistantalertsharing) |  |
+| `PUT` | `/teams/{team_id}/assistant-alert-sharing` | approved | `team_id` | [AssistantAlertSharingIn](#assistantalertsharingin) | [AssistantAlertSharing](#assistantalertsharing) |  |
 
 ### harness
 
@@ -326,9 +336,11 @@ Raised in the code with a fixed status and code (the message varies by case).
 | 403 | `forbidden` |
 | 403 | `not_approved` |
 | 403 | `not_supervisor` |
+| 403 | `survey_unavailable` |
 | 403 | `write_scope_needed` |
 | 404 | `no_data` |
 | 404 | `not_found` |
+| 404 | `not_member` |
 | 404 | `unknown_code` |
 | 404 | `unknown_metric` |
 | 409 | `already_decided` |
@@ -339,6 +351,7 @@ Raised in the code with a fixed status and code (the message varies by case).
 | 409 | `consent_changed` |
 | 409 | `duplicate_log` |
 | 409 | `email_taken` |
+| 409 | `event_changed` |
 | 409 | `not_approved` |
 | 409 | `not_changeable` |
 | 409 | `not_connected` |
@@ -361,11 +374,15 @@ Raised in the code with a fixed status and code (the message varies by case).
 | 422 | `future_day` |
 | 422 | `in_the_past` |
 | 422 | `invalid_checkin` |
+| 422 | `invalid_consent` |
 | 422 | `invalid_email` |
+| 422 | `invalid_event` |
+| 422 | `invalid_feedback` |
 | 422 | `invalid_log` |
 | 422 | `invalid_pulse` |
 | 422 | `invalid_reminder` |
 | 422 | `invalid_request` |
+| 422 | `invalid_survey` |
 | 422 | `invalid_timezone` |
 | 422 | `unsafe_change` |
 | 422 | `unsafe_note` |
@@ -415,6 +432,37 @@ A field not marked required may be left out.
 | `createdAt` | string | yes |  |
 | `updatedAt` | string | yes |  |
 
+### ActionFeedbackAnswer
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `rating` | integer or null | yes |  |
+| `consentVersion` | string | yes |  |
+
+### ActionFeedbackForm
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `actionId` | string | yes |  |
+| `title` | string | yes |  |
+| `observation` | [Window](#window) | yes |  |
+| `question` | string | yes |  |
+| `sharing` | string | yes |  |
+| `consentVersion` | string | yes |  |
+| `answered` | boolean | yes |  |
+| `rating` | integer or null | yes |  |
+
+### ActionFollowup
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `state` | `not_configured` \| `awaiting_confirmation` \| `declined` \| `observing` \| `ready` | yes |  |
+| `observation` | [Window](#window) or null |  |  |
+| `baseline` | [Window](#window) or null |  |  |
+| `figures` | list[[Evidence](#evidence)] | yes |  |
+| `helpfulness` | [Evidence](#evidence) or null | yes |  |
+| `note` | string or null |  |  |
+
 ### AlarmOut
 
 | Field | Type | Required | Limits |
@@ -446,6 +494,21 @@ A field not marked required may be left out.
 | Field | Type | Required | Limits |
 |---|---|---|---|
 | `role` | `member` \| `supervisor` \| `hr` |  | default `member` |
+
+### AssistantAlertSharing
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `enabled` | boolean | yes |  |
+| `consentVersion` | string | yes |  |
+| `wording` | string | yes |  |
+
+### AssistantAlertSharingIn
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `enabled` | boolean | yes |  |
+| `consentVersion` | string or null |  |  |
 
 ### AttachmentIn
 
@@ -1686,6 +1749,13 @@ What joining means, shown before the person agrees.
 | `membersIncluded` | integer | yes |  |
 | `createdAt` | string (date-time) | yes |  |
 
+### TeamSurveys
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `who5` | [Who5Aggregate](#who5aggregate) | yes |  |
+| `workload` | [Evidence](#evidence) | yes |  |
+
 ### TeamWeekLevel
 
 | Field | Type | Required | Limits |
@@ -1760,6 +1830,40 @@ The one-night message to the person only (app/teams/unusual_night.py); off by de
 | `kind` | `weekly` | yes |  |
 | `time` | string (time) | yes |  |
 | `weekdays` | list[integer] | yes | min items 1, max items 7 |
+
+### Who5Aggregate
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `collection` | [Window](#window) | yes |  |
+| `partial` | boolean | yes |  |
+| `recallDays` | `14` | yes |  |
+| `source` | string | yes |  |
+| `evidence` | [Evidence](#evidence) | yes |  |
+| `note` | string | yes |  |
+
+### Who5Answer
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `answers` | list[integer] | yes | min items 5, max items 5 |
+| `consentVersion` | string | yes |  |
+| `roundStart` | string (date) | yes |  |
+
+### Who5Form
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `teamId` | string | yes |  |
+| `round` | [Window](#window) | yes |  |
+| `recall` | [Window](#window) | yes |  |
+| `instruction` | string | yes |  |
+| `questions` | list[string] | yes |  |
+| `scale` | list[string] | yes |  |
+| `source` | string | yes |  |
+| `sharing` | string | yes |  |
+| `consentVersion` | string | yes |  |
+| `answers` | list[integer] or null | yes |  |
 
 ### Window
 

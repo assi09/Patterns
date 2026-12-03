@@ -54,8 +54,10 @@ def _change_id(action: TeamAction) -> str:
 
 def _records(db: Session, team: Team, as_of: date):
     """The team's events and changes as known on `as_of`: nothing recorded after it."""
+    from app.teams.event_changes import as_known
+
     notes = [
-        n
+        as_known(n, as_of)
         for n in db.scalars(select(TeamNote).where(TeamNote.team_id == team.id))
         if n.created_at is None or n.created_at.date() <= as_of
     ]
@@ -146,12 +148,16 @@ def _event_case(note: TeamNote) -> dict:
         "case_id": _event_id(note),
         "kind": EVENT,
         "category": note.category,
+        "state": note.lifecycle,
+        "revision": len(note.revisions),
         "dates": _span(note.starts_on, note.ends_on),
         "words": "kept in the Patterns app; not shared through MCP",
     }
 
 
 def _change_case(db: Session, team: Team, action: TeamAction, as_of: date) -> dict:
+    from app.teams.followup import schedule
+
     span = _span(action.starts_on, action.ends_on)
     decision = _decision(action, as_of)
     started = decision["state"] == "approved" and action.starts_on and action.starts_on <= as_of
@@ -172,6 +178,7 @@ def _change_case(db: Session, team: Team, action: TeamAction, as_of: date) -> di
         "decision": decision,
         "implementation": view.implementation(db, action, as_of) if started else None,
         "tracking": _tracking(action),
+        "fixed_followup": schedule(db, action),
         "outcome": _outcome(db, team, action, as_of) if decision["state"] == "approved" else None,
     }
     measured = action.metric and action.comparison == "before_the_change"
@@ -340,6 +347,8 @@ def _summary(case: dict) -> dict:
     }
     if case["kind"] == EVENT:
         out["category"] = case["category"]
+        out["state"] = case["state"]
+        out["revision"] = case["revision"]
     else:
         out |= {
             "title": case["title"],
@@ -347,7 +356,8 @@ def _summary(case: dict) -> dict:
             "playbook_entry": case["playbook_entry"],
             "decision": case["decision"],
             "implementation": case["implementation"],
-            "tracked": case["tracking"] is not None,
+            "tracked": case["tracking"] is not None,  # the original single-metric tracking
+            "fixed_followup": case.get("fixed_followup"),
             "outcome": (case["outcome"] or {}).get("label"),
         }
         if "outcome_note" in case:

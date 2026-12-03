@@ -1,6 +1,6 @@
 # What is left (team product)
 
-Updated **2026-11-29**. Presentations are on **5 December**; December 1–4 are for the report, the
+Updated **2026-12-03**. Presentations are on **5 December**; December 1–4 are for the report, the
 demo and the rehearsal. The product is the team product ([pivot.md](pivot.md)): a supervisor's
 weekly team figures, the Monday briefing and coach, the team metric explorer, the MCP server, and
 the check-in alert to the supervisor and HR ([escalation.md](escalation.md)). What is true now,
@@ -11,7 +11,7 @@ The individual app (the chat and its experts, PHIA, memory, logging, reminders, 
 experiments) was retired on 2026-11-25. Its code stays behind `FA_PERSONAL_FEATURES` (off) with its
 tests, and tag `v0.9-personal` holds it whole, but **none of its work is planned**: not the blind
 grading of its answers, a fresh conversation set, PHIA or memory re-runs, or its deferred issues.
-Its old plan is kept as history in [plan-individual-history.md](plan-individual-history.md).
+Its old plan is kept as history in [plan-individual-history.md](legacy/plan-individual-history.md).
 
 Each item is its own small PR, per [AGENTS.md](../AGENTS.md).
 
@@ -19,8 +19,9 @@ Each item is its own small PR, per [AGENTS.md](../AGENTS.md).
 
 | What | Notes |
 |---|---|
-| Tell the pilot members who had check-in alerts on to agree again | checkin-v2 is live (#269); earlier consents are paused until renewed; an alert already waiting keeps its deadline |
-| Review Jad's PRs | #265 and #270 on their own; #271 after the requested changes (#246) |
+| Tell the pilot members who had check-in alerts on to agree again | checkin-v3 is live (#289, 2026-12-01); consents to earlier rules are paused until renewed; an alert already waiting keeps its deadline |
+| Review Jad's PRs | #265 and #270 are merged; #271 after the requested changes (#246); #295 and #303 are drafts |
+| Decide what waits on the owner | the one-night message's width (live 0.5; the corrected rerun of #304 picks 1.0); draft #300, the experimental weekly score, held for Dr. Romani's reply, with #301 and #310 stacked on it; #302, the sick-style alert evaluation |
 | The pilot report, for the team product | aggregates only, computed inside Railway; `python -m app.pilot_report` was written for the chat, so the team parts (weekly reports, check-ins, consents, syncs) are what to report |
 | Agree the final version with Jad | one named revision, so his QA runs once on what is presented |
 | Final technical report | results from [evaluation.md](evaluation.md) and [current.md](current.md), with Jad's sections |
@@ -29,7 +30,7 @@ Each item is its own small PR, per [AGENTS.md](../AGENTS.md).
 **Only if there is time:** a live Claude run through MCP against production (Codex ran once on
 2026-11-27); write down why the live wear time is longer than Fitbit's; the briefing's
 choice of priority on real data (a paid run, under $0.50, needs approval); the timezone test flake
-from #263; breathing rate and skin temperature in the explorer.
+from #263.
 
 ## Jad
 
@@ -44,8 +45,19 @@ product and the agreed AUBMC review belong to current preparation.
 | What | Notes |
 |---|---|
 | Fix #271 (#246, the note screen) | ordinary team notes saved, private remarks refused, tested through the app and MCP (the review on #271) |
-| Bring the drafts up to the final version | checkin-v2 and its consent pause, the team metric explorer, the real-data checks |
+| Bring the drafts up to the final version | checkin-v3 and its consent pause, the team metric explorer, the real-data checks |
 | Run, on the final version | the 30 security scenarios, 10 fault cases, 5 load stages (targets agreed first), 11 contract groups (10 original plus the explorer), the 20 app QA checks in light and dark mode, and a fresh clone through the README |
 | Threat model and Failure Matrix | each row with its measured result |
 | The AUBMC doctors' review | his examples and feedback record, adapted with Karim; the doctors' feedback recorded as given |
 | His sections of the report, and the demo's failure cases | |
+
+
+## Done since 2026-12-01
+
+- [PR #307](https://github.com/assi09/Patterns/pull/307): weekly WHO-5, action follow-ups,
+  supervisor survey and follow-up reads, sent check-in alerts through MCP with separate consent,
+  and event changes confirmed in the app ([who5.md](who5.md), [mcp.md](mcp.md)). Merged and
+  deployed on 2026-12-02 with migrations 0047–0049, after #306 (Expo 58 patches).
+- #296: simultaneous approvals and "send now" lock the row (LOAD-04 15/15 after the fix).
+- The designed load-label extension, offline only: #308–#315
+  ([extensions/load-label.md](extensions/load-label.md)). The health trigger stays today's rule.

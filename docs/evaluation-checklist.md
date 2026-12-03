@@ -4,7 +4,7 @@
 Reconciled 2026-11-29 with the [team-only plan](plan.md) from #272. The individual app's blind
 grading, judge calibration and conversation work are retired, not current assignments. Their
 original IDs and protocol are retained below as history, as in
-[plan-individual-history.md](plan-individual-history.md).
+[plan-individual-history.md](legacy/plan-individual-history.md).
 
 ## Current team preparation
 

@@ -173,9 +173,13 @@ when, and no health data.
 
 ## 7. What never touches it
 
-- **No language model** sees, writes or explains a check-in alert.
-- **Not through the MCP server** ([pivot.md](pivot.md)): a harness cannot list or read check-in
-  alerts, for a supervisor or anyone else.
+- Detection, escalation and wording remain deterministic. Models never receive readings or reasons.
+  The 2026-12-02 implementation adds separately opted-in supervisor assistant access to already-sent
+  metadata only; it does not enable access through the existing check-in agreement.
+- **Restricted MCP access**: `team_checkin_alerts` requires the current supervisor recipient and
+  the member’s separate `supervisor-assistant-v1` permission (off by default, revocable). Only the
+  email address, sent date and follow-up status leave; never readings, reasons, private notes,
+  waiting or withdrawn alerts. HR has no MCP access. See [mcp.md](mcp.md).
 - Not in team reports, the briefing, team evidence or emails beyond "you have a check-in alert,
   open the app".
 
@@ -186,5 +190,6 @@ HRV, breathing rate and skin temperature look unusual for them (`app/teams/unusu
 D4b). It is not a check-in alert: it goes to **that person's inbox only**, never a supervisor or
 HR, by no email, and nobody else can see that it exists. It is off until they turn it on in
 Settings, comes at most once every 3 days, and says only that their readings look unusual for
-them, with the signals that moved. Its rule, both frozen plans and both results:
+them, with the signals that moved. Its rule, both frozen plans and both results (the
+2026-12-01 runs read 3 signals, without skin temperature; corrected rerun 2026-12-02):
 [evaluation.md](evaluation.md#the-one-night-message-two-frozen-plans-the-first-failed-2026-12-01).
