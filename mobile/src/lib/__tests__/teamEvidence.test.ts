@@ -21,7 +21,7 @@ const finding: TeamFindingView = {
   weeksRunning: 3,
   baseline: { start: '2026-09-28', end: '2026-10-25' },
   contributors: 8,
-  movedThatWay: 8,
+  mostMovedThatWay: true,
   roster: 8,
   why: 'Changed the same way in 3 weeks running against the fixed baseline.',
   evidenceId: 'abc123',
@@ -31,7 +31,7 @@ describe('team findings and their evidence', () => {
   it('says a finding with its own baseline, duration and coverage', () => {
     expect(findingSentence(finding)).toBe('Time asleep lower: median change -46 min');
     expect(findingMeta(finding)).toBe(
-      'against Sep 28 to Oct 25 · 3 weeks running · 8 of 8 people with data (team of 8)',
+      'against Sep 28 to Oct 25 · 3 weeks running · most of 8 people with data (team of 8)',
     );
   });
 
@@ -65,11 +65,11 @@ describe('team findings and their evidence', () => {
       coverage: { roster: 11, minimum: 5, contributors: 5 },
       limitations: [],
       weeks: [],
-      result: { change: { value: -696, text: '-696 steps' }, higher: 0, lower: 5 },
+      result: { change: { value: -696, text: '-696 steps' }, mostMoved: 'down' },
     };
     expect(evidenceFigures(record)).toEqual([
       { label: 'Median change', value: '-696 steps' },
-      { label: 'People higher / lower', value: '0 / 5' },
+      { label: 'Which way most moved', value: 'Most lower' },
       { label: 'People with enough data', value: '5 of 11 (at least 5 needed)' },
     ]);
     expect(comparisonText(record)).toMatch(/^Jul 19 to Jul 25, 2021, compared with Jun 21 to/);

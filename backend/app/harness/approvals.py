@@ -58,7 +58,21 @@ def approve(db: Session, user: User, submission_id: str, now: datetime) -> Harne
         team = db.get(Team, row.team_id)
         if team is None or team.supervisor_id != user.id or user.role != "supervisor":
             raise ApiError(409, "not_supervisor", "You no longer supervise this team.")
-        event = row.payload
+        if "event_change" in row.payload:
+            from app.teams.event_changes import EventChange, apply
+
+            try:
+                apply(db, team, EventChange.model_validate(row.payload["event_change"]), now)
+            except ValueError as exc:
+                raise ApiError(409, "event_changed", str(exc)) from None
+            row.status, row.decided_at = "approved", now
+            return row
+        from app.harness.tools import TeamEventIn
+
+        try:
+            event = TeamEventIn.model_validate(row.payload).model_dump(mode="json")
+        except ValueError:
+            raise ApiError(422, "invalid_event", "This event payload is no longer valid.") from None
         # The same screen as a note written in the app: the team agent's model reads notes.
         if problem := team_agent._unsafe(event["title"], note=True):
             raise ApiError(422, "unsafe_note", f"Not saved: {problem}")

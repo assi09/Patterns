@@ -1,0 +1,36 @@
+{
+ "ran": "2026-12-02",
+ "plan": "eval/load_label_plan_2026-12-02.md",
+ "plan_commit": "8714249",
+ "script_commit": "9026ec3",
+ "seed": 20261202,
+ "rule": "persons of the secondary analysis, by project, shuffled; 40% tuning, 60% golden; one-person projects all golden. The main analysis uses the same assignment.",
+ "persons": {
+  "tuning": 80,
+  "golden": 152
+ },
+ "golden_sha256_of_sorted_ids": "4edf0fceb0adb1e855d26f23050ca1b8c8585407278d3cc8a929325d798fd6db",
+ "person_weeks": {
+  "main": {
+   "tuning": 1809,
+   "golden": 3744,
+   "labels": {
+    "minimal": 1180,
+    "normal": 3083,
+    "heavy": 1290
+   }
+  },
+  "secondary": {
+   "tuning": 3241,
+   "golden": 6471,
+   "labels": {
+    "minimal": 1921,
+    "normal": 5550,
+    "heavy": 2241
+   }
+  }
+ },
+ "dm_check": {
+  "dm_person_weeks_main": 1897
+ }
+}

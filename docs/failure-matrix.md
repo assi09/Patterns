@@ -5,7 +5,7 @@ Each row defines a failure, an observable response and the evidence needed on th
 app. All rows are **planned for final verification**. Existing tests identify useful starting
 points; their presence does not establish that the full failure was tested on the release.
 Security priorities follow [the threat model](threat-model.md).
-Refreshed 2026-11-30 against main `a04db4a`; all final-candidate results remain not run.
+Final-candidate results are pending. The December 2 evidence below records earlier runs of specific variants.
 
 ## Recording a result
 
@@ -46,6 +46,28 @@ what to inspect, not a promise that a production alert already exists.
 | FM-22 | Frontend receives an unavailable backend or incompatible response | Visible error state and browser console | Explain failure, preserve input where applicable, avoid exposing stale data as current | Screen evidence and captured response contract | `mobile/src/api/http.ts`, `mobile/src/api/types.ts` | P1 |
 | FM-23 | Disabled personal feature is reached by URL or direct request | Feature response, route and background jobs | Respect server flag; no hidden route bypass or personal background execution | Flag off/on controls in isolated config | `backend/tests/test_personal_features.py` | P1 |
 | FM-24 | Excess requests or very large input exhaust a worker | Limits, latency, queue and denial response | Reject over-limit input predictably; preserve other users' access and state | Bounded local load and normal-client control | `backend/tests/test_limits.py`, `test_mcp.py` | P1 |
+
+## Measured contention and recovery variants
+
+The December 1 load run used synthetic accounts, PostgreSQL 16, one API worker and one laptop.
+The initial server was `55e0a3c`. The retest used `ddc7877` with the same database and settings.
+In LOAD-04 each write had five bursts of ten concurrent requests. The checks counted committed
+events, marks and inbox messages. External email delivery was outside this measurement.
+
+| Related matrix row and measured variant | Expected result | First run | Retest |
+|---|---|---|---|
+| FM-06 / FM-12 · approve one proposed team change | One approval and one notification per member | **Fail.** Five to nine requests succeeded per burst. Eight members received 40–72 messages. | **Pass, 5/5 bursts.** Each returned one HTTP 200 and nine 409s. The change was approved and eight messages were stored. |
+| FM-13 · repeat “Send now” for a waiting check-in | One delivery and a meaningful conflict for the other callers | **Fail.** Each burst delivered once, but the other nine callers received 503. | **Pass, 5/5 bursts.** Each returned one 200 and nine 409s, with one sent event, two recipient marks and two inbox messages. Worker stop/restart remains a separate case. |
+| FM-24 · ordinary reads after contention (LOAD-05) | One-user p95 at most 1.5 times the original baseline, about 828 ms | **Pass, 572 ms.** | **Fail, 868 ms.** On the grown database the same report read took a median 833 ms on the old code and 826 ms on the fix. Recovery missed the target. |
+
+Invite-code rotation passed all five bursts on both revisions, bringing the LOAD-04 retest
+to **15/15 valid bursts**. Approval of a proposed change does not exercise every held MCP
+submission or HR invitation. Those matrix variants still need their own final results.
+
+Sources: [frozen targets](../eval/load/targets_2026-12-01.md),
+[initial observations](../eval/results/load_2026-12-01.json),
+[retest observations](../eval/results/load_retest_2026-12-01.json) and
+[PostgreSQL regression checks](../backend/tests/test_concurrent_writes_postgres.py).
 
 ## Existing gaps and decisions
 

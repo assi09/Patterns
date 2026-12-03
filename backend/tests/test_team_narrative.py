@@ -35,8 +35,8 @@ def sleep_paragraph(statistics, **changes) -> dict:
     stats = sleep.stats
     text = (
         f"Time asleep fell across the team: median change "
-        f"{change_text('sleep_minutes', stats['median_change'])}, with {stats['members_down']} "
-        f"of {stats['members']} people lower."
+        f"{change_text('sleep_minutes', stats['median_change'])}, with most of the "
+        f"{stats['members']} people lower."
     )
     return {
         "text": text,

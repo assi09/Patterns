@@ -1,7 +1,7 @@
 """Response models. Field names are camelCase on the wire to match mobile/src/api/types.ts."""
 
 from datetime import date, datetime
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
@@ -460,7 +460,7 @@ class TeamFindingView(ApiModel):
     weeks_running: int
     baseline: Window | None = None
     contributors: int | None = None
-    moved_that_way: int | None = None
+    most_moved_that_way: bool | None = None  # at least the breadth bar; never a count
     roster: int
     why: str
     evidence_id: str
@@ -485,15 +485,13 @@ class ScanWeekView(ApiModel):
     week: Window
     contributors: int
     change: ChangeFigure | None = None
-    higher: int | None = None
-    lower: int | None = None
+    most_moved: Literal["up", "down"] | None = None  # which way most moved; never the counts
     changed: bool
 
 
 class EvidenceResult(ApiModel):
     change: ChangeFigure
-    higher: int
-    lower: int
+    most_moved: Literal["up", "down"] | None = None
     p_value: float | None = None
 
 
@@ -595,9 +593,8 @@ class TeamMetricEvidence(ApiModel):
     made_on: date | None = None
     figure_label: str | None = None
     change: ChangeFigure | None = None
-    higher: int | None = None
-    lower: int | None = None
-    unchanged: int | None = None
+    most_moved: Literal["up", "down"] | None = None
+    most_means: str | None = None  # "most" in words: a minimum, not the share that moved
     coverage: TeamMetricCoverage | None = None
     withheld: str | None = None
     measured: str | None = None
@@ -842,8 +839,8 @@ class TeamCalendarMetric(ApiModel):
     q1_week: float | None = None
     q3_week: float | None = None
     median_change: float | None = None  # against each person's own usual week
-    members_up: int | None = None
-    members_down: int | None = None
+    # Which way at least half the members moved past their own bar; never the counts.
+    most_moved: Literal["up", "down"] | None = None
     median_planned: float | None = None  # next week, as planned so far
     evidence_id: str
 
@@ -870,3 +867,75 @@ class TeamObservedFigure(ApiModel):
 class TeamObserved(ApiModel):
     figures: list[TeamObservedFigure]
     minimum_members: int
+
+
+class Who5Form(ApiModel):
+    team_id: str
+    round: Window
+    recall: Window
+    instruction: str
+    questions: list[str]
+    scale: list[str]
+    source: str
+    sharing: str
+    consent_version: str
+    answers: list[int] | None
+
+
+class Who5Answer(ApiModel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="forbid")
+    answers: list[Annotated[int, Field(strict=True, ge=0, le=5)]] = Field(
+        min_length=5, max_length=5
+    )
+    consent_version: str
+    round_start: date
+
+
+class Who5Aggregate(ApiModel):
+    collection: Window
+    partial: bool
+    recall_days: Literal[14]
+    source: str
+    evidence: Evidence
+    note: str
+
+
+class TeamSurveys(ApiModel):
+    who5: Who5Aggregate
+    workload: Evidence
+
+
+class ActionFollowup(ApiModel):
+    state: Literal["not_configured", "awaiting_confirmation", "declined", "observing", "ready"]
+    observation: Window | None = None
+    baseline: Window | None = None
+    figures: list[Evidence]
+    helpfulness: Evidence | None
+    note: str | None = None
+
+
+class ActionFeedbackForm(ApiModel):
+    action_id: str
+    title: str
+    observation: Window
+    question: str
+    sharing: str
+    consent_version: str
+    answered: bool
+    rating: int | None
+
+
+class ActionFeedbackAnswer(ApiModel):
+    rating: Annotated[int, Field(strict=True, ge=0, le=5)] | None
+    consent_version: str
+
+
+class AssistantAlertSharing(ApiModel):
+    enabled: bool
+    consent_version: str
+    wording: str
+
+
+class AssistantAlertSharingIn(ApiModel):
+    enabled: Annotated[bool, Field(strict=True)]
+    consent_version: str | None = None

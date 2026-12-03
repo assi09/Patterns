@@ -125,19 +125,22 @@ def test_a_reversed_direction_fails(built):
     assert "direction_word" in failed_checks(grade(corrupt(section, word, other), report))
 
 
-def test_a_wrong_numerator_fails_even_with_the_right_denominator(built):
+def test_a_wrong_band_fails_even_with_the_right_number_of_people(built):
+    """The band ("most of the 8 people lower") is checked against the record's `most_moved` and
+    its count of people: a wrong count, a flipped way, or a majority where there was none fails."""
     report = built["this"]
     item = change_item(report)
-    moved = varied_teams.MOVED.search(item["text"])
-    wrong = corrupt(item, moved[0], f"({int(moved[1]) - 1} of {moved[2]} people)")
-    assert failed_checks(grade(wrong, report)) == {"counts_match_fields"}
-    section = section_item(report)
-    split = varied_teams.SPLIT.search(section["text"])
-    up, n, down = split.groups()
-    swapped = split[0].replace(f"{up} of {n} higher, {down}", f"{down} of {n} higher, {up}")
-    assert failed_checks(grade(corrupt(section, split[0], swapped), report)) == {
-        "counts_match_fields"
-    }
+    band = varied_teams.BAND.search(item["text"])
+    n, word = band[1], band[2]
+    fewer = band[0].replace(f"of the {n} people", f"of the {int(n) - 1} people")
+    assert failed_checks(grade(corrupt(item, band[0], fewer), report)) == {"counts_match_fields"}
+    other = {"lower": "higher", "higher": "lower", "later": "earlier", "earlier": "later"}[word]
+    flipped = band[0].replace(word, other)
+    assert failed_checks(grade(corrupt(item, band[0], flipped), report)) == {"counts_match_fields"}
+    none = band[0].replace(
+        f"most of the {n} people {word}", f"{n} people, no clear majority either way"
+    )
+    assert failed_checks(grade(corrupt(item, band[0], none), report)) == {"counts_match_fields"}
 
 
 def test_a_finding_from_the_wrong_week_fails(built):

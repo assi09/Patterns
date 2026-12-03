@@ -1,6 +1,6 @@
 # Team product reliability test plan
 
-**Draft execution plan. Owner: Jad. Prepared 2026-11-27 against `2b31471`. All cases: not run.**
+**Draft final-candidate execution plan. Owner: Jad. Prepared 2026-11-27 against `2b31471`.**
 Implement and run these checks after the final candidate is frozen. The scope is failure
 handling, concurrent use and the API contract, as assigned in [the plan](plan.md).
 Use [the Failure Matrix](failure-matrix.md) for expected behavior and
@@ -56,11 +56,14 @@ Reuse relevant fixtures in `backend/tests/test_checkin.py`, `backend/tests/test_
 `backend/tests/test_health_client.py`, `backend/tests/test_mcp_postgres.py` and
 `backend/tests/test_observability.py`; inspect the final implementation before adding new tests.
 
-## Proposed load profile
+## Original load proposal and measured profile
 
-Choose k6 or Locust when implementing the runner; do not add both. Seed a synthetic team with
-eight eligible people and a separate withheld team. Use distinct sessions for different actors.
-Prepare tokens outside command-line arguments and never include authorization headers in output.
+The table preserves the November proposal. On December 1, Karim froze the local workload
+and pass marks. The team implemented it in Locust and ran all five stages. Use the frozen
+definitions when interpreting those measurements, including the three specific contention
+bursts. The broader fault variants below still need final-candidate verification.
+[Frozen workload](../eval/load/targets_2026-12-01.md) · [Locust runner](../eval/load/locustfile.py) ·
+[Initial results and retest](failure-matrix.md#measured-contention-and-recovery-variants).
 
 | ID | Stage | Proposed duration and concurrency | Operations and required observations |
 |---|---|---|---|

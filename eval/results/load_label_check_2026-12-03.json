@@ -1,0 +1,104 @@
+{
+ "ran": "2026-12-03",
+ "label": "labelled diagnostic after #312 and #313; nothing changes",
+ "questions": "eval/load_label_check_2026-12-03.md",
+ "questions_commit": "d1cefb9",
+ "script_commit": "5a92f96",
+ "script_uncommitted_changes": false,
+ "main_weeks": 5553,
+ "q1_rule_adherence": {
+  "weeks": 5553,
+  "labels_that_differ": 0
+ },
+ "q2_ties": {
+  "label_shares": {
+   "minimal": 0.2125,
+   "normal": 0.5552,
+   "heavy": 0.2323
+  },
+  "weeks_exactly_on_a_percentile": 801,
+  "share": 0.1442
+ },
+ "q3_duplicates": {
+  "tickets": 19836,
+  "counted_twice": 0
+ },
+ "q4_batch_closures": {
+  "weeks_with_2_or_more_tickets_at_the_same_second": {
+   "weeks": 20,
+   "label_shares": {
+    "minimal": 0.1,
+    "normal": 0.2,
+    "heavy": 0.7
+   }
+  },
+  "weeks_with_all_tickets_at_the_same_second": {
+   "weeks": 3,
+   "label_shares": {
+    "minimal": 0.6667,
+    "normal": 0.3333,
+    "heavy": 0.0
+   }
+  },
+  "share_some": 0.0036,
+  "share_all": 0.0005
+ },
+ "q5_re_estimated": {
+  "tickets": 19836,
+  "share_re_estimated": 0.1228,
+  "share_of_weeks_with_one": 0.3085
+ },
+ "q6_reference_stability": {
+  "weeks": 4861,
+  "agreement": 0.7437,
+  "kappa": 0.5986
+ },
+ "q7_effort_field": {
+  "weeks_with_effort_on_every_ticket": 3612,
+  "persons_with_8_such_weeks": 141,
+  "weeks": 3468,
+  "agreement": 0.5288,
+  "kappa": 0.2277
+ },
+ "q8_ticket_count": {
+  "weeks": 5553,
+  "agreement": 0.6173,
+  "kappa": 0.2564,
+  "spearman_points_vs_count_per_person": {
+   "persons": 173,
+   "p25": 0.48,
+   "median": 0.65,
+   "p75": 0.768
+  }
+ },
+ "q9_trivial_baselines_golden": {
+  "weeks": 3744,
+  "truth_shares": {
+   "minimal": 0.2097,
+   "normal": 0.5561,
+   "heavy": 0.2342
+  },
+  "always_normal": {
+   "accuracy": 0.5561,
+   "macro_f1": 0.2382
+  },
+  "random_in_truth_proportions": {
+   "expected_accuracy": 0.4081,
+   "expected_macro_f1": 0.3333
+  },
+  "designs_from_313": {
+   "rules_only": {
+    "accuracy": 0.4947,
+    "macro_f1": 0.4581
+   },
+   "jev": {
+    "accuracy": 0.473,
+    "macro_f1": 0.4572
+   },
+   "classifier": {
+    "accuracy": 0.5606,
+    "macro_f1": 0.5573
+   }
+  }
+ }
+}

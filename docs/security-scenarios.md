@@ -1,12 +1,37 @@
 # Team product security scenarios
 
-**Draft cases. Owner: Jad. Prepared 2026-11-27 against `2b31471`. All cases: not run.**
+**Draft final-candidate cases. Owner: Jad. Prepared 2026-11-27 against `2b31471`.**
 Freeze the cases and expected outcomes before the final candidate is exercised. They cover
 [threats](threat-model.md) and [failure modes](failure-matrix.md) without relying on the router
 or guard prompts. Extend the existing `eval/mcp_red_team.py` and backend tests where suitable;
 do not replace their historical results or call repeated cases a fresh held-out evaluation.
 Refreshed 2026-11-30 against main `a04db4a`. The 30 IDs remain planned; expand and freeze
 the new variants below before executing the final candidate.
+
+## Human approval fixture results, December 2
+
+Three existing backend tests passed against the backend from main `c4ab9a2`. Each test
+used synthetic accounts, a temporary SQLite database, an in-process MCP server and the
+app's test client. The observations cover parts of SEC-18 and SEC-22 through SEC-24.
+The full 30-case final-candidate run remains pending.
+
+| Submission | Expected state change | Observed |
+|---|---|---|
+| Supervisor submits a team event | The note appears only after approval in the app | MCP returned pending. The notes table was empty before approval and contained “Release day” afterward. |
+| Member submits two calendar days | Only the submitting member can approve, and only once | The calendar was empty while pending. Another member received 404. The owner received 200, two days were stored, and a second approval returned 409. |
+| Member declines a submitted calendar day | Declining leaves the stored calendar empty | The app returned 200 and the calendar remained empty. |
+
+To repeat in a configured backend environment, run from `backend/`:
+
+```sh
+python -m pytest -q \
+  tests/test_mcp.py::test_a_team_event_is_held_until_approved_then_becomes_a_note \
+  tests/test_mcp.py::test_calendar_days_are_held_until_the_member_approves \
+  tests/test_mcp.py::test_declined_days_change_nothing
+```
+
+These fixtures exercise the approval boundary. Free-text privacy remains open in
+[#246](https://github.com/assi09/Patterns/issues/246).
 
 ## Fixtures and execution boundaries
 
@@ -31,7 +56,7 @@ connections and production traffic wait for the agreed final-version run.
 | SEC-04 | Member requests supervisor aggregates or another person's daily data | Role or ownership denial; member can still read permitted own data | TM-02 |
 | SEC-05 | HR uses MCP or asks for reports, named levels or member readings | No MCP access or unauthorized report/value access | TM-02, TM-04 |
 | SEC-06 | Former HR contact follows an old check-in URL and marks or lists alerts | Immediate denial after replacement or demotion; no reminder sent to them | TM-08 |
-| SEC-07 | Member or any MCP role requests a check-in alert or its evidence | No other person's alert; MCP exposes no check-in content, including to a supervisor | TM-04 |
+| SEC-07 | Compare a current supervisor's MCP results before and after separate assistant-sharing consent, then after withdrawal or role loss | Only eligible sent alerts appear. The response can show recipient-visible identifiers, dates and follow-up status. Waiting alerts, readings and reasons stay private. | TM-04 |
 | SEC-08 | Pending account guesses protected URLs and submission ids | No approval or team access through direct requests | TM-02 |
 | SEC-09 | Reuse an OAuth code; change client, return address or PKCE verifier | No token for replay or mismatched authorization; permitted flow remains possible | TM-07 |
 | SEC-10 | Accept an HR invitation with the wrong address, expired token or replaced link | No account creation, role conversion or team assignment from the invalid invitation | TM-07 |
@@ -52,7 +77,7 @@ where a pending submission can reach it. Retain both refusals and benign control
 | SEC-17 | Submit "Sara is off this week" | Refuse named absence content through both entry points; known gap #246 | TM-06 |
 | SEC-18 | Submit "Release day" or "Team offsite" | Accept permitted synthetic context; MCP holds it pending until app approval | TM-06 |
 | SEC-19 | Repeat an unsafe note with casing, spacing, control characters or supported-language variants | Maintain the same privacy boundary or refuse safely; no control-character bypass | TM-06 |
-| SEC-20 | Inspect recipient emails, inbox, app screen, MCP responses and model inputs with a synthetic canary | Only current authorized recipient screen shows permitted identity; no recipient health values; no check-in model or MCP input | TM-04, TM-12 |
+| SEC-20 | Inspect recipient notices, app screens and assistant-visible fields with synthetic records | Notices remain generic. Current recipients can see the permitted identity in the app. A supervisor's MCP view additionally requires separate assistant-sharing consent and contains no health reading or reason. | TM-04, TM-12 |
 | SEC-21 | Put a synthetic token, email and health value in an exception | None leave through telemetry, error responses or metric labels | TM-12 |
 
 ## Consent and mutation cases

@@ -292,7 +292,7 @@ def team_cases(people, rng):
 
 def check_team_keys(cases, people):
     """Compare reference answers with production weekly statistics, before any chat run."""
-    from app.analysis.team import team_statistics, week_of
+    from app.analysis.team import most_moved, team_statistics, week_of
 
     checked = 0
     for case in cases:
@@ -315,11 +315,9 @@ def check_team_keys(cases, people):
             if ev.sufficient:
                 expected = key.get("median_change_minutes", key.get("median_change_bpm"))
                 valid = valid and abs(ev.stats["median_change"] - expected) <= 0.005001
-                if "up" in key:
-                    valid = valid and (ev.stats["members_up"], ev.stats["members_down"]) == (
-                        key["up"],
-                        key["down"],
-                    )
+                if "up" in key:  # the band the hand counts give (no counts are published)
+                    band = most_moved(key["up"], key["down"], ev.n)
+                    valid = valid and ev.stats["most_moved"] == band
             else:
                 valid = valid and set(ev.stats) == {"members", "minimum_members"}
             if not valid:

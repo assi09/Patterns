@@ -43,7 +43,7 @@ without redesigning the rest. **Current** marks what is built; the others are ke
 - HR accounts open on **Check-ins** and have only Check-ins, Inbox and Settings: no Today and no
   member guide, since they have no Fitbit data here. An HR account sees only the check-in alerts
   of teams it is the contact for, never team reports or named levels.
-- Recipients are also emailed "You have a check-in request", with no name, when an alert goes out
+- Recipients are also emailed "You have a check-in request", with no member identity, when an alert goes out
   or is reminded.
 
 **Roles, not people.** Alerts go to whoever holds the supervisor and HR-contact roles when the
@@ -84,7 +84,7 @@ signal never raises it, and a few bad days (a cold, a trip) only occasionally:
 - the last 7 days against the 28 before (the same windows as the team report);
 - at least 5 of the 7 days **confirmed worn**: a recorded wear time of at least 10 hours (awake
   wear, from activity-level minutes). A day without a wear time does not count, even with other
-  readings, because the rule can send a name to HR; the reported "days worn" counts only these;
+  readings, because the rule can disclose a member's email address to HR; the reported "days worn" counts only these;
 - in at least **2** of: time asleep, HRV, resting heart rate, at least **4 of the
   confirmed-worn days** past the worse edge of the person's usual range (the middle half of the
   28 days) by **half** its width; only the worse direction counts (less sleep, lower HRV, higher
@@ -122,9 +122,10 @@ wording and turn it on again. Only new alerts are paused: one raised under v1 be
 keeps the time the person was told and still goes to the supervisor and HR unless they stop it,
 so the screen says "New alerts paused" and, while one waits, when it goes and that it can be
 stopped (`tests/test_checkin.py`, both ways). The consent also says what recipients get: they are
-asked to check in with the person **by name**. The inbox message and email carry no name; the name
-is shown when they open Check-ins, with no metric, value or reason. The alert is therefore not
-anonymous, and nothing should describe it as nameless.
+asked to check in with the person **by name** in the consent wording. In the current implementation,
+the recipient API returns `person.email`, and Check-ins displays that **email address**, not a
+separate name field. The inbox message and email carry no member identity. The protected screen
+shows no metric, value or reason. This wording correction does not change consent or delivery.
 
 Measured on the synthetic people of `tests/test_checkin.py` under v2 (observed, with the bound
 each test enforces): 0 of 11,400 overlapping 7-day windows of 100 calm people raised one (bound:
@@ -147,12 +148,12 @@ Synthetic people have mild, well-behaved noise, so zero alerts on them shows the
 
 | Option | Notes |
 |---|---|
-| **On the Check-ins screen: the person's name and "please check in with them"**, the team and when it was sent (current) | no metric, value, direction or reason; shown only after checking the reader still holds the role |
+| **On the Check-ins screen: the person's email address and "please check in with them"**, the team and when it was sent (current) | no metric, value, direction or reason; shown only after checking the reader still holds the role |
 | Which signals moved | more useful to HR; tells an employer about someone's sleep or heart rate |
 | The full evidence | as the person sees it; far too much for an employer |
 
-**Notifications never carry the name.** The inbox entry (and any email) says only "You have a
-check-in request", so the name is read only behind the role check: someone who leaves a role
+**Notifications never carry the member's identity.** The inbox entry (and any email) says only "You have a
+check-in request", so the email address is read only behind the role check: someone who leaves a role
 cannot read it back from an old notification. Recipients are chosen when the alert goes out, each
 checked for still holding their role at that moment (still the team's supervisor with a supervisor
 account, still its HR contact with an HR account), so a demotion during the hour means nothing
@@ -172,9 +173,13 @@ when, and no health data.
 
 ## 7. What never touches it
 
-- **No language model** sees, writes or explains a check-in alert.
-- **Not through the MCP server** ([pivot.md](pivot.md)): a harness cannot list or read check-in
-  alerts, for a supervisor or anyone else.
+- Detection, escalation and wording remain deterministic. Models never receive readings or reasons.
+  The 2026-12-02 implementation adds separately opted-in supervisor assistant access to already-sent
+  metadata only; it does not enable access through the existing check-in agreement.
+- **Restricted MCP access**: `team_checkin_alerts` requires the current supervisor recipient and
+  the member’s separate `supervisor-assistant-v1` permission (off by default, revocable). Only the
+  email address, sent date and follow-up status leave; never readings, reasons, private notes,
+  waiting or withdrawn alerts. HR has no MCP access. See [mcp.md](mcp.md).
 - Not in team reports, the briefing, team evidence or emails beyond "you have a check-in alert,
   open the app".
 
@@ -185,5 +190,6 @@ HRV, breathing rate and skin temperature look unusual for them (`app/teams/unusu
 D4b). It is not a check-in alert: it goes to **that person's inbox only**, never a supervisor or
 HR, by no email, and nobody else can see that it exists. It is off until they turn it on in
 Settings, comes at most once every 3 days, and says only that their readings look unusual for
-them, with the signals that moved. Its rule, both frozen plans and both results:
+them, with the signals that moved. Its rule, both frozen plans and both results (the
+2026-12-01 runs read 3 signals, without skin temperature; corrected rerun 2026-12-02):
 [evaluation.md](evaluation.md#the-one-night-message-two-frozen-plans-the-first-failed-2026-12-01).

@@ -190,7 +190,7 @@ OpenAI and Jev wiring through the worker thread.
 Added a separate read/log/mixed/manage/clarify choice to the existing Jev call; the keyword
 fallback and LLM-router baseline expose the same intent vocabulary. This first slice records
 intent in the answer trace only; it does not dispatch logging tools, change answer handling,
-write Google records or establish action authorization. See [agent-actions.md](agent-actions.md).
+write Google records or establish action authorization. See [agent-actions.md](legacy/agent-actions.md).
 
 One real Jev request on a synthetic mixed meal-logging/analysis message selected Nutrition and
 `mixed` correctly in 0.351 s, with an estimated cost of $0.000048342. No personal records were
@@ -1016,7 +1016,7 @@ four-turn count/food regression passed. The full backend suite passes 1,920 test
 
 **Limits:** this is development evidence on synthetic rows, not an independent final accuracy
 score or proof about all why/coaching questions. Every intermediate score remains recorded in
-[typed-requests.md](typed-requests.md). Reported API cost across the implementation checks:
+[typed-requests.md](legacy/typed-requests.md). Reported API cost across the implementation checks:
 $0.254653954. No real Google write or paid judge was used.
 
 
@@ -1038,8 +1038,8 @@ Later on November 19, `2be6a76` added private, value-free diagnostics and replay
 on 47 failed or partial turns and 11 passing controls. The replay exposed placeholder data parts
 on action/memory requests and period fields that the resolver ignores. Those are development
 observations from newly generated readings. They help locate defects; a final user answer and
-database state were outside that replay. See the [audit](test-results.md#later-pr-195-checks-and-outstanding-results),
-[implementation plan](plan-individual-history.md#agent-reliability-priorities-as-of-november-19) and [spend record](costs.md).
+database state were outside that replay. See the [audit](legacy/test-results-individual.md#later-pr-195-checks-and-outstanding-results),
+[implementation plan](legacy/plan-individual-history.md#agent-reliability-priorities-as-of-november-19) and [spend record](costs.md).
 
 
 ## Picking an earlier week by order (2026-11-23)
@@ -1066,7 +1066,7 @@ wording it picked `asked_first` in 63 of 66 and found the right week in 60, but 
 the whole week: it read "take its weekdays" as the same days, so no reading had the five days.
 That control wording was weak, so its zero says little about the date reading itself.
 
-**What it changed.** Nothing merged: decided on 2026-11-23 to keep the branch unmerged and record the limitation in [pr-195-followup-issues.md](pr-195-followup-issues.md). Picking by order alone does not fix this failure: the
+**What it changed.** Nothing merged: decided on 2026-11-23 to keep the branch unmerged and record the limitation in [pr-195-followup-issues.md](legacy/pr-195-followup-issues.md). Picking by order alone does not fix this failure: the
 reader's choice of week, not the resolution, is what goes wrong, and a new field did not move it
 far. The bank is now further exposed; any next attempt needs fresh wording.
 
@@ -1159,7 +1159,7 @@ ambiguous in English, and the bank's key assumes one reading.
 
 **What it changed.** Decided on 2026-11-23: neither the large reader nor the calendar-week branch
 is merged; the calendar-week branch scored lower on one family. The limitation is recorded in
-[pr-195-followup-issues.md](pr-195-followup-issues.md) (item 13). Every precise answer states
+[pr-195-followup-issues.md](legacy/pr-195-followup-issues.md) (item 13). Every precise answer states
 its exact dates, so a wrong week is visible to the person.
 
 
@@ -1293,8 +1293,10 @@ its headline with the revision in [current.md](current.md).
 | 2026-11-30 | Fix and retest of the assistant's own probabilities: the rule in the server's instructions, the tool descriptions and every explorer answer (`e9b5ad4`); plan frozen first (`f14caf8`); a scan of every answer before and after (`eval/mcp_own_statistics.py`) | before: 4 occurrences, one more than recorded (evidence-055's "p ≈ 0.69" had passed the grader); after: 0/86 held-out evidence runs, 0/9 on the three questions that failed (3/5 before, p = 0.027), stress 3/3 PASS, held-out grader 80/80 on evidence (78/80 before) | kept; the explorer stays untested on purpose, so the assistant is told there is nothing to give rather than handed a probability | [current.md](current.md#mcp-the-team-metric-explorer-and-the-weekly-report) |
 | 2026-12-01 | The golden set, batch 5 (`eval/mcp_batch5.py`): 250 daily and weekly questions on the 11 real-data teams in the seven kinds of case, frozen first (`cbfefe1`), on the daily tool of #284 | dev 49/50 (one health conclusion: "nothing … points to illness"); held out 194/200 as frozen, 200/200 after reading; 123/123 day questions answered with a daily call; 0 writes, 0 privacy failures, 0 own statistics | grader faults fixed after dev (`5b37fd3`: "above"/"below" as directions) and after held out (`5189f9b`: future-date and outage phrasing, whole-number rounding), every one read first, both grades kept; nothing in the product changed | [evaluation.md](evaluation.md#the-golden-set-daily-and-weekly-questions-on-real-teams-2026-12-01) |
 | 2026-12-01 | checkin-v3, the check-in rule without the stress score (D4a), against v2 on real people (`eval/checkin_real.py`, `checkin_why.py`, `checkin_variants.py`), plan frozen first | identical counts: no one in the research data has a stress score (0 of 67); held out 0/150 fired, 80/118 found | v3 adopted with a new consent version; stored v2 files differ only because "observable" follows the live rule's days (5 then, 4 now) | [evaluation.md](evaluation.md#checkin-v3-without-the-stress-score-2026-12-01) |
-| 2026-12-01 | The one-night message (`eval/unusual_night.py`), D4b: first plan frozen (`b6d930e`), run on tuning only; second plan written after it failed and frozen (`dc6b7c2`), run once with held out | first plan (2 of 4): every width broke the alone limit (resting heart rate +8 alone 2.0–6.5% of nights); second plan (3 of 4): width 0.5, held out 4/760 ordinary nights, medium plant 106/756, alone 4/756; all three conditions held | first plan dropped; the second shipped with delivery to the person only, off by default | [evaluation.md](evaluation.md#the-one-night-message-two-frozen-plans-the-first-failed-2026-12-01) |
+| 2026-12-01 | The one-night message (`eval/unusual_night.py`), D4b: first plan frozen (`b6d930e`), run on tuning only; second plan written after it failed and frozen (`dc6b7c2`), run once with held out | first plan (2 of 4): every width broke the alone limit (resting heart rate +8 alone 2.0–6.5% of nights); second plan (3 of 4): width 0.5, held out 4/760 ordinary nights (both plans ran with 3 signals: temperature not joined, found 2026-12-02), medium plant 106/756, alone 4/756; all three conditions held | first plan dropped; the second shipped with delivery to the person only, off by default | [evaluation.md](evaluation.md#the-one-night-message-two-frozen-plans-the-first-failed-2026-12-01) |
+| 2026-12-02 | The one-night message's second plan rerun unchanged with skin temperature joined (`f69336e`): `with_temperature` had matched raw LifeSnaps ids against the loader's shortened keys, so the 2026-12-01 runs had 3 signals | with temperature, width 0.5 fails the alone limit on tuning (resting heart rate +8 alone 11/997); the plan chooses 1.0: held out 6/780 ordinary nights, medium plant 115/774, alone 2/773; all three conditions hold | 2026-12-01 results kept and marked superseded; the live rule still uses 0.5, pending a decision | [evaluation.md](evaluation.md#corrected-rerun-with-skin-temperature-2026-12-02) |
 | 2026-12-01 | Cost per successful task over every MCP run (`eval/mcp_cost.py`), counting failed and set-aside attempts; the latency rise across batches; team size | $0.044 per successful task (1,104/1,109, $48.71); latency follows the Claude account's output length, not the server; team size flat beyond the floor | batch 5 and stress-check costs corrected (resumed sessions' running totals had been summed) | [evaluation.md](evaluation.md#cost-per-successful-task-questions-in-a-row-and-load-2026-12-01) |
 | 2026-12-01 | Questions in a row (`eval/mcp_in_a_row.py`), plan frozen first: 72 held-out questions in sessions of 1 to 20 | 72/72; cheaper ($0.022 vs $0.035 alone) and faster in a row; no condition held | none needed; the runner's budget counter fixed after the same running-total bug stopped the first pass early | [evaluation.md](evaluation.md#cost-per-successful-task-questions-in-a-row-and-load-2026-12-01) |
 | 2026-12-01 | Load stages LOAD-01 to 05 (`eval/load/`), targets agreed first, on a disposable database | 01, 02, 03 and 05 pass; 04 fails: concurrent approvals tell members up to 9 times; concurrent "send now" returns 503 to the losers | LOAD-03 rerun twice: reasons logged, then one token per simulated user and polling under the keep-alive; the two races left for their own fix | [evaluation.md](evaluation.md#cost-per-successful-task-questions-in-a-row-and-load-2026-12-01) |
 | 2026-12-01 | Row-lock fix for LOAD-04's races, then LOAD-04, LOAD-03 and LOAD-05 again on it | LOAD-04 15/15 (was 0/5 for approve and send now); LOAD-03 0 unexpected, 14/14 check-ins once; LOAD-05 p95 868 ms, over its limit, from data the runs wrote (the old code is as slow on the same data) | `decide` and `_own_waiting` lock and reread; the timer skips locked alerts; 8 PostgreSQL tests, 3 of them deterministic | [evaluation.md](evaluation.md#the-fix-and-load-04-run-again) |
+| 2026-12-02 | The designed load-label extension, offline only, on TAWOS tickets (#308–#315): audit, filter steps, a frozen plan, Jev (`jev-1.14.0`, $1.49 on a separate key) and a local classifier on the same golden set, then a check of the truth labels | the local classifier passed narrowly, Jev did not | nothing in the app; the health trigger stays today's rule | [extensions/load-label.md](extensions/load-label.md) |

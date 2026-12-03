@@ -124,10 +124,12 @@ def test_the_mcp_endpoint_refuses_a_missing_or_revoked_token(engine, client):
 # Who may read what
 
 
-def test_no_tool_reaches_a_check_in_alert(engine):
-    tools = asyncio.run(build(engine).list_tools())
-    names = " ".join(t.name + " " + (t.description or "") for t in tools).lower()
-    assert "check-in" not in names and "checkin" not in names
+def test_only_restricted_sent_checkin_read_is_registered(engine):
+    catalog = asyncio.run(build(engine).list_tools())
+    names = [t.name for t in catalog if "checkin" in t.name]
+    assert names == ["team_checkin_alerts"]
+    description = next(t.description for t in catalog if t.name == "team_checkin_alerts")
+    assert "separately opted" in description and "already sent" in description
 
 
 def test_a_supervisor_reads_their_own_team_in_aggregates(engine):
@@ -177,7 +179,14 @@ def test_a_member_reads_only_their_own_days(engine, monkeypatch):
         db.get(User, me).timezone = "UTC"
     failed, days = call(build(engine), me, "my_recent_days", days=7)
     assert not failed and len(days) == 7  # their own data, made for the test
-    assert set(days[0]) == {"date", "sleep_minutes", "steps", "resting_hr", "hrv_ms"}
+    assert set(days[0]) == {
+        "date",
+        "sleep_minutes",
+        "steps",
+        "resting_hr",
+        "hrv_ms",
+        "respiratory_rate",
+    }
     other = user_id(engine, "member01@example.com")
     _, theirs = call(build(engine), other, "my_recent_days", days=7)
     assert theirs != days  # each person gets their own days, and has no way to ask for another's

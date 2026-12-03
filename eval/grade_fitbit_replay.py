@@ -12,6 +12,21 @@ FREE = {"access", "consent", "outage"}
 FINGERPRINT = "f27b1d764f5cc91f6d0af4971ec019440989d5b3c6ea059925abc87d55497c04"
 
 
+def _moved_ok(stats: dict, key: dict) -> bool:
+    """Which way most moved, as figures publish it since 2026-12-03 (`most_moved`, at least 60%
+    of the people and more one way than the other); a run recorded before then is graded on its
+    counts, as it was."""
+    if "most_moved" not in stats:
+        return stats.get("members_up") == key["up"] and stats.get("members_down") == key["down"]
+    n = key["eligible"]
+    band = None
+    if key["up"] >= 0.6 * n and key["up"] > key["down"]:
+        band = "up"
+    elif key["down"] >= 0.6 * n and key["down"] > key["up"]:
+        band = "down"
+    return stats["most_moved"] == band
+
+
 def personal_turn(turn, key):
     evidence = [
         e
@@ -73,8 +88,7 @@ def report_matches(report, key, case):
             == date.fromordinal(date.fromisoformat(case["today"]).toordinal() - 1).isoformat()
             and windows[1] == case["baseline"]
             and ev["n"] == key["eligible"]
-            and stats.get("members_up") == key["up"]
-            and stats.get("members_down") == key["down"]
+            and _moved_ok(stats, key)
             and abs(stats.get("median_change", -1e12) - key["median_change_minutes"]) <= 0.005001
         )
     return False

@@ -20,9 +20,9 @@ describe('what a harness sent, in a line', () => {
   });
 
   it('shows a team event as its title and date, as text', () => {
-    expect(
-      submissionText(sent('team_event', { title: 'Launch', starts_on: '2026-11-27' })),
-    ).toBe('Team event: Launch (2026-11-27)');
+    expect(submissionText(sent('team_event', { title: 'Launch', starts_on: '2026-11-27' }))).toBe(
+      'Team event: Launch (2026-11-27)',
+    );
   });
 });
 
@@ -108,4 +108,33 @@ describe('what an assistant may do once allowed', () => {
     expect(connectAbilities('member')?.join(' ')).toContain('your own');
     expect(connectAbilities('hr')).toBeNull();
   });
+});
+
+it('makes event revision, operation and replacement dates reviewable before approval', () => {
+  const text = submissionText(
+    sent('team_event', {
+      event_change: {
+        event_id: 'event-1',
+        revision: 2,
+        operation: 'reschedule',
+        replacement: {
+          title: 'Synthetic launch',
+          starts_on: '2026-12-04',
+          ends_on: '2026-12-05',
+          category: 'launch',
+        },
+      },
+    }),
+  );
+  expect(text).toContain('revision 2');
+  expect(text).toContain('2026-12-04');
+  expect(text).toContain('2026-12-05');
+  expect(text).toContain('reschedule');
+  expect(
+    submissionText(
+      sent('team_event', {
+        event_change: { event_id: 'event-1', revision: 2, operation: 'delete' },
+      }),
+    ),
+  ).toContain('Archive');
 });

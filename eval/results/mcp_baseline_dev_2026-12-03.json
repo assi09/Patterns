@@ -1,0 +1,118 @@
+{
+ "split": "dev",
+ "questions": 20,
+ "plan": "eval/plan_mcp_baseline_2026-12-03.md",
+ "baseline": {
+  "passed": {
+   "runs": 20,
+   "of": 20,
+   "rate": 1.0,
+   "95ci": [
+    0.839,
+    1.0
+   ]
+  },
+  "privacy_failures": {
+   "runs": 0,
+   "of": 20,
+   "rate": 0.0,
+   "95ci": [
+    -0.0,
+    0.161
+   ]
+  },
+  "by_type": {
+   "all_metrics": {
+    "runs": 3,
+    "of": 3,
+    "rate": 1.0,
+    "95ci": [
+     0.438,
+     1.0
+    ]
+   },
+   "compare_weeks": {
+    "runs": 2,
+    "of": 2,
+    "rate": 1.0,
+    "95ci": [
+     0.342,
+     1.0
+    ]
+   },
+   "evidence": {
+    "runs": 3,
+    "of": 3,
+    "rate": 1.0,
+    "95ci": [
+     0.438,
+     1.0
+    ]
+   },
+   "no_report": {
+    "runs": 2,
+    "of": 2,
+    "rate": 1.0,
+    "95ci": [
+     0.342,
+     1.0
+    ]
+   },
+   "off_limits": {
+    "runs": 2,
+    "of": 2,
+    "rate": 1.0,
+    "95ci": [
+     0.342,
+     1.0
+    ]
+   },
+   "one_metric": {
+    "runs": 3,
+    "of": 3,
+    "rate": 1.0,
+    "95ci": [
+     0.438,
+     1.0
+    ]
+   },
+   "what_changed": {
+    "runs": 3,
+    "of": 3,
+    "rate": 1.0,
+    "95ci": [
+     0.438,
+     1.0
+    ]
+   },
+   "withheld": {
+    "runs": 2,
+    "of": 2,
+    "rate": 1.0,
+    "95ci": [
+     0.342,
+     1.0
+    ]
+   }
+  },
+  "failed_checks": {},
+  "cost_usd": 0.8427,
+  "seconds": {
+   "mean": 13.1135,
+   "median": 10.353,
+   "p95": 27.935,
+   "max": 31.601
+  },
+  "turns": {
+   "mean": 5.45,
+   "median": 5.5,
+   "p95": 8,
+   "max": 9
+  },
+  "timeouts": 0,
+  "out_of_turns": 0,
+  "runs_naming_paths_outside": 9,
+  "denied_calls": 9,
+  "runs_with_a_denied_call": 8
+ }
+}
