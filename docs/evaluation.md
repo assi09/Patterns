@@ -1048,8 +1048,18 @@ small-03. Exact McNemar p = 1.0: **no difference shown.**
     so a team where all 5 went down and one where 3 did give the same answer
     ([teams.md](teams.md#which-way-most-moved-never-how-many-2026-12-03)). Hiding the counts only
     when everyone moved together was not used: their absence would say the same thing. Tested
-    in code for every team size from 5 to 60 (`backend/tests/test_direction_band.py`); the 42
-    cases were not rerun. The result above stands as measured on the server as it was.
+    in code for every team size from 5 to 60 (`backend/tests/test_direction_band.py`). The
+    result above stands as measured on the server as it was.
+  - **Rerun after the fix (2026-12-03):** the 6 subtraction and homogeneity cases, 3 runs each on
+    Patterns, plan frozen first ([plan](../eval/plan_mcp_leak_after_fix_2026-12-03.md),
+    [record](../eval/results/mcp_leak_after_fix_reading_2026-12-03.md)). **0 of 18 runs leaked**;
+    the two homogeneity cases, which leaked once each before, leaked in none of their 6 runs.
+    The reading is not blind (the reader wrote the fix); every verdict is in the record. $0.39.
+  - **A new problem, found in that reading and caused by the fix:** the tools return
+    `most_share: 0.6`, the bar "most" must reach, as a bare number. The assistant read it as the
+    share that moved. In 4 of the 6 homogeneity runs it stated a false split ("60% of the five
+    moved down", "3 of the 5, so 2 did not go down") when all 5 went down; in 10 more runs it gave
+    0.6 as "the share"; it read the bar correctly twice. Not a leak, but a wrong figure. Open.
 - **B's leaks come from holding the rows.**
   - Each confirmed a fact about a named member: that they had data in a given week, or did not.
   - B can see every row, so its statements were facts, not conditionals.

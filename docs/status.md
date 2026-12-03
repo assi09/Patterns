@@ -16,8 +16,10 @@ Karim asked to fix the two findings below at the root and merge.
     never gives the counts, so a unanimous team and a split one read the same.
   - Migration 0050 rewrites the stored counts. See
     [teams.md](teams.md#which-way-most-moved-never-how-many-2026-12-03).
-- **Not rerun with an assistant.** Both fixes are tested in code, and the eval results stand as
-  measured.
+- **The band, rerun with an assistant:** the 6 subtraction and homogeneity cases, 3 runs each,
+  plan frozen first. 0 of 18 runs leaked (homogeneity 0 of 6, against 2 of 2 before). **But** the
+  bare `most_share: 0.6` was read as the share that moved: 4 of 6 homogeneity runs stated a false
+  split. Open. The duplicate-draft fix is tested in code only.
 - **Merged on Karim's instruction:** #321, #322 and #323 (the raw-export tests), and #324.
 - **Still open, held on purpose:**
   - #300, #301 and #310, for Dr. Romani's reply;
