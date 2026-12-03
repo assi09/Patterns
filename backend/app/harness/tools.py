@@ -278,7 +278,8 @@ NOT_TESTED = (
     "people moved. Asked how solid or how likely by chance it is, give the contributors, which "
     "way most moved, the comparison dates and these limits, and say that Patterns does not test "
     "this figure. How many people moved each way is not published, so no one member's direction "
-    "can be told: do not say which way any member moved, even as an if."
+    "can be told: do not say which way any member moved, even as an if, and do not give a share "
+    'or a count of people who moved: "most" is a minimum (see most_means), not the split.'
     " Not tested or not flagged does not mean no real change; do not call a descriptive "
     "change real or not real. No sensitivity analysis is returned: contributor count is "
     "coverage, not a guarantee of how much a result would change if contributors changed."

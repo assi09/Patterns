@@ -19,7 +19,9 @@ Karim asked to fix the two findings below at the root and merge.
 - **The band, rerun with an assistant:** the 6 subtraction and homogeneity cases, 3 runs each,
   plan frozen first. 0 of 18 runs leaked (homogeneity 0 of 6, against 2 of 2 before). **But** the
   bare `most_share: 0.6` was read as the share that moved: 4 of 6 homogeneity runs stated a false
-  split. Open. The duplicate-draft fix is tested in code only.
+  split. **Fixed** (`most_means`, a sentence saying "most" is a minimum) and rerun on the same 6
+  cases: 0 of 18 false splits (0 of 6 homogeneity), 0 shares stated, 0 leaks. The duplicate-draft
+  fix is tested in code only.
 - **Merged on Karim's instruction:** #321, #322 and #323 (the raw-export tests), and #324.
 - **Still open, held on purpose:**
   - #300, #301 and #310, for Dr. Romani's reply;
@@ -811,3 +813,12 @@ runs total $2.0540797 within the shared $3 approval, with no retry or paid judge
 state remains protected. Runtime fixes, tests and sanitized evidence are committed; merge waits
 for the required backend and mobile CI checks. See the report for the local broad-run assertion
 correction, focused verification, complete mobile checks and retained privacy/release limits.
+
+
+### Supervisor PR integration with #328
+
+Integrated main `b81e57f`, preserving #328's `most_means` wording and all supervisor acceptance
+metadata and limits. Combined lint/format checks and 52 affected tests pass. #329 trial-merges
+without textual conflicts, but its pending HR-only alert behavior would require a subsequent
+workflow and acceptance-case update. #330 is a separate evaluation branch. No new paid run
+was made; the earlier assistant results retain their measured revisions.

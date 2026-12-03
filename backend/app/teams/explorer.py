@@ -34,6 +34,7 @@ from app.analysis.team import (
     MIN_MEMBERS,
     baseline_of,
     member_raw_change,
+    most_means,
     prepare,
     team_metric_change,
     week_of,
@@ -524,9 +525,10 @@ def metric_view(
         "made_on": listed["made_on"],
         "figure_label": "Median change from each person's own previous 28 days",
         "change": None,
-        # Which way most of the contributors moved, never the counts (analysis.team.most_moved).
+        # Which way most of the contributors moved, never the counts (analysis.team.most_moved),
+        # and what "most" means in words: never the bare share, which reads as the share that moved.
         "most_moved": None,
-        "most_share": None,
+        "most_means": None,
         "coverage": {
             "contributors": record["n"],
             "minimum": MIN_MEMBERS,
@@ -546,7 +548,7 @@ def metric_view(
         out |= {
             "change": _change(info, stats["median_change"]),
             "most_moved": stats["most_moved"],
-            "most_share": stats["most_share"],
+            "most_means": most_means(stats["most_share"]),
         }
     return out
 

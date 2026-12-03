@@ -295,7 +295,18 @@ moved one way and a team where some moved the other way give the same band, so n
 direction follows from it, at any size from 5 (`tests/test_direction_band.py` checks every size
 from 5 to 60). The sentences say "most of the 5 people lower" or "5 people, no clear majority
 either way"; the app, the email and MCP show the same band, and the API's `mostMoved` and
-`mostShare` replace `higher`, `lower`, `unchanged`, `membersUp` and `membersDown`.
+`mostMeans` replace `higher`, `lower`, `unchanged`, `membersUp` and `membersDown`.
+
+**"Most" is said in words, never as a bare share (2026-12-03).** At first the explorer also gave
+`most_share: 0.6`, the bar. In the leak test's rerun after the band, the assistant read it as the
+share that moved: in 4 of 6 runs on a week where all 5 went down, it said "60% of the five moved
+down" or "3 of the 5, so 2 did not go down". The explorer now gives `most_means` instead, a
+sentence saying "most" means at least 60% and is a minimum, not the split. The server's
+instructions and the explorer's `statistics` line also tell an assistant never to give a share,
+count or split of the people who moved. Stored evidence keeps the number (`most_share`), as the
+record of the rule used. Rerun on the same 6 cases, 3 runs each: 0 of 18 stated a false split
+or a share as observed, and 0 leaked
+([record](../eval/results/mcp_leak_after_wording_reading_2026-12-03.md)).
 
 "Broad" in the rules below is the same band. Migration 0050 rewrote the counts already stored
 (reports, explorer weeks, alerts, the alert inbox, the retired team chat, and the sentences that

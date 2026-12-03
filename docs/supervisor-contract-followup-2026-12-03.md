@@ -134,3 +134,15 @@ this branch's uncomputed sensitivity and explicit default/disclosure metadata. T
 assistant runs retain their pre-band revisions; they are not silently relabelled as band tests.
 Affected contract, explorer, survey, decision, band and privacy checks are rerun before merge,
 and the required CI checks apply to the integrated head.
+
+
+Before merge, main advanced again to `b81e57f` with #328's wording fix. Integration retains
+`most_means` instead of the bare `most_share`, its prohibition on reconstructing a split, and
+all acceptance-contract guidance. Lint and formatting pass; 52 supervisor-contract, supervisor,
+direction-band and explorer tests pass on the combined tree. The earlier real-assistant
+acceptance measurements retain their original revisions, not this later wording revision.
+
+Open #329 has no textual conflict in a trial merge, but would change individual check-in alerts
+to member/HR-only. If it lands, the workflow and alert acceptance cases need a separate update;
+this PR does not adopt that unmerged behavior. Open #330 adds evaluation files on its own base
+and does not change the supervisor contract. Required CI must pass again on this integration.

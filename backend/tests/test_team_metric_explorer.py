@@ -275,7 +275,11 @@ def test_briefing_highlights_sleep_and_rem_is_retrieved_alike_in_app_and_mcp(tea
     assert detail["evidenceId"] == row["evidenceId"]
     assert detail["figureLabel"] == "Median change from each person's own previous 28 days"
     assert detail["coverage"] == {"contributors": 5, "minimum": 5, "roster": 7, "withAnyData": 7}
-    assert (detail["mostMoved"], detail["mostShare"]) == ("up", 0.6)  # never the counts
+    assert detail["mostMoved"] == "up"  # never the counts
+    # What "most" means, in words, never the bare share an assistant read as the share that moved.
+    means = detail["mostMeans"]
+    assert "at least 60%" in means and "not the share that moved" in means
+    assert "mostShare" not in detail
     assert not {"higher", "lower", "unchanged"} & set(detail)
 
     server = build_mcp(engine)
@@ -857,6 +861,8 @@ def test_mcp_says_an_explorer_figure_has_no_probability_and_forbids_one(engine):
         server, boss, "team_metric", team_id=team_id, metric="sleep_minutes", week=WEEK.isoformat()
     )
     assert not error and one["state"] == "figure" and "most_moved" in one and "higher" not in one
+    assert "most_share" not in one and one["most_means"].startswith("Most means at least 60%")
+    assert "do not give a share" in one["statistics"]
     assert one["statistics"].startswith("Not tested.") and "do not compute" in one["statistics"]
     error, every = call_mcp(server, boss, "team_metrics", team_id=team_id, week=WEEK.isoformat())
     assert not error and every["statistics"] == one["statistics"]

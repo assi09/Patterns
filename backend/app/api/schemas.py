@@ -594,7 +594,7 @@ class TeamMetricEvidence(ApiModel):
     figure_label: str | None = None
     change: ChangeFigure | None = None
     most_moved: Literal["up", "down"] | None = None
-    most_share: float | None = None  # the share that "most" means: at least this many of them
+    most_means: str | None = None  # "most" in words: a minimum, not the share that moved
     coverage: TeamMetricCoverage | None = None
     withheld: str | None = None
     measured: str | None = None

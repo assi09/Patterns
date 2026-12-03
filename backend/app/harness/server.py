@@ -109,6 +109,9 @@ INSTRUCTIONS = (
     "implementation support that, and date overlap never establishes a cause. A revision "
     "mismatch establishes only that the supplied revision does not match, not who edited "
     "anything or when; the supplied revision might never have existed."
+    " Which way most "
+    "people moved (most_moved) means at least a fixed share did, as most_means says: never give a "
+    "share, count or split of the people who moved, or which way any one member moved."
 )
 
 
