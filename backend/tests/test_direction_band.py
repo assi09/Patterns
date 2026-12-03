@@ -17,7 +17,7 @@ from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine, select
 
-from app.analysis.team import BREADTH, MIN_MEMBERS, majority, most_moved
+from app.analysis.team import BREADTH, MIN_MEMBERS, majority, most_means, most_moved
 from app.analysis.team_calendar import LOAD_BREADTH
 from app.db.models import Notification, TeamAlert, TeamMetricWeek, TeamReport, User
 from app.db.session import session_scope
@@ -52,6 +52,14 @@ def test_the_band_needs_the_share_and_more_one_way_than_the_other():
         "most of the 6 people later"
     )
     assert majority({"members": 7, "most_moved": None}) == "7 people, no clear majority either way"
+
+
+def test_most_is_said_as_a_minimum_never_as_the_share_that_moved():
+    """Given a bare 0.6, an assistant said "60% of the five moved down" when all five had."""
+    for share, percent in ((BREADTH, "60%"), (LOAD_BREADTH, "50%")):
+        text = most_means(share)
+        assert f"at least {percent}" in text and "not the share that moved" in text
+        assert "may have been all of them" in text
 
 
 def _migration():
