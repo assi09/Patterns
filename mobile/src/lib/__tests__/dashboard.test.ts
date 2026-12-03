@@ -125,6 +125,18 @@ describe('changeGrid', () => {
     expect(grid[0].cells).toEqual(['short', 'changed']);
     expect(grid[1].cells).toEqual(['none', 'steady']);
   });
+  it('marks a withheld week as too few people, never as steady', () => {
+    const grid = changeGrid(WEEKS.slice(0, 2), [
+      report(WEEKS[0], [section('steps', 'steady')], { status: 'withheld' }),
+      report(WEEKS[1], [section('steps', 'steady')]),
+    ]);
+    expect(grid[0].cells).toEqual(['steady', 'short']);
+  });
+  it('follows the evidence when a section has too few people behind it', () => {
+    const r = report(WEEKS[0], [section('steps', 'steady')]);
+    r.evidence['steps-steady'] = { ...r.evidence['steps-steady'], sufficient: false };
+    expect(changeGrid([WEEKS[0]], [r])[0].cells).toEqual(['short']);
+  });
   it('is empty without reports', () => {
     expect(changeGrid(WEEKS, [undefined, undefined, undefined])).toEqual([]);
   });

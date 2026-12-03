@@ -11,6 +11,7 @@ import { AppState } from 'react-native';
 import { ApiError } from './http';
 import { api } from './index';
 import type {
+  TeamEmails,
   Account,
   AlarmSettings,
   CheckinOutcome,
@@ -147,6 +148,14 @@ export function useTeamPulse(teamId?: string) {
     queryKey: ['team-pulse', teamId],
     queryFn: () => api.getTeamPulse(teamId!),
     enabled: !!teamId,
+  });
+}
+
+/** The team's voluntary WHO-5 round; the same key the well-being card uses. */
+export function useTeamSurveys(teamId: string, week?: ISODate) {
+  return useQuery({
+    queryKey: ['team-surveys', teamId, week ?? 'last'],
+    queryFn: () => api.getTeamSurveys(teamId, week),
   });
 }
 
@@ -720,6 +729,15 @@ export function useSetTeamHr() {
   return useMutation({
     mutationFn: ({ teamId, email }: { teamId: string; email: string | null }) =>
       api.setTeamHr(teamId, email),
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.teams }),
+  });
+}
+
+export function useSetTeamEmails() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ teamId, emails }: { teamId: string; emails: TeamEmails }) =>
+      api.setTeamEmails(teamId, emails),
     onSuccess: () => client.invalidateQueries({ queryKey: keys.teams }),
   });
 }

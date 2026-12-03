@@ -167,7 +167,13 @@ const AREA_METRICS: [string, string][] = [
  * For each area's main metric: which way most people moved from their own usual, or no clear
  * majority. Never how many went each way, which at 5 people can tell one member's direction.
  */
-export function WhoMoved({ report }: { report?: TeamReport }) {
+export function WhoMoved({
+  report,
+  onEvidence,
+}: {
+  report?: TeamReport;
+  onEvidence?: (evidenceId: string) => void; // each area opens the record behind it
+}) {
   const colors = useColors();
   if (report?.status !== 'ready') return null;
   const rows = changeRows(report);
@@ -189,12 +195,15 @@ export function WhoMoved({ report }: { report?: TeamReport }) {
             r.moved === 'up' ? colors.secondary : r.moved === 'down' ? colors.accent : colors.muted;
           const icon = r.moved === 'up' ? 'arrow-up' : r.moved === 'down' ? 'arrow-down' : 'remove';
           return (
-            <View
+            <Pressable
               key={label}
-              style={[styles.area, { borderColor: colors.border, opacity: faded ? 0.5 : 1 }]}
-              accessible
-              accessibilityLabel={`${label}: ${majorityText(r.moved, r.members, r.metric)}`}
+              disabled={!onEvidence || !r.evidenceId}
+              onPress={() => r.evidenceId && onEvidence?.(r.evidenceId)}
+              style={[styles.area, { borderColor: colors.border }]}
+              accessibilityRole={onEvidence && r.evidenceId ? 'link' : undefined}
+              accessibilityLabel={`${label}: ${majorityText(r.moved, r.members, r.metric)}${onEvidence && r.evidenceId ? '. Open its evidence' : ''}`}
             >
+              <View style={[styles.areaBody, { opacity: faded ? 0.5 : 1 }]}>
               <Ionicons name={icon} size={18} color={tint} />
               <Text variant="bodyStrong" style={styles.areaLabel}>
                 {label}
@@ -202,12 +211,16 @@ export function WhoMoved({ report }: { report?: TeamReport }) {
               <Text variant="caption" color="muted">
                 {r.moved ? `Most ${r.moved === 'up' ? 'higher' : 'lower'}` : 'No clear majority'}
               </Text>
-            </View>
+              </View>
+              {onEvidence && r.evidenceId ? (
+                <Ionicons name="chevron-forward" size={14} color={colors.faint} />
+              ) : null}
+            </Pressable>
           );
         })}
       </View>
       <Text variant="caption" color="muted">
-        Faded: not broad enough to count as a team change.
+        Faded: not broad enough to count as a team change.{onEvidence ? ' Tap one for its evidence.' : ''}
       </Text>
     </Card>
   );
@@ -805,6 +818,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     paddingVertical: spacing.xs,
   },
+  areaBody: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   areaLabel: { flex: 1 },
   lanes: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   lane: {

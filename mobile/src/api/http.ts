@@ -285,6 +285,11 @@ export function httpClient(baseUrl: string, fallback: ApiClient): ApiClient {
           body: JSON.stringify({ email }),
         },
       ),
+    setTeamEmails: (teamId, emails) =>
+      request<SupervisedTeam>(baseUrl, `/teams/${encodeURIComponent(teamId)}/emails`, {
+        method: 'PUT',
+        body: JSON.stringify(emails),
+      }),
     getTeams: () => request<SupervisedTeam[]>(baseUrl, '/teams'),
     createTeam: (name) => post<SupervisedTeam>(baseUrl, '/teams', { name }),
     rotateTeamCode: (teamId) =>

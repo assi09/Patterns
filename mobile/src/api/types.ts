@@ -691,7 +691,17 @@ export interface SupervisedTeam {
   hrEmail?: string | null; // the team's HR contact for check-in alerts
   hrInvited?: string | null; // invited by email, not signed up yet
   paused?: string | null; // why its figures are paused: it differs from another team by too few
+  emails?: TeamEmails; // which of its emails go out, and where
   createdAt: ISODateTime;
+}
+
+/** Which of a team's emails go out. Off stops only the email: the report stays in the app, and
+ * alerts and the not-syncing count still reach the inbox (docs/teams.md). */
+export interface TeamEmails {
+  reportEmail: string | null; // none: the supervisor's own address
+  report: boolean; // the Monday report
+  alerts: boolean; // team-change alerts, once a day at most
+  disconnects: boolean; // how many members stopped syncing, never who
 }
 
 export interface TeamReportSummary {
@@ -1118,6 +1128,7 @@ export interface ApiClient {
     teamId: string,
     email: string | null,
   ): Promise<{ email: string | null; invited: boolean }>; // supervisors: links an HR account, or emails an invitation
+  setTeamEmails(teamId: string, emails: TeamEmails): Promise<SupervisedTeam>; // supervisors
   leaveTeam(teamId: string): Promise<void>;
   getTeams(): Promise<SupervisedTeam[]>; // supervisors only
   createTeam(name: string): Promise<SupervisedTeam>;

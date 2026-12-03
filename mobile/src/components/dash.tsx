@@ -2,7 +2,7 @@
 // and a date stepper. One gap (GAP) and one corner radius everywhere, so cards line up and no row
 // leaves an awkward hole. Colors come only from the theme (the landing page's palette).
 import { Ionicons } from '@expo/vector-icons';
-import { type ReactNode, useContext, useState } from 'react';
+import { Fragment, type ReactNode, useContext, useState } from 'react';
 import {
   Platform,
   Pressable,
@@ -12,7 +12,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import Svg, { Circle, Defs, Line, Path, Pattern, Rect } from 'react-native-svg';
+import Svg, { Circle, Line, Path } from 'react-native-svg';
 
 import { Text } from '@/components/Text';
 import type { Cell, TrendPoint } from '@/lib/dashboard';
@@ -316,13 +316,39 @@ export function StatTile({
               { borderTopColor: dark ? `${colors.background}26` : colors.border },
             ]}
           >
-            <Text variant="caption" style={{ color: tone.muted }} numberOfLines={1}>
+            <Text variant="caption" style={{ color: tone.muted, flexShrink: 1 }} numberOfLines={1}>
               {footer}
             </Text>
-            {onPress ? <Ionicons name="arrow-forward" size={13} color={tone.muted} /> : null}
+            {onPress ? <EvidenceLink color={tone.ink} /> : null}
           </View>
         ) : null}
       </Panel>
+    </Pressable>
+  );
+}
+
+/** "Evidence →": every figure opens the record it was computed from. */
+export function EvidenceLink({ color, onPress }: { color?: string; onPress?: () => void }) {
+  const colors = useColors();
+  const ink = color ?? colors.text;
+  const body = (
+    <View style={styles.evidenceLink}>
+      <Text variant="caption" style={{ color: ink, fontFamily: fonts.semibold }}>
+        Evidence
+      </Text>
+      <Ionicons name="arrow-forward" size={12} color={ink} />
+    </View>
+  );
+  if (!onPress) return body; // inside something that already opens it
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="link"
+      accessibilityLabel="Open its evidence"
+      hitSlop={8}
+      style={(state) => [isHovered(state) && { opacity: 0.7 }]}
+    >
+      {body}
     </Pressable>
   );
 }
@@ -376,15 +402,16 @@ export function Sparkline({
 }
 
 /**
- * Bars of one metric's weekly median change around zero, oldest to newest. The selected week is
- * solid and labelled; the others are hatched, as figures only for context.
+ * Weeks against each person's usual, as lollipops from a dashed "usual" line: up above it, down
+ * below it. The chosen week is solid and labelled; a week without a figure is a hollow ring on the
+ * line, so a gap reads as missing data, never as "no change".
  */
-export function WeekBars({
+export function UsualChart({
   points,
   selected,
   labelOf,
   onSelect,
-  height = 220,
+  height = 168,
 }: {
   points: TrendPoint[];
   selected?: string;
@@ -394,65 +421,83 @@ export function WeekBars({
 }) {
   const colors = useColors();
   const [width, setWidth] = useState(0);
-  const values = points.map((p) => p.value ?? 0);
+  const values = points.map((p) => p.value).filter((v): v is number => v !== null);
   const extent = Math.max(...values.map(Math.abs), 1e-9);
-  const top = 22;
+  const left = 44; // room for the "usual" label
+  const top = 26;
   const bottom = 26;
-  const plot = height - top - bottom;
-  const zero = top + plot / 2;
-  const slot = points.length ? width / points.length : 0;
-  const bar = Math.min(44, slot * 0.56);
+  const half = (height - top - bottom) / 2;
+  const zero = top + half;
+  const slot = points.length ? (width - left) / points.length : 0;
+  const x = (i: number) => left + slot * i + slot / 2;
+  const y = (v: number) => zero - (v / extent) * (half - 6);
+  const narrow = slot < 56; // too little room for every date and a value label
   return (
     <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ height }}>
       {width > 0 ? (
         <Svg width={width} height={height}>
-          <Defs>
-            <Pattern id="hatch" patternUnits="userSpaceOnUse" width={6} height={6}>
-              <Path d="M0,6 L6,0" stroke={colors.faint} strokeWidth={1} strokeOpacity={0.7} />
-            </Pattern>
-          </Defs>
-          <Line x1={0} x2={width} y1={zero} y2={zero} stroke={colors.border} strokeWidth={1} />
+          <Line
+            x1={left - 6}
+            x2={width}
+            y1={zero}
+            y2={zero}
+            stroke={colors.faint}
+            strokeWidth={1}
+            strokeDasharray="4 4"
+          />
           {points.map((p, i) => {
-            const cx = slot * i + slot / 2;
             const on = p.week === selected;
             if (p.value === null) {
               return (
-                <Rect
+                <Circle
                   key={p.week}
-                  x={cx - bar / 2}
-                  y={zero - 6}
-                  width={bar}
-                  height={12}
-                  rx={6}
-                  fill="none"
+                  cx={x(i)}
+                  cy={zero}
+                  r={4}
+                  fill={colors.surface}
                   stroke={colors.border}
-                  strokeDasharray="3 3"
+                  strokeWidth={1.5}
                 />
               );
             }
-            const h = Math.max(4, (Math.abs(p.value) / extent) * (plot / 2 - 4));
-            const y = p.value >= 0 ? zero - h : zero;
+            const tip = y(p.value);
             return (
-              <Rect
-                key={p.week}
-                x={cx - bar / 2}
-                y={y}
-                width={bar}
-                height={h}
-                rx={Math.min(10, bar / 2)}
-                fill={on ? colors.accent : 'url(#hatch)'}
-                stroke={on ? 'none' : colors.faint}
-                strokeOpacity={0.5}
-                strokeDasharray={on ? undefined : '0'}
-              />
+              <Fragment key={p.week}>
+                <Line
+                  x1={x(i)}
+                  x2={x(i)}
+                  y1={zero}
+                  y2={tip}
+                  stroke={on ? colors.accent : colors.faint}
+                  strokeWidth={on ? 3 : 2}
+                  strokeLinecap="round"
+                />
+                <Circle
+                  cx={x(i)}
+                  cy={tip}
+                  r={on ? 7 : 5}
+                  fill={on ? colors.accent : colors.surface}
+                  stroke={on ? colors.surface : colors.faint}
+                  strokeWidth={on ? 3 : 2}
+                />
+              </Fragment>
             );
           })}
         </Svg>
       ) : null}
+      <View style={[styles.usualLabel, { top: zero - 9 }]} pointerEvents="none">
+        <Text variant="caption" color="faint" style={{ fontSize: 11 }}>
+          Usual
+        </Text>
+      </View>
       {/* Labels and touch targets as views, so they read and click like the rest of the app. */}
-      <View style={[StyleSheet.absoluteFill, styles.barsOverlay]}>
-        {points.map((p) => {
+      <View style={[StyleSheet.absoluteFill, styles.barsOverlay, { left }]}>
+        {points.map((p, i) => {
           const on = p.week === selected;
+          const above = p.value !== null && p.value < 0; // a value label sits on the free side
+          // Narrow: every other week from the newest, and the value only in the big figure.
+          const named = on || !narrow || (points.length - 1 - i) % 2 === 0;
+          const valued = on && !narrow;
           return (
             <Pressable
               key={p.week}
@@ -464,16 +509,32 @@ export function WeekBars({
             >
               <Text
                 variant="caption"
-                style={[styles.barValue, { color: on ? colors.accent : 'transparent' }]}
+                style={[
+                  styles.barValue,
+                  { color: valued && above ? colors.accent : 'transparent' },
+                ]}
               >
-                {p.value === null ? '' : (p.text ?? '')}
+                {p.text ?? ''}
               </Text>
               <View style={{ flex: 1 }} />
               <Text
                 variant="caption"
+                style={[
+                  styles.barValue,
+                  { color: valued && !above && p.value !== null ? colors.accent : 'transparent' },
+                ]}
+              >
+                {p.text ?? ''}
+              </Text>
+              <Text
+                variant="caption"
                 style={{
-                  color: on ? colors.text : colors.faint,
+                  color: on ? colors.text : named ? colors.faint : 'transparent',
                   fontFamily: on ? fonts.semibold : fonts.medium,
+                  fontSize: 11,
+                  width: 72, // wider than a narrow slot: its neighbours' labels are blank there
+                  flexShrink: 0,
+                  textAlign: 'center',
                 }}
               >
                 {labelOf(p.week)}
@@ -571,15 +632,18 @@ export function Heatmap({
             ['changed', 'Changed for the team'],
             ['steady', 'Steady'],
             ['short', 'Too few people'],
+            ['none', 'No report'],
           ] as [Cell, string][]
-        ).map(([cell, label]) => (
-          <View key={cell} style={styles.legendItem}>
-            <View style={[styles.legendSwatch, fill(cell)]} />
-            <Text variant="caption" color="muted">
-              {label}
-            </Text>
-          </View>
-        ))}
+        )
+          .filter(([cell]) => cell !== 'none' || rows.some((r) => r.cells.includes('none')))
+          .map(([cell, label]) => (
+            <View key={cell} style={styles.legendItem}>
+              <View style={[styles.legendSwatch, fill(cell)]} />
+              <Text variant="caption" color="muted">
+                {label}
+              </Text>
+            </View>
+          ))}
       </View>
     </View>
   );
@@ -858,6 +922,8 @@ const styles = StyleSheet.create({
   },
   barsOverlay: { flexDirection: 'row' },
   barSlot: { flex: 1, alignItems: 'center', paddingBottom: 2 },
+  evidenceLink: { flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 0 },
+  usualLabel: { position: 'absolute', left: 0 },
   barValue: { fontFamily: fonts.semibold, fontSize: 12, height: 18 },
   heat: { gap: 6, flexGrow: 1 },
   heatData: { flexGrow: 1, alignItems: 'stretch', minHeight: 22, maxHeight: 40 },

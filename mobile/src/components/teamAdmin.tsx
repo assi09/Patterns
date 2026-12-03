@@ -1,11 +1,11 @@
-// A supervisor's team settings, in Settings: the invite code, who joined, the HR contact, and a
-// new team. The figures themselves are on Overview, Metrics and Actions (docs/teams.md).
+// A supervisor's team settings, in Settings: the invite code, who joined, the HR contact, which
+// emails the team sends, and a new team. The figures themselves are on Overview, Metrics and Actions (docs/teams.md).
 import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { Switch, TextInput, View } from 'react-native';
 
-import { useRotateTeamCode, useSetTeamHr } from '@/api/hooks';
-import type { SupervisedTeam } from '@/api/types';
+import { useRotateTeamCode, useSetTeamEmails, useSetTeamHr } from '@/api/hooks';
+import type { SupervisedTeam, TeamEmails } from '@/api/types';
 import { Row, Section } from '@/components/list';
 import { CreateTeam, ErrorLine, TeamPills, fieldStyles } from '@/components/teamShell';
 import { Text } from '@/components/Text';
@@ -32,7 +32,10 @@ export function TeamAdmin() {
         />
       ) : null}
       {team && !adding ? (
-        <InviteSection key={team.id} team={team} />
+        <View key={team.id} style={{ gap: spacing.md }}>
+          <InviteSection team={team} />
+          <TeamEmailsSection team={team} />
+        </View>
       ) : (
         <CreateTeam
           first={all.length === 0}
@@ -134,5 +137,103 @@ function HrContact({ team }: { team: SupervisedTeam }) {
       <Button label="Cancel" variant="secondary" onPress={() => setEditing(false)} />
       {save.error ? <ErrorLine error={save.error} /> : null}
     </View>
+  );
+}
+
+const EMAIL_KINDS: { key: 'report' | 'alerts' | 'disconnects'; title: string; detail: string }[] = [
+  {
+    key: 'report',
+    title: 'Monday report',
+    detail: "The week's team figures and a link to them. Off: it is still here every Monday.",
+  },
+  {
+    key: 'alerts',
+    title: 'Team-change alerts',
+    detail: 'When a team figure changes, once a day at most. Off: they still reach your inbox.',
+  },
+  {
+    key: 'disconnects',
+    title: 'Members not syncing',
+    detail: 'How many stopped syncing for 3 days, never who. Off: still in your inbox.',
+  },
+];
+
+/** Which of the team's emails go out, and the address they go to (docs/teams.md). */
+function TeamEmailsSection({ team }: { team: SupervisedTeam }) {
+  const colors = useColors();
+  const save = useSetTeamEmails();
+  const [editing, setEditing] = useState(false);
+  const [address, setAddress] = useState('');
+  const current: TeamEmails = save.isPending
+    ? save.variables.emails
+    : (team.emails ?? {
+        reportEmail: team.reportEmail,
+        report: true,
+        alerts: true,
+        disconnects: true,
+      });
+  const change = (next: Partial<TeamEmails>, done?: () => void) =>
+    save.mutate({ teamId: team.id, emails: { ...current, ...next } }, { onSuccess: done });
+  const submit = () => change({ reportEmail: address.trim() || null }, () => setEditing(false));
+  return (
+    <Section
+      title={`Emails for ${team.name}`}
+      footer="Your own Notifications settings below also apply to alerts and the not-syncing count."
+    >
+      {editing ? (
+        <View>
+          <View style={fieldStyles.field}>
+            <TextInput
+              value={address}
+              onChangeText={setAddress}
+              placeholder="Your own address, or e.g. reports@company.com"
+              placeholderTextColor={colors.faint}
+              autoCapitalize="none"
+              keyboardType="email-address"
+              onSubmitEditing={submit}
+              accessibilityLabel="Address for this team's emails"
+              style={[
+                fieldStyles.input,
+                { backgroundColor: colors.surface, borderColor: colors.border, color: colors.text },
+              ]}
+            />
+            <Button label="Save" disabled={save.isPending} onPress={submit} />
+          </View>
+          <Text variant="caption" color="muted">
+            Leave it empty to use your own address.
+          </Text>
+          <Button label="Cancel" variant="secondary" onPress={() => setEditing(false)} />
+        </View>
+      ) : (
+        <Row
+          icon="mail-outline"
+          title={current.reportEmail ? `To ${current.reportEmail}` : 'To your own address'}
+          detail="Tap to send this team's emails somewhere else"
+          onPress={() => {
+            setAddress(current.reportEmail ?? '');
+            setEditing(true);
+          }}
+        />
+      )}
+      {EMAIL_KINDS.map(({ key, title, detail }) => (
+        <Row
+          key={key}
+          icon={current[key] ? 'notifications-outline' : 'notifications-off-outline'}
+          title={title}
+          detail={detail}
+          accessory={
+            <Switch
+              accessibilityLabel={`Email the ${title.toLowerCase()}`}
+              value={current[key]}
+              onValueChange={(on) => change({ [key]: on })}
+              trackColor={{ true: colors.accent, false: colors.track }}
+              thumbColor="#FFFFFF"
+              {...({ activeThumbColor: '#FFFFFF' } as object)}
+            />
+          }
+        />
+      ))}
+      {save.error ? <ErrorLine error={save.error} /> : null}
+    </Section>
   );
 }

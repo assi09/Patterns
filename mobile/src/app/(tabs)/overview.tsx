@@ -10,12 +10,14 @@ import {
   useTeamPulse,
   useTeamReports,
   useTeamReportsWeeks,
+  useTeamSurveys,
 } from '@/api/hooks';
 import type { SupervisedTeam, TeamReport } from '@/api/types';
 import {
   CoverageRing,
   DeltaChip,
   Empty,
+  EvidenceLink,
   Heatmap,
   PageHead,
   Panel,
@@ -35,7 +37,6 @@ import { FindingsCard } from '@/components/teamEvidence';
 import { ErrorLine, TeamPage } from '@/components/teamShell';
 import { Text } from '@/components/Text';
 import { Button } from '@/components/ui';
-import { TeamWellbeing } from '@/components/wellbeing';
 import {
   FIXED_FIVE,
   changeGrid,
@@ -195,11 +196,16 @@ function Tiles({
             onDark={solid}
           />
         ) : (
-          <DeltaChip text="Steady" onDark={solid} />
+          // Steady for the team, and which way most people moved, as the report says it.
+          <View style={styles.chips}>
+            <DeltaChip text="Steady" onDark={solid} />
+            {row.moved ? (
+              <DeltaChip text={movedLabel(row.moved, metric)} direction={row.moved} />
+            ) : null}
+          </View>
         );
         // "+12 min" reads as a big "+12" and a small "min".
         const [figure, ...rest] = counted ? shortChange(metric, row.median!).split(' ') : ['—'];
-        const most = row?.moved ? movedLabel(row.moved, metric) : null;
         return (
           <StatTile
             key={metric}
@@ -209,11 +215,7 @@ function Tiles({
             chip={chip}
             trend={reportTrend(weeks, series, metric)}
             dark={solid}
-            footer={
-              row?.evidenceId
-                ? [most, `${row.members} people`].filter(Boolean).join(' · ')
-                : 'vs. own usual'
-            }
+            footer={row?.evidenceId ? `${row.members} people` : 'vs. own usual'}
             onPress={
               row?.evidenceId
                 ? () => router.push(teamEvidenceHref(team.id, report.week.start, row.evidenceId!))
@@ -309,7 +311,13 @@ function Side({ team, report }: { team: SupervisedTeam; report?: TeamReport }) {
   const card = usePanelStyle();
   const moved = report?.status === 'ready' && changeRows(report).some((r) => r.members > 0);
   const parts = [
-    moved ? <WhoMoved key="moved" report={report} /> : null,
+    moved ? (
+      <WhoMoved
+        key="moved"
+        report={report}
+        onEvidence={(id) => router.push(teamEvidenceHref(team.id, report!.week.start, id))}
+      />
+    ) : null,
     calendar.data ? <MeetingLoad key="meetings" teamId={team.id} style={card} /> : null,
   ].filter(Boolean) as ReactElement[];
   if (!parts.length) {
@@ -326,12 +334,91 @@ function Side({ team, report }: { team: SupervisedTeam; report?: TeamReport }) {
 /** The week's findings with their evidence, and the team's reported well-being. */
 function Lower({ team, report }: { team: SupervisedTeam; report?: TeamReport }) {
   const findings = report?.status === 'ready' ? (report.findings ?? []) : [];
-  if (!findings.length) return <TeamWellbeing teamId={team.id} week={report?.week.start} />;
+  const wellbeing = <Wellbeing teamId={team.id} week={report?.week.start} />;
+  if (!findings.length) return wellbeing;
   return (
     <PanelRow weights={[1.7, 1]}>
       <FindingsCard teamId={team.id} week={report!.week.start} findings={findings} />
-      <TeamWellbeing teamId={team.id} week={report?.week.start} />
+      {wellbeing}
     </PanelRow>
+  );
+}
+
+/**
+ * The voluntary WHO-5 (docs/who5.md): the team's mean score out of 100 from at least 5 answers,
+ * never anyone's own, with the computation one tap away.
+ */
+function Wellbeing({ teamId, week }: { teamId: string; week?: string }) {
+  const colors = useColors();
+  const [open, setOpen] = useState(false);
+  const query = useTeamSurveys(teamId, week);
+  const result = query.data?.who5;
+  if (!result) return null;
+  const { evidence } = result;
+  const score = evidence.sufficient ? Number(evidence.stats.mean_score) : null;
+  return (
+    <Panel>
+      <PanelHead
+        title="Reported well-being"
+        note="WHO-5, voluntary"
+        right={<EvidenceLink onPress={() => setOpen(!open)} />}
+      />
+      {evidence.n === 0 ? (
+        <Empty icon="chatbubble-ellipses-outline">
+          No answers yet for {shortDate(result.collection.start)} –{' '}
+          {shortDate(result.collection.end)}. The mean shows from{' '}
+          {String(evidence.stats.minimum_members ?? 5)} answers.
+        </Empty>
+      ) : (
+        <>
+          <View style={styles.who5}>
+            <Text
+              style={[styles.who5Value, { color: score === null ? colors.faint : colors.text }]}
+            >
+              {score === null ? '—' : Math.round(score)}
+              <Text style={[styles.who5Unit, { color: colors.muted }]}> / 100</Text>
+            </Text>
+            <DeltaChip
+              text={
+                evidence.sufficient
+                  ? `${evidence.n} answered`
+                  : `${evidence.n} answered · ${String(evidence.stats.minimum_members ?? 5)} needed`
+              }
+            />
+          </View>
+          {score !== null ? (
+            <View style={[styles.who5Track, { backgroundColor: colors.track }]}>
+              <View
+                style={[styles.who5Fill, { width: `${score}%`, backgroundColor: colors.secondary }]}
+              />
+            </View>
+          ) : null}
+          <Text variant="caption" color="muted">
+            Collected {shortDate(result.collection.start)} – {shortDate(result.collection.end)}
+            {result.partial ? ', still open' : ''}. Each answer looks back two weeks; the team mean
+            only, never anyone&apos;s own.
+          </Text>
+        </>
+      )}
+      {open ? (
+        <View
+          style={[styles.proof, { backgroundColor: colors.background, borderColor: colors.border }]}
+        >
+          <Text variant="caption" color="muted">
+            The mean of the team&apos;s WHO-5 scores (0 to 100) answered in this round, shown only
+            from {String(evidence.stats.minimum_members ?? 5)} current members who answered. You
+            never see anyone&apos;s own answers.
+          </Text>
+          <View style={styles.chips}>
+            <DeltaChip text={`${evidence.n} answered`} />
+            <DeltaChip text={evidence.sufficient ? 'Shown' : 'Withheld: too few'} />
+          </View>
+          <Text variant="caption" color="faint" selectable>
+            Record {evidence.id} · {evidence.tool.replace(/_/g, ' ')}
+          </Text>
+        </View>
+      ) : null}
+    </Panel>
   );
 }
 
@@ -359,8 +446,15 @@ function NoReport({ team }: { team: SupervisedTeam }) {
 }
 
 const styles = StyleSheet.create({
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  proof: { borderRadius: 16, padding: 14, gap: 8, borderWidth: StyleSheet.hairlineWidth },
   coverage: { flexDirection: 'row', alignItems: 'center', gap: 18 },
   pulse: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 12, gap: 4, marginTop: 'auto' },
   pulseRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+  who5: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  who5Value: { fontFamily: fonts.bold, fontSize: 34, lineHeight: 40, letterSpacing: -0.8 },
+  who5Unit: { fontFamily: fonts.medium, fontSize: 15, letterSpacing: 0 },
+  who5Track: { height: 8, borderRadius: 4, overflow: 'hidden' },
+  who5Fill: { height: 8, borderRadius: 4 },
   pulseValue: { fontFamily: fonts.bold, fontSize: 28, lineHeight: 32, letterSpacing: -0.5 },
 });

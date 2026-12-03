@@ -98,13 +98,18 @@ export type Cell = 'changed' | 'steady' | 'short' | 'none';
 
 /**
  * Which of the report's metrics changed in each week: a row per metric, a column per week
- * (oldest first). "short": fewer people than the minimum; "none": no report that week.
+ * (oldest first). Each cell reads the report's own rows (`changeRows`), the same the tiles and
+ * the report use, so they can never disagree. "short": fewer people than the minimum, for that
+ * metric or the whole week; "none": no report for that week.
  */
 export function changeGrid(
   weeks: ISODate[],
   reports: (TeamReport | undefined)[],
 ): { metric: string; label: string; cells: Cell[] }[] {
   const columns = weeks.map((_, i) => reports[i]).reverse();
+  const rows = columns.map((report) =>
+    report?.status === 'ready' ? changeRows(report) : undefined,
+  );
   const metrics: { metric: string; label: string }[] = [];
   for (const report of columns) {
     for (const section of report?.sections ?? []) {
@@ -116,12 +121,13 @@ export function changeGrid(
   return metrics.map(({ metric, label }) => ({
     metric,
     label,
-    cells: columns.map((report): Cell => {
-      if (!report || report.status !== 'ready') return 'none';
-      const section = report.sections.find((s) => s.metric === metric);
-      if (!section) return 'none';
-      if (section.status === 'changed') return 'changed';
-      return section.status === 'not_enough_data' ? 'short' : 'steady';
+    cells: columns.map((report, i): Cell => {
+      if (!report) return 'none';
+      if (report.status !== 'ready') return 'short'; // withheld: too few people that week
+      const row = rows[i]!.find((r) => r.metric === metric);
+      if (!row) return 'none';
+      if (row.status === 'changed') return 'changed';
+      return row.status === 'not_enough_data' ? 'short' : 'steady';
     }),
   }));
 }

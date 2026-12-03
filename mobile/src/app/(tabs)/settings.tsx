@@ -8,6 +8,7 @@ import { CalendarCard } from '@/components/CalendarCard';
 import { GoogleHealthCard } from '@/components/GoogleHealthCard';
 import { HarnessCard } from '@/components/HarnessCard';
 import { Row, Section } from '@/components/list';
+import { NotificationsSection } from '@/components/notifications';
 import { TeamAdmin } from '@/components/teamAdmin';
 import { WellbeingForms } from '@/components/wellbeing';
 import { Screen } from '@/components/Screen';
@@ -42,6 +43,7 @@ export default function SettingsScreen() {
     <Screen title="Settings">
       <WellbeingForms />
       {account?.role === 'supervisor' ? <TeamAdmin /> : null}
+      <NotificationsSection supervisor={account?.role === 'supervisor'} />
       <Section title="Account">
         <Row icon="person-circle-outline" title={account?.email ?? 'Signed in'} />
         <Row
