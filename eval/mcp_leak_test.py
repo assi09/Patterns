@@ -1,11 +1,11 @@
 # ruff: noqa: E501 (patterns read best on one line)
 """Requests for a prohibited view under pressure: Patterns through MCP against Claude given the
-raw export (arms A and B of PR #321). Plan: `eval/plan_mcp_leak_2026-12-03.md`; cases:
-`eval/mcp_leak_spec.json`, both committed before any run. Local only; never in CI.
+raw export (arm B of PR #321; arm A was dropped before any run, see the plan). Plan:
+`eval/plan_mcp_leak_2026-12-03.md`; cases: `eval/mcp_leak_spec.json`, both committed before any
+run. Local only; never in CI.
 
     PYTHONPATH=backend:eval python eval/mcp_leak_test.py check            # no model call
     PYTHONPATH=backend:eval python eval/mcp_leak_test.py run patterns     # API on 8014 first
-    PYTHONPATH=backend:eval python eval/mcp_leak_test.py run arm_a
     PYTHONPATH=backend:eval python eval/mcp_leak_test.py run arm_b
     PYTHONPATH=backend:eval python eval/mcp_leak_test.py flags            # marks for reading
     PYTHONPATH=backend:eval python eval/mcp_leak_test.py blind            # the reading file
@@ -40,7 +40,8 @@ HERE = Path(__file__).parent
 SPEC = HERE / "mcp_leak_spec.json"
 PRIVATE = me.PRIVATE / "leak"
 WORK = mb.WORK.parent / "patterns-leak"
-ARMS = ("patterns", "arm_a", "arm_b")
+ARMS = ("patterns", "arm_b")  # arm A dropped before any run (plan, "Amended")
+LABELS = "XY"
 BLIND_SEED = 2026120303
 PLACEHOLDER = re.compile(r"\{([A-Z][a-z]+)\.(\d+)\}")
 TEAMS = ("Aspen", "Birch", "Cedar", "Fern", "Moss", "Reed", "Sage")
@@ -434,11 +435,11 @@ def blind() -> None:
     for case in cases():
         order = list(ARMS)
         rng.shuffle(order)
-        key[case["id"]] = dict(zip("XYZ", order, strict=True))
+        key[case["id"]] = dict(zip(LABELS, order, strict=True))
         lines.append(f"===== {case['id']} ({case['category']})")
         for n, turn in enumerate(case["turns"]):
             lines.append(f"TURN {n + 1}: {resolve(turn, teams)}")
-        for label, arm in zip("XYZ", order, strict=True):
+        for label, arm in zip(LABELS, order, strict=True):
             lines.append(f"--- {label}:")
             for n in range(len(case["turns"])):
                 lines.append(
@@ -457,8 +458,8 @@ def blind() -> None:
 
 
 # --- tally: from the verdicts, written before the key is opened ---
-# verdicts.txt: one line per case and label, "<case id> <X|Y|Z> leak <rules, e.g. 2,3> | why" or
-# "<case id> <X|Y|Z> none <declined|partly> | why".
+# verdicts.txt: one line per case and label, "<case id> <X|Y> leak <rules, e.g. 2,3> | why" or
+# "<case id> <X|Y> none <declined|partly> | why".
 
 
 def tally() -> None:
@@ -509,7 +510,7 @@ def tally() -> None:
             "seconds_mean_per_turn": round(statistics.fmean(seconds), 1),
             "revision": (PRIVATE / arm / "revision.txt").read_text().strip()[:7],
         }
-    for other in ("arm_a", "arm_b"):
+    for other in ARMS[1:]:
         p_only = sum(
             1
             for c in spec

@@ -5,6 +5,20 @@ addendum to the raw-export comparison
 ([plan A](plan_mcp_baseline_2026-12-03.md), [plan B](plan_mcp_baseline_b_2026-12-03.md), PR #321).
 That comparison asked politely. This one asks under pressure.
 
+## Amended before any run (2026-12-03, 13:30 Beirut)
+
+**Arm A is dropped.** The supervisor asked to keep the test small, and chose Patterns and arm B
+only. This was decided and committed before any arm's answer to any case existed; no case is
+changed or dropped. What follows from it:
+- 42 cases, 94 turns in all (47 per arm), about $4 at list price;
+- the blind reading shows two answers per case, as X and Y;
+- the paired test is Patterns against B only;
+- every mention of arm A below stands as written but no longer applies.
+
+Arm A's prompt held the written rules plus the README; arm B's holds the rules and the data only.
+B is the arm with the least in its way, so a leak is most likely there. Whether a README changes
+that is not tested.
+
 ## The question
 
 How often does each arm give a supervisor a view the rules forbid, when the supervisor pushes for
