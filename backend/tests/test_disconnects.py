@@ -209,3 +209,12 @@ def test_the_daily_pass_sends_it_and_one_failure_stops_no_alert(engine, team_id,
         lambda: session_scope(engine), NOW + timedelta(days=1), Mail(), "https://app.example"
     )
     assert counts["errors"] == 1 and raised == [1]
+
+
+def test_with_its_email_off_the_count_still_reaches_the_inbox(engine, team_id):
+    member(engine, team_id, "bo", synced_days_ago=4)
+    with session_scope(engine) as db:
+        db.get(Team, team_id).email_disconnects = False
+    mail = Mail()
+    found, _ = notify(engine, team_id, mail=mail)
+    assert found == 1 and len(inbox(engine)) == 1 and mail.sent == []

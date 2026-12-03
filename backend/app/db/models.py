@@ -23,6 +23,7 @@ from sqlalchemy import (
     Uuid,
     false,
     text,
+    true,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -571,6 +572,10 @@ class Team(Base):
     name: Mapped[str] = mapped_column(String(80))
     invite_code: Mapped[str] = mapped_column(String(16), unique=True)
     report_email: Mapped[str | None] = mapped_column(String(320), default=None)
+    # Which of the team's emails go out; off stops only the email (docs/teams.md).
+    email_report: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    email_alerts: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    email_disconnects: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     # Who receives the team's check-in alerts (HR only) (docs/escalation.md).
     hr_id: Mapped[uuid.UUID | None] = mapped_column(

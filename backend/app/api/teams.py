@@ -57,6 +57,12 @@ def _team(db, team: Team) -> schemas.Team:
         members=teams.active_members(db, team),
         minimum_members=teams.MIN_MEMBERS,
         report_email=team.report_email,
+        emails=schemas.TeamEmails(
+            report_email=team.report_email,
+            report=team.email_report,
+            alerts=team.email_alerts,
+            disconnects=team.email_disconnects,
+        ),
         hr_email=db.get(User, team.hr_id).email if team.hr_id else None,
         hr_invited=(invite.email if (invite := hr.pending(db, team)) else None),
         paused=teams.overlap_problem(db, team),
@@ -100,6 +106,14 @@ def list_teams(db: Db, user: Supervisor) -> list[schemas.Team]:
 @router.get("/teams/{team_id}", response_model=schemas.Team)
 def get_team(team_id: str, db: Db, user: Supervisor) -> schemas.Team:
     return _team(db, teams.supervised_team(db, user, team_id))
+
+
+@router.put("/teams/{team_id}/emails", response_model=schemas.Team)
+def set_team_emails(team_id: str, body: schemas.TeamEmails, db: Db, user: Supervisor):
+    """Which of the team's emails go out, and to which address (none: the supervisor's own)."""
+    team = teams.supervised_team(db, user, team_id)
+    teams.set_emails(db, team, body.report_email, body.report, body.alerts, body.disconnects)
+    return _team(db, team)
 
 
 @router.post("/teams/{team_id}/invite-code", response_model=schemas.Team)

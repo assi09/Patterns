@@ -368,6 +368,16 @@ data; the stretch ends when they sync again, so a member who stays away does not
 email. Members who left and the made-up members of a demo team are not counted. Tests:
 `tests/test_disconnects.py`. Migration 0051 adds the (never shown) time a member was last counted.
 
+### Which team emails go out (2026-12-04)
+
+In Settings, under each team, the supervisor chooses which of its emails go out: the Monday
+report, team-change alerts and the not-syncing count, all on by default, and the address they go
+to (none: the supervisor's own). Turning one off stops only the email: the report stays in the
+app, and alerts and the count still reach the inbox. Alerts and the count also follow the
+supervisor's own "email me" setting, as before. `PUT /teams/{id}/emails`; migration 0052; tests in
+`tests/test_teams.py`, `tests/test_team_email.py`, `tests/test_team_alerts.py` and
+`tests/test_disconnects.py`.
+
 ### What deserves an alert (2026-11-12)
 
 Being real is not enough: in a large team a change of minutes is significant and still not worth a

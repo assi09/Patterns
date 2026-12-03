@@ -157,8 +157,9 @@ def _html_row(line: _Line) -> str:
 def deliver(
     db: Session, team: Team, report: TeamReport, mailer: Mailer, app_url: str, now: datetime
 ) -> bool:
-    """Emails a report to the team's report address, or its supervisor; once per report."""
-    if report.emailed_at is not None:
+    """Emails a report to the team's report address, or its supervisor; once per report, and
+    only while the team's report email is on (the report itself is always kept)."""
+    if report.emailed_at is not None or not team.email_report:
         return False
     to = team.report_email or db.get(User, team.supervisor_id).email
     mailer.send(compose(team, report, to, app_url))

@@ -105,7 +105,7 @@ that the deployed server keeps them off.
 
 ## Endpoints
 
-125 operations, grouped by area.
+126 operations, grouped by area.
 
 ### meta
 
@@ -269,6 +269,7 @@ that the deployed server keeps them off.
 | `POST` | `/teams` | supervisor |  | [NewTeam](#newteam) | 201: [Team](#team) |  |
 | `GET` | `/teams` | supervisor |  |  | list[[Team](#team)] |  |
 | `GET` | `/teams/{team_id}` | supervisor | `team_id` |  | [Team](#team) |  |
+| `PUT` | `/teams/{team_id}/emails` | supervisor | `team_id` | [TeamEmails](#teamemails) | [Team](#team) | Which of the team's emails go out, and to which address (none: the supervisor's own). |
 | `POST` | `/teams/{team_id}/invite-code` | supervisor | `team_id` |  | [Team](#team) | A new code; the old one stops working, people already in the team stay. |
 | `GET` | `/pulse/today` | approved |  |  | [PulseToday](#pulsetoday) |  |
 | `PUT` | `/pulse/today` | approved |  | [PulseAnswer](#pulseanswer) | [PulseToday](#pulsetoday) |  |
@@ -1373,6 +1374,7 @@ One member who chose to share, with their week against their own usual.
 | `members` | integer | yes |  |
 | `minimumMembers` | integer | yes |  |
 | `reportEmail` | string or null | yes |  |
+| `emails` | [TeamEmails](#teamemails) or null |  |  |
 | `hrEmail` | string or null |  |  |
 | `hrInvited` | string or null |  |  |
 | `paused` | string or null |  |  |
@@ -1495,6 +1497,17 @@ Weekly highlights and upcoming event warnings, each linked to the report evidenc
 | Field | Type | Required | Limits |
 |---|---|---|---|
 | `code` | string | yes | min length 1, max length 32 |
+
+### TeamEmails
+
+Which of a team's emails go out, and where. Off stops only the email: the report stays in the app, and alerts and the count still reach the supervisor's inbox.
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `reportEmail` | string or null |  |  |
+| `report` | boolean |  | default `True` |
+| `alerts` | boolean |  | default `True` |
+| `disconnects` | boolean |  | default `True` |
 
 ### TeamFindingEvidence
 

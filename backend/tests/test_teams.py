@@ -305,3 +305,34 @@ def test_another_supervisors_team_is_not_compared(engine):
         mine = _team_of(db, one, "Mine", people)
         _team_of(db, two, "Theirs", people[1:])
         assert overlap_problem(db, mine) is None
+
+
+def test_a_supervisor_chooses_which_team_emails_go_out_and_where(client, engine):
+    boss = person(client, engine, "boss@example.com", role="supervisor")
+    team = new_team(client, boss)
+    assert team["emails"] == {
+        "reportEmail": None,
+        "report": True,
+        "alerts": True,
+        "disconnects": True,
+    }
+    body = {"reportEmail": " Reports@Example.com ", "report": True, "alerts": False}
+    changed = client.put(f"/teams/{team['id']}/emails", json=body, headers=boss)
+    assert changed.status_code == 200
+    assert changed.json()["emails"] == {
+        "reportEmail": "reports@example.com",
+        "report": True,
+        "alerts": False,
+        "disconnects": True,
+    }
+    assert changed.json()["reportEmail"] == "reports@example.com"
+    cleared = client.put(f"/teams/{team['id']}/emails", json={"reportEmail": ""}, headers=boss)
+    assert cleared.json()["emails"]["reportEmail"] is None  # back to the supervisor's own
+
+    bad = client.put(f"/teams/{team['id']}/emails", json={"reportEmail": "nope"}, headers=boss)
+    assert bad.status_code == 422
+
+    other = person(client, engine, "other@example.com", role="supervisor")
+    assert client.put(f"/teams/{team['id']}/emails", json={}, headers=other).status_code == 404
+    member = person(client, engine, "member@example.com")
+    assert client.put(f"/teams/{team['id']}/emails", json={}, headers=member).status_code == 403

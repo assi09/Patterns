@@ -304,6 +304,16 @@ class NewTeam(ApiModel):
     report_email: str | None = Field(default=None, max_length=320)
 
 
+class TeamEmails(ApiModel):
+    """Which of a team's emails go out, and where. Off stops only the email: the report stays in
+    the app, and alerts and the count still reach the supervisor's inbox."""
+
+    report_email: str | None = Field(default=None, max_length=320)  # None: the supervisor
+    report: bool = True  # the Monday report
+    alerts: bool = True  # team-change alerts, once a day at most
+    disconnects: bool = True  # how many members stopped syncing, never who
+
+
 class Team(ApiModel):
     id: str
     name: str
@@ -311,6 +321,7 @@ class Team(ApiModel):
     members: int  # active members: a count, never who
     minimum_members: int  # no team figure is built from fewer
     report_email: str | None
+    emails: TeamEmails | None = None
     hr_email: str | None = None  # the team's HR contact for check-in alerts
     hr_invited: str | None = None  # invited, not signed up yet
     paused: str | None = None  # why its figures are paused, when they are

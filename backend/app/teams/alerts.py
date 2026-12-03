@@ -154,7 +154,7 @@ def deliver(
             created_at=now,
         )
     )
-    if store.notification_settings(db, supervisor.id).email:
+    if team.email_alerts and store.notification_settings(db, supervisor.id).email:
         try:
             mailer.send(compose(team, alerts, team.report_email or supervisor.email, app_url))
         except MailError as error:
