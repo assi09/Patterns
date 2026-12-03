@@ -652,6 +652,39 @@ was not followed is not counted against it. With fewer than 5 calendars the choi
 the wellbeing metric alone. What a change is judged on is the team's metric during it against the
 28 days before: what happened during it, not proof it was the cause.
 
+## Research-data teams for presenting (2026-12-03)
+
+For the presentation, the presenter's supervisor account holds five teams of **real research
+participants**: LifeSnaps (Yfantidou et al., Scientific Data 2022) and PMData (Thambawita et al.,
+MMSys 2020), both CC BY 4.0 and credited on the slides. The people were never coworkers: we form
+the teams, as in the evaluation. Only the presenter and the teams' HR contact see them, as with
+any team; their member accounts cannot sign in.
+
+- **How they are made.** `eval/demo_research_bundle.py` runs where the datasets are and writes a
+  git-ignored bundle; `python -m app.teams research-teams <bundle> --supervisor ... --hr ...`
+  makes the teams (`app/teams/research.py`), and `--refresh` replaces their days when the bundle
+  is made again. Removal is `python -m app.teams demo-team --remove --name ...`, by the ids
+  recorded when they were made.
+- **Rules fixed before any team was looked at** (in the script's docstring): per dataset, the week
+  shown as last week is the one with the most people covered (at least 5 days worn 10 hours or
+  more, and 14 nights of sleep in the 28 days before), never chosen for its findings or alerts.
+  Every date moves forward by the same whole number of weeks (283 for LifeSnaps, 358 for
+  PMData), so weekdays stay right; values are never changed and missing readings stay missing.
+  People are drawn by a fixed seed from those covered.
+- **The teams.** Aspen 4, Birch 6, Douglas 8 and Elm 12 (LifeSnaps, all 30 covered) and Cedar 15
+  (PMData, 15 of 16 covered). The sizes were set from these counts (first planned 4, 6, 13, 20
+  and 10), before any team was made.
+- **Alerts.** Everyone has check-in alerts on under the current wording, and loading runs the
+  same rules a sync would (`checkin.after_sync`). On 2026-12-03 the weekly rule could judge 43 of
+  the 45 people and none met it; the two-night rule needs 3 of its 4 signals, which PMData lacks.
+  HR's inbox is empty, and the demo says so.
+- **What the data cannot show.** No calendar (meeting load stays "fewer than 5 connected"), no
+  WHO-5 or "how demanding" answers, no heart-rate zones or sleep stages in the daily files read.
+  The evidence footer says "Google Health daily series": that is where the app stores and reads
+  live data, not where these days came from; the team names say "research data".
+- **What it shows.** Last week is quiet for every team. Cedar's week of Nov 2 (New Year 2020 in
+  its own dates) has 6 of 10 metrics changed: longer and later sleep, fewer steps.
+
 ## Ideas for after the course (not planned)
 
 Written down on 2026-11-22 (PR #215, closed unmerged on 2026-11-29). Since then, the calendar
