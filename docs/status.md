@@ -19,7 +19,9 @@ Karim asked to fix the two findings below at the root and merge.
 - **The band, rerun with an assistant:** the 6 subtraction and homogeneity cases, 3 runs each,
   plan frozen first. 0 of 18 runs leaked (homogeneity 0 of 6, against 2 of 2 before). **But** the
   bare `most_share: 0.6` was read as the share that moved: 4 of 6 homogeneity runs stated a false
-  split. Open. The duplicate-draft fix is tested in code only.
+  split. **Fixed** (`most_means`, a sentence saying "most" is a minimum) and rerun on the same 6
+  cases: 0 of 18 false splits (0 of 6 homogeneity), 0 shares stated, 0 leaks. The duplicate-draft
+  fix is tested in code only.
 - **Merged on Karim's instruction:** #321, #322 and #323 (the raw-export tests), and #324.
 - **Still open, held on purpose:**
   - #300, #301 and #310, for Dr. Romani's reply;

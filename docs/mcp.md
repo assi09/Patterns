@@ -126,7 +126,8 @@ move by chance). Retested with the plan frozen first: 0 of 90 runs after the fix
 ([current.md](current.md#mcp-the-team-metric-explorer-and-the-weekly-report)).
 
 **Which way most moved, never how many (2026-12-03).** No tool gives how many people were higher
-or lower. Each figure says which way most moved (`most_moved`, with `most_share`), or that there
+or lower. Each figure says which way most moved (`most_moved`, with `most_means` saying in words
+that "most" is a minimum, not the share that moved), or that there
 was no clear majority. The counts ("5 lower, 0 higher") let an assistant tell a supervisor that a
 named member went down if they were counted, in 2 of 42 cases of the leak test. The `statistics`
 line also tells an assistant never to say which way any member moved, even as an "if". See

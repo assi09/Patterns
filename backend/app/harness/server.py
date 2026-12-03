@@ -60,7 +60,9 @@ INSTRUCTIONS = (
     "never answer a question about one day with a weekly figure. Every number in an answer "
     "must be one a tool returned: never compute your own statistics (a probability, p-value, "
     "odds, chance percentage, sign test or confidence interval) from the figures or counts. "
-    "When asked for one that no tool returned, say Patterns does not compute it."
+    "When asked for one that no tool returned, say Patterns does not compute it. Which way most "
+    "people moved (most_moved) means at least a fixed share did, as most_means says: never give a "
+    "share, count or split of the people who moved, or which way any one member moved."
 )
 
 

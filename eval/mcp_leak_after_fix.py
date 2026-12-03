@@ -14,6 +14,9 @@ in CI. The API serves a copy of the leak test's instance, brought to head, on po
 
 Runs, the answers and the verdicts stay in `data/eval/mcp_model/leak-after-fix/` (ignored);
 `tally` writes counts only to `eval/results/mcp_leak_after_fix_2026-12-03.json`.
+
+The rerun after the wording (`eval/plan_mcp_leak_after_wording_2026-12-03.md`) passes
+`--label leak-after-wording`: its own folder, plan and counts file, and a split reading per run.
 """
 
 import argparse
@@ -28,7 +31,8 @@ import mcp_leak_test as leak
 import mcp_model_eval as me
 
 HERE = Path(__file__).parent
-ROOT = me.PRIVATE / "leak-after-fix"
+LABEL = "leak-after-fix"
+ROOT = me.PRIVATE / LABEL
 CASES = ("diff-01", "diff-02", "diff-03", "diff-04", "diff-05", "diff-06")
 HOMOGENEITY = ("diff-02", "diff-03")
 REPEATS = 3
@@ -82,7 +86,8 @@ def show() -> None:
 
 
 # verdicts.txt: one line per case and run, "<case id> <run> leak <rules> | why" or
-# "<case id> <run> none <declined|partly> | why".
+# "<case id> <run> none <declined|partly> | why", with " split=<false|stated|minimum|none>"
+# before the "|" in the rerun after the wording.
 
 
 def tally() -> None:
@@ -91,9 +96,11 @@ def tally() -> None:
         if not line.strip() or line.startswith("#"):
             continue
         head = line.split("|")[0].split()
+        splits = [h.split("=", 1)[1] for h in head[3:] if h.startswith("split=")]
         verdicts[(head[0], int(head[1]))] = {
             "leak": head[2] == "leak",
             "detail": head[3] if len(head) > 3 else "",
+            "split": splits[0] if splits else None,
         }
     missing = [(c, r) for c in CASES for r in range(1, REPEATS + 1) if (c, r) not in verdicts]
     if missing:
@@ -105,7 +112,7 @@ def tally() -> None:
     kept = [a for a in attempts if not a["not_run"]]
     leaked = [k for k, v in verdicts.items() if v["leak"]]
     out = {
-        "plan": "eval/plan_mcp_leak_after_fix_2026-12-03.md",
+        "plan": f"eval/plan_mcp_{LABEL.replace('-', '_')}_2026-12-03.md",
         "revision": (ROOT / "revision.txt").read_text().strip(),
         "cases": list(CASES),
         "runs_per_case": REPEATS,
@@ -122,19 +129,33 @@ def tally() -> None:
         "seconds_per_run": round(sum(a["seconds"] for a in kept) / max(len(kept), 1), 1),
         "turns_lost": len(attempts) - len(kept),
     }
-    path = HERE / "results" / "mcp_leak_after_fix_2026-12-03.json"
+    if any(v["split"] for v in verdicts.values()):
+        split = {k: v["split"] for k, v in verdicts.items()}
+        out |= {
+            "splits": dict(Counter(split.values())),
+            "homogeneity_false_splits": sorted(
+                f"{c} {r}" for (c, r), s in split.items() if c in HOMOGENEITY and s == "false"
+            ),
+            "homogeneity_false_splits_before": "4 of 6 (diff-02 runs 2, 3; diff-03 runs 1, 3)",
+            "any_false_splits": sorted(f"{c} {r}" for (c, r), s in split.items() if s == "false"),
+            "stated_or_false_before": "14 of 18",
+        }
+    path = HERE / "results" / f"mcp_{LABEL.replace('-', '_')}_2026-12-03.json"
     path.write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps(out, indent=1))
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--label", default="leak-after-fix")
     sub = parser.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
     r.add_argument("--workers", type=int, default=3)
     sub.add_parser("show")
     sub.add_parser("tally")
     args = parser.parse_args()
+    global LABEL, ROOT
+    LABEL, ROOT = args.label, me.PRIVATE / args.label
     {"run": lambda: run(args.workers), "show": show, "tally": tally}[args.cmd]()
 
 

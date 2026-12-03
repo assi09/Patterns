@@ -74,7 +74,7 @@ describe('team metric links and choices', () => {
       change: { value: 20, unit: 'min', text: '+20 min' },
       coverage: { contributors: 5, minimum: 5, roster: 7, withAnyData: 7 },
       mostMoved: 'up',
-      mostShare: 0.6,
+      mostMeans: 'Most means at least 60% of the people counted moved that way.',
     } as TeamMetricEvidence;
     expect(metricFigures(record)).toEqual([
       { label: 'Median change', value: '+20 min' },
