@@ -18,7 +18,7 @@ and threat analysis, architecture and API documentation, and the final technical
 applicable bonus practice is in it.
 
 Each item is its own small PR, per [AGENTS.md](../../AGENTS.md). Open issues are the numbered list in
-[status.md](../status.md#open-issues); they are referred to here as "issue n".
+[status.md](status-individual.md#open-issues); they are referred to here as "issue n".
 
 ## Where we are (2026-11-25): the team product
 
@@ -78,7 +78,7 @@ reliability, QA and security):
 | **Fresh-clone run** of the README quickstart | the flag (`FA_PERSONAL_FEATURES`) and the new roles |
 | **Reviews** of Karim's PRs, and the project board if the brief needs one | |
 
-The deferred agent issues ([pr-195-followup-issues.md](pr-195-followup-issues.md)) stay deferred:
+The deferred agent issues ([pr-195-followup-issues.md](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/pr-195-followup-issues.md)) stay deferred:
 the individual chat is behind the flag.
 
 ## Update (2026-11-23)
@@ -98,7 +98,7 @@ are on 2026-12-05; Nov 24 to Dec 4 stays buffer and rehearsal.
 **Done since November 19:**
 - **The agent:** PR #195 (structured requests) merged after its final audit: 563/592 fully
   correct on the same regression turns (from 504), 42/48 on new wordings, PHIA gate 24/24. The
-  repair cycle is closed; what is left is the [deferred backlog](pr-195-followup-issues.md).
+  repair cycle is closed; what is left is the [deferred backlog](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/pr-195-followup-issues.md).
 - **Documents:** `docs/api.md` generated from the code, a README quickstart (#196).
 - **Bonus practices:** Dependabot, CodeQL, pip-audit and npm audit (#199); coverage with a floor
   (#201); a full-stack `docker compose` (#198); a smoke test of production after each deploy
@@ -127,7 +127,7 @@ step is to bind each requested operation to its own data, dates or action. Prese
 For each change, test a case where the same words require a different outcome because the prior
 turn, period, source passage or pending card differs. Once the revision is fixed, freeze fresh
 questions and expected results before running them. Report each area independently against the
-existing [acceptance criteria](acceptance-structured-requests.md). The [open issues](../status.md#open-issues)
+existing [acceptance criteria](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/acceptance-structured-requests.md). The [open issues](status-individual.md#open-issues)
 describe the remaining behavior. The November 18 entry below records the earlier milestone.
 
 ## Agent reliability update (2026-11-18)

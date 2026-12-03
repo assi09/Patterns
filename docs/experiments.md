@@ -75,7 +75,7 @@ lower HRV?".
   p = 0.001) were found by every run.
 - One run claimed HRV "went up with cardio load one day later" where nothing was planted: a likely
   false positive from many correlation tests in one run (see the open issues in
-  [status.md](status.md#open-issues)).
+  [status.md](legacy/status-individual.md#open-issues)).
 
 **Decision.** Open: A is kept until the evaluation, where both run on the full scenario set.
 
@@ -107,7 +107,7 @@ shorter from Aug 15): "Has my sleep changed lately?" then "What about on weekend
 was routed to sleep by the earlier question, got the first turn verbatim with 5 evidence records
 (935 tokens), read "weekends" as being about sleep, and answered with 4 verified claims, 0 rejected
 ($0.0156 for both turns). It **recomputed** the Aug 15 comparison instead of citing the earlier
-evidence that was there (open issue 9 in [status.md](status.md#open-issues)).
+evidence that was there (open issue 9 in [status.md](legacy/status-individual.md#open-issues)).
 
 ## Advice guard (PR #33), 2026-10-23
 
@@ -1066,7 +1066,7 @@ wording it picked `asked_first` in 63 of 66 and found the right week in 60, but 
 the whole week: it read "take its weekdays" as the same days, so no reading had the five days.
 That control wording was weak, so its zero says little about the date reading itself.
 
-**What it changed.** Nothing merged: decided on 2026-11-23 to keep the branch unmerged and record the limitation in [pr-195-followup-issues.md](legacy/pr-195-followup-issues.md). Picking by order alone does not fix this failure: the
+**What it changed.** Nothing merged: decided on 2026-11-23 to keep the branch unmerged and record the limitation in [pr-195-followup-issues.md](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/pr-195-followup-issues.md). Picking by order alone does not fix this failure: the
 reader's choice of week, not the resolution, is what goes wrong, and a new field did not move it
 far. The bank is now further exposed; any next attempt needs fresh wording.
 
@@ -1159,7 +1159,7 @@ ambiguous in English, and the bank's key assumes one reading.
 
 **What it changed.** Decided on 2026-11-23: neither the large reader nor the calendar-week branch
 is merged; the calendar-week branch scored lower on one family. The limitation is recorded in
-[pr-195-followup-issues.md](legacy/pr-195-followup-issues.md) (item 13). Every precise answer states
+[pr-195-followup-issues.md](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/pr-195-followup-issues.md) (item 13). Every precise answer states
 its exact dates, so a wrong week is visible to the person.
 
 

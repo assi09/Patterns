@@ -113,5 +113,5 @@ All free reads of the owner's data; only agreement rates were printed. Details i
 ## Open
 
 - Types the owner has never done, swims above all, are placed by rule.
-- Fitbit labels our writes "Cronometer" ([status.md](../status.md#open-issues), issue 22).
+- Fitbit labels our writes "Cronometer" ([status.md](status-individual.md#open-issues), issue 22).
 - Elevation gain, splits, GPS routes and pauses are not supported.

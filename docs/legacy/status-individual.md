@@ -18,11 +18,11 @@ removed. Paid runs about $6.90 ([costs.md](../costs.md)).
 **PR #195 merged on 2026-11-22** (structured request interpretation: metric, operation, threshold
 and dates kept apart from the statistics, persistent conversation scope, food readback, corrected
 drafts, guidance variants; see [typed-requests.md](typed-requests.md)). Its final independent audit
-of `910da27` ([report](independent-audit-910da27-final.md)): on the same 592 regression turns,
+of `910da27` ([report](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/independent-audit-910da27-final.md)): on the same 592 regression turns,
 fully correct rose from 504 (85.1%) to 563 (95.1%); 42 of 48 newly worded turns were fully
 correct; the small PHIA gate passed 24/24. It does **not** meet every original release gate: two
 silent relative-period errors remain, and memory and food follow-ups are weaker. The audit cycle
-ended there by decision; what is left is the [deferred backlog](pr-195-followup-issues.md).
+ended there by decision; what is left is the [deferred backlog](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/pr-195-followup-issues.md).
 
 **The pilot started on 2026-11-17**: 10 testers invited for about two weeks, all listed as Google
 test users, one team with Karim as supervisor. What was built and checked for it, and what is
@@ -35,7 +35,7 @@ left, is in [progress-2026-11-17.md](progress-2026-11-17.md).
 ### Agent reliability after PR #195 · November 22
 
 PR #195 is merged; its final audit is summarised at the top of this page. The remaining agent
-issues are recorded, with examples, in the [deferred backlog](pr-195-followup-issues.md); no new
+issues are recorded, with examples, in the [deferred backlog](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/pr-195-followup-issues.md); no new
 repair round is planned. The most important:
 
 | Open issue | What a person can experience |

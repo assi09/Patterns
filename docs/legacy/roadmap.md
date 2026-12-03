@@ -109,7 +109,7 @@ are still three weeks to recover. Each item is its own PR per AGENTS.md; risky i
    explains a planted change on a synthetic person, and a real change on live data.
 3. Days 3–4: four experts, consult tool, router (Jev + keyword + LLM fallbacks). **Done**
    (PRs #28, #29); results and open issues in [experiments.md](../experiments.md) and
-   [status.md](../status.md#open-issues).
+   [status.md](status-individual.md#open-issues).
 4. Days 4–5: memory, findings and check-in tables; "worth asking" questions. **Done** (PRs #36,
    #37).
 5. Days 5–7: API serves live data from the DB; `/reports`, `/chat`, `/checkins`, `/sync`
