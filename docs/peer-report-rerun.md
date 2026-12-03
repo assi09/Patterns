@@ -85,13 +85,18 @@ was open on the date of this run.
 
 ## Independent result
 
-Tester, date, commit, OS and setup used (Docker/Compose versions or host Python/Node versions): pending.
+Jad received the following account from a friend. It describes a fresh clone at
+`17ce958` on macOS 27.2.1 arm64 with Docker 29.9.3 and Compose 5.7.0, using Docker only.
+The source for this entry is the forwarded message. The run date, who operated the check
+and whose Mac “your Mac” refers to still need confirmation for independent-review credit.
 
-| Check | Actual result or first error | Matches expectation? |
+| Check | Reported observation | Matches expectation? |
 |---|---|---|
-| README setup, sign-in, report request and restart | Pending peer run | — |
-| Normal weekly report | Pending peer run | — |
-| Below the reporting threshold | Pending peer run | — |
-| Local MCP supervisor read and report week | Pending peer run | — |
+| README setup, sign-in, report request and restart | Signup and approval worked. The Team tab showed a ready eight-member synthetic demo report for 2026-11-23. After stopping and restarting the stack and signing in again, the week, creation time and headline matched. | Yes, as reported |
+| Normal weekly report | The seven-person fixture passed with `docker compose run --rm report-check`. | Yes, as reported |
+| Below the reporting threshold | The four-person withholding fixture passed in the same invocation. Combined output reported for both fixtures was `2 passed`, 14 pandas warnings, in 3.6 seconds. | Yes, as reported |
+| Local MCP supervisor read and report week | MCP printed PASS for the app's week, 2026-11-23. The deliberately incorrect week, 2026-11-16, failed as expected. The tester reported deleting the test token and confirming it no longer worked. | Yes, as reported |
 
-Record any workaround separately. Share only sanitized output. Leave a blocked step visible even if the two fixture tests pass.
+The tester reported completing all checks. After signing in again, opening Team returned the
+browser to the welcome tour until the tester selected **Skip**, an option covered in step 2.
+Opening Settings logged one “not found” console error. The page remained usable.
