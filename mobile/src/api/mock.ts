@@ -1380,7 +1380,7 @@ function actionsOf(teamId: string): TeamAction[] {
   return teamActions.get(teamId)!;
 }
 
-function planChange(change: PlanChange): TeamAction {
+function planChange(change: PlanChange, existing: TeamAction[] = []): TeamAction {
   const custom = change.play === 'custom';
   const play = MOCK_PLAYS.find((p) => p.id === change.play);
   if (!custom && !play) throw new ApiError(`Unknown change '${change.play}'.`, 'bad_change', 422);
@@ -1411,6 +1411,28 @@ function planChange(change: PlanChange): TeamAction {
     throw new ApiError('A change starts between today and 60 days from now.', 'bad_start', 422);
   }
   const end = new Date(Date.parse(`${startsOn}T00:00:00Z`) + (days - 1) * 86_400_000);
+  const endsOn = end.toISOString().slice(0, 10);
+  // One change is held once, as in the backend's playbook.same_change: a live record of the same
+  // change (same play, or for a change in the supervisor's words the same title) that overlaps.
+  const same = existing.find(
+    (a) =>
+      a.kind === 'challenge' &&
+      a.play === change.play &&
+      (a.status === 'proposed' || a.status === 'approved') &&
+      !!a.startsOn &&
+      !!a.endsOn &&
+      a.startsOn <= endsOn &&
+      a.endsOn >= startsOn &&
+      (!custom || a.title.trim().toLowerCase() === title.trim().toLowerCase()),
+  );
+  if (same) {
+    throw new ApiError(
+      `This change is already on record for ${same.startsOn} to ${same.endsOn}; ` +
+        'change that one instead of planning it twice.',
+      'duplicate_change',
+      409,
+    );
+  }
   const now = new Date().toISOString();
   return {
     id: `act-${Math.random().toString(36).slice(2, 10)}`,
@@ -1419,7 +1441,7 @@ function planChange(change: PlanChange): TeamAction {
     body: body.slice(0, 400),
     metric,
     startsOn,
-    endsOn: end.toISOString().slice(0, 10),
+    endsOn,
     status: 'approved',
     source: 'supervisor',
     play: change.play,
@@ -2198,7 +2220,7 @@ export const mockClient: ApiClient = {
   planTeamChange: (teamId, change) =>
     later(() => {
       const team = ownTeam(teamId);
-      const action = planChange(change);
+      const action = planChange(change, actionsOf(teamId));
       teamActions.set(teamId, [action, ...actionsOf(teamId)]);
       return { membersTold: team.members, action };
     }),
