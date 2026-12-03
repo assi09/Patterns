@@ -20,6 +20,7 @@ where stated), is in these places; headline numbers with their revisions are in
 | The check-in rule on real people (PMData, LifeSnaps): v1, 21 candidates, why v1 missed, checkin-v2, and checkin-v3 without the stress score | [below](#the-check-in-rule-on-real-people-2026-11-26), [Candidate rules](#candidate-rules-2026-11-26), [checkin-v2](#checkin-v2-on-real-people-2026-11-28); [escalation.md](escalation.md#4-what-counts-as-extreme) |
 | The proposed extreme one-night alert (experiment, not built) on the 51 LifeSnaps people, against the current one-night rule | [below](#the-proposed-extreme-one-night-alert-on-the-51-lifesnaps-people-2026-12-02) |
 | The weekly report's change call on real teams: ordinary, shuffled and planted weeks | [below](#the-weekly-reports-change-call-on-real-teams-2026-11-28) |
+| The experimental weekly score (PR #300) on the 51 LifeSnaps people: band, weight sensitivity, equal weights, leave one out, planted changes | [below](#the-experimental-weekly-score-on-the-51-lifesnaps-people-2026-12-02) |
 | The team metric explorer on real people, through the app and MCP | [below](#the-team-metric-explorer-on-real-people-2026-11-28); [team-metrics.md](team-metrics.md#4-verification) |
 | The golden set: 250 daily and weekly questions on the 11 real-data teams, seven kinds of case, through a real assistant (batch 5) | [below](#the-golden-set-daily-and-weekly-questions-on-real-teams-2026-12-01) |
 | The varied real teams (11 teams of 1 to 13), coverage against the course's C9 lecture, the doctors' rubric pack | [evaluation-audit.md](evaluation-audit.md) |
@@ -182,6 +183,115 @@ and the pass mark were committed before the first full run.
 
 **What it shows:** the report rarely flags shuffled weeks, but with 5 to 13 people it misses
 many real changes, especially changes in part of the team.
+
+## The experimental weekly score on the 51 LifeSnaps people (2026-12-02)
+
+**What was tested.** `weekly_score` from PR #300 with its single config, unchanged: HRV 0.30,
+resting heart rate 0.25, time asleep 0.25, breathing rate 0.10, steps 0.10; cap 2; band ±0.5; at
+least 3 metrics. Each person-week was checked every 7 days, from 35 days after the person's first
+day, against the 28 days before. A metric counts for a week when it has at least 4 of 7 week
+values, at least 14 of 28 baseline values and a baseline SD above zero.
+
+**Provenance.**
+- Plan frozen first: `eval/score_plan_2026-12-02.md` at `3ea5d38`.
+- Script: `eval/score_real.py` at `f121853`. The results file was rewritten at `bd919c8`,
+  which adds a `planted_changes` block (each size in units, the weeks and days changed, what
+  counts as found) and leaves every number the same.
+- Command, from the repository root: `PYTHONPATH=backend:eval python eval/score_real.py`.
+- Results: `eval/results/score_real_2026-12-02.json`.
+- The first execution ran on the same script before it was committed. The committed rerun gave
+  identical numbers.
+- 200 eligible weeks were recomputed by hand, and every class matched.
+
+**Eligible weeks.** 291 of 572 checked person-weeks, from 49 of 51 people (two people had none).
+- 219 eligible weeks use all five metrics, 3 use four, and 69 use exactly three (resting heart
+  rate, time asleep and steps, with no HRV or breathing rate).
+- Share of checked weeks in which each metric was available: HRV 38%, resting heart rate 62%,
+  time asleep 51%, breathing rate 39%, steps 65%.
+
+| Check | Target (fixed first) | Result | Met |
+|---|---|---|---|
+| a) Ordinary weeks "steady" | at least 80% | **64.6%** steady (188/291); worse 19.9% (58), better 15.5% (45). Weighted change: median 0.00, 5th–95th percentile −0.83 to +0.75; 35.4% at or beyond ±0.5, 1.7% at or beyond ±1.0 | **No** |
+| b) Each weight ±10 points | under 5% class changes each | Met in 3 of 10 perturbations; see the table below | **No** |
+| c) Equal weights (0.2 each) | report | **89.0%** agree; all 32 changes move worse or better to steady | — |
+| d) Leave one metric out | report | see the table below | — |
+| e) Planted sustained change, all 7 days, on weeks not already worse | report | small (−30 min, −5 ms, +3 bpm): **59.2%** read worse (138/233); medium (−60, −10, +5): **92.3%** (215/233); large (−120, −15, +10): **99.1%** (231/233) | — |
+| f) Too little data | report | 281 of 572 person-weeks unclassifiable; 2 of 51 people have no classifiable week | — |
+
+**b) Weight sensitivity.** Share of the 291 weeks whose class changes. Each row moves one weight
+and rescales the others in proportion.
+
+| Weight moved | +10 points | −10 points |
+|---|---|---|
+| HRV | 2.4% (7) | 4.1% (12) |
+| Resting heart rate | 7.6% (22) | 10.3% (30) |
+| Time asleep | 8.2% (24) | 6.2% (18) |
+| Breathing rate | 4.5% (13) | 5.2% (15), removes the metric |
+| Steps | 7.9% (23) | 28.9% (84), removes the metric; 69 weeks become unclassifiable |
+
+**d) Leave one metric out.** Share of weeks whose class changes, with the weeks that lose their
+class shown in brackets.
+
+| Metric left out | Changed | Of which unclassifiable |
+|---|---|---|
+| HRV | 10.7% (31) | 0 |
+| Resting heart rate | 43.0% (125) | 69 |
+| Time asleep | 31.3% (91) | 69 |
+| Breathing rate | 5.2% (15) | 0 |
+| Steps | 28.9% (84) | 69 |
+
+**Reading.**
+- With these weights and the ±0.5 band, about a third of ordinary weeks are called worse or
+  better, so the band target was missed.
+- The class depends on the exact weights more than the 5% target allows, mainly through resting
+  heart rate, time asleep and steps.
+- Planted changes of medium size or larger are read as worse in more than 9 of 10 weeks.
+- Neither target was changed after the run. Any band or weight that Dr. Romani sets would be a
+  separately labelled second run.
+
+### Dr. Romani's review, and why ordinary weeks are not 80% steady (2026-12-03)
+
+On 2026-12-03 Dr. Romani called the weights and the worked example "all reasonable"
+([expert-feedback.md](expert-feedback.md)). The weights are kept. She set no band, so there is no
+second run with her values. Karim asked instead why the real data deviate from the target.
+
+**Method.** The plan was frozen first in `eval/score_why_plan_2026-12-03.md` (`70a0eda`), and the
+script `eval/score_why.py` was committed before it ran (`cd2b506`). Results are in
+`eval/results/score_why_2026-12-03.json`, counts only. It uses the same 291 weeks, configuration
+and coverage rules as above.
+
+**Expectation, stated in the plan.** If days were independent and people did not drift, a
+metric's change (week mean minus baseline mean, over the daily SD) would have an SD of about
+**0.42**. The composite's SD would be about **0.21**, so |composite| ≥ 0.5 would occur in roughly
+2% of weeks.
+
+| Check | Result |
+|---|---|
+| SD of each metric's change (expected 0.42) | resting heart rate **1.27**, breathing 0.90, HRV 0.72, steps 0.66, time asleep 0.54 |
+| Composite SD (expected 0.21) | **0.49**; \|composite\| ≥ 0.5 in 35.4% of weeks |
+| **Days shuffled within each person** (same values and gaps, no time order; 20 seeds) | steady **95.2%** (median; range 92.8–97.3%), composite SD about 0.25 |
+| Largest contributor in the 103 worse or better weeks | resting heart rate **82**, HRV 17, time asleep 4; only 15 of the 82 keep their class without resting heart rate |
+| By coverage | steady 66.7% with 3 metrics, 63.9% with 5; 64.1% with HRV, 66.2% without |
+| Band chosen on the 30 people of `choose_lifesnaps` (diagnostic, **not adopted**) | **0.70** gives 80.9% steady on the 30 and **83.9%** on the 21 |
+| Planted drops found (all 51 people, weeks not already worse) at band 0.70 | small 113/259 (43.6%), medium 217/259 (83.8%), large 255/259 (98.5%) |
+| The same at band 0.5 | small 138/233 (59.2%), medium 215/233 (92.3%), large 231/233 (99.1%) |
+
+**Why.** With time order removed, the label is steady 95% of the time. So the formula and weights
+behave as designed, and the deviation comes from real weeks moving away from the previous 28 days
+far more than independent days would. Resting heart rate does this most: its weekly mean moves
+three times as far as its daily spread predicts. This fits a slowly drifting daily value, with
+small day-to-day noise and larger week-to-week shifts, but this run does not establish the cause.
+Coverage is not the reason.
+
+**What could change, for Karim to decide (nothing is adopted).**
+- **Widen the band to 0.70.** This meets the 80% target on the 30 and on the 21. The 21 are not
+  untouched, since #301 ran on all 51. The cost is detection: a medium drop is found in 84% of
+  weeks instead of 92%, a small one in 44% instead of 59%.
+- **Scale each metric by how much its weekly mean moves** (the SD of weekly means) rather than by
+  the daily SD. This addresses resting heart rate directly. It is a change to #300's design, so it
+  needs its own plan and run.
+
+The weights she approved are not the cause, so neither option touches them.
 
 ## The team metric explorer on real people (2026-11-28)
 
