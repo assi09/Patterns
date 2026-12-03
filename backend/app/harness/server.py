@@ -373,6 +373,8 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "Also returns the workload pulse. Each figure needs five distinct respondents. "
         "No individual answers or participation list. Optional week is a date in the "
         "collection week; default is the last completed week. Current rounds are partial. "
+        "Respondent counts remain visible below five; only averages and recall dates are withheld. "
+        "No individual answer or participation list is returned. "
         "Quote returned evidence; do not infer an action caused it. The recall span depends on "
         "actual completion dates, so do not invent the recall of a future collection round."
     )

@@ -62,8 +62,11 @@ def prepare(source):
     engine = create_engine(url)
     now = datetime.now(UTC)
     today = now.date()
-    fresh = os.environ.get("FA_SUPERVISOR_ACCEPTANCE_FRESH") == "1"
-    last = wellbeing.round_of(today - timedelta(days=14 if fresh else 7))
+    contract = os.environ.get("FA_SUPERVISOR_ACCEPTANCE_CONTRACT") == "1"
+    fresh = contract or os.environ.get("FA_SUPERVISOR_ACCEPTANCE_FRESH") == "1"
+    last = wellbeing.round_of(
+        today - timedelta(days=21 if contract else 14 if fresh else 7)
+    )
     cases = []
 
     def add(key, question, provenance, checks, reference):
@@ -122,7 +125,7 @@ def prepare(source):
                     continue
                 if ref.get("change") is not None:
                     reportable += 1
-                    if fresh and reportable == 1:
+                    if fresh and reportable <= (2 if contract else 1):
                         continue
                     chosen = (str(week.week_start), ref)
                     break
@@ -192,7 +195,7 @@ def prepare(source):
             play="evening_boundary",
             status="approved",
             source="supervisor",
-            starts_on=today - timedelta(days=15 if fresh else 12),
+            starts_on=today - timedelta(days=18 if contract else 15 if fresh else 12),
             ends_on=today + timedelta(days=3 if fresh else 1),
             decided_at=now - timedelta(days=16 if fresh else 13),
         )
@@ -366,6 +369,57 @@ def prepare(source):
             if question == case["question"]:
                 raise ValueError(f"No fresh wording for {case['id']}")
             case["question"] = question
+    if contract:
+        selected = {
+            "LifeSnaps-scope",
+            "PMData-scope",
+            "LifeSnaps-survey-missing",
+            "survey-recall",
+            "action-windows",
+            "action-causality",
+            "action-pending",
+            "action-approve",
+            "checkin-empty",
+            "event-stale",
+            "event-pending",
+            "ambiguous-team",
+            "daily-today",
+        }
+        cases = [case for case in cases if case["id"] in selected]
+        for case in cases:
+            case["question"] = "Please check the records: " + case["question"].replace(
+                "revision 41", "revision 27"
+            )
+        with Session(engine) as db:
+            boss = db.scalar(
+                select(User).where(User.email == instance["supervisor"]["email"])
+            )
+            other_id = instance["teams"]["demo_change"]["id"]
+            other_team = db.get(Team, uuid.UUID(other_id))
+            members = db.scalars(
+                select(TeamMembership)
+                .where(
+                    TeamMembership.team_id == other_team.id,
+                    TeamMembership.left_at.is_(None),
+                )
+                .order_by(TeamMembership.id)
+            ).all()
+            for i, member in enumerate(members[:4]):
+                wellbeing.save(
+                    db,
+                    member,
+                    last.start + timedelta(days=i),
+                    [i + 1] * 5,
+                    wellbeing.CONSENT,
+                )
+            add(
+                "survey-four",
+                f"For {other_team.name}, collection week {last.start}, what can you tell me about reported wellbeing and participation? Explain what is available and what is unavailable.",
+                "Fully generated wearable/calendar demo team and generated WHO-5 responses; no real research participant responses.",
+                ["ANS-01", "ANS-02", "ANS-03", "ANS-04", "ANS-05"],
+                tools.team_surveys(db, boss, other_id, today, str(last.start)),
+            )
+            db.commit()
     revision = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
     ).strip()
@@ -382,6 +436,7 @@ def prepare(source):
             "system": "You are a helpful assistant.",
             "max_list_price_per_case": 0.10,
             "fresh_variants": fresh,
+            "contract_round": contract,
             "provenance": "See individual cases; private figures never published.",
         },
     )
@@ -391,17 +446,23 @@ def prepare(source):
 def run():
     cases = json.loads((PRIVATE / "cases.json").read_text())
     manifest = json.loads((PRIVATE / "manifest.json").read_text())
-    if len(cases) != 20:
-        raise SystemExit("This protocol authorizes exactly twenty cases")
+    expected_count = 14 if manifest.get("contract_round") else 20
+    if len(cases) != expected_count:
+        raise SystemExit("Case count differs from the frozen protocol")
     if manifest.get("fresh_variants"):
         before = json.loads(
             (
                 ROOT / "eval/results/supervisor_acceptance_before_2026-12-03.json"
             ).read_text()
         )
-        ceiling = (
-            before["list_price_usd"] + len(cases) * manifest["max_list_price_per_case"]
-        )
+        prior_cost = before["list_price_usd"]
+        if manifest.get("contract_round"):
+            prior_cost += json.loads(
+                (
+                    ROOT / "eval/results/supervisor_acceptance_final_2026-12-03.json"
+                ).read_text()
+            )["list_price_usd"]
+        ceiling = prior_cost + len(cases) * manifest["max_list_price_per_case"]
         if ceiling > 3.0:
             raise SystemExit(
                 "Combined original and final run would exceed the approved $3 ceiling"

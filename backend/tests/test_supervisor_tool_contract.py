@@ -113,3 +113,75 @@ def test_a_different_daily_request_has_its_own_baseline_even_without_readings(en
         assert yesterday["usual"]["end"] == str(TODAY - timedelta(days=2))
         assert today["usual"] != yesterday["usual"]
         assert today["metrics"][0]["change"] is None
+
+
+def test_disclosure_counts_remain_reported_across_the_privacy_floor(engine):
+    from app.teams import wellbeing
+
+    team_id, people = team_of(engine, 5)
+    with session_scope(engine) as db:
+        team = db.get(Team, uuid.UUID(team_id))
+        boss = db.get(User, team.supervisor_id)
+        for count in range(6):
+            if count:
+                member = wellbeing.membership(db, people[count - 1], team.id)
+                wellbeing.save(db, member, TODAY, [count] * 5, wellbeing.CONSENT)
+            result = tools.team_surveys(db, boss, team_id, TODAY, str(TODAY))
+            evidence = result["who5"]["evidence"]
+            assert evidence["n"] == evidence["stats"]["respondents"] == count
+            assert result["disclosure"]["respondent_counts"] == "reported_even_below_minimum"
+            if count < 5:
+                assert evidence["stats"]["mean_score"] is None
+                assert evidence["stats"]["recall_span"] is None
+            else:
+                assert evidence["stats"]["mean_score"] == 60
+            assert "participation_list" not in result["who5"]
+
+
+def test_default_report_selection_does_not_claim_a_stale_report_is_last_week(engine):
+    from app.db.models import TeamReport
+
+    team_id, _ = team_of(engine, 1)
+    old_week = TODAY - timedelta(days=70)
+    with session_scope(engine) as db:
+        team = db.get(Team, uuid.UUID(team_id))
+        boss = db.get(User, team.supervisor_id)
+        db.add(
+            TeamReport(
+                team_id=team.id,
+                week_start=old_week,
+                status="withheld",
+                members_total=1,
+                members_included=0,
+                headline="Generated sparse report",
+                body={},
+                evidence={},
+                created_at=NOW - timedelta(days=60),
+            )
+        )
+        db.flush()
+        default = tools.team_overview(db, boss, team_id, TODAY)
+        assert default["selection"]["mode"] == "latest_stored_report"
+        assert default["selection"]["selected_week"]["start"] == str(old_week)
+        explicit = tools.team_overview(db, boss, team_id, TODAY, str(TODAY - timedelta(days=7)))
+        assert explicit["report"]["state"] == "no_report"
+        assert explicit["selection"]["mode"] == "explicit_week"
+        assert explicit["selection"]["selected_week"] is None
+        assert explicit["selection"]["requested_week"] == str(TODAY - timedelta(days=7))
+        identity = tools.who_am_i(db, boss)
+        assert identity["weekly_defaults"]["team_overview"] == default["selection"]["mode"]
+        assert identity["weekly_defaults"]["team_metric"] == "last_completed_week"
+
+
+def test_descriptive_result_does_not_advertise_a_sensitivity_analysis(engine):
+    team_id, _ = team_of(engine, 1)
+    with session_scope(engine) as db:
+        team = db.get(Team, uuid.UUID(team_id))
+        boss = db.get(User, team.supervisor_id)
+        result = tools.team_daily_metrics(db, boss, team_id, TODAY, "today", "steps")
+        assert result["statistical_scope"] == {
+            "significance": "not_tested",
+            "sensitivity": "not_computed",
+        }
+        assert result["metrics"][0]["evidence"]["sufficient"] is False
+        assert result["metrics"][0]["change"] is None

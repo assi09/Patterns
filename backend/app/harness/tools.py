@@ -139,6 +139,12 @@ def who_am_i(db: Session, user: User) -> dict:
         own = db.scalars(select(Team).where(Team.supervisor_id == user.id)).all()
         return {
             "role": "supervisor",
+            "weekly_defaults": {
+                "team_overview": "latest_stored_report",
+                "team_metrics": "last_completed_week",
+                "team_metric": "last_completed_week",
+                "team_meeting_load": "last_completed_week",
+            },
             "teams": [
                 {"team_id": str(t.id), "name": t.name, "members": teams.active_members(db, t)}
                 for t in own
@@ -189,6 +195,14 @@ def team_overview(
     asked = _week(week)
     cutoff = _date(as_of, "as_of")
     out = view.overview(db, team, asked, today, as_of=cutoff)
+    out["selection"] = {
+        "mode": "explicit_week" if asked is not None else "latest_stored_report",
+        "requested_week": str(asked) if asked is not None else None,
+        "selected_week": out.get("report", {}).get("week")
+        if out.get("report", {}).get("report_id")
+        else None,
+        "note": "Use the selected report dates. Latest stored does not mean last completed week.",
+    }
     selected = view.week_report(db, team, asked, made_by=cutoff)
     if selected is not None and selected.status == "ready":
         weekly = out.get("this_week_vs_previous_four") or {}
@@ -264,8 +278,13 @@ NOT_TESTED = (
     "lower or from the change. Asked how solid or how likely by chance it is, give the "
     "contributors, the split higher and lower, the comparison dates and these limits, and say "
     "that Patterns does not test this figure. Not tested or not flagged does not mean "
-    "no real change; do not call a descriptive change real or not real."
+    "no real change; do not call a descriptive change real or not real. "
+    "No sensitivity analysis is returned: contributor count is coverage, not a guarantee "
+    "of how much the result would change if readings or contributors changed."
 )
+
+
+STATISTICAL_SCOPE = {"significance": "not_tested", "sensitivity": "not_computed"}
 
 
 def team_metrics(
@@ -282,7 +301,7 @@ def team_metrics(
     it has none."""
     team = _supervised(db, user, team_id)
     out = explorer.metrics_view(db, team, _week(week), now, _date(as_of, "as_of"), today)
-    return out | {"statistics": NOT_TESTED}
+    return out | {"statistics": NOT_TESTED, "statistical_scope": dict(STATISTICAL_SCOPE)}
 
 
 def team_metric(
@@ -299,7 +318,7 @@ def team_metric(
     team = _supervised(db, user, team_id)
     try:
         out = explorer.metric_view(db, team, _week(week), metric, now, _date(as_of, "as_of"), today)
-        return out | {"statistics": NOT_TESTED}
+        return out | {"statistics": NOT_TESTED, "statistical_scope": dict(STATISTICAL_SCOPE)}
     except explorer.NotRecorded:
         raise HarnessError(
             f"{metric} was added to the metrics after this week's figures were stored, and a "
@@ -328,7 +347,7 @@ def team_daily_metrics(
     if metric is not None and metric not in explorer.BY_KEY:
         raise HarnessError("No such team metric.")
     out = explorer.daily_metrics(db, team, selected, today, zone(store.timezone_of(user)), metric)
-    return out | {"statistics": NOT_TESTED}
+    return out | {"statistics": NOT_TESTED, "statistical_scope": dict(STATISTICAL_SCOPE)}
 
 
 def team_meeting_load(
@@ -785,6 +804,12 @@ def team_surveys(
     return {
         "who5": wellbeing.aggregate(db, team, window, today),
         "workload": pulse.pulse_evidence(db, team, window).model_dump(mode="json"),
+        "disclosure": {
+            "respondent_counts": "reported_even_below_minimum",
+            "averages": "withheld_below_minimum",
+            "individual_answers": "never_returned",
+            "participation_lists": "never_returned",
+        },
     }
 
 
