@@ -182,6 +182,7 @@ function DayBody({
   questions?: Parameters<typeof QuestionCard>[0]['question'][];
 }) {
   const colors = useColors();
+  const personal = usePersonal(); // the Ask tab exists only on the individual side
   const workouts = useWorkouts(day.date);
   const hourly = useHourlySteps(day.date);
   const night = useSleepStages(day.date);
@@ -248,7 +249,8 @@ function DayBody({
         <ChangeChips findings={findings} />
       ) : (
         <Text color="muted">
-          Nothing differed clearly from the weeks before. Ask about any metric in the Ask tab.
+          Nothing differed clearly from the weeks before.
+          {personal ? ' Ask about any metric in the Ask tab.' : ''}
         </Text>
       )}
     </View>

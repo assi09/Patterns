@@ -21,6 +21,7 @@ import logging
 import sys
 import uuid
 from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 
 from sqlalchemy import select
 from sqlalchemy.engine import make_url
@@ -40,6 +41,7 @@ from app.teams.demo import (
     remove_demo_team,
 )
 from app.teams.email import MailError, deliver, mailer_from_settings
+from app.teams.research import create_research_team, read_bundle, refresh_research_team
 
 LOCAL_HOSTS = {None, "localhost", "127.0.0.1", "::1", "db"}
 logger = logging.getLogger("app.teams.weekly")
@@ -80,6 +82,17 @@ def main(argv: list[str] | None = None) -> int:
     )
     team_demo.add_argument("--remove", action="store_true", help="delete the team and members")
     team_demo.add_argument("--on-production", action="store_true", help="confirm a deployed db")
+    research = commands.add_parser(
+        "research-teams",
+        help="teams of real research participants from a bundle (eval/demo_research_bundle.py)",
+    )
+    research.add_argument("bundle", type=Path, help="the bundle made on the datasets' machine")
+    research.add_argument("--supervisor", required=True, help="the presenter's account email")
+    research.add_argument("--hr", help="an approved HR account to be the teams' HR contact")
+    research.add_argument(
+        "--refresh", action="store_true", help="replace the days of teams made from it before"
+    )
+    research.add_argument("--on-production", action="store_true", help="confirm a deployed db")
     demo = commands.add_parser(
         "demo-members", help="fill a team with made-up members (local database only)"
     )
@@ -91,6 +104,8 @@ def main(argv: list[str] | None = None) -> int:
     now = datetime.now(UTC)
     if args.command == "demo-team":
         return _demo_team(args, now)
+    if args.command == "research-teams":
+        return _research_teams(args, now)
     if args.command == "demo-members":
         return _demo_members(args.code, args.count, args.sharing, now)
     if args.scheduled and (args.week or args.team):
@@ -257,6 +272,39 @@ def _demo_team(args, now: datetime) -> int:
             f"{team.name}: made with {added.created} made-up members ({added.sharing} sharing "
             f"their levels), team id {team.id}."
         )
+    return 0
+
+
+def _research_teams(args, now: datetime) -> int:
+    from app.db.models import User
+
+    local = make_url(settings.database_url).host in LOCAL_HOSTS
+    if not local and not args.on_production:
+        print("This database is deployed: add --on-production to confirm.", file=sys.stderr)
+        return 1
+    with session_scope() as session:
+        boss = session.scalar(select(User).where(User.email == args.supervisor))
+        if boss is None or boss.role != "supervisor" or boss.status != "approved":
+            print("The supervisor must be an approved supervisor account.", file=sys.stderr)
+            return 1
+        hr = None
+        if args.hr:
+            hr = session.scalar(select(User).where(User.email == args.hr))
+            if hr is None:
+                print("No account has that HR address.", file=sys.stderr)
+                return 1
+        try:
+            for team in read_bundle(args.bundle, now.date()):
+                if args.refresh:
+                    made = refresh_research_team(session, boss, team, now)
+                    print(f"{team.name}: {len(team.members)} members' days replaced.")
+                else:
+                    made = create_research_team(session, boss, hr, team, now)
+                    print(f"{team.name}: made with {len(team.members)} members, id {made.id}.")
+        except DemoTeamError as error:
+            session.rollback()
+            print(error, file=sys.stderr)
+            return 1
     return 0
 
 

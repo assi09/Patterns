@@ -7,7 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/Text';
 import { Button } from '@/components/ui';
 import { useSession } from '@/lib/session';
-import { markTourSeen, TOUR_STEPS } from '@/lib/tour';
+import { usePersonal } from '@/lib/features';
+import { markTourSeen, tourSteps } from '@/lib/tour';
 import { column, fonts, radius, spacing, useColors } from '@/theme';
 
 /** The first-use guide, one step a page; leaving it at any point marks it seen. */
@@ -15,9 +16,10 @@ export default function Tour() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { account } = useSession();
+  const steps = tourSteps(account?.role, usePersonal());
   const [index, setIndex] = useState(0);
-  const step = TOUR_STEPS[index];
-  const last = index === TOUR_STEPS.length - 1;
+  const step = steps[Math.min(index, steps.length - 1)];
+  const last = index >= steps.length - 1;
 
   const leave = (href?: string) => {
     if (account) void markTourSeen(account.email);
@@ -39,7 +41,7 @@ export default function Tour() {
     >
       <View style={[column, styles.top]}>
         <Text variant="caption" color="muted">
-          {index + 1} of {TOUR_STEPS.length}
+          {index + 1} of {steps.length}
         </Text>
         {!last && (
           <Pressable accessibilityRole="button" onPress={() => leave()} hitSlop={12}>
@@ -76,8 +78,8 @@ export default function Tour() {
       </ScrollView>
 
       <View style={[column, styles.bottom]}>
-        <View style={styles.dots} accessibilityLabel={`Step ${index + 1} of ${TOUR_STEPS.length}`}>
-          {TOUR_STEPS.map((s, i) => (
+        <View style={styles.dots} accessibilityLabel={`Step ${index + 1} of ${steps.length}`}>
+          {steps.map((s, i) => (
             <View
               key={s.title}
               style={[

@@ -10,9 +10,13 @@ export interface TourStep {
   body: string;
   points: string[];
   // A step that needs the person to do something links to where it is done.
-  action?: { label: string; href: '/settings' | '/teams' | '/ask' };
+  action?: { label: string; href: TourHref };
 }
 
+export type TourHref = '/settings' | '/teams' | '/ask' | '/overview' | '/checkins';
+export type TourRole = 'member' | 'supervisor' | 'hr';
+
+/** The individual app's guide, shown only while its features are on (docs/pivot.md). */
 export const TOUR_STEPS: TourStep[] = [
   {
     icon: 'pulse',
@@ -87,6 +91,136 @@ export const TOUR_STEPS: TourStep[] = [
     ],
   },
 ];
+
+// The team product's guides, one per role (docs/pivot.md, docs/escalation.md).
+const NOT_MEDICAL = 'It describes patterns in data. It is not medical advice.';
+
+export const SUPERVISOR_STEPS: TourStep[] = [
+  {
+    icon: 'pulse',
+    title: 'Welcome to Patterns',
+    body: "Patterns turns your team's Fitbit data into weekly team figures and a Monday briefing.",
+    points: [
+      'Every figure comes with the statistic behind it: tap it to see the numbers.',
+      'A figure comes only from 5 or more people, each against their own usual, never one person.',
+      NOT_MEDICAL,
+    ],
+  },
+  {
+    icon: 'people',
+    title: "Your team's week",
+    body: "Overview: the week's five figures, the briefing, what changed week by week, which way most of the team moved, meeting load and reported well-being.",
+    points: [
+      'A figure from fewer than 5 people is withheld, and the screen says so.',
+      'Past weeks keep each report as it was made.',
+      'Members who choose to can share their own weekly levels with you.',
+    ],
+    action: { label: 'Open Overview', href: '/overview' },
+  },
+  {
+    icon: 'analytics',
+    title: 'Explore and plan',
+    body: 'Metrics shows every team metric week by week or day by day; Actions is where you plan a change for the whole team.',
+    points: [
+      'The briefing may suggest a change; you decide, and nothing happens without you.',
+      'A change you try is followed up after seven days with the same figures.',
+    ],
+  },
+  {
+    icon: 'sparkles',
+    title: 'Ask from your assistant',
+    body: 'Connect Claude or Codex in Settings, then ask about your teams in your own words.',
+    points: [
+      'It reads the same team figures and evidence you see, never one person.',
+      'Anything it would add waits for your approval in the app.',
+    ],
+    action: { label: 'Connect an assistant', href: '/settings' },
+  },
+  {
+    icon: 'shield-checkmark',
+    title: 'What you never see',
+    body: "No one's own data, and no individual alert.",
+    points: [
+      "If a member turned check-in alerts on and their data meets the rule, only the team's HR contact is told, after the person had an hour to stop it.",
+      'You are not told that an alert happened, or how many.',
+      'You name the HR contact in Settings, under your team.',
+    ],
+  },
+];
+
+export const HR_STEPS: TourStep[] = [
+  {
+    icon: 'pulse',
+    title: 'Welcome to Patterns',
+    body: "As a team's HR contact, you receive its check-in alerts, and nothing else about the team.",
+    points: ["No team figures and no one's data.", NOT_MEDICAL],
+  },
+  {
+    icon: 'hand-left',
+    title: 'Check-ins',
+    body: 'When a member who turned check-in alerts on meets the rule, their name appears under Check-ins, and you get an email.',
+    points: [
+      'You see the name only: no values, metrics or reasons.',
+      'The person was told first and had an hour to stop it.',
+      'Mark it once you have checked in; one still open after three days is shown again.',
+    ],
+    action: { label: 'Open Check-ins', href: '/checkins' },
+  },
+  {
+    icon: 'shield-checkmark',
+    title: 'What stays private',
+    body: 'The supervisor never sees an alert, or how many there were.',
+    points: [
+      'A member can turn check-in alerts off at any time, which withdraws one still waiting.',
+    ],
+  },
+];
+
+export const MEMBER_STEPS: TourStep[] = [
+  {
+    icon: 'pulse',
+    title: 'Welcome to Patterns',
+    body: "Patterns turns your team's Fitbit data into weekly team totals for your supervisor.",
+    points: [
+      'A total comes only from 5 or more people, never from you alone.',
+      'Each person is compared with their own usual, never with other people.',
+      NOT_MEDICAL,
+    ],
+  },
+  TOUR_STEPS[1], // Connect your Fitbit
+  {
+    icon: 'people',
+    title: 'Join your team',
+    body: 'If you were given a team code, join from Settings → Teams.',
+    points: [
+      'Your supervisor only ever sees team totals from five or more people, never your own data or answers.',
+      'Sharing your own weekly levels is optional, and you can stop at any time.',
+    ],
+    action: { label: 'Join a team', href: '/teams' },
+  },
+  {
+    icon: 'hand-left',
+    title: 'Check-in alerts, if you want them',
+    body: 'Off unless you turn them on in Settings → Teams.',
+    points: [
+      "If your data meets the rule, you are told first and have an hour to stop it; then only the team's HR contact sees your name.",
+      'Your supervisor never sees it.',
+    ],
+  },
+  {
+    icon: 'shield-checkmark',
+    title: 'Your data',
+    body: 'Your data is stored to make the team totals, and is only used in totals that describe nobody.',
+    points: ['You can ask for your account and everything in it to be deleted.'],
+  },
+];
+
+/** The guide for this account: its role's, or the individual app's while that is on. */
+export function tourSteps(role: TourRole | undefined, personal: boolean): TourStep[] {
+  if (role === 'supervisor') return SUPERVISOR_STEPS;
+  if (role === 'hr') return HR_STEPS;
+  return personal ? TOUR_STEPS : MEMBER_STEPS;
+}
 
 const PREFIX = 'patterns.tour.';
 
