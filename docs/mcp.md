@@ -1,6 +1,6 @@
 # The MCP server: Patterns for Claude, Codex and other harnesses
 
-Status: **built, 2026-11-26; on production**, with the supervisor workflow tools (#259), team memory (`team_history`, `team_case`, `record_team_change`, #264) and the metric explorer (`team_metrics`, `team_metric`, #267) added since: the server at `/mcp/`, its tools, tokens and approvals
+Status: **built, 2026-11-26; on production**, with the supervisor workflow tools (#259), team memory (`team_history`, `team_case`, `record_team_change`, #264) the metric explorer (`team_metrics`, `team_metric`, #267), daily figures (`team_daily_metrics`, #284) and surveys, action follow-ups, sent check-in alerts and event changes (#307, deployed 2026-12-02) added since: the server at `/mcp/`, its tools, tokens and approvals
 (`backend/app/harness/`, `backend/app/api/harness.py`, migrations 0037-0039), OAuth sign-in
 (`backend/app/harness/oauth.py`, the app's `/connect` page), each call recorded, and the Settings
 card "Claude, Codex and other harnesses". Tested by direct tool calls, by the MCP SDK's own client
@@ -255,9 +255,9 @@ existing team instead.
 
 ## Survey and action follow-up tools (2026-12-02 implementation)
 
-These additions require deploying this revision and its migrations. A connected plugin may cache
-an older catalogue: verify the deployed server's `tools/list`, then refresh or reconnect the client.
-Updating repository code alone does not update a running server or a cached plugin catalogue.
+Merged as #307 and deployed on 2026-12-02 with migrations 0047–0049. A connected plugin may
+cache an older catalogue: verify the deployed server's `tools/list`, then refresh or reconnect the
+client.
 The experimental five-metric composite in draft #300 remains held and is not exposed here.
 
 - `team_surveys(team_id, week?)`: supervisor-only WHO-5 and existing workload pulse Evidence.

@@ -1,8 +1,29 @@
 # Project status
 
-The working log of the project, with [plan.md](plan.md) for what is left (the team product only). Updated 2026-11-29.
+The working log of the project, with [plan.md](plan.md) for what is left (the team product only). Updated 2026-12-03.
 **For what is true now, with the revision behind every result, read [current.md](current.md)
 first**; the sections below are dated and kept as they were written.
+
+## 2026-12-02 and 03: merges, deployment and the load-label extension
+
+- **#306 and #307 merged** on 2026-12-02 (`f8d9362`, `e0ba319`). Railway deployed #307 on merge,
+  and the migrations 0047–0049 ran on start. The entry below was written before the merge.
+- **#304 merged:** the one-night evaluation now joins skin temperature. The corrected rerun picks
+  width 1.0; the live rule still uses 0.5 until the owner decides.
+- **The designed load-label extension, offline only:**
+  - #308: the TAWOS audit, counts only;
+  - #309: the filter steps;
+  - #311: the frozen plan;
+  - #312: Jev, targets missed, $1.49 on a separate key;
+  - #313: the local classifier, which passed narrowly;
+  - #314: the extension's page;
+  - #315: a check of the truth labels.
+
+  Nothing in the app changed. See [extensions/load-label.md](extensions/load-label.md).
+- **Still open:**
+  - #300, #301 and #310 (the experimental score and its evaluations, held for Dr. Romani's reply);
+  - #302 (the sick-style alert evaluation);
+  - Jad's #271, #295 and #303.
 
 ## 2026-12-02: voluntary surveys and supervisor MCP extensions (in review)
 

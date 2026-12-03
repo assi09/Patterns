@@ -5,9 +5,9 @@
 > and [escalation.md](escalation.md). Results for the individual side stand for the code they were
 > measured on and are kept below, after the team's.
 
-**The one page for what is true now.** As of `main` at `af1fd77` (2026-11-30, the end-to-end MCP evaluation, #277). The app code on
-production is `667536d` (#269, deployed 2026-11-28); #268 changed only evaluation scripts and
-documents. Every result below names the revision it was measured on and whether it still describes
+**The one page for what is true now.** As of `main` at `67d7fdf` (2026-12-03). The API on
+production runs the app code of #307 (`e0ba319`, deployed 2026-12-02 with migrations 0047–0049);
+the merges after it (#304, #308–#315) changed only evaluation scripts and documents. Every result below names the revision it was measured on and whether it still describes
 today's code. The history (audits, plans, negative results, superseded numbers) is kept as it was
 written, in the documents listed at the end; where one of them contradicts this page, this page is
 current. What is left is in [plan.md](plan.md).
@@ -18,15 +18,26 @@ evaluation counts below were measured with nine report metrics and have not been
 for this ten-metric family; they remain historical results at their recorded revisions.
 Stored reports and briefings are not rewritten. See [fixed-five-brief.md](fixed-five-brief.md).
 
-## In review: surveys and supervisor tools, 2026-12-02
+## Surveys and supervisor tools: merged and deployed, 2026-12-02
 
-[PR #307](https://github.com/assi09/Patterns/pull/307), verified locally at `f7f43c2`, adds voluntary weekly WHO-5 collection (retaining
-past-two-weeks recall), supervisor-only survey aggregates in app and MCP, fixed seven-day action
-follow-ups and optional helpfulness, separately consented supervisor MCP check-in metadata, and
-app-confirmed event revisions. It also projects the fixed-five brief through MCP and adds breathing
-rate to own-day reads. These additions are **not production claims**: deployment and client
-catalogue refresh remain separate. See [who5.md](who5.md) and [MCP additions](mcp.md#survey-and-action-follow-up-tools-2026-12-02-implementation).
+[PR #307](https://github.com/assi09/Patterns/pull/307) (merged as `e0ba319`, deployed 2026-12-02
+with migrations 0047–0049) adds:
+- voluntary weekly WHO-5 collection, keeping its past-two-weeks recall;
+- supervisor-only survey averages in the app and MCP;
+- fixed seven-day action follow-ups, with optional helpfulness ratings;
+- supervisor MCP access to sent check-in alerts, only with the member's separate consent;
+- event changes confirmed in the app.
+
+It also puts the fixed five-slot brief into MCP and adds breathing rate to a person's own days.
+It was verified by its tests and synthetic browser checks; it has not been evaluated on real
+people or with a real assistant. An assistant that cached the older tool list needs a refresh or
+reconnect. See [who5.md](who5.md) and
+[MCP additions](mcp.md#survey-and-action-follow-up-tools-2026-12-02-implementation).
 Draft #300 remains held.
+
+**Designed extension, offline only:** a weekly load label from software-project tickets and a
+"decrease" suggestion, tested on TAWOS and not built into the app:
+[extensions/load-label.md](extensions/load-label.md).
 
 ## What runs now
 
@@ -43,12 +54,14 @@ from Dr. Romani is recorded. The experimental weekly score remains in
 | **Weekly team report** | k = 5 aggregates per metric and opt-in named levels; "changed" is a one-sample t-test on each member's standardized change, with Benjamini-Hochberg across the 10 report metrics (breathing rate added 2026-12-01); the Monday job (`python -m app.teams weekly --agent`) makes and emails it | #145–#148, #169 |
 | **Monday briefing and coach** | The briefing puts the team's calendar beside its wellbeing ("in the same week", never "because"); with no wellbeing change found it says only that, naming readings too thin to tell. A four-change playbook (evening boundary, meeting-free day, breaks between meetings, team step goal), each with a check that it was followed and cited evidence ([teams.md](teams.md)). **Since 2026-11-27 the briefing proposes no change itself**; the supervisor starts one, and its outcome reads as what followed, not whether it worked ([supervisor-workflow.md](supervisor-workflow.md)). Code computes the figures and writes the briefing. **Since 2026-12-01**, new briefings keep HRV, time asleep, resting heart rate, steps and breathing rate in fixed slots, including "not enough data"; no model selects highlights or matches events. Existing sustained findings stay within their metric's slot, and the old model path is retained only for the pending comparison ([fixed-five-brief.md](fixed-five-brief.md)). | #250, #251, #254, #256, #259, #262 |
 | **Team metric explorer** | The supervisor picks a finished week and opens any of the 26 metrics the live sync supports (breathing rate and skin temperature variation added 2026-12-01; weeks stored before then do not have them), with its evidence: contributors, the median change and how many went up, down or stayed the same, from at least 5 people. Figures are made once per team-week and kept; the roster is the team at the report's cutoff, with unbroken membership ([team-metrics.md](team-metrics.md)) | #267, 2026-11-28 (migration 0042) |
-| **Daily team figures** | Any date, today included: each of the 26 metrics as the day's median reading and the median of members' changes from their own 28 days before (at least 14 of them), each from at least 5 members. Today is partial: only the night metrics (sleep, HRV, resting heart rate, breathing rate, skin temperature, recovery) are compared; running totals get a note instead. Computed live, not stored. Only members on the updated agreement (`teams-v2`, one agreement for everyone, accepted once in Settings → Teams) count; weekly figures are unaffected. Through MCP as its own tool, `team_daily_metrics`, beside the weekly ones ([team-metrics.md](team-metrics.md#5-daily-figures-including-today)) | #284 (migration 0045) |
+| **Daily team figures** | Any date, today included: each of the 26 metrics as the day's median reading and the median of members' changes from their own 28 days before (at least 14 of them), each from at least 5 members. Today is partial: only the night metrics (sleep, HRV, resting heart rate, breathing rate, skin temperature, recovery) are compared; running totals get a note instead. Computed live, not stored. Only members on the updated agreement (`teams-v2`, one agreement for everyone, accepted once in Settings → Teams) count; weekly figures are unaffected. Through MCP as its own tool, `team_daily_metrics`, beside the weekly ones ([team-metrics.md](team-metrics.md#5-daily-figures-including-today-2026-11-30)) | #284 (migration 0045) |
 | **Team memory for assistants** | A supervisor records a team decision from a chat (`record_team_change`, held until confirmed in the app) and looks up past cases (`team_history`, `team_case`): dated facts, the supervisor's own links, overlapping weekly reports as evidence, "nearby" for a date overlap only. Milestone 1 of [change-memory.md](change-memory.md) | #263, #264, 2026-11-27 (migration 0041) |
-| **Check-in alerts** | Code only, rule **`checkin-v3`**: at least 2 of time asleep, HRV and resting heart rate far outside the person's usual range (half its width past the edge) on at least 4 of the last 7 confirmed-worn days. Runs after each successful sync, for members who agreed to this rule's wording; one hour for the person to send or stop; then whoever holds the supervisor and HR-contact roles is asked to check in with the person: the inbox message and email carry no identity, and the member's email address is shown on the Check-ins screen only, with no metric, value or reason ([escalation.md](escalation.md)). Consents given to an earlier rule are paused until the member agrees again; an alert already waiting keeps its deadline. v3 drops the stress score (D4a of [decisions-2026-12-01.md](decisions-2026-12-01.md)); no one in the research data has one, so every research-data count is unchanged ([evaluation.md](evaluation.md#checkin-v3-without-the-stress-score-2026-12-01)) | #235; v2 #269, 2026-11-28; v3 2026-12-01 |
+| **Weekly well-being and action follow-up** | A member may answer WHO-5 weekly in Settings; the supervisor sees the team average only from at least 5 current respondents, HR never. After a confirmed team change, five measured changes over the 7 days after it starts against the 28 days before, with no verdict on whether it worked, and optional helpfulness ratings from at least 5 people ([who5.md](who5.md), [mcp.md](mcp.md#survey-and-action-follow-up-tools-2026-12-02-implementation)) | #307, 2026-12-02 (migrations 0047–0049) |
+| **The one-night message** | To the person only, off until they turn it on in Settings: one night whose resting heart rate, HRV, breathing rate and skin temperature look unusual for them, at most once every 3 days, never to a supervisor or HR (`unusual-night-v2`, width 0.5; the corrected rerun of 2026-12-02 picks 1.0, not yet decided; [escalation.md](escalation.md#8-the-one-night-message-is-a-different-thing)) | #292, 2026-12-01 (migration 0046) |
+| **Check-in alerts** | Code only, rule **`checkin-v3`**: at least 2 of time asleep, HRV and resting heart rate far outside the person's usual range (half its width past the edge) on at least 4 of the last 7 confirmed-worn days. Runs after each successful sync, for members who agreed to this rule's wording; one hour for the person to send or stop; then whoever holds the supervisor and HR-contact roles is asked to check in with the person: the inbox message and email carry no identity, and the member's email address is shown on the Check-ins screen only, with no metric, value or reason ([escalation.md](escalation.md)). Consents given to an earlier rule are paused until the member agrees again; an alert already waiting keeps its deadline. Deciding and sending lock the alert row, so simultaneous requests get one result (#296). v3 drops the stress score (D4a of [decisions-2026-12-01.md](decisions-2026-12-01.md)); no one in the research data has one, so every research-data count is unchanged ([evaluation.md](evaluation.md#checkin-v3-without-the-stress-score-2026-12-01)) | #235; v2 #269, 2026-11-28; v3 2026-12-01 |
 | **HR invitation** | The supervisor types HR's email; HR signs up through the link as that team's HR contact, and the current one keeps the role until they accept | #240, 2026-11-26 |
 | **Calendar** | Google Calendar read as daily counts per person (meeting minutes, after-hours minutes, back-to-back meetings, focus time, out of office), never event titles; its own sign-in, separate from Google Health; synced every 30 minutes; a team "Meeting load" card | #238, #239, #241, #243 |
-| **MCP server** | Claude (claude.ai, Desktop, Code), Codex and other harnesses sign in with OAuth or a pasted token. A supervisor reads `team_overview`, `team_finding_evidence`, `team_meeting_load`, `team_metrics` and `team_metric` (any finished week, from at least 5 people), `team_daily_metrics` (any date, today included), and `team_history` and `team_case`; records a decision with `record_team_change`. A member reads their own days and sends calendar days or a team event, held until approved; HR reads nothing; check-in alerts never pass through it ([mcp.md](mcp.md)) | #242, #244, #248, #259, #264, #267 |
+| **MCP server** | Claude (claude.ai, Desktop, Code), Codex and other harnesses sign in with OAuth or a pasted token. A supervisor reads `team_overview`, `team_finding_evidence`, `team_meeting_load`, `team_metrics` and `team_metric` (any finished week, from at least 5 people), `team_daily_metrics` (any date, today included), and `team_history` and `team_case`; records a decision with `record_team_change`. Since #307: `team_surveys`, `team_action_followup`, `team_events` and `change_team_event` (held until confirmed in the app), and `team_checkin_alerts`, which lists sent alerts (email address, sent date, follow-up status; no reading or reason) only for members who separately agreed to assistant sharing. 19 tools in all. A member reads their own days and sends calendar days or a team event, held until approved; HR reads nothing ([mcp.md](mcp.md)) | #242, #244, #248, #259, #264, #267, #307 |
 | **Demo teams** | `python -m app.teams demo-team` makes a labelled team of made-up members (name must say "synthetic") and records the ids it made; `--remove` deletes exactly those. **On production since 2026-11-26**: an 8-person team and a 3-person one (report withheld), both synthetic | #252 |
 | **Daily team alerts and the nightly pulse** | A supervisor alert when a team aggregate changes; an optional nightly "how demanding was the day" question, reported only as a team aggregate | #146, #175 |
 
@@ -214,7 +227,11 @@ the result. "Changed since" means it has, and the result has not been re-measure
 Living documents, kept current: this page, [technical-report.md](technical-report.md) (the interim technical report: each main claim with its revision and command, pointing here), [status.md](status.md) (the working log),
 [plan.md](plan.md) (what is left, team product only), [architecture.md](architecture.md), [typed-requests.md](typed-requests.md),
 [test-results.md](test-results.md), [evaluation.md](evaluation.md), [costs.md](costs.md) and
-[experiments.md](experiments.md) (both append-only logs), and the feature pages ([teams.md](teams.md),
+[experiments.md](experiments.md) (both append-only logs), the decisions of 2026-12-01 and their
+records ([decisions-2026-12-01.md](decisions-2026-12-01.md), [fixed-five-brief.md](fixed-five-brief.md),
+[who5.md](who5.md), [expert-feedback.md](expert-feedback.md),
+[alert-thresholds-for-review.md](alert-thresholds-for-review.md)), the designed extension
+([extensions/load-label.md](extensions/load-label.md)), and the feature pages ([teams.md](teams.md),
 [agent-actions.md](agent-actions.md), [metrics.md](metrics.md), [workouts.md](workouts.md),
 [deployment.md](deployment.md), [monitoring.md](monitoring.md), [api.md](api.md)).
 

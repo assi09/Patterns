@@ -41,7 +41,7 @@ results and can only propose records a person then confirms in the app.
 | Google Health sign-in | `backend/app/sync/google_auth.py`, `connections.py` | the owner's CLI (loopback OAuth, token file `0600`), and each person's web sign-in from the app (PKCE, token encrypted in `google_connections`) |
 | Google Health API client | `backend/app/sync/client.py` | done: paging, roll-up windows, retries |
 | API data → daily table | `backend/app/sync/daily.py` | done, verified against Takeout ([metrics.md](metrics.md#from-the-google-health-api)) |
-| Database | `backend/app/db/`, `backend/migrations/` | users and roles, Google Health and Calendar connections, daily metrics, sync runs, teams and memberships, team reports and stored team figures, notes, team changes and decisions, check-in alerts and their log, the one-night message setting, MCP tokens and held submissions; the individual side's chat, evidence, findings and memory tables stay |
+| Database | `backend/app/db/`, `backend/migrations/` | users and roles, Google Health and Calendar connections, daily metrics, sync runs, teams and memberships, team reports and stored team figures, notes, team changes and decisions, check-in alerts and their log, the one-night message setting, weekly WHO-5 answers, action observation dates and helpfulness ratings, event revisions, MCP tokens and held submissions; the individual side's chat, evidence, findings and memory tables stay |
 | Live data → database | `backend/app/sync/pull.py`, `connections.py` | `python -m app.sync pull`, and background syncs started from the app (whole history first, then the last 3 days) |
 | Analysis tools and `Evidence` | `backend/app/analysis/` | describe, coverage, compare_windows, trend, correlate |
 | Screen and templated report (the no-LLM baseline) | `backend/app/analysis/screen.py`, `report.py` | done |
@@ -52,7 +52,7 @@ results and can only propose records a person then confirms in the app.
 | Router and the ask flow | `backend/app/agent/router.py`, `ask.py` | Jev with keyword fallback; LLM router for the evaluation |
 | Context builder | `backend/app/agent/context.py` | conversation history, attachments, cited evidence and selected memory |
 | Accounts | `backend/app/auth/`, `backend/app/api/auth.py` | email and password (scrypt), sessions as hashed tokens, owner approval or a configured pilot invitation, `python -m app.auth` |
-| API | `backend/app/api/` | auth, `/teams/*` (reports, metrics, evidence, notes, changes, HR invitation), `/checkins/*`, `/me/unusual-night`, `/google/*`, calendar, MCP tokens; a person's own data only to that person, a team's only as aggregates from at least 5 people ([api.md](api.md)) |
+| API | `backend/app/api/` | auth, `/teams/*` (reports, metrics, evidence, notes, changes, HR invitation, WHO-5 answers and survey averages, action follow-ups), `/checkins/*`, `/me/unusual-night`, `/google/*`, calendar, MCP tokens; a person's own data only to that person, a team's only as aggregates from at least 5 people ([api.md](api.md)) |
 | Mobile app | `mobile/` | landing, sign-up and sign-in, waiting for approval, Access requests (owner); Today (members), Team, its metric explorer and evidence (supervisors), Check-ins (supervisors and HR), Inbox, Settings (teams, consent, connections, MCP tokens) |
 | Advice guard and the Jev client | `backend/app/agent/guard.py`, `jev.py` | checks shown text by meaning |
 | Evaluation suite | `eval/` | PHIA and baselines, planted-effect tests, router, RAG, verifier, team and conversation evaluations; [results](evaluation.md) |
@@ -60,10 +60,11 @@ results and can only propose records a person then confirms in the app.
 | Check-in alerts | `backend/app/teams/checkin.py`, `backend/app/api/checkins.py` | done (#235; rule `checkin-v2` since #269, `checkin-v3` without the stress score since 2026-12-01): the rule after each successful sync, one hour for the person, delivery and access by the current role holder, an append-only log, consent tied to the rule's version ([escalation.md](escalation.md)) |
 | Google Calendar | `backend/app/sync/calendar.py`, `backend/app/analysis/team_calendar.py` | done (#238–#243): daily meeting counts under the source `google_calendar`, its own sign-in, the team's meeting load from at least 5 people |
 | Team statistics and the weekly report | `backend/app/analysis/team.py`, `backend/app/teams/reports.py` | done: per-metric medians and change calls from at least 5 members, stored per team and week ([teams.md](teams.md)) |
-| Monday briefing, coach and playbook | `backend/app/teams/briefing.py`, `coach.py`, `playbook.py`, `agent.py` | done: priorities chosen by code, calendar beside wellbeing, team changes started by the supervisor, outcomes as what followed |
+| Monday briefing, coach and playbook | `backend/app/teams/briefing.py`, `coach.py`, `playbook.py`, `agent.py` | done: since 2026-12-01 five fixed metric slots, no model selection ([fixed-five-brief.md](fixed-five-brief.md)); calendar beside wellbeing, team changes started by the supervisor, outcomes as what followed |
+| Weekly WHO-5 and action follow-up | `backend/app/teams/wellbeing.py`, `followup.py` | done (#307): voluntary weekly WHO-5 averaged from at least 5 respondents; five measured changes over a fixed 7 days after a team change, with optional helpfulness ([who5.md](who5.md)) |
 | Team metric explorer | `backend/app/teams/explorer.py` | done (#267): 24 metrics a week, 26 since 2026-12-01 (breathing rate and skin temperature), figures made once per team-week and kept ([team-metrics.md](team-metrics.md)) |
 | Team memory | `backend/app/teams/history.py`, `outcome.py` | done (#263, #264): decisions, events and past cases with dated evidence ([change-memory.md](change-memory.md)) |
-| MCP server | `backend/app/harness/` | done (#242, #244): OAuth and hashed personal tokens, role-scoped tools, held submissions ([mcp.md](mcp.md)) |
+| MCP server | `backend/app/harness/` | done (#242, #244): OAuth and hashed personal tokens, 19 role-scoped tools, held submissions; event changes held until confirmed (`teams/event_changes.py`) and sent check-in alerts only with separate consent (`teams/assistant_alerts.py`), #307 ([mcp.md](mcp.md)) |
 
 ## The team product
 
