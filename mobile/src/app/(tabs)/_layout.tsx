@@ -59,16 +59,18 @@ export default function TabLayout() {
   const hr = account?.role === 'hr';
   // checkin-v4: a supervisor never receives an individual alert, so has no Check-ins tab
   const recipient = hr;
-  // HR opens on Check-ins: Today is someone's own data, which an HR account does not have.
+  // HR opens on Check-ins: Today is someone's own data, which an HR account does not have. A
+  // supervisor opens on Team, what the team product is for; Today stays one tap away.
+  const opensOnTeam = supervisor && !personal;
   useEffect(() => {
     if (hr) router.replace('/checkins');
-  }, [hr]);
+    else if (opensOnTeam) router.replace('/team');
+  }, [hr, opensOnTeam]);
   const colors = useColors();
   const email = account?.email;
-  // The first time an account opens the app on this device, show the guide once. Not for HR: the
-  // guide is about one's own Fitbit data, and an HR account has none here.
+  // The first time an account opens the app on this device, show its role's guide once.
   useEffect(() => {
-    if (!email || hr) return;
+    if (!email) return;
     let live = true;
     void tourSeen(email).then((seen) => {
       if (live && !seen) router.push('/tour');
@@ -76,7 +78,7 @@ export default function TabLayout() {
     return () => {
       live = false;
     };
-  }, [email, hr]);
+  }, [email]);
   const scheme = useScheme();
   // On wide screens keep the tabs within the content column instead of spread edge to edge.
   const { width } = useWindowDimensions();
