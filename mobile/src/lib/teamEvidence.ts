@@ -1,5 +1,6 @@
 import type { TeamFindingEvidence, TeamFindingView, Window } from '@/api/types';
 import { shortDate } from '@/lib/format';
+import { movedLabel } from '@/lib/team';
 
 /** A date range as the screen says it: "Sep 28 to Oct 25", with the year when it is not this one. */
 export function datesText(window?: Window | null, today: Date = new Date()): string {
@@ -25,7 +26,7 @@ export function findingMeta(finding: TeamFindingView): string {
   const parts = [`against ${datesText(finding.baseline)}`];
   if (finding.weeksRunning > 1) parts.push(`${finding.weeksRunning} weeks running`);
   if (finding.contributors != null) {
-    const moved = finding.movedThatWay != null ? `${finding.movedThatWay} of ` : '';
+    const moved = finding.mostMovedThatWay ? 'most of ' : '';
     parts.push(`${moved}${finding.contributors} people with data (team of ${finding.roster})`);
   }
   return parts.join(' · ');
@@ -39,10 +40,10 @@ export function evidenceFigures(record: TeamFindingEvidence): { label: string; v
   // A change's result is a difference from its reference days, as its outcome card says.
   const named = record.outcome ? 'Median difference' : 'Median change';
   if (change) out.push({ label: named, value: change.text });
-  const higher = record.result?.higher ?? latest?.higher;
-  const lower = record.result?.lower ?? latest?.lower;
-  if (higher != null && lower != null) {
-    out.push({ label: 'People higher / lower', value: `${higher} / ${lower}` });
+  if (change) {
+    // Which way most of them moved, never the counts (backend analysis.team.most_moved).
+    const moved = record.result ? record.result.mostMoved : latest?.mostMoved;
+    out.push({ label: 'Which way most moved', value: movedLabel(moved, record.metric) });
   }
   const { contributors, roster, minimum } = record.coverage;
   out.push({

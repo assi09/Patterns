@@ -1,0 +1,738 @@
+{
+ "ran": "2026-12-02",
+ "questions": "eval/tawos_audit_questions_2026-12-02.md",
+ "questions_commit": "1e91ab0",
+ "script_commit": "3d92dca",
+ "script_uncommitted_changes": false,
+ "command": "python eval/tawos_audit.py (from the repository root)",
+ "download": {
+  "doi": "10.5522/04/21308124",
+  "url": "https://ndownloader.figshare.com/files/37806375",
+  "file": "TAWOS.sql.zip",
+  "md5_published": "e9c5ecc7649d55f0cf2fb4efb5664494",
+  "version": "TAWOS v1.1 (figshare version 1, published 2022-10-11)",
+  "licence": "Apache 2.0, research use only; no re-identification",
+  "dump_header": "mysqldump 8.0.30, server 8.0.21, database tawos_cleaned (README says 8.0.22)",
+  "size_bytes": 637550449,
+  "md5": "e9c5ecc7649d55f0cf2fb4efb5664494",
+  "md5_matches_published": true,
+  "sha256": "278984f788008c58d338e1f4aa195eae8e5b15b4153e51c247659ef8465917f7",
+  "download_started_utc": "2026-12-02T20:23:55Z",
+  "download_finished_utc": "2026-12-02T20:37:01Z",
+  "download_timing": "real 785.31\nuser 14.20\nsys 9.07\nexit 0"
+ },
+ "mysql_version_loaded_into": "8.0.46",
+ "q1_coverage": {
+  "all": {
+   "issues": 458232,
+   "story_point": 65427,
+   "story_point_above_0": 63011,
+   "assignee": 261831,
+   "resolution_date": 352632,
+   "all_three": 54200
+  },
+  "by_project": {
+   "ALOY": {
+    "issues": 1519,
+    "story_point": 315,
+    "story_point_above_0": 303,
+    "assignee": 1048,
+    "resolution_date": 1306,
+    "all_three": 276
+   },
+   "APIKIT": {
+    "issues": 886,
+    "story_point": 473,
+    "story_point_above_0": 465,
+    "assignee": 756,
+    "resolution_date": 849,
+    "all_three": 377
+   },
+   "APSTUD": {
+    "issues": 8135,
+    "story_point": 890,
+    "story_point_above_0": 839,
+    "assignee": 8086,
+    "resolution_date": 6133,
+    "all_three": 642
+   },
+   "BAM": {
+    "issues": 14252,
+    "story_point": 528,
+    "story_point_above_0": 516,
+    "assignee": 4153,
+    "resolution_date": 12219,
+    "all_three": 332
+   },
+   "BE": {
+    "issues": 802,
+    "story_point": 373,
+    "story_point_above_0": 372,
+    "assignee": 784,
+    "resolution_date": 739,
+    "all_three": 364
+   },
+   "CLI": {
+    "issues": 645,
+    "story_point": 374,
+    "story_point_above_0": 357,
+    "assignee": 546,
+    "resolution_date": 575,
+    "all_three": 326
+   },
+   "CLOV": {
+    "issues": 1501,
+    "story_point": 387,
+    "story_point_above_0": 382,
+    "assignee": 831,
+    "resolution_date": 1501,
+    "all_three": 207
+   },
+   "COMPASS": {
+    "issues": 1791,
+    "story_point": 499,
+    "story_point_above_0": 499,
+    "assignee": 856,
+    "resolution_date": 1450,
+    "all_three": 404
+   },
+   "CONFCLOUD": {
+    "issues": 23409,
+    "story_point": 352,
+    "story_point_above_0": 340,
+    "assignee": 6960,
+    "resolution_date": 5247,
+    "all_three": 93
+   },
+   "CONFSERVER": {
+    "issues": 42324,
+    "story_point": 662,
+    "story_point_above_0": 645,
+    "assignee": 15502,
+    "resolution_date": 36268,
+    "all_three": 531
+   },
+   "CWD": {
+    "issues": 4311,
+    "story_point": 214,
+    "story_point_above_0": 213,
+    "assignee": 1720,
+    "resolution_date": 3325,
+    "all_three": 181
+   },
+   "CXX": {
+    "issues": 2032,
+    "story_point": 224,
+    "story_point_above_0": 212,
+    "assignee": 1438,
+    "resolution_date": 1770,
+    "all_three": 188
+   },
+   "DAEMON": {
+    "issues": 313,
+    "story_point": 242,
+    "story_point_above_0": 242,
+    "assignee": 313,
+    "resolution_date": 283,
+    "all_three": 239
+   },
+   "DATACASS": {
+    "issues": 798,
+    "story_point": 243,
+    "story_point_above_0": 216,
+    "assignee": 794,
+    "resolution_date": 763,
+    "all_three": 233
+   },
+   "DM": {
+    "issues": 26506,
+    "story_point": 20664,
+    "story_point_above_0": 20065,
+    "assignee": 23887,
+    "resolution_date": 22570,
+    "all_three": 18041
+   },
+   "DNN": {
+    "issues": 10060,
+    "story_point": 2594,
+    "story_point_above_0": 2585,
+    "assignee": 2528,
+    "resolution_date": 7565,
+    "all_three": 1176
+   },
+   "DURACLOUD": {
+    "issues": 1125,
+    "story_point": 666,
+    "story_point_above_0": 657,
+    "assignee": 733,
+    "resolution_date": 913,
+    "all_three": 550
+   },
+   "EVG": {
+    "issues": 10299,
+    "story_point": 5402,
+    "story_point_above_0": 5069,
+    "assignee": 8753,
+    "resolution_date": 9284,
+    "all_three": 5112
+   },
+   "FAB": {
+    "issues": 13682,
+    "story_point": 636,
+    "story_point_above_0": 627,
+    "assignee": 10594,
+    "resolution_date": 12842,
+    "all_three": 537
+   },
+   "FE": {
+    "issues": 5533,
+    "story_point": 240,
+    "story_point_above_0": 217,
+    "assignee": 1899,
+    "resolution_date": 4615,
+    "all_three": 196
+   },
+   "INDY": {
+    "issues": 2321,
+    "story_point": 681,
+    "story_point_above_0": 677,
+    "assignee": 1510,
+    "resolution_date": 1964,
+    "all_three": 515
+   },
+   "IS": {
+    "issues": 1531,
+    "story_point": 720,
+    "story_point_above_0": 708,
+    "assignee": 1062,
+    "resolution_date": 1293,
+    "all_three": 605
+   },
+   "JAVA": {
+    "issues": 3560,
+    "story_point": 238,
+    "story_point_above_0": 238,
+    "assignee": 2328,
+    "resolution_date": 3446,
+    "all_three": 80
+   },
+   "JRACLOUD": {
+    "issues": 25669,
+    "story_point": 361,
+    "story_point_above_0": 352,
+    "assignee": 3591,
+    "resolution_date": 5798,
+    "all_three": 122
+   },
+   "JRASERVER": {
+    "issues": 44165,
+    "story_point": 380,
+    "story_point_above_0": 380,
+    "assignee": 9611,
+    "resolution_date": 35215,
+    "all_three": 329
+   },
+   "JSWCLOUD": {
+    "issues": 11702,
+    "story_point": 318,
+    "story_point_above_0": 296,
+    "assignee": 1129,
+    "resolution_date": 7551,
+    "all_three": 46
+   },
+   "JSWSERVER": {
+    "issues": 12862,
+    "story_point": 351,
+    "story_point_above_0": 326,
+    "assignee": 1657,
+    "resolution_date": 10824,
+    "all_three": 69
+   },
+   "MDL": {
+    "issues": 66741,
+    "story_point": 1594,
+    "story_point_above_0": 1528,
+    "assignee": 48947,
+    "resolution_date": 52249,
+    "all_three": 1399
+   },
+   "MESOS": {
+    "issues": 10157,
+    "story_point": 3272,
+    "story_point_above_0": 3268,
+    "assignee": 6531,
+    "resolution_date": 7091,
+    "all_three": 2780
+   },
+   "MULE": {
+    "issues": 11816,
+    "story_point": 4170,
+    "story_point_above_0": 3694,
+    "assignee": 9978,
+    "resolution_date": 11292,
+    "all_three": 3857
+   },
+   "MXNET": {
+    "issues": 1404,
+    "story_point": 209,
+    "story_point_above_0": 205,
+    "assignee": 724,
+    "resolution_date": 311,
+    "all_three": 24
+   },
+   "NEXUS": {
+    "issues": 9912,
+    "story_point": 1845,
+    "story_point_above_0": 1804,
+    "assignee": 4155,
+    "resolution_date": 9033,
+    "all_three": 1274
+   },
+   "SERVER": {
+    "issues": 48663,
+    "story_point": 784,
+    "story_point_above_0": 743,
+    "assignee": 44472,
+    "resolution_date": 43834,
+    "all_three": 690
+   },
+   "STL": {
+    "issues": 1663,
+    "story_point": 966,
+    "story_point_above_0": 950,
+    "assignee": 1560,
+    "resolution_date": 1157,
+    "all_three": 849
+   },
+   "TIDOC": {
+    "issues": 3059,
+    "story_point": 1297,
+    "story_point_above_0": 1280,
+    "assignee": 3048,
+    "resolution_date": 2774,
+    "all_three": 1282
+   },
+   "TIMOB": {
+    "issues": 22059,
+    "story_point": 4665,
+    "story_point_above_0": 4422,
+    "assignee": 20036,
+    "resolution_date": 19574,
+    "all_three": 4223
+   },
+   "TISTUD": {
+    "issues": 5979,
+    "story_point": 3406,
+    "story_point_above_0": 3295,
+    "assignee": 5961,
+    "resolution_date": 5152,
+    "all_three": 3225
+   },
+   "USERGRID": {
+    "issues": 1339,
+    "story_point": 487,
+    "story_point_above_0": 482,
+    "assignee": 742,
+    "resolution_date": 811,
+    "all_three": 359
+   },
+   "XD": {
+    "issues": 3707,
+    "story_point": 3705,
+    "story_point_above_0": 3542,
+    "assignee": 2608,
+    "resolution_date": 3046,
+    "all_three": 2467
+   }
+  },
+  "resolution_years": {
+   "2004": 2240,
+   "2005": 3451,
+   "2006": 5210,
+   "2007": 8309,
+   "2008": 10097,
+   "2009": 11051,
+   "2010": 11853,
+   "2011": 20504,
+   "2012": 27471,
+   "2013": 33190,
+   "2014": 31277,
+   "2015": 29043,
+   "2016": 28300,
+   "2017": 33572,
+   "2018": 36837,
+   "2019": 37358,
+   "2020": 22869
+  }
+ },
+ "q2_resolved": {
+  "tickets": 352632,
+  "by_resolution": {
+   "Fixed": 153522,
+   "Done": 43107,
+   "Won't Fix": 34598,
+   "Duplicate": 30608,
+   "Won't Do": 12638,
+   "Timed out": 10731,
+   "Cannot Reproduce": 9460,
+   "Answered": 7025,
+   "Not a bug": 6649,
+   "Obsolete": 6593,
+   "Invalid": 6480,
+   "Complete": 6140,
+   "Support Request": 3198,
+   "Works as Designed": 3195,
+   "Gone away": 2640,
+   "Incomplete": 2300,
+   "Won't Fix or Usage Issue": 2151,
+   "Inactive": 1894,
+   "Tracked Elsewhere": 1870,
+   "Completed": 1378,
+   "Handled by Support": 1191,
+   "Deferred": 1100,
+   "Resolved Locally": 629,
+   "Unresolved": 547,
+   "Needs more info": 452,
+   "Not Our Bug": 395,
+   "Not A Bug": 342,
+   "Hold": 288,
+   "Invalid: Works as Expected": 212,
+   "Not A Problem": 180,
+   "Out of scope": 159,
+   "Unsolved Mysteries": 154,
+   "Community Answered": 116,
+   "Implemented": 111,
+   "Deployed": 84,
+   "Parked": 79,
+   "Declined": 73,
+   "Invalid: Environment Issue": 69,
+   "Automatically Closed": 50,
+   "Resolved": 44,
+   "Incorrectly Filed": 44,
+   "Invalid: Test Error": 35,
+   "Abandoned": 27,
+   "Later": 15,
+   "Invalid: Not Supported": 14,
+   "Rejected": 14,
+   "Spam": 9,
+   "Workaround": 8,
+   "Information Provided": 4,
+   "Pending Closed": 3,
+   "Ready for Test": 3,
+   "Feedback Received": 2,
+   "Works for Me": 1,
+   "Ready for Release": 1
+  },
+  "by_status": {
+   "Closed": 306222,
+   "Done": 26489,
+   "Resolved": 11502,
+   "Complete": 5151,
+   "Won't Fix": 1932,
+   "Invalid": 984,
+   "Open": 264,
+   "Planned Development": 56,
+   "Reopened": 7,
+   "Gathering Interest": 6,
+   "In Progress": 5,
+   "Pull Request Submitted": 4,
+   "Accepted": 2,
+   "Needs Triage": 2,
+   "In Review": 2,
+   "Gathering Impact": 1,
+   "Published": 1,
+   "Code Review": 1,
+   "Automation": 1
+  }
+ },
+ "q3_weeks_per_person": {
+  "i_resolved_assigned": {
+   "persons": 5201,
+   "person_weeks": 86269,
+   "active_weeks_per_person": {
+    "min": 1.0,
+    "p10": 1.0,
+    "p25": 1.0,
+    "median": 3.0,
+    "p75": 11.0,
+    "p90": 46.0,
+    "max": 620.0,
+    "mean": 16.59,
+    "n": 5201
+   },
+   "at_least": {
+    "4": {
+     "persons": 2313,
+     "person_weeks": 81966
+    },
+    "8": {
+     "persons": 1594,
+     "person_weeks": 78200
+    },
+    "12": {
+     "persons": 1270,
+     "person_weeks": 75207
+    },
+    "20": {
+     "persons": 941,
+     "person_weeks": 70310
+    }
+   },
+   "tickets_per_person_week": {
+    "min": 1.0,
+    "p10": 1.0,
+    "p25": 1.0,
+    "median": 1.0,
+    "p75": 3.0,
+    "p90": 5.0,
+    "max": 1444.0,
+    "mean": 2.69,
+    "n": 86269
+   }
+  },
+  "ii_resolved_assigned_pointed": {
+   "persons": 1372,
+   "person_weeks": 24013,
+   "active_weeks_per_person": {
+    "min": 1.0,
+    "p10": 1.0,
+    "p25": 1.0,
+    "median": 4.0,
+    "p75": 18.0,
+    "p90": 52.0,
+    "max": 238.0,
+    "mean": 17.5,
+    "n": 1372
+   },
+   "at_least": {
+    "4": {
+     "persons": 748,
+     "person_weeks": 23083
+    },
+    "8": {
+     "persons": 532,
+     "person_weeks": 21967
+    },
+    "12": {
+     "persons": 422,
+     "person_weeks": 20936
+    },
+    "20": {
+     "persons": 316,
+     "person_weeks": 19298
+    }
+   },
+   "tickets_per_person_week": {
+    "min": 1.0,
+    "p10": 1.0,
+    "p25": 1.0,
+    "median": 1.0,
+    "p75": 3.0,
+    "p90": 4.0,
+    "max": 101.0,
+    "mean": 2.26,
+    "n": 24013
+   },
+   "points_per_person_week": {
+    "min": 0.0,
+    "p10": 1.0,
+    "p25": 2.0,
+    "median": 5.0,
+    "p75": 11.0,
+    "p90": 23.0,
+    "max": 26710115.0,
+    "mean": 1124.0,
+    "n": 24013
+   }
+  }
+ },
+ "q4_gaps_persons_with_8_weeks": {
+  "i_resolved_assigned": {
+   "persons": 1594,
+   "span_weeks": 315277,
+   "gap_weeks": 237077,
+   "gap_share_overall": 0.752,
+   "gap_share_per_person": {
+    "min": 0.0,
+    "p10": 0.38,
+    "p25": 0.57,
+    "median": 0.78,
+    "p75": 0.89,
+    "p90": 0.94,
+    "max": 0.98,
+    "mean": 0.71,
+    "n": 1594
+   },
+   "longest_gap_run_weeks_per_person": {
+    "min": 0.0,
+    "p10": 6.0,
+    "p25": 12.0,
+    "median": 31.0,
+    "p75": 66.0,
+    "p90": 130.0,
+    "max": 524.0,
+    "mean": 53.23,
+    "n": 1594
+   }
+  },
+  "ii_resolved_assigned_pointed": {
+   "persons": 532,
+   "span_weeks": 78738,
+   "gap_weeks": 56771,
+   "gap_share_overall": 0.721,
+   "gap_share_per_person": {
+    "min": 0.0,
+    "p10": 0.38,
+    "p25": 0.55,
+    "median": 0.75,
+    "p75": 0.85,
+    "p90": 0.92,
+    "max": 0.97,
+    "mean": 0.69,
+    "n": 532
+   },
+   "longest_gap_run_weeks_per_person": {
+    "min": 0.0,
+    "p10": 5.0,
+    "p25": 9.75,
+    "median": 21.0,
+    "p75": 46.0,
+    "p90": 89.8,
+    "max": 416.0,
+    "mean": 36.65,
+    "n": 532
+   }
+  }
+ },
+ "q5_text": {
+  "a_resolved_assigned": {
+   "tickets": 232311,
+   "with_title": 232311,
+   "with_description_text": 212170,
+   "with_both": 212170,
+   "title_chars": {
+    "min": 3.0,
+    "p10": 32.0,
+    "p25": 43.0,
+    "median": 56.0,
+    "p75": 73.0,
+    "p90": 90.0,
+    "max": 271.0,
+    "mean": 59.61,
+    "n": 232311
+   },
+   "description_text_chars": {
+    "min": 6.0,
+    "p10": 93.0,
+    "p25": 175.0,
+    "median": 335.0,
+    "p75": 608.0,
+    "p90": 1055.0,
+    "max": 1391310.0,
+    "mean": 604.24,
+    "n": 212170
+   },
+   "token_estimate": {
+    "rule": "characters / 4",
+    "titles_only": 3461819,
+    "titles_and_full_description": 35512320,
+    "titles_and_description_cut_at_1000": 25730712
+   }
+  },
+  "b_persons_with_8_weeks": {
+   "tickets": 220872,
+   "with_title": 220872,
+   "with_description_text": 201513,
+   "with_both": 201513,
+   "title_chars": {
+    "min": 3.0,
+    "p10": 32.0,
+    "p25": 43.0,
+    "median": 56.0,
+    "p75": 73.0,
+    "p90": 90.0,
+    "max": 271.0,
+    "mean": 59.52,
+    "n": 220872
+   },
+   "description_text_chars": {
+    "min": 6.0,
+    "p10": 92.0,
+    "p25": 173.0,
+    "median": 331.0,
+    "p75": 600.0,
+    "p90": 1043.0,
+    "max": 1391310.0,
+    "mean": 602.3,
+    "n": 201513
+   },
+   "token_estimate": {
+    "rule": "characters / 4",
+    "titles_only": 3286798,
+    "titles_and_full_description": 33629391,
+    "titles_and_description_cut_at_1000": 24236104
+   }
+  }
+ },
+ "q6_effort_fields_above_0": {
+  "all_issues": {
+   "Timespent": 10226,
+   "Total_Effort_Minutes": 151254,
+   "In_Progress_Minutes": 88070,
+   "Resolution_Time_Minutes": 347049
+  },
+  "resolved_assigned": {
+   "Timespent": 7322,
+   "Total_Effort_Minutes": 126154,
+   "In_Progress_Minutes": 77901,
+   "Resolution_Time_Minutes": 227359
+  }
+ },
+ "q7_user_ids": {
+  "user_rows": 206162,
+  "distinct_assignee_ids": 5808,
+  "distinct_assignee_ids_by_project": {
+   "ALOY": 30,
+   "APIKIT": 34,
+   "APSTUD": 15,
+   "BAM": 107,
+   "BE": 64,
+   "CLI": 29,
+   "CLOV": 20,
+   "COMPASS": 17,
+   "CONFCLOUD": 513,
+   "CONFSERVER": 422,
+   "CWD": 105,
+   "CXX": 39,
+   "DAEMON": 5,
+   "DATACASS": 10,
+   "DM": 211,
+   "DNN": 33,
+   "DURACLOUD": 12,
+   "EVG": 67,
+   "FAB": 457,
+   "FE": 74,
+   "INDY": 59,
+   "IS": 92,
+   "JAVA": 35,
+   "JRACLOUD": 557,
+   "JRASERVER": 462,
+   "JSWCLOUD": 211,
+   "JSWSERVER": 182,
+   "MDL": 554,
+   "MESOS": 252,
+   "MULE": 146,
+   "MXNET": 50,
+   "NEXUS": 82,
+   "SERVER": 452,
+   "STL": 56,
+   "TIDOC": 62,
+   "TIMOB": 161,
+   "TISTUD": 63,
+   "USERGRID": 37,
+   "XD": 31
+  },
+  "issues_whose_assignee_belongs_to_another_project": 0,
+  "issues_whose_assignee_has_no_user_row": 0
+ }
+}

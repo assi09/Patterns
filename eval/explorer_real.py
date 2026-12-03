@@ -87,15 +87,15 @@ BASELINE_DAYS = 28
 SCORES = ("recovery_score", "strain", "stress_score")
 ZONES = tuple(f"hr_zone_{z}_minutes" for z in ("light", "moderate", "vigorous", "peak"))
 NEVER_ZERO = ("steps", "sleep_minutes", "time_in_bed", "hrv_ms", "resting_hr")
-# What the evidence may hold: counts and the median, nothing per person.
+# What the evidence may hold: the median and which way most moved, nothing per person, and since
+# 2026-12-03 no counts of who went which way (app.analysis.team.most_moved).
 STATS_KEYS = {
     "members",
     "minimum_members",
     "descriptive",
     "median_change",
-    "members_up",
-    "members_down",
-    "members_unchanged",
+    "most_moved",
+    "most_share",
 }
 
 
@@ -588,12 +588,13 @@ def run_arm(arm: str, data: dict, spec: dict, teams: dict, source: dict) -> dict
                 record = results[metric]
                 ok = truth["n"] == record["n"] and truth["sufficient"] == record["sufficient"]
                 if ok and truth["sufficient"]:
+                    from app.analysis.team import most_moved
+
                     stats = record["stats"]
+                    band = most_moved(truth["up"], truth["down"], truth["n"])
                     ok = (
                         abs(truth["median"] - stats["median_change"]) <= 0.0051
-                        and truth["up"] == stats["members_up"]
-                        and truth["down"] == stats["members_down"]
-                        and truth["same"] == stats["members_unchanged"]
+                        and band == stats["most_moved"]
                     )
                 checks.check(
                     f"recompute agrees: {metric}", ok, (case_id, metric, truth["n"], record["n"])

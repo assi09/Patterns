@@ -99,7 +99,8 @@ function Question({ role }: { role: 'member' | 'supervisor' | 'hr' }) {
           <View style={styles.line}>
             <Ionicons name="close" size={16} color={colors.muted} />
             <Text style={styles.lineText}>
-              Never read another person&apos;s data or any check-in alert
+              Never read another person&apos;s Fitbit readings. Sent check-in metadata needs the
+              member&apos;s separate permission for supervisor assistant access.
             </Text>
           </View>
           <View style={[styles.note, { borderColor: colors.border }]}>

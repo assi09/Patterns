@@ -83,6 +83,8 @@ def test_a_retry_racing_the_first_returns_the_first(engine, monkeypatch):
         return None if len(calls) == 1 else real(db, team, change, ends_on)
 
     monkeypatch.setattr(tools, "_repeat", unseen_once)
+    # The race: neither the request id nor the same-change check sees the first record yet.
+    monkeypatch.setattr(tools.playbook, "same_change", lambda *args: None)
     with session_scope(engine) as db:
         again = record(db, team_id)
         assert len(drafts(db, team_id)) == 1
@@ -395,3 +397,144 @@ def _enum_of(schema: dict) -> list[str]:
     if "$ref" in change:
         change = schema["$defs"][change["$ref"].rsplit("/", 1)[-1]]
     return change["properties"]["play"]["enum"]
+
+
+# --- one change is held once, whoever records it (playbook.same_change) ---
+
+
+def test_the_same_change_under_a_new_request_id_returns_the_record_on_file(engine):
+    """A new session that does not look first sends the same change with a new request id: it
+    gets the record already on file, and no second draft is made."""
+    team_id = make_team(engine)
+    with session_scope(engine) as db:
+        first = record(db, team_id)
+    with session_scope(engine) as db:
+        again = record(db, team_id, request_id="req-evening-new-session")
+        assert len(drafts(db, team_id)) == 1
+    assert again["change_id"] == first["change_id"]
+    assert again["repeat"] is True and again["already_on_record"] is True
+
+
+@pytest.mark.parametrize("shift_start, shift_end", [(2, 2), (-1, 5), (7, 0)])
+def test_a_change_overlapping_the_same_change_is_refused_and_nothing_is_recorded(
+    engine, shift_start, shift_end
+):
+    team_id = make_team(engine)
+    with session_scope(engine) as db:
+        first = record(db, team_id)
+        starts = TODAY + timedelta(days=3 + shift_start)
+        ends = TODAY + timedelta(days=16 + shift_end)
+    with session_scope(engine) as db, pytest.raises(HarnessError, match=first["change_id"]):
+        record(db, team_id, request_id="req-evening-other", starts_on=starts, ends_on=ends)
+    with session_scope(engine) as db:
+        assert len(drafts(db, team_id)) == 1
+
+
+def test_the_same_change_with_other_links_is_refused_not_merged(engine):
+    team_id = make_team(engine)
+    with session_scope(engine) as db:
+        record(db, team_id)
+    tracking = {"metric": "sleep_minutes", "observe_from": TODAY + timedelta(days=3)}
+    tracking["observe_to"] = tracking["observe_from"] + timedelta(days=6)
+    with session_scope(engine) as db, pytest.raises(HarnessError, match="already on record"):
+        record(db, team_id, request_id="req-evening-tracked", tracking=tracking)
+
+
+def test_other_changes_days_and_declined_records_do_not_block(engine):
+    team_id = make_team(engine)
+    with session_scope(engine) as db:
+        first = record(db, team_id)
+        # Days after the first ends, and another change on the same days: both are new.
+        later = TODAY + timedelta(days=17)
+        record(db, team_id, request_id="req-later", starts_on=later)
+        record(db, team_id, request_id="req-steps", play="step_goal")
+        assert len(drafts(db, team_id)) == 3
+    with session_scope(engine) as db:
+        team = team_of(db, team_id)
+        declined = next(a for a in drafts(db, team_id) if str(a.id) == first["change_id"])
+        team_actions.decide(db, team, declined, False, NOW)
+    with session_scope(engine) as db:  # declined is history, so the same change can be planned
+        again = record(db, team_id, request_id="req-evening-after-decline")
+        assert again["change_id"] != first["change_id"] and "repeat" not in again
+
+
+def test_the_app_refuses_to_start_a_change_already_on_record(engine):
+    team_id = make_team(engine)
+    with session_scope(engine) as db:
+        team = team_of(db, team_id)
+        made = playbook.start_change(
+            db,
+            team,
+            play="evening_boundary",
+            metric=None,
+            title=None,
+            body=None,
+            starts_on=TODAY + timedelta(days=1),
+            days=None,
+            source="supervisor",
+            status="proposed",
+            now=NOW,
+        )
+        with pytest.raises(playbook.DuplicateChange) as refused:
+            playbook.start_change(
+                db,
+                team,
+                play="evening_boundary",
+                metric=None,
+                title=None,
+                body=None,
+                starts_on=TODAY + timedelta(days=5),
+                days=None,
+                source="agent",
+                status="proposed",
+                now=NOW,
+            )
+        assert refused.value.existing.id == made.id
+        # A change in the supervisor's own words is the same change only with the same title.
+        own = {"play": playbook.CUSTOM, "metric": "steps", "body": "Walk at lunch."}
+        playbook.start_change(
+            db,
+            team,
+            title="Lunch walks",
+            starts_on=TODAY + timedelta(days=1),
+            days=7,
+            source="supervisor",
+            status="proposed",
+            now=NOW,
+            **own,
+        )
+        playbook.start_change(
+            db,
+            team,
+            title="Stairs only",
+            starts_on=TODAY + timedelta(days=1),
+            days=7,
+            source="supervisor",
+            status="proposed",
+            now=NOW,
+            **own,
+        )
+        with pytest.raises(playbook.DuplicateChange):
+            playbook.start_change(
+                db,
+                team,
+                title=" lunch WALKS ",
+                starts_on=TODAY + timedelta(days=3),
+                days=7,
+                source="supervisor",
+                status="proposed",
+                now=NOW,
+                **own,
+            )
+        assert len(drafts(db, team_id)) == 3
+
+
+def test_the_start_route_answers_409_for_a_change_already_on_record(engine):
+    team_id = make_team(engine)
+    client, auth = api_client(engine, "boss@example.com")
+    plan = {"play": "evening_boundary"}
+    assert client.post(f"/teams/{team_id}/actions", headers=auth, json=plan).status_code == 201
+    again = client.post(f"/teams/{team_id}/actions", headers=auth, json=plan)
+    assert again.status_code == 409 and again.json()["error"]["code"] == "duplicate_change"
+    with session_scope(engine) as db:
+        assert len(drafts(db, team_id)) == 1

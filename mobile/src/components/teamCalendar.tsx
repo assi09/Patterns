@@ -5,6 +5,7 @@ import { Row, Section } from '@/components/list';
 import { Text } from '@/components/Text';
 import { calendarEmpty, loadChange, loadValue, plannedWeek } from '@/lib/calendar';
 import { windowLabel } from '@/lib/format';
+import { majorityText } from '@/lib/team';
 import { spacing } from '@/theme';
 
 /**
@@ -40,7 +41,7 @@ export function MeetingLoad({ teamId, style }: { teamId: string; style?: StylePr
               title={`${m.label}: ${loadValue(m.medianWeek ?? 0, m.unit)} a person`}
               detail={[
                 loadChange(m),
-                `${m.membersUp ?? 0} up, ${m.membersDown ?? 0} down`,
+                majorityText(m.mostMoved, m.members),
                 m.medianPlanned != null
                   ? `planned ${planned}: ${loadValue(m.medianPlanned, m.unit)}`
                   : null,

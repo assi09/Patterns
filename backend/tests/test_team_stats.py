@@ -105,7 +105,8 @@ def test_a_planted_team_change_is_reported_and_nothing_names_anyone():
     assert result.members == 8 and len(result.changes) == len(team.TEAM_METRICS)
     sleep = next(e for e in result.changes if e.metrics == ("sleep_minutes",))
     assert sleep in result.changed
-    assert sleep.stats["members_down"] >= 7 and sleep.stats["median_change"] < -30
+    assert sleep.stats["most_moved"] == "down" and sleep.stats["median_change"] < -30
+    assert not {"members_up", "members_down", "members_unchanged"} & set(sleep.stats)
     assert sleep.stats["metrics_tested"] == sum(e.sufficient for e in result.changes)
     for evidence in [*result.changes, *result.weekdays]:
         assert not any("member" in key and "id" in key for key in evidence.stats)
@@ -148,7 +149,7 @@ def test_a_metric_is_reported_at_five_people_and_withheld_at_four_on_its_own():
     found = {e.metrics[0]: e for e in team_statistics(frames, WEEK).changes}
     assert found["steps"].sufficient and found["steps"].n == 5
     assert found["steps"].stats["median_change"] == 2000.0
-    assert found["steps"].stats["members_up"] == 5
+    assert found["steps"].stats["most_moved"] == "up"
     assert not found["sleep_minutes"].sufficient and found["sleep_minutes"].n == 4
     assert set(found["sleep_minutes"].stats) == {"members", "minimum_members"}
     # A fifth sleeper makes sleep reportable, with the hand-calculated figure.
@@ -156,7 +157,7 @@ def test_a_metric_is_reported_at_five_people_and_withheld_at_four_on_its_own():
     found = {e.metrics[0]: e for e in team_statistics(frames, WEEK).changes}
     assert found["sleep_minutes"].sufficient and found["sleep_minutes"].n == 5
     assert found["sleep_minutes"].stats["median_change"] == -30.0
-    assert found["sleep_minutes"].stats["members_down"] == 5
+    assert found["sleep_minutes"].stats["most_moved"] == "down"
 
 
 @pytest.mark.parametrize("contributors", [0, 4, 5])
@@ -177,8 +178,7 @@ def test_weekly_breathing_uses_its_own_contributor_gate_and_evidence(contributor
         assert evidence.stats == {"members": contributors, "minimum_members": MIN_MEMBERS}
     else:
         assert evidence.stats["median_change"] == pytest.approx(0.6)
-        assert evidence.stats["members_up"] == 5
-        assert evidence.stats["members_down"] == 0
+        assert evidence.stats["most_moved"] == "up"
         assert evidence.stats["metrics_tested"] == 2  # steps and breathing corrected together
         assert "p_value_adjusted" in evidence.stats
 
@@ -201,8 +201,7 @@ def test_breathing_does_not_change_the_group_alert_family_or_add_a_cutoff():
         {
             "median_change": 4.0,
             "median_standardized_change": 3.0,
-            "members_up": 7,
-            "members_down": 0,
+            "most_moved": "up",
             "members": 7,
         },
         "up",

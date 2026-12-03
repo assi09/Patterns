@@ -1,5 +1,7 @@
 # The app's answers to the doctors' cases (open only after their own answers)
 
+> **Historical record** (2026-11-26), kept as written. For what is true now, see [current.md](current.md).
+
 Every answer below was produced by the app's code; no model was involved in any of them.
 
 > **Since 2026-11-27 the briefing suggests no change itself** (the supervisor starts one), so the

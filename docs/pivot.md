@@ -54,7 +54,7 @@ call.
 |---|---|---|
 | Supervisor | their own teams' reports, alerts and briefing: aggregates with at least 5 people only | team context (a deadline, a launch, an event) |
 | Member | their own data only | their own calendar findings |
-| Anyone | **never** another person's data, another team, or check-in alerts | |
+| Anyone | **never** another person's Fitbit readings or another team; sent check-in metadata needs separate optional member permission for supervisor assistant access (2026-12-02 implementation; [mcp.md](mcp.md)) | |
 
 What a harness sends in is untrusted input: checked against a fixed schema (dates, counts, event
 kinds), free text never treated as instructions, labelled as coming from a harness, and kept apart
