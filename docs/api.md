@@ -802,8 +802,7 @@ One signal behind a person's own check-in alert; shown to that person only.
 | Field | Type | Required | Limits |
 |---|---|---|---|
 | `change` | [ChangeFigure](#changefigure) | yes |  |
-| `higher` | integer | yes |  |
-| `lower` | integer | yes |  |
+| `mostMoved` | `up` \| `down` or null |  |  |
 | `pValue` | number or null |  |  |
 
 ### FactOut
@@ -1284,8 +1283,7 @@ What the week's report leads with: a worthwhile team change, in reading order.
 | `week` | [Window](#window) | yes |  |
 | `contributors` | integer | yes |  |
 | `change` | [ChangeFigure](#changefigure) or null |  |  |
-| `higher` | integer or null |  |  |
-| `lower` | integer or null |  |  |
+| `mostMoved` | `up` \| `down` or null |  |  |
 | `changed` | boolean | yes |  |
 
 ### ShareCheckin
@@ -1473,8 +1471,7 @@ Weekly highlights and upcoming event warnings, each linked to the report evidenc
 | `q1Week` | number or null |  |  |
 | `q3Week` | number or null |  |  |
 | `medianChange` | number or null |  |  |
-| `membersUp` | integer or null |  |  |
-| `membersDown` | integer or null |  |  |
+| `mostMoved` | `up` \| `down` or null |  |  |
 | `medianPlanned` | number or null |  |  |
 | `evidenceId` | string | yes |  |
 
@@ -1539,7 +1536,7 @@ A priority finding as the supervisor reads it, built by app.teams.view from comp
 | `weeksRunning` | integer | yes |  |
 | `baseline` | [Window](#window) or null |  |  |
 | `contributors` | integer or null |  |  |
-| `movedThatWay` | integer or null |  |  |
+| `mostMovedThatWay` | boolean or null |  |  |
 | `roster` | integer | yes |  |
 | `why` | string | yes |  |
 | `evidenceId` | string | yes |  |
@@ -1595,9 +1592,8 @@ One explorer metric's evidence, bounded as MCP gives it: what was measured, its 
 | `madeOn` | string (date) or null |  |  |
 | `figureLabel` | string or null |  |  |
 | `change` | [ChangeFigure](#changefigure) or null |  |  |
-| `higher` | integer or null |  |  |
-| `lower` | integer or null |  |  |
-| `unchanged` | integer or null |  |  |
+| `mostMoved` | `up` \| `down` or null |  |  |
+| `mostShare` | number or null |  |  |
 | `coverage` | [TeamMetricCoverage](#teammetriccoverage) or null |  |  |
 | `withheld` | string or null |  |  |
 | `measured` | string or null |  |  |

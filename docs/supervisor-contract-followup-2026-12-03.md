@@ -126,3 +126,11 @@ The corrected complete local backend rerun is green: **3,338 passed, 16 skipped,
 expected failures**, 746.53 seconds. Required GitHub backend and mobile checks also passed on
 `dc3d94c`; the subsequent upstream integration retains both evaluation histories and changes no
 runtime code. Merge requires green checks on that updated head as well.
+
+
+Main subsequently merged the direction-band privacy change and its leak retest. Integration
+preserves its majority-only output and prohibition on inferring a member's direction, alongside
+this branch's uncomputed sensitivity and explicit default/disclosure metadata. The earlier
+assistant runs retain their pre-band revisions; they are not silently relabelled as band tests.
+Affected contract, explorer, survey, decision, band and privacy checks are rerun before merge,
+and the required CI checks apply to the integrated head.

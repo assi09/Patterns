@@ -6,11 +6,11 @@ with the local supervisor tool-clarity repairs documented in the
 [contract follow-up](supervisor-contract-followup-2026-12-03.md), measured on `094335c`.**
 The evaluation and production rehearsal below retain their original dates and revisions; they
 are historical evidence, not verification of every later feature. The later upstream duplicate-decision rule (#324, `8aaa5c0`) is documented below but was not
-exercised by the frozen acceptance run; the `fix/direction-band` work remains separate.
+exercised by the frozen acceptance run; the direction-band privacy change is now integrated from main.
 The latter replaces exact higher/lower counts with a majority-direction band; it changes the
-answer/privacy contract. Before a release acceptance run, reconcile that implementation, its
-migration and tests, update the case references, and freeze the actual final candidate. The
-exact-count examples below describe the committed contract/history, not that pending design.
+answer/privacy contract. The assistant acceptance runs retain their pre-band revisions. Exact-count examples in the
+historical records below describe what was measured then; current responses expose only the
+majority direction. Integration verification is recorded in the contract follow-up.
 
 What Patterns does for a supervisor. It is built for one question, asked in the app or through an
 MCP assistant:
@@ -75,8 +75,8 @@ measuring how often they hold is separate work.
 | **Counts are scoped** | The report now tests 10 metrics (breathing rate added 2026-12-01); older stored reports retain their original family. A count such as "0 metrics changed" reads "metrics changed this week vs. the previous four weeks"; MCP says "*n* of *m* reportable metrics …; *k* had fewer than 5 people with data" |
 | **Team size and contributors are separate** | `roster` is the team's size; `contributors` is how many people had enough data for that figure; `minimum` is 5 |
 | **Evidence is opened only through its own report** | MCP: `team_finding_evidence(team_id, report_id, evidence_id)`. App: `GET /teams/{id}/reports/{week}/evidence/{evidence_id}` and the **Evidence** screen. The caller's current role and team are checked; the record must be cited by that report. A guessed id, another team's report or a record of another report gets "not found" and nothing else |
-| **Records are bounded** | What was measured, target and comparison dates, method, unit, the team median, how many people were higher or lower, coverage and limits. Never a person's value, a quartile (with 5 people a quartile is close to one person), a note, a member, or a check-in |
-| **Controlled team outputs** | Team read responses is built from computed fields and fixed labels. A change's title is the playbook's own title, or "Custom team change" for one the supervisor wrote. The latest week's compatibility keys (`weekly_report`, `open_alerts`) are rebuilt from fields, not from stored headline, section or alert sentences. **One free-text label remains:** the team's name, which the supervisor chose |
+| **Records are bounded** | What was measured, target and comparison dates, method, unit, the team median, which way most people moved (never how many went each way, since 2026-12-03), coverage and limits. Never a person's value, a quartile (with 5 people a quartile is close to one person), a note, a member, or a check-in |
+| **Controlled team outputs** | Team read responses are built from computed fields and fixed labels. A change's title is the playbook's own title, or "Custom team change" for one the supervisor wrote. The latest week's compatibility keys (`weekly_report`, `open_alerts`) are rebuilt from fields, not from stored headline, section or alert sentences. **One free-text label remains:** the team's name, which the supervisor chose |
 | **No automatic scheduling proposals** | The Monday briefing reports the team calendar beside the Fitbit findings and **proposes nothing itself**. A change is started by the supervisor ("Plan a change"). The old behaviour is kept behind `brief(..., suggest_changes=True)` for its tests and old evaluations; nothing in the app passes it |
 | **Calendar is context, not a cause** | `team_meeting_load(team_id, week)` takes an explicit week and returns that week only, with its comparison dates and a state. It never falls back to the current week, and never says meetings caused a change |
 | **The calendar counts the report's group** | For any week, the calendars counted are those of the members behind that week's Fitbit report (joined by the exact moment it was made) who are still in the team. Someone who joined later, even the same day, is not counted, so a same-day joiner cannot lift a withheld figure over the minimum. Someone who has left is not counted either, because leaving withdraws their data. The response gives the counts (`cohort`), and says so when people in the report have left since, or when the week has no report to match. With no report, the group is the members at the start of the day after the week, and `cohort.basis` says so |
@@ -129,7 +129,7 @@ briefing creates no proposal automatically.
 | Tool | Answers | Notes |
 |---|---|---|
 | `who_am_i` | Role and teams | Team discovery; counted apart in the evaluation |
-| `team_overview(team_id, week?)` | The week in one call: `report.state` (`findings`, `no_priority_finding`, `withheld`, `no_report`), the report and week ids, `roster` and `with_enough_data`, each priority (label, metric, direction, signed change with unit, the weeks it held, its fixed baseline, contributors and how many moved that way, the rule that fired, `evidence_id`), `this_week_vs_previous_four` (label, dates, scoped summary, changed / steady / withheld metrics), and `follow_up` | `week` is any date in the week. Without it: the latest stored report (possibly older than the last full week), plus the first version's keys (`readings`, `weekly_report`, `open_alerts`), with an alert's note removed. With it: nothing current |
+| `team_overview(team_id, week?)` | The week in one call: `report.state` (`findings`, `no_priority_finding`, `withheld`, `no_report`), the report and week ids, `roster` and `with_enough_data`, each priority (label, metric, direction, signed change with unit, the weeks it held, its fixed baseline, contributors and whether most of them moved that way, the rule that fired, `evidence_id`), `this_week_vs_previous_four` (label, dates, scoped summary, changed / steady / withheld metrics), and `follow_up` | `week` is any date in the week. Without it: the latest stored report (possibly older than the last full week), plus the first version's keys (`readings`, `weekly_report`, `open_alerts`), with an alert's note removed. With it: nothing current |
 | `team_finding_evidence(team_id, report_id, evidence_id)` | The bounded record | The same representation as the app's Evidence screen |
 | `team_meeting_load(team_id, week?)` | Scheduled meeting time that week against each member's previous four weeks: `state` is `observed`, `below_minimum`, `unavailable` or `week_not_over`, with week and baseline dates, coverage, figures, `cohort`, and `clear_changes` in either direction with `heavier_load` | The definition is in the response: scheduled meeting time, working hours 8:00 to 18:00 on weekdays, a synced day without meetings is 0, a day never synced is missing |
 
@@ -137,7 +137,7 @@ briefing creates no proposal automatically.
 
 | Tool | Current use and limits |
 |---|---|
-| `team_metrics`, `team_metric` | Any finished week's 26 explorer metrics; saved Evidence, coverage and up/down counts. Descriptive changes are not significance tests. Old weeks may lack newly added metrics. |
+| `team_metrics`, `team_metric` | Any finished week's 26 explorer metrics; saved Evidence, coverage and majority direction (never exact up/down counts). Descriptive changes are not significance tests. Old weeks may lack newly added metrics. |
 | `team_daily_metrics(team_id, day?, metric?)` | One date, default today; median reading and median member change from their own previous 28 days (at least 14 baseline days), independently withheld below 5. Only `teams-v2` members count. Today is partial: running totals have no comparison; missing data is not a decline. |
 | `team_history`, `team_case` | Dated events, decisions, links and weekly evidence, with explicit historical cutoffs. Date overlap alone is not causation or a day-specific figure. |
 | `record_team_change` | A playbook decision agreed in conversation becomes a pending draft; only app confirmation applies it. Recording is not approval, implementation or calendar editing. |

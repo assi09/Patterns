@@ -1,9 +1,27 @@
 # Team note policy proposal
 
-**Draft for Karim and Jad, 2026-11-30. Preferred direction recorded; fields not agreed or implemented.** Preparation snapshot:
+**Draft for Karim and Jad, 2026-11-30, updated 2026-12-03.** Original preparation snapshot:
 main `a04db4a`. [Issue #246](https://github.com/assi09/Patterns/issues/246) remains open and
 [PR #271](https://github.com/assi09/Patterns/pull/271) remains a draft. This document is a
 decision proposal; merging documentation would not approve its API or product changes.
+
+## December 3 implementation check
+
+Main `ef3509d` includes [#307](https://github.com/assi09/Patterns/pull/307). Its event edit
+and approval paths change the starting point for the proposal below.
+
+| Requirement | What main provides | Remaining decision or check |
+|---|---|---|
+| Preserve decision links and historical dates | Rescheduling updates the same event ID and snapshots its prior fields. Date-based history projects what was known then. Cancellation changes its lifecycle. | Keep those semantics in the structured contract. Choose how the app labels an active event and displays a cancelled one. |
+| Require confirmation and reject stale edits | MCP proposes a change. App approval rechecks the supervisor and the stored revision. When two pending cancellations target the same revision, only the first approval applies. | Specify how a retried **creation** is identified. Two edits to an existing ID do not establish that retrying a new submission creates just one event. |
+| Accept only structured event data | MCP event listings omit the original title. The creation and replacement schema still takes a free-text title, and the app note API also accepts text. | Agree on the permitted types and date requirements for both surfaces, render wording on the server and decide how old clients receive the new contract. |
+| Preserve old records while keeping text out of assistant context | Event history and decision links can survive without displaying original wording in MCP. Legacy text still exists in storage and the team agent uses note text. | Check every assistant and model reader, including evidence, pending submissions and revision snapshots. Preserve old records and links. |
+
+Local synthetic tests on December 3 covered pending reschedules, stable IDs, cancellation,
+conflicting approvals, historical dates and explicit decision links. See the
+[supervisor tests](../backend/tests/test_supervisor_tools.py) and
+[history tests](../backend/tests/test_team_history.py). The November decision table below
+records the original proposal. The structured-only creation policy is still open.
 
 ## Problem and constraints
 

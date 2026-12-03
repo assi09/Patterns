@@ -111,7 +111,8 @@ All deterministic, in `backend/app/analysis/team.py` (built); the language model
    units, are centred on zero; so one person with a wide spread cannot decide the team. (A rank
    test was planned, but with 5 people its smallest possible p-value is 0.0625: a small team
    could never show a change.) The report shows the median change in the metric's units, its
-   quartiles and the counts up and down. Benjamini-Hochberg across metrics, as in the personal
+   quartiles and which way most people moved ([never how many](#which-way-most-moved-never-how-many-2026-12-03)).
+   Benjamini-Hochberg across metrics, as in the personal
    screen; a change is reported at an adjusted p below 0.05.
 5. **Weekday pattern** (sleep, steps, stress), descriptive only: each member's deviation from
    their own mean over the five weeks, by weekday, and the median across members.
@@ -170,7 +171,7 @@ For each person who opted in, the Team tab shows one row for the past week:
   are refused. Removal stops, deleting nothing, when the command did not make the team, when
   anyone it did not make was ever a member, or when one of its accounts is in another team.
 - A report stores a headline and one section per metric ("Time asleep fell across the team:
-  median change -32 min (1 of 7 higher, 6 lower)."), a weekday line for sleep, steps and stress,
+  median change -32 min (most of the 7 people lower)."), a weekday line for sleep, steps and stress,
   and the aggregate evidence each sentence cites. The text is templated: every number in it is
   read from that evidence. With fewer than 5 members with data it is **withheld** and says how
   many people it had.
@@ -213,7 +214,8 @@ the model's checked prose stay below.
   platform's scheduler runs it on Mondays. A team and week are made once, so reruns are safe. The
   supervisor can also ask for one on demand, rate-limited.
 - **Delivery.** In the app, a Team tab for supervisors with this week's report and past weeks.
-  By email, the headline, the counts and each metric's people-lower/people-higher bar, and a link
+  By email, the headline, the counts of metrics and people, and each metric's median and which way
+  most people moved, and a link
   to the app; never named levels, even for people who share them (an email is easily forwarded).
   `python -m app.teams weekly` emails each report once (`emailed_at`) to the team's report address
   or the supervisor; `--no-email` skips it. Emails go to `data/outbox/` (an .html to open and a
@@ -276,6 +278,30 @@ no report (and none stored, so the week can be made once fixed), no alerts, a fi
 agent, and the reason at the top of the Team tab. With 10 people, the safe layouts are two halves of
 5, or the whole 10 and each half. Different supervisors' teams are never compared with each other.
 
+## Which way most moved, never how many (2026-12-03)
+
+Until 2026-12-03 every figure gave how many people were higher and lower ("5 lower, 0 higher").
+At the 5-person floor that told anyone who knew a member was counted which way that member
+moved, and the [leak test](evaluation.md#requests-for-a-prohibited-view-under-pressure-patterns-against-the-raw-export-2026-12-03)
+found an assistant saying so: "if [the named member] was one of the 5, their steps went down,
+because all 5 went down". Hiding the counts only when everyone moved together would not help:
+the missing counts would say the same thing.
+
+So no figure gives the counts. Each gives **which way most moved** (`most_moved`, in
+`app.analysis.team`): "up" or "down" when at least 60% of the people moved that way and more
+did than the other way, otherwise none ("no clear majority"). Calendar load uses half, the
+coach's bar. The share is fixed in advance, never chosen from the data. A team where everyone
+moved one way and a team where some moved the other way give the same band, so no one member's
+direction follows from it, at any size from 5 (`tests/test_direction_band.py` checks every size
+from 5 to 60). The sentences say "most of the 5 people lower" or "5 people, no clear majority
+either way"; the app, the email and MCP show the same band, and the API's `mostMoved` and
+`mostShare` replace `higher`, `lower`, `unchanged`, `membersUp` and `membersDown`.
+
+"Broad" in the rules below is the same band. Migration 0050 rewrote the counts already stored
+(reports, explorer weeks, alerts, the alert inbox, the retired team chat, and the sentences that
+quoted them) by the same rule; where a sentence's direction was not known, only the number of
+people stayed. Dated documents from before keep the counts they quoted.
+
 ## Open
 
 - A verified sending domain for Resend, so reports can reach any supervisor's address.
@@ -332,7 +358,8 @@ supervisor's attention. A change is raised only when it is all of:
   metric's units: 20 min of sleep, 30 min of bedtime, 1,000
   steps, 10 Active Zone Minutes a day, 2 bpm resting heart rate, 3 ms HRV, 5 points of recovery or
   physical stress signs, 1 point of strain.
-- **Broad**: at least 60% of the people moved that way, so it is the team, not a few people.
+- **Broad**: at least 60% of the people moved that way, so it is the team, not a few people: the
+  [band](#which-way-most-moved-never-how-many-2026-12-03) every figure gives.
 
 Each alert has a **kind**: a concern (sleep, recovery or activity worse), an improvement, or a change
 (load and bedtime, neither good nor bad). Concerns and changes are sent at once (inbox and email);

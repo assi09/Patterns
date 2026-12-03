@@ -121,7 +121,9 @@ For each metric, separately:
   peak-zone minutes were a genuine 0 every day still counts here, with a change of 0. For the
   report's metrics, the explorer's median can therefore include a member the report's test left
   out.
-- **What is shown:** the median, the counts higher, lower and unchanged, and the contributors.
+- **What is shown:** the median, which way most of the contributors moved (never how many went
+  each way, since 2026-12-03: see [teams.md](teams.md#which-way-most-moved-never-how-many-2026-12-03)),
+  and the contributors.
   There are no quartiles and no person's value. With 5 people, quartiles sit next to single
   people's values.
 - **Unchanged report and briefing.** `TEAM_METRICS`, `team_statistics`, `build_report` and the
@@ -228,7 +230,8 @@ live Google connection. Every check passed in both arms:
   checks in each arm. A check is one metric-week (320 weeks × 17 of the 24 metrics) and covers
   whatever the explorer showed: a figure, a withheld result (fewer than 5 people) or no data.
   849 are figures as recorded and 538 staggered. Contributors and whether a figure is shown
-  must match; for a figure, so must the median and the counts higher, lower and unchanged. The
+  must match; for a figure, so must the median and the counts higher, lower and unchanged (the
+  counts then; `eval/explorer_real.py` now checks the band the recomputed counts give). The
   other 7 metrics are not recomputed: the 3 scores are checked for consistency only and the 4
   zone metrics are checked to be empty.
 - The roster is the team at the report, including after a leave (320/320). No figure comes from

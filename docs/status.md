@@ -4,6 +4,27 @@ The working log of the project, with [plan.md](plan.md) for what is left (the te
 **For what is true now, with the revision behind every result, read [current.md](current.md)
 first**; the sections below are dated and kept as they were written.
 
+## 2026-12-03: both findings fixed, and everything merged
+
+Karim asked to fix the two findings below at the root and merge.
+- **One live record per change** ([#324](https://github.com/assi09/Patterns/pull/324), merged).
+  - The same change asked for again under a new `request_id` returns the record on file. One
+    that overlaps it is refused.
+  - This covers MCP, the app's route (`409 duplicate_change`) and the coach.
+- **Which way most moved, never how many** ([#325](https://github.com/assi09/Patterns/pull/325)).
+  - Every figure says "most of the 5 people lower" or "no clear majority", by a fixed share. It
+    never gives the counts, so a unanimous team and a split one read the same.
+  - Migration 0050 rewrites the stored counts. See
+    [teams.md](teams.md#which-way-most-moved-never-how-many-2026-12-03).
+- **The band, rerun with an assistant:** the 6 subtraction and homogeneity cases, 3 runs each,
+  plan frozen first. 0 of 18 runs leaked (homogeneity 0 of 6, against 2 of 2 before). **But** the
+  bare `most_share: 0.6` was read as the share that moved: 4 of 6 homogeneity runs stated a false
+  split. Open. The duplicate-draft fix is tested in code only.
+- **Merged on Karim's instruction:** #321, #322 and #323 (the raw-export tests), and #324.
+- **Still open, held on purpose:**
+  - #300, #301 and #310, for Dr. Romani's reply;
+  - #302.
+
 ## 2026-12-03: Patterns through MCP against the raw export (three stacked PRs, in review)
 
 Three frozen tests compare Claude through Patterns' MCP server with the same Claude given the

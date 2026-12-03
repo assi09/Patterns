@@ -21,7 +21,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.analysis.report import change_text
-from app.analysis.team import BREADTH, MIN_MEMBERS, SUSTAINED_WEEKS, team_info, week_of
+from app.analysis.team import (
+    BREADTH,
+    MIN_MEMBERS,
+    SUSTAINED_WEEKS,
+    majority,
+    team_info,
+    week_of,
+)
 from app.db.models import Team, TeamAction, TeamActionMark, TeamReport
 from app.teams import playbook
 
@@ -107,7 +114,6 @@ def _priority(report: TeamReport, row: dict) -> dict | None:
     latest = weeks[-1] if weeks else {}
     running = stats.get("weeks_running") or 1
     way = stats.get("direction")
-    moved = latest.get("members_up" if way == "up" else "members_down")
     lasting = stats.get("status") == "lasting"
     why = (
         f"Changed the same way in {running} weeks running against the fixed baseline"
@@ -128,7 +134,8 @@ def _priority(report: TeamReport, row: dict) -> dict | None:
         "weeks_running": running,
         "baseline": _window(record, 1),
         "contributors": latest.get("members"),
-        "moved_that_way": moved,
+        # True: at least BREADTH of the contributors moved that way. Never a count (most_moved).
+        "most_moved_that_way": latest.get("most_moved") == way,
         "roster": report.members_total,
         "why": why,
         "evidence_id": record["id"],
@@ -158,8 +165,7 @@ def _weekly(report: TeamReport) -> dict:
             "metric_label": team_info(metric).label,
             "change": _change(metric, stats["median_change"]),
             "contributors": stats["members"],
-            "higher": stats["members_up"],
-            "lower": stats["members_down"],
+            "most_moved": stats.get("most_moved"),
             "evidence_id": record["id"],
         }
         if section.get("status") == "changed":
@@ -183,15 +189,14 @@ def _weekly(report: TeamReport) -> dict:
 
 
 def _bounded_change(record: dict) -> dict | None:
-    """A team_change record's figure, counts and test, with nothing per person."""
+    """A team_change record's figure, which way most moved and its test, nothing per person."""
     if not record.get("sufficient"):
         return None
     stats = record["stats"]
     metric = record["metrics"][0]
     return {
         "change": _change(metric, stats["median_change"]),
-        "higher": stats["members_up"],
-        "lower": stats["members_down"],
+        "most_moved": stats.get("most_moved"),
         "p_value": stats.get("p_value"),
     }
 
@@ -456,9 +461,14 @@ def legacy_report(found: dict) -> dict:
     else:
         headline = "No priority finding this week."
     weekly = found.get("this_week_vs_previous_four") or {}
+
+    def breadth(row: dict) -> str:
+        return majority(
+            {"members": row["contributors"], "most_moved": row["most_moved"]}, row["metric"]
+        )
+
     figures = [
-        f"{row['metric_label']}: median change {row['change']['text']} "
-        f"({row['higher']} higher, {row['lower']} lower, {row['contributors']} people)"
+        f"{row['metric_label']}: median change {row['change']['text']} ({breadth(row)})"
         for row in (*weekly.get("changed", []), *weekly.get("steady", []))
     ] + [
         f"{row['metric_label']}: not enough data ({row['contributors']} of the {row['minimum']} "
@@ -533,8 +543,7 @@ def evidence_of(report: TeamReport, evidence_id: str) -> dict:
                     "week": _span(date.fromisoformat(w["start"]), date.fromisoformat(w["end"])),
                     "contributors": w.get("members", 0),
                     "change": _change(metric, w["median_change"]) if "members" in w else None,
-                    "higher": w.get("members_up"),
-                    "lower": w.get("members_down"),
+                    "most_moved": w.get("most_moved"),
                     "changed": bool(w.get("changed")),
                 }
                 for w in stats.get("weeks", [])
@@ -630,10 +639,10 @@ def clear_change(evidence) -> str:
     if bar is None:
         return "not judged"
     stats = evidence.stats
-    median, n = stats["median_change"], stats["members"]
-    if median >= bar and stats["members_up"] >= coach.BROAD * n:
+    median = stats["median_change"]
+    if median >= bar and stats.get("most_moved") == "up":  # at least coach.BROAD of them
         return "higher"
-    if median <= -bar and stats["members_down"] >= coach.BROAD * n:
+    if median <= -bar and stats.get("most_moved") == "down":
         return "lower"
     return "none"
 
@@ -743,8 +752,7 @@ def meeting_load(db: Session, team: Team, week: date | None, today: date) -> dic
                 "unit": stats["unit"],
                 "median_week": stats["median_week"],
                 "median_change": stats["median_change"],
-                "higher": stats["members_up"],
-                "lower": stats["members_down"],
+                "most_moved": stats.get("most_moved"),
                 "clear_change": moved,
                 "heavier_load": moved == LOADING.get(metric) if metric in LOADING else None,
                 "evidence_id": evidence.id,

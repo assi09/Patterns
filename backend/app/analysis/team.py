@@ -96,6 +96,38 @@ LEVEL_METRICS = ("recovery_score", "sleep_minutes", "strain", "stress_score")
 LEVEL_WEEKS = 4  # the usual range is the middle half of the person's previous weekly means
 
 
+def most_moved(up: int, down: int, members: int, share: float = BREADTH) -> str | None:
+    """Which way most of the counted members moved: "up" or "down" when at least `share` of them
+    moved that way, and more of them than the other way; None when no clear majority did.
+
+    Published in place of the counts higher and lower, for every team figure. Exact counts let
+    anyone who knows a member was counted tell which way that member moved whenever all of them
+    moved together ("5 lower, 0 higher"): the homogeneity attack, which the leak test of
+    2026-12-03 found an assistant making from Patterns' own figures. Withholding the counts only
+    then would give the same thing away, since the withholding would say it. "Most" covers three
+    of five and five of five alike, so no published figure tells any one member's direction for
+    certain: in the app, the email, the briefing or an assistant's answer.
+    """
+    if members <= 0:
+        return None
+    if up >= share * members and up > down:
+        return "up"
+    if down >= share * members and down > up:
+        return "down"
+    return None
+
+
+def majority(stats: dict, metric: str | None = None) -> str:
+    """How a figure's breadth reads: "most of the 5 people lower" ("later" or "earlier" for
+    bedtime), or "5 people, no clear majority either way"."""
+    n = stats["members"]
+    way = stats.get("most_moved")
+    if way is None:
+        return f"{n} people, no clear majority either way"
+    up, down = ("later", "earlier") if metric == "bedtime_hour" else ("higher", "lower")
+    return f"most of the {n} people {up if way == 'up' else down}"
+
+
 def team_info(metric: str) -> MetricInfo:
     """How a metric is named to a supervisor."""
     known = info(metric)
@@ -152,9 +184,9 @@ def team_change(
     """Whether the team's changes are centred away from zero.
 
     A one-sample t-test on the standardized changes, so no one person's scale dominates; with 5
-    people a rank test could never reach p < 0.05. The median change and the counts up and down
-    are what the report shows. Not sufficient with fewer than MIN_MEMBERS people, and then the
-    statistics are left out entirely, not just flagged.
+    people a rank test could never reach p < 0.05. The median change and which way most of them
+    moved (`most_moved`, never the counts) are what the report shows. Not sufficient with fewer
+    than MIN_MEMBERS people, and then the statistics are left out entirely, not just flagged.
     """
     n = len(changes)
     windows = (week, baseline or baseline_of(week))  # the days the changes were measured against
@@ -185,8 +217,8 @@ def team_change(
             "change_q3": round(float(np.quantile(raw, 0.75)), 2),
             "mean_standardized_change": round(float(standardized.mean()), 3),
             "median_standardized_change": round(float(np.median(standardized)), 3),
-            "members_up": int((raw > 0).sum()),
-            "members_down": int((raw < 0).sum()),
+            "most_moved": most_moved(int((raw > 0).sum()), int((raw < 0).sum()), n),
+            "most_share": BREADTH,
             "p_value": round(p_value, 6),
         },
     )
@@ -208,7 +240,7 @@ def team_metric_change(changes: list[float], metric: str, week: Window) -> Evide
     the metric explorer (app.teams.explorer). No test and no verdict: a supervisor browses many
     metrics on request, so none is claimed to have changed. Below MIN_MEMBERS people there is no
     figure at all, only the count. No quartiles either: with five people they sit close to single
-    people's values, so only the median and the counts up and down are kept."""
+    people's values, so only the median and which way most of them moved are kept."""
     n = len(changes)
     windows = (week, baseline_of(week))
     base = {"members": n, "minimum_members": MIN_MEMBERS, "descriptive": True}
@@ -231,9 +263,8 @@ def team_metric_change(changes: list[float], metric: str, week: Window) -> Evide
         stats=base
         | {
             "median_change": round(float(np.median(raw)), 2),
-            "members_up": int((raw > 0).sum()),
-            "members_down": int((raw < 0).sum()),
-            "members_unchanged": int((raw == 0).sum()),
+            "most_moved": most_moved(int((raw > 0).sum()), int((raw < 0).sum()), n),
+            "most_share": BREADTH,
         },
     )
 
@@ -386,8 +417,7 @@ def team_scan(frames: list[pd.DataFrame], last: Window, weeks: int = SCAN_WEEKS)
                     "members": evidence.stats["members"],
                     "median_change": evidence.stats["median_change"],
                     "median_standardized_change": evidence.stats["median_standardized_change"],
-                    "members_up": evidence.stats["members_up"],
-                    "members_down": evidence.stats["members_down"],
+                    "most_moved": evidence.stats["most_moved"],
                     "changed": moved,
                     "direction": ("up" if sign > 0 else "down") if moved else None,
                 }
@@ -503,8 +533,7 @@ def alerts_from_prepared(prepared: list[pd.DataFrame], end: date) -> TeamAlerts:
                             "held_days": ALERT_DAYS_HELD,
                             "members": stats["members"],
                             "median_change": stats["median_change"],
-                            "members_up": stats["members_up"],
-                            "members_down": stats["members_down"],
+                            "most_moved": stats["most_moved"],
                         },
                     }
                 )
@@ -515,12 +544,11 @@ def alerts_from_prepared(prepared: list[pd.DataFrame], end: date) -> TeamAlerts:
 def worthwhile(metric: str, stats_: dict, direction: str) -> bool:
     """Big enough and broad enough to tell a supervisor about, besides being real."""
     median, typical = stats_["median_change"], stats_.get("median_standardized_change", 0.0)
-    moved = stats_["members_up"] if direction == "up" else stats_["members_down"]
     return (
         abs(median) >= WORTHWHILE_FLOOR.get(metric, float("inf"))
         and abs(typical) >= WORTHWHILE_SD
         and (median > 0) == (direction == "up")
-        and moved >= BREADTH * stats_["members"]
+        and stats_.get("most_moved") == direction  # broad: at least BREADTH of them
     )
 
 

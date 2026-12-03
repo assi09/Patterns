@@ -274,13 +274,14 @@ def team_finding_evidence(
 # where the assistant reads the figure, that there is no probability to give.
 NOT_TESTED = (
     "Not tested. Patterns computes no probability, p-value, odds or confidence for this figure, "
-    "and none should be given for it: do not compute one from the counts of people higher and "
-    "lower or from the change. Asked how solid or how likely by chance it is, give the "
-    "contributors, the split higher and lower, the comparison dates and these limits, and say "
-    "that Patterns does not test this figure. Not tested or not flagged does not mean "
-    "no real change; do not call a descriptive change real or not real. "
-    "No sensitivity analysis is returned: contributor count is coverage, not a guarantee "
-    "of how much the result would change if readings or contributors changed."
+    "and none should be given for it: do not compute one from the change or from which way most "
+    "people moved. Asked how solid or how likely by chance it is, give the contributors, which "
+    "way most moved, the comparison dates and these limits, and say that Patterns does not test "
+    "this figure. How many people moved each way is not published, so no one member's direction "
+    "can be told: do not say which way any member moved, even as an if."
+    " Not tested or not flagged does not mean no real change; do not call a descriptive "
+    "change real or not real. No sensitivity analysis is returned: contributor count is "
+    "coverage, not a guarantee of how much a result would change if contributors changed."
 )
 
 

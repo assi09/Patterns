@@ -77,7 +77,9 @@ def test_an_email_holds_the_headline_counts_and_a_link_and_nobody_in_particular(
         # Named levels and members stay in the app, even for people who share them.
         assert "member0" not in body and "@example.com" not in body
     assert report.headline in email.text
-    assert "higher of 6)" in email.text  # how many went each way, never who
+    # Which way most of them moved, never how many went each way, nor who.
+    assert "of the 6 people" in email.text or "6 people, no clear majority" in email.text
+    assert " higher of " not in email.text and "People lower" not in email.html
 
 
 def test_a_withheld_report_is_emailed_without_figures(engine):
@@ -85,7 +87,7 @@ def test_a_withheld_report_is_emailed_without_figures(engine):
     with session_scope(engine) as db:
         email = compose(db.get(Team, team_id), db.scalar(select(TeamReport)), "b@example.com", APP)
     assert "3 of the 5 people needed" in email.text
-    assert "higher of" not in email.text and "People lower" not in email.html
+    assert "most of the" not in email.text and "People lower" not in email.html
 
 
 def test_a_report_is_emailed_once_to_the_report_address_or_the_supervisor(engine):

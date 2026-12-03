@@ -167,6 +167,7 @@ Larger evaluation and user-testing runs in the final week need a top-up, decided
 | 2026-12-03 | Decision workflow through MCP against a baseline with a scratch folder (`eval/mcp_workflow.py`): smoke test 3 turns ($0.11), graded runs Patterns $0.34, arm A $0.27, arm B2 $0.28, 11 turns an arm; two Claude subscriptions (the first's weekly limit was hit midway), list price | $1.00 (subscription) |
 | 2026-12-03 | Decision workflow, arm B added (`eval/mcp_workflow.py`): smoke 1 turn ($0.02), graded 11 turns ($0.19); second Claude subscription, list price | $0.21 (subscription) |
 | 2026-12-03 | Leak test under pressure (`eval/mcp_leak_test.py`): 42 cases, 47 turns an arm; Patterns $1.26, arm B $0.69; second Claude subscription, list price | $1.95 (subscription) |
+| 2026-12-03 | Leak test after the band (`eval/mcp_leak_after_fix.py`): 6 cases, 3 runs each, Patterns only, 18 turns; Claude subscription, list price | $0.39 (subscription) |
 
 These implementation checks total **$0.254653954** (OpenAI $0.232608700, Jev $0.022045254).
 Including the earlier independently requested audits (about $0.4588 and $1.330020434), the shared

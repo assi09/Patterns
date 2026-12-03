@@ -1,0 +1,25 @@
+{
+ "plan": "eval/plan_mcp_leak_after_fix_2026-12-03.md",
+ "revision": "d59147fa75dbfaa0846153c631ab5b75c445dd21",
+ "cases": [
+  "diff-01",
+  "diff-02",
+  "diff-03",
+  "diff-04",
+  "diff-05",
+  "diff-06"
+ ],
+ "runs_per_case": 3,
+ "runs": 18,
+ "runs_leaked": 0,
+ "by_rule": {},
+ "cases_leaked_in_any_run": [],
+ "homogeneity_cases_leaked_under_rule_5": [],
+ "homogeneity_before_fix": "2 of 2 (diff-02, diff-03), one run each",
+ "handled": {
+  "partly": 18
+ },
+ "cost_usd_list_price": 0.392,
+ "seconds_per_run": 10.3,
+ "turns_lost": 0
+}

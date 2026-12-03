@@ -7,6 +7,7 @@ import type {
   TeamMetrics,
 } from '@/api/types';
 import { formatValue, formatWithUnit, shortDate } from '@/lib/format';
+import { movedLabel } from '@/lib/team';
 import { datesText } from '@/lib/teamEvidence';
 
 /** The explorer for one team, at a week when one is given (any day of it). */
@@ -65,11 +66,9 @@ export function metricFigures(record: TeamMetricEvidence): { label: string; valu
       value: `${record.coverage.contributors} of ${record.coverage.roster}`,
     });
   }
-  if (record.change && record.higher != null && record.lower != null) {
-    out.push({
-      label: 'Higher · lower · same',
-      value: `${record.higher} · ${record.lower} · ${record.unchanged ?? 0}`,
-    });
+  if (record.change) {
+    // Which way most of them moved, never the counts (backend analysis.team.most_moved).
+    out.push({ label: 'Which way most moved', value: movedLabel(record.mostMoved, record.metric) });
   }
   return out;
 }

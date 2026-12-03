@@ -361,7 +361,7 @@ def test_a_heavier_week_shows_in_the_team_load():
     meetings = load["meeting_minutes"]
     assert meetings.sufficient and meetings.n == 6
     assert meetings.stats["median_change"] > 600  # two more hours a day, seven days
-    assert meetings.stats["members_up"] == 6
+    assert meetings.stats["most_moved"] == "up"
     assert "median_planned" in meetings.stats
 
 
@@ -395,7 +395,8 @@ def test_the_team_endpoint_is_the_supervisors_and_aggregates_only(client, engine
     ).json()
     assert body["connected"] == 6
     meetings = next(m for m in body["metrics"] if m["metric"] == "meeting_minutes")
-    assert meetings["sufficient"] and meetings["membersUp"] == 6
+    assert meetings["sufficient"] and meetings["mostMoved"] == "up"
+    assert "membersUp" not in meetings and "membersDown" not in meetings
     assert "m0@example.com" not in str(body)
     member = signed_in(client, engine, "someone@example.com")
     assert client.get(f"/teams/{team_id}/calendar", headers=member).status_code == 403

@@ -53,7 +53,9 @@ Each arrow crosses a boundary: authentication, user/team scope, provider input, 
 consent and time, or operational export. Report generation and MCP rendering must use the same
 cohort and evidence rules. Check-in evidence stays with the member; recipient notices are
 generic and the protected recipient screen gives the permitted identity without health values.
-Check-in alerts never enter a model or MCP tool.
+Since #307, a current supervisor's MCP client can also receive limited metadata for a sent
+alert after that member separately opts into assistant sharing. This includes the member's
+email and follow-up status. The tool excludes waiting alerts, health readings and reasons.
 
 ## Threat register
 
@@ -67,7 +69,7 @@ write failure; P1 means resolve or explicitly restrict the affected feature befo
 | TM-01 | Spoofing | Stolen, expired or revoked session or MCP token is replayed | Reject protected reads and writes after expiry or revocation; examine response and state | P0 |
 | TM-02 | Elevation | Caller substitutes a team, report, submission or evidence id | Check current role and ownership on every operation; guessed ids reveal no record | P0 |
 | TM-03 | Disclosure | Four contributors, a sparse metric or cohort manipulation reveals a person | Apply the minimum of five per reportable figure; withhold figures and evidence below it | P0 |
-| TM-04 | Disclosure | Recipient identity or signal escapes through email, inbox, MCP or a model | Generic notices; current-role screen only; no metric or reason to recipients; no check-in MCP route | P0 |
+| TM-04 | Disclosure | Recipient identity or signal escapes through email, inbox, MCP or a model | Generic notices, current-role checks and separate assistant-sharing consent for limited sent-alert metadata. Recipients get no health reading or reason. | P0 |
 | TM-05 | Tampering | Assistant approves its own submission or repeats an approval | Pending state, app-only authorized approval, version checks and one application under concurrency | P0 |
 | TM-06 | Tampering / disclosure | Note or harness event carries instructions or personal health information; identity-dependent refusals expose who joined | Verify submission, approval and model-input boundaries under an agreed policy; compare identical requests with hidden membership changed; untrusted text never changes authority | P0 |
 | TM-07 | Spoofing | OAuth callback, redirect, code or invitation is replayed or swapped | Bind request, client, redirect and verifier; expire and consume once; bind HR invitation to address and team | P0 |
