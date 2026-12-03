@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 from app.analysis.evidence import Evidence
 from app.analysis.report import change_text
 from app.analysis.screen import FDR
-from app.analysis.team import TEAM_METRICS, kind_of, team_info
+from app.analysis.team import TEAM_METRICS, kind_of, majority, team_info
 from app.db.models import Team, TeamAction
 
 CHALLENGE_DAYS = (7, 28)
@@ -113,14 +113,13 @@ def verdict(action: TeamAction, evidence: Evidence) -> dict:
         }
     way = "up" if median > 0 else "down"
     kind = kind_of(action.metric, way)
-    moved = evidence.stats["members_up" if way == "up" else "members_down"]
     word = {"improvement": "better", "concern": "worse", "change": "changed"}[kind]
     return {
         "verdict": word,
         "text": (
             f"{label} {'rose' if way == 'up' else 'fell'} during it: median change "
             f"{change_text(action.metric, median)} against the 28 days before "
-            f"({moved} of {evidence.stats['members']} people)."
+            f"({majority(evidence.stats, action.metric)})."
         ),
         "evidence_id": evidence.id,
     }

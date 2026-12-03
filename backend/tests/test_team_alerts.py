@@ -1,5 +1,6 @@
 """Alerts on a team's aggregate: raised once, closed when over, and never about a person."""
 
+import re
 from datetime import UTC, date, datetime, timedelta
 
 import numpy as np
@@ -65,8 +66,7 @@ def raised(metric="sleep_minutes", direction="down", median=-32.0, kind="concern
             "held_days": ALERT_DAYS_HELD,
             "members": 7,
             "median_change": median,
-            "members_up": 1,
-            "members_down": 6,
+            "most_moved": "down",
         },
     )
 
@@ -133,7 +133,8 @@ def test_the_supervisor_is_told_in_the_app_and_by_email_with_team_figures_only(e
         note = db.scalar(select(Notification))
         assert note.kind == "team_alert" and note.link == "/team"
         assert note.user_id == team.supervisor_id
-        assert "6 of 7 people" in note.body and "member" not in note.body.lower()
+        assert "(most of the 7 people lower)" in note.body and "member" not in note.body.lower()
+        assert not re.search(r"\d+ of \d+", note.body)  # never a count of who went which way
     assert len(mail.sent) == 1 and mail.sent[0].to == "boss@example.com"
     assert "not any one person" in mail.sent[0].text
 
@@ -207,9 +208,9 @@ def test_a_large_change_held_for_days_is_raised_with_aggregates_only():
         "held_days",
         "members",
         "median_change",
-        "members_up",
-        "members_down",
+        "most_moved",
     }
+    assert found.raised[0].stats["most_moved"] == "down"
 
 
 def test_the_supervisor_reads_physical_stress_signs_not_stress():
@@ -227,13 +228,12 @@ def test_a_change_must_be_big_and_broad_enough_as_well_as_real():
         "median_change": -45.0,
         "median_standardized_change": -0.9,
         "members": 10,
-        "members_up": 2,
-        "members_down": 8,
+        "most_moved": "down",
     }
     assert worthwhile("sleep_minutes", big, "down")
     assert not worthwhile("sleep_minutes", big | {"median_change": -12.0}, "down")  # floor
     assert not worthwhile("sleep_minutes", big | {"median_standardized_change": -0.2}, "down")
-    assert not worthwhile("sleep_minutes", big | {"members_up": 5, "members_down": 5}, "down")
+    assert not worthwhile("sleep_minutes", big | {"most_moved": None}, "down")  # not broad
     assert not worthwhile("sleep_minutes", big, "up")  # the median says otherwise
 
 

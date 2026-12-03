@@ -20,6 +20,7 @@ from app.analysis.team import (
     Level,
     TeamStatistics,
     kind_of,
+    majority,
     member_levels,
     team_info,
     team_scan,
@@ -58,7 +59,7 @@ def _section(evidence: Evidence, changed: bool) -> dict:
         }
     stats = evidence.stats
     median = change_text(metric, stats["median_change"])
-    who = f"{stats['members_up']} of {stats['members']} higher, {stats['members_down']} lower"
+    who = majority(stats, metric)
     if changed:
         direction = _direction(metric, stats["median_change"])
         text = f"{label} {direction} across the team: median change {median} ({who})."
@@ -152,12 +153,11 @@ def priorities(db: Session, team: Team, scan) -> list[dict]:
             continue
         running = evidence.stats["weeks_running"]
         label = team_info(metric).label
-        moved = latest["members_up"] if way == "up" else latest["members_down"]
         # The scan compares every week with one fixed baseline (its record's second window), not
         # with the four weeks before this one, so the sentence names that baseline's dates.
         figures = (
             f"median change {change_text(metric, latest['median_change'])} against "
-            f"{dates_text(evidence.windows[1])} ({moved} of {latest['members']} people)"
+            f"{dates_text(evidence.windows[1])} ({majority(latest, metric)})"
         )
         if status == "lasting":
             up = way == "up"

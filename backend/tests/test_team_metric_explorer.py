@@ -275,7 +275,8 @@ def test_briefing_highlights_sleep_and_rem_is_retrieved_alike_in_app_and_mcp(tea
     assert detail["evidenceId"] == row["evidenceId"]
     assert detail["figureLabel"] == "Median change from each person's own previous 28 days"
     assert detail["coverage"] == {"contributors": 5, "minimum": 5, "roster": 7, "withAnyData": 7}
-    assert (detail["higher"], detail["lower"], detail["unchanged"]) == (5, 0, 0)
+    assert (detail["mostMoved"], detail["mostShare"]) == ("up", 0.6)  # never the counts
+    assert not {"higher", "lower", "unchanged"} & set(detail)
 
     server = build_mcp(engine)
     error, mcp = call_mcp(
@@ -855,7 +856,7 @@ def test_mcp_says_an_explorer_figure_has_no_probability_and_forbids_one(engine):
     error, one = call_mcp(
         server, boss, "team_metric", team_id=team_id, metric="sleep_minutes", week=WEEK.isoformat()
     )
-    assert not error and one["state"] == "figure" and one["higher"] is not None
+    assert not error and one["state"] == "figure" and "most_moved" in one and "higher" not in one
     assert one["statistics"].startswith("Not tested.") and "do not compute" in one["statistics"]
     error, every = call_mcp(server, boss, "team_metrics", team_id=team_id, week=WEEK.isoformat())
     assert not error and every["statistics"] == one["statistics"]
