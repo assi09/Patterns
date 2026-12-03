@@ -460,7 +460,7 @@ class TeamFindingView(ApiModel):
     weeks_running: int
     baseline: Window | None = None
     contributors: int | None = None
-    moved_that_way: int | None = None
+    most_moved_that_way: bool | None = None  # at least the breadth bar; never a count
     roster: int
     why: str
     evidence_id: str
@@ -485,15 +485,13 @@ class ScanWeekView(ApiModel):
     week: Window
     contributors: int
     change: ChangeFigure | None = None
-    higher: int | None = None
-    lower: int | None = None
+    most_moved: Literal["up", "down"] | None = None  # which way most moved; never the counts
     changed: bool
 
 
 class EvidenceResult(ApiModel):
     change: ChangeFigure
-    higher: int
-    lower: int
+    most_moved: Literal["up", "down"] | None = None
     p_value: float | None = None
 
 
@@ -595,9 +593,8 @@ class TeamMetricEvidence(ApiModel):
     made_on: date | None = None
     figure_label: str | None = None
     change: ChangeFigure | None = None
-    higher: int | None = None
-    lower: int | None = None
-    unchanged: int | None = None
+    most_moved: Literal["up", "down"] | None = None
+    most_share: float | None = None  # the share that "most" means: at least this many of them
     coverage: TeamMetricCoverage | None = None
     withheld: str | None = None
     measured: str | None = None
@@ -842,8 +839,8 @@ class TeamCalendarMetric(ApiModel):
     q1_week: float | None = None
     q3_week: float | None = None
     median_change: float | None = None  # against each person's own usual week
-    members_up: int | None = None
-    members_down: int | None = None
+    # Which way at least half the members moved past their own bar; never the counts.
+    most_moved: Literal["up", "down"] | None = None
     median_planned: float | None = None  # next week, as planned so far
     evidence_id: str
 

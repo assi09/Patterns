@@ -74,7 +74,9 @@ def test_a_report_holds_aggregates_with_every_figure_from_its_evidence(engine):
     assert sleep["status"] == "changed" and "fell" in sleep["text"]
     stats = report.evidence[sleep["evidence_id"]]["stats"]
     assert change_text("sleep_minutes", stats["median_change"]) in sleep["text"]
-    assert f"{stats['members_down']} lower" in sleep["text"]
+    assert stats["most_moved"] == "down"
+    assert f"(most of the {stats['members']} people lower)" in sleep["text"]
+    assert not {"members_up", "members_down", "members_unchanged"} & set(stats)
     # Nothing about anyone in particular is stored.
     stored = json.dumps([report.headline, report.body, report.evidence])
     assert "@example.com" not in stored and "member0" not in stored

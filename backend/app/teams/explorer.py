@@ -522,9 +522,9 @@ def metric_view(
         "made_on": listed["made_on"],
         "figure_label": "Median change from each person's own previous 28 days",
         "change": None,
-        "higher": None,
-        "lower": None,
-        "unchanged": None,
+        # Which way most of the contributors moved, never the counts (analysis.team.most_moved).
+        "most_moved": None,
+        "most_share": None,
         "coverage": {
             "contributors": record["n"],
             "minimum": MIN_MEMBERS,
@@ -543,9 +543,8 @@ def metric_view(
         stats = record["stats"]
         out |= {
             "change": _change(info, stats["median_change"]),
-            "higher": stats["members_up"],
-            "lower": stats["members_down"],
-            "unchanged": stats["members_unchanged"],
+            "most_moved": stats["most_moved"],
+            "most_share": stats["most_share"],
         }
     return out
 

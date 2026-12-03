@@ -10,7 +10,7 @@ from app.agent.llm import LLM, Budget, LLMError
 from app.agent.trace import team_trace
 from app.analysis.evidence import Evidence
 from app.analysis.report import change_text
-from app.analysis.team import kind_of, team_info
+from app.analysis.team import kind_of, majority, team_info
 from app.analysis.team_calendar import LOAD
 from app.db.chat import add_trace
 from app.db.models import Team, TeamChatMessage, TeamReport
@@ -68,8 +68,7 @@ def heads_up(llm: LLM, box: TeamTools, budget: Budget, trace: list[dict]) -> lis
             changes = "; ".join(
                 f"{team_info(e.metrics[0]).label.lower()} changed by a median "
                 f"{change_text(e.metrics[0], e.stats['median_change'])} "
-                f"({e.stats['members_down' if e.stats['median_change'] < 0 else 'members_up']} "
-                f"of {e.stats['members']} people)"
+                f"({majority(e.stats, e.metrics[0])})"
                 for e in moved
             )
             sentence = (

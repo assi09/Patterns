@@ -19,7 +19,7 @@ import { Text } from '@/components/Text';
 import { Button } from '@/components/ui';
 import { TILE_RADIUS } from '@/components/widgets';
 import { metricLabel } from '@/lib/format';
-import { changeRows, latestTeamWeek, shortChange } from '@/lib/team';
+import { changeRows, latestTeamWeek, majorityText, shortChange } from '@/lib/team';
 import { fonts, radius, spacing, type as typeScale, useColors } from '@/theme';
 
 /** One of the dashboard's numbered parts: "01 This week". */
@@ -105,11 +105,7 @@ export function KeyTiles({ teamId, report }: { teamId: string; report?: TeamRepo
         const tint = f.kind === 'improvement' ? `${colors.secondary}26` : colors.surface;
         const ink = lead ? colors.onAccent : colors.text;
         const figure = week ? shortChange(f.metric, week.median_change) : '—';
-        const moved = week
-          ? `${week.median_change < 0 ? week.members_down : week.members_up} of ${week.members} ${
-              week.median_change < 0 ? 'lower' : 'higher'
-            }`
-          : '';
+        const moved = week ? majorityText(week.most_moved, week.members, f.metric) : '';
         return (
           <View
             key={f.evidenceId}
@@ -165,52 +161,44 @@ const AREA_METRICS: [string, string][] = [
   ['Stress signs', 'stress_score'],
 ];
 
-/** For each area's main metric: how many people were lower and higher than their own usual. */
+/**
+ * For each area's main metric: which way most people moved from their own usual, or no clear
+ * majority. Never how many went each way, which at 5 people can tell one member's direction.
+ */
 export function WhoMoved({ report }: { report?: TeamReport }) {
   const colors = useColors();
   if (report?.status !== 'ready') return null;
   const rows = changeRows(report);
-  const bars = AREA_METRICS.map(([label, metric]) => ({
+  const areas = AREA_METRICS.map(([label, metric]) => ({
     label,
     row: rows.find((r) => r.metric === metric),
-  })).filter((b) => b.row && b.row.members > 0);
-  if (!bars.length) return null;
+  })).filter((a) => a.row && a.row.members > 0);
+  if (!areas.length) return null;
   return (
-    <Card title="Who moved, by area">
+    <Card title="Which way most moved, by area">
       <Text variant="caption" color="muted">
-        People lower or higher than their own usual, out of {bars[0].row!.members}
+        Against each person&apos;s own usual. &quot;Most&quot; means at least 3 in 5.
       </Text>
-      <View style={styles.legend}>
-        <Legend color={colors.accent} label="Lower" />
-        <Legend color={colors.secondary} label="Higher" />
-      </View>
-      <View style={[styles.bars, { borderColor: colors.border }]}>
-        {bars.map(({ label, row }) => {
+      <View style={styles.areas}>
+        {areas.map(({ label, row }) => {
           const r = row!;
           const faded = r.status !== 'changed';
+          const tint =
+            r.moved === 'up' ? colors.secondary : r.moved === 'down' ? colors.accent : colors.muted;
+          const icon = r.moved === 'up' ? 'arrow-up' : r.moved === 'down' ? 'arrow-down' : 'remove';
           return (
             <View
               key={label}
-              style={styles.barSlot}
+              style={[styles.area, { borderColor: colors.border, opacity: faded ? 0.5 : 1 }]}
               accessible
-              accessibilityLabel={`${label}: ${r.down} lower, ${r.up} higher, of ${r.members}`}
+              accessibilityLabel={`${label}: ${majorityText(r.moved, r.members, r.metric)}`}
             >
-              <View style={[styles.stack, { opacity: faded ? 0.35 : 1 }]}>
-                <View
-                  style={{
-                    height: `${(r.up / r.members) * 100}%`,
-                    backgroundColor: colors.secondary,
-                  }}
-                />
-                <View
-                  style={{
-                    height: `${(r.down / r.members) * 100}%`,
-                    backgroundColor: colors.accent,
-                  }}
-                />
-              </View>
-              <Text variant="caption" color="muted" numberOfLines={1}>
+              <Ionicons name={icon} size={18} color={tint} />
+              <Text variant="bodyStrong" style={styles.areaLabel}>
                 {label}
+              </Text>
+              <Text variant="caption" color="muted">
+                {r.moved ? `Most ${r.moved === 'up' ? 'higher' : 'lower'}` : 'No clear majority'}
               </Text>
             </View>
           );
@@ -220,17 +208,6 @@ export function WhoMoved({ report }: { report?: TeamReport }) {
         Faded: not broad enough to count as a team change.
       </Text>
     </Card>
-  );
-}
-
-function Legend({ color, label }: { color: string; label: string }) {
-  return (
-    <View style={styles.legendItem}>
-      <View style={[styles.legendDot, { backgroundColor: color }]} />
-      <Text variant="caption" color="muted">
-        {label}
-      </Text>
-    </View>
   );
 }
 
@@ -764,25 +741,15 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.xs,
   },
-  legend: { flexDirection: 'row', gap: spacing.md },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  legendDot: { width: 9, height: 9, borderRadius: 5 },
-  bars: {
+  areas: { gap: spacing.xs },
+  area: {
     flexDirection: 'row',
-    gap: spacing.xs,
-    height: 170,
-    alignItems: 'flex-end',
-    borderBottomWidth: 1,
-    paddingBottom: 2,
+    alignItems: 'center',
+    gap: spacing.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingVertical: spacing.xs,
   },
-  barSlot: { flex: 1, height: '100%', alignItems: 'center', justifyContent: 'flex-end', gap: 6 },
-  stack: {
-    width: 32,
-    height: '82%',
-    borderRadius: 7,
-    overflow: 'hidden',
-    justifyContent: 'flex-end',
-  },
+  areaLabel: { flex: 1 },
   lanes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   lane: {
     flexGrow: 1,

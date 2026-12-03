@@ -256,8 +256,8 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "from team_metrics (e.g. rem_sleep_minutes): what was measured, the week and comparison "
         "dates, the method, the median change and its coverage, how zero and missing days are "
         "treated, and limits. The same evidence id the app shows. Not tested: no probability, "
-        "p-value or odds exists for it, so give none and compute none from the higher and lower "
-        "counts; asked how solid it is, give the coverage, dates and limits instead. For one "
+        "p-value or odds exists for it, so give none and compute none from the figures; asked how "
+        "solid it is, give the coverage, dates and limits instead. For one "
         "date, use team_daily_metrics with `metric`."
     )
     def team_metric(

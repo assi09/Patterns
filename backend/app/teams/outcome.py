@@ -116,8 +116,7 @@ def describe(action: TeamAction, evidence: Evidence | dict) -> dict:
     difference = change_text(metric, stats["median_change"])
     out |= {
         "difference": difference,
-        "higher": stats["members_up"],
-        "lower": stats["members_down"],
+        "most_moved": stats["most_moved"],
     }
     out["text"] = (
         f"{label}: {OUTCOMES[outcome]} during the change, median difference {difference} "

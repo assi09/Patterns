@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from app.alarms.run import Sessions
 from app.analysis.evidence import Evidence, Window
 from app.analysis.report import change_text
-from app.analysis.team import AREA_OF, team_alerts, team_info
+from app.analysis.team import AREA_OF, majority, team_alerts, team_info
 from app.db.models import Notification, Team, TeamAlert, User
 from app.email import Email, Mailer, MailError
 from app.reminders import store
@@ -36,11 +36,10 @@ SENT_AT_ONCE = ("concern", "change")  # good news waits for the weekly report an
 
 def alert_text(evidence: Evidence) -> str:
     metric, stats = evidence.metrics[0], evidence.stats
-    who = stats["members_up"] if stats["direction"] == "up" else stats["members_down"]
     return (
         f"{team_info(metric).label} {_direction(metric, stats['median_change'])} across the team "
         f"over the past week: median change {change_text(metric, stats['median_change'])} "
-        f"({who} of {stats['members']} people)."
+        f"({majority(stats, metric)})."
     )
 
 
