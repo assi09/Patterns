@@ -144,6 +144,37 @@ def fixed_sections(report: TeamReport) -> list[dict]:
     return result
 
 
+def displayed_briefing(report: TeamReport) -> dict | None:
+    """Render every saved report with today's fixed slots without rewriting its history.
+
+    Only stored evidence is used: newly supported metrics must not be recomputed from today's
+    roster or data. Legacy event predictions and proposals are not part of the current brief;
+    any decisions they created keep their own lifecycle on the team board.
+    """
+    if report.status != "ready":
+        return None
+    stored = report.body.get("briefing") or {}
+    items = fixed_sections(report)
+    recorded = {row["metric"] for row in report.body.get("sections", [])}
+    for item in items:
+        if item["metric"] not in recorded:
+            item["text"] = f"{team_info(item['metric']).label}: not recorded in this report."
+    # Preserve dated calendar context only when its original evidence is still inspectable.
+    items.extend(
+        dict(item)
+        for item in stored.get("items", [])
+        if item.get("kind") == "calendar"
+        and item.get("evidence_ids")
+        and all(key in report.evidence for key in item["evidence_ids"])
+    )
+    return {
+        "summary": " ".join(item["text"] for item in items),
+        "items": items,
+        "proposals": 0,
+        "made_at": stored.get("made_at") or report.created_at.isoformat(),
+    }
+
+
 def brief(
     llm: LLM | None,
     db: Session,

@@ -1,6 +1,7 @@
 """Weekly team reports: what is stored, what the supervisor sees, and what stays out."""
 
 import json
+from copy import deepcopy
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
@@ -189,6 +190,54 @@ def test_the_supervisor_reads_the_report_with_only_shared_levels(client, engine)
     with session_scope(engine) as db:
         viewed = db.scalars(select(TeamEvent).where(TeamEvent.event == "levels_viewed")).all()
         assert len(viewed) == 2
+
+
+@pytest.mark.parametrize("legacy_brief", [True, False])
+def test_old_reports_display_fixed_slots_without_rewriting_history(client, engine, legacy_brief):
+    team_id, _ = team_with(engine, 6)
+    report_for(engine, team_id)
+    with session_scope(engine) as db:
+        report = db.scalar(select(TeamReport))
+        # An old nine-metric report, with or without its old threshold-only briefing.
+        body = deepcopy(report.body)
+        body["sections"] = [s for s in body["sections"] if s["metric"] != "respiratory_rate"]
+        if legacy_brief:
+            body["briefing"] = {
+                "summary": "No team change met the reporting threshold this week.",
+                "items": [],
+                "proposals": 1,
+                "made_at": NOW.isoformat(),
+            }
+        report.body = body
+        original_body, original_evidence = deepcopy(body), deepcopy(report.evidence)
+        original_id, original_date = report.id, report.created_at
+    boss = signed_in(client, engine, "boss@example.com", "supervisor")
+    for response in (
+        client.get(f"/teams/{team_id}/reports/2026-10-19", headers=boss),
+        client.post(f"/teams/{team_id}/reports", json={}, headers=boss),
+    ):
+        assert response.status_code == 200, response.text
+        body = response.json()
+        briefing = body["briefing"]
+        assert [item["metric"] for item in briefing["items"]] == [
+            "hrv_ms",
+            "sleep_minutes",
+            "resting_hr",
+            "steps",
+            "respiratory_rate",
+        ]
+        assert "No team change met" not in briefing["summary"]
+        assert briefing["items"][-1]["text"] == "Breathing rate: not recorded in this report."
+        assert briefing["items"][-1]["evidenceIds"] == []
+        assert briefing["proposals"] == 0
+        assert briefing["madeAt"].startswith("2026-10-26T09:00:00")
+        for item in briefing["items"][:4]:
+            assert item["evidenceIds"]
+            assert all(key in body["evidence"] for key in item["evidenceIds"])
+    with session_scope(engine) as db:
+        report = db.scalar(select(TeamReport))
+        assert report.id == original_id and report.created_at == original_date
+        assert report.body == original_body and report.evidence == original_evidence
 
 
 def test_a_member_who_stops_sharing_disappears_from_past_weeks(client, engine):

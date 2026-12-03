@@ -1,0 +1,389 @@
+{
+ "ran": "2026-12-02",
+ "label": "second labelled section, asked after the first audit's numbers were seen",
+ "questions": "eval/tawos_audit_filters_2026-12-02.md",
+ "questions_commit": "532d9c1",
+ "script_commit": "c676b75",
+ "script_uncommitted_changes": false,
+ "command": "python eval/tawos_audit_filters.py (from the repository root)",
+ "filters": {
+  "point_range": [
+   1,
+   100
+  ],
+  "lookback_weeks": 8,
+  "active_weeks_needed_before": 4,
+  "evaluable_weeks_to_keep_a_person": 8,
+  "reference_size": {
+   "persons": 100,
+   "person_weeks": 3000
+  }
+ },
+ "results": {
+  "S": {
+   "resolutions": [
+    "Fixed",
+    "Done"
+   ],
+   "work_tickets_with_a_point": 45885,
+   "dropped_by_point_range": 3740,
+   "kept_tickets": 42145,
+   "T1": {
+    "persons_with_an_evaluable_week": 377,
+    "persons_kept": 205,
+    "person_weeks_of_kept_persons": 8451,
+    "projects_with_a_kept_person": 28,
+    "largest_project": {
+     "key": "DM",
+     "share": 0.4298
+    },
+    "tickets_per_week": {
+     "min": 1.0,
+     "p10": 1.0,
+     "p25": 1.0,
+     "median": 2.0,
+     "p75": 3.0,
+     "p90": 5.0,
+     "max": 59.0,
+     "mean": 2.54,
+     "n": 8451
+    },
+    "points_per_week": {
+     "min": 1.0,
+     "p10": 2.0,
+     "p25": 3.0,
+     "median": 6.0,
+     "p75": 13.0,
+     "p90": 26.0,
+     "max": 427.0,
+     "mean": 12.35,
+     "n": 8451
+    },
+    "reaches_reference": true,
+    "share_of_weeks_with_one_ticket": 0.401
+   },
+   "T2": {
+    "persons_with_an_evaluable_week": 318,
+    "persons_kept": 151,
+    "person_weeks_of_kept_persons": 4802,
+    "projects_with_a_kept_person": 24,
+    "largest_project": {
+     "key": "DM",
+     "share": 0.395
+    },
+    "tickets_per_week": {
+     "min": 2.0,
+     "p10": 2.0,
+     "p25": 2.0,
+     "median": 3.0,
+     "p75": 4.0,
+     "p90": 6.0,
+     "max": 55.0,
+     "mean": 3.59,
+     "n": 4802
+    },
+    "points_per_week": {
+     "min": 2.0,
+     "p10": 4.0,
+     "p25": 6.0,
+     "median": 10.0,
+     "p75": 18.0,
+     "p90": 36.0,
+     "max": 427.0,
+     "mean": 17.07,
+     "n": 4802
+    },
+    "reaches_reference": true,
+    "by_project": {
+     "DM": {
+      "persons": 53,
+      "person_weeks": 1897
+     },
+     "EVG": {
+      "persons": 15,
+      "person_weeks": 720
+     },
+     "TIMOB": {
+      "persons": 11,
+      "person_weeks": 488
+     },
+     "TISTUD": {
+      "persons": 8,
+      "person_weeks": 470
+     },
+     "MULE": {
+      "persons": 11,
+      "person_weeks": 290
+     },
+     "TIDOC": {
+      "persons": 4,
+      "person_weeks": 192
+     },
+     "STL": {
+      "persons": 7,
+      "person_weeks": 106
+     },
+     "MESOS": {
+      "persons": 6,
+      "person_weeks": 95
+     },
+     "APSTUD": {
+      "persons": 5,
+      "person_weeks": 88
+     },
+     "MDL": {
+      "persons": 6,
+      "person_weeks": 82
+     },
+     "DURACLOUD": {
+      "persons": 2,
+      "person_weeks": 46
+     },
+     "NEXUS": {
+      "persons": 2,
+      "person_weeks": 45
+     },
+     "IS": {
+      "persons": 3,
+      "person_weeks": 39
+     },
+     "COMPASS": {
+      "persons": 3,
+      "person_weeks": 37
+     },
+     "SERVER": {
+      "persons": 3,
+      "person_weeks": 35
+     },
+     "USERGRID": {
+      "persons": 3,
+      "person_weeks": 34
+     },
+     "BE": {
+      "persons": 1,
+      "person_weeks": 23
+     },
+     "CLOV": {
+      "persons": 1,
+      "person_weeks": 21
+     },
+     "DAEMON": {
+      "persons": 1,
+      "person_weeks": 19
+     },
+     "CWD": {
+      "persons": 2,
+      "person_weeks": 18
+     },
+     "CLI": {
+      "persons": 1,
+      "person_weeks": 17
+     },
+     "INDY": {
+      "persons": 1,
+      "person_weeks": 17
+     },
+     "ALOY": {
+      "persons": 1,
+      "person_weeks": 14
+     },
+     "CXX": {
+      "persons": 1,
+      "person_weeks": 9
+     }
+    }
+   }
+  },
+  "W": {
+   "resolutions": [
+    "Fixed",
+    "Done",
+    "Complete",
+    "Completed",
+    "Implemented",
+    "Deployed",
+    "Resolved"
+   ],
+   "work_tickets_with_a_point": 50379,
+   "dropped_by_point_range": 3878,
+   "kept_tickets": 46501,
+   "T1": {
+    "persons_with_an_evaluable_week": 410,
+    "persons_kept": 232,
+    "person_weeks_of_kept_persons": 9712,
+    "projects_with_a_kept_person": 31,
+    "largest_project": {
+     "key": "DM",
+     "share": 0.374
+    },
+    "tickets_per_week": {
+     "min": 1.0,
+     "p10": 1.0,
+     "p25": 1.0,
+     "median": 2.0,
+     "p75": 3.0,
+     "p90": 5.0,
+     "max": 59.0,
+     "mean": 2.53,
+     "n": 9712
+    },
+    "points_per_week": {
+     "min": 1.0,
+     "p10": 2.0,
+     "p25": 3.0,
+     "median": 6.0,
+     "p75": 13.0,
+     "p90": 25.0,
+     "max": 427.0,
+     "mean": 11.86,
+     "n": 9712
+    },
+    "reaches_reference": true,
+    "share_of_weeks_with_one_ticket": 0.3994
+   },
+   "T2": {
+    "persons_with_an_evaluable_week": 349,
+    "persons_kept": 173,
+    "person_weeks_of_kept_persons": 5553,
+    "projects_with_a_kept_person": 27,
+    "largest_project": {
+     "key": "DM",
+     "share": 0.3416
+    },
+    "tickets_per_week": {
+     "min": 2.0,
+     "p10": 2.0,
+     "p25": 2.0,
+     "median": 3.0,
+     "p75": 4.0,
+     "p90": 6.0,
+     "max": 55.0,
+     "mean": 3.57,
+     "n": 5553
+    },
+    "points_per_week": {
+     "min": 2.0,
+     "p10": 4.0,
+     "p25": 6.0,
+     "median": 10.0,
+     "p75": 18.0,
+     "p90": 34.0,
+     "max": 427.0,
+     "mean": 16.34,
+     "n": 5553
+    },
+    "reaches_reference": true,
+    "by_project": {
+     "DM": {
+      "persons": 53,
+      "person_weeks": 1897
+     },
+     "EVG": {
+      "persons": 15,
+      "person_weeks": 720
+     },
+     "TIMOB": {
+      "persons": 11,
+      "person_weeks": 488
+     },
+     "MULE": {
+      "persons": 13,
+      "person_weeks": 475
+     },
+     "TISTUD": {
+      "persons": 8,
+      "person_weeks": 470
+     },
+     "XD": {
+      "persons": 12,
+      "person_weeks": 398
+     },
+     "TIDOC": {
+      "persons": 4,
+      "person_weeks": 192
+     },
+     "DNN": {
+      "persons": 5,
+      "person_weeks": 134
+     },
+     "MESOS": {
+      "persons": 7,
+      "person_weeks": 106
+     },
+     "STL": {
+      "persons": 7,
+      "person_weeks": 106
+     },
+     "APSTUD": {
+      "persons": 5,
+      "person_weeks": 88
+     },
+     "MDL": {
+      "persons": 6,
+      "person_weeks": 82
+     },
+     "DURACLOUD": {
+      "persons": 2,
+      "person_weeks": 46
+     },
+     "NEXUS": {
+      "persons": 2,
+      "person_weeks": 45
+     },
+     "USERGRID": {
+      "persons": 4,
+      "person_weeks": 42
+     },
+     "IS": {
+      "persons": 3,
+      "person_weeks": 39
+     },
+     "COMPASS": {
+      "persons": 3,
+      "person_weeks": 37
+     },
+     "SERVER": {
+      "persons": 3,
+      "person_weeks": 35
+     },
+     "BE": {
+      "persons": 1,
+      "person_weeks": 23
+     },
+     "CLOV": {
+      "persons": 1,
+      "person_weeks": 21
+     },
+     "DAEMON": {
+      "persons": 1,
+      "person_weeks": 19
+     },
+     "CWD": {
+      "persons": 2,
+      "person_weeks": 18
+     },
+     "CLI": {
+      "persons": 1,
+      "person_weeks": 17
+     },
+     "INDY": {
+      "persons": 1,
+      "person_weeks": 17
+     },
+     "APIKIT": {
+      "persons": 1,
+      "person_weeks": 15
+     },
+     "ALOY": {
+      "persons": 1,
+      "person_weeks": 14
+     },
+     "CXX": {
+      "persons": 1,
+      "person_weeks": 9
+     }
+    }
+   }
+  }
+ }
+}

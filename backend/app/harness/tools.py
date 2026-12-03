@@ -2,13 +2,12 @@
 
 Every function checks the caller's current role, as the app does, and returns only what the app
 would show that person: a supervisor's own teams in aggregates from at least 5 people, a member's
-own days. Check-in alerts are never read or written here (docs/mcp.md, docs/escalation.md).
+own days. Sent check-in metadata needs separate member permission for assistant sharing.
 What a harness sends is untrusted: checked against the schemas below and held as pending until
 the person approves it in the app.
 """
 
 import re
-import unicodedata
 from datetime import date, datetime, timedelta
 from typing import Literal
 
@@ -32,13 +31,15 @@ from app.reminders import store
 from app.reminders.schedule import zone
 from app.sync import calendar
 from app.teams import agent as team_agent
-from app.teams import explorer, playbook, reports, view
+from app.teams import explorer, playbook, pulse, reports, view, wellbeing
 from app.teams import memberships as teams
 from app.teams import observed as observed_text
+from app.teams.event_changes import EventChange
+from app.teams.event_schema import TeamEventIn
 
 PAST_DAYS = 60  # how far back a harness may send calendar days
 AHEAD_DAYS = 14  # and how far ahead
-OWN_METRICS = ("sleep_minutes", "steps", "resting_hr", "hrv_ms")
+OWN_METRICS = ("sleep_minutes", "steps", "resting_hr", "hrv_ms", "respiratory_rate")
 
 
 class HarnessError(ValueError):
@@ -59,30 +60,6 @@ class CalendarDayIn(BaseModel):
     after_hours_minutes: float = Field(ge=0, le=24 * 60)
     back_to_back: int = Field(ge=0, le=60)
     focus_minutes: float = Field(default=0, ge=0, le=24 * 60)
-
-
-class TeamEventIn(BaseModel):
-    """A team event the harness knows of (a launch, a deadline), for the supervisor's notes."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    title: str = Field(min_length=1, max_length=120)
-    starts_on: date
-    ends_on: date | None = None
-    # Optional: "other" for a known event that fits none; left out when there is no category.
-    category: Literal[EVENT_CATEGORIES] | None = None
-
-    @field_validator("title")
-    @classmethod
-    def _plain(cls, value: str) -> str:
-        cleaned = " ".join(value.split())  # one line, kept as data
-        if not cleaned:
-            raise ValueError("A title is needed.")
-        # Control characters (NUL, terminal escapes) are not text: PostgreSQL refuses NUL in JSON,
-        # and escapes could rewrite a screen that shows the title.
-        if any(unicodedata.category(ch).startswith("C") for ch in cleaned):
-            raise ValueError("A title is plain text, without control characters.")
-        return cleaned
 
 
 class FindingRef(BaseModel):
@@ -166,7 +143,11 @@ def who_am_i(db: Session, user: User) -> dict:
                 {"team_id": str(t.id), "name": t.name, "members": teams.active_members(db, t)}
                 for t in own
             ],
-            "can": "read your teams' figures (from at least 5 people) and send team events",
+            "can": (
+                "read your teams' weekly and daily figures, fixed brief, survey aggregates and "
+                "action follow-ups; read separately consented sent check-in alerts; "
+                "request team decisions and event changes for app confirmation"
+            ),
         }
     if user.role == "member":
         joined = [team.name for _, team, _ in teams.memberships(db, user)]
@@ -208,6 +189,41 @@ def team_overview(
     asked = _week(week)
     cutoff = _date(as_of, "as_of")
     out = view.overview(db, team, asked, today, as_of=cutoff)
+    selected = view.week_report(db, team, asked, made_by=cutoff)
+    if selected is not None and selected.status == "ready":
+        weekly = out.get("this_week_vs_previous_four") or {}
+        priorities = {row["metric"]: row for row in out.get("priorities", [])}
+        recorded = {
+            row["metric"]: row for row in weekly.get("changed", []) + weekly.get("steady", [])
+        }
+        withheld = {row["metric"]: row for row in weekly.get("withheld_metrics", [])}
+        from app.analysis.team import team_info
+
+        slots = []
+        for metric in ("hrv_ms", "sleep_minutes", "resting_hr", "steps", "respiratory_rate"):
+            row = priorities.get(metric) or recorded.get(metric) or withheld.get(metric)
+            state = (
+                "priority"
+                if metric in priorities
+                else "recorded"
+                if metric in recorded
+                else "not_enough_data"
+                if metric in withheld
+                else "not_recorded"
+            )
+            slots.append(
+                {
+                    "metric": metric,
+                    "metric_label": team_info(metric).label,
+                    "state": state,
+                    "figure": row,
+                }
+            )
+        out["brief"] = {
+            "slots": slots,
+            "week": out["report"].get("week"),
+            "note": "Fixed five slots, reconstructed from saved evidence, never free-text notes.",
+        }
     if asked is not None:
         return out
     if cutoff is not None and cutoff < today:
@@ -329,7 +345,7 @@ def team_meeting_load(
 
 
 def my_recent_days(db: Session, user: User, today: date, days: int = 7) -> list[dict]:
-    """The caller's own last days: sleep, steps, resting heart rate and HRV."""
+    """The caller's own last days: the same five metrics used in the brief."""
     _own_data_allowed(user)
     days = max(1, min(days, 28))
     frame = load_daily(
@@ -571,8 +587,10 @@ CHANGE_AHEAD_DAYS = 60  # as for a change planned in the app
 LONGEST_CHANGE_DAYS = 60
 
 
-def _draft(action: TeamAction) -> dict:
+def _draft(db: Session, action: TeamAction) -> dict:
     """A recorded change as MCP returns it: controlled labels and fields, no free text."""
+    from app.teams.followup import schedule
+
     tracked = action.metric is not None and action.comparison == "observation_only"
     return {
         "change_id": str(action.id),
@@ -598,6 +616,7 @@ def _draft(action: TeamAction) -> dict:
         }
         if tracked
         else None,
+        "fixed_followup": schedule(db, action),
         "members_notified": 0 if action.status == "proposed" else None,
         "note": "Nothing reaches the team until the supervisor confirms it in the Patterns app. "
         "Whether the team tried it is unknown until the supervisor reports it there.",
@@ -628,8 +647,8 @@ def record_team_change(
     today: date,
 ) -> dict:
     """Records a playbook change the supervisor agreed to in the chat, as a pending draft that
-    only the Patterns app can confirm or decline. Nobody is told; nothing is measured unless
-    tracking was chosen now. The same request_id returns the same record."""
+    only the Patterns app can confirm or decline. Nobody is told. The fixed five-metric follow-up
+    dates are kept now; optional legacy tracking is separate. Retries return the same record."""
     team = _supervised(db, user, team_id)
     play = playbook.PLAY.get(change.play)
     if change.play == playbook.CUSTOM or play is None:  # the schema already refuses these
@@ -657,7 +676,11 @@ def record_team_change(
         event = next(
             (
                 n
-                for n in db.scalars(select(TeamNote).where(TeamNote.team_id == team.id))
+                for n in db.scalars(
+                    select(TeamNote).where(
+                        TeamNote.team_id == team.id, TeamNote.lifecycle == "active"
+                    )
+                )
                 if str(n.id) == change.event_id
             ),
             None,
@@ -710,7 +733,10 @@ def record_team_change(
         if (repeat := _repeat(db, team, change, ends_on)) is not None:
             return repeat
         raise
-    return _draft(action)
+    from app.teams.followup import configure
+
+    configure(db, action)
+    return _draft(db, action)
 
 
 def _repeat(db: Session, team: Team, change: TeamChangeIn, ends_on: date) -> dict | None:
@@ -723,10 +749,100 @@ def _repeat(db: Session, team: Team, change: TeamChangeIn, ends_on: date) -> dic
         return None
     if not _same_request(existing, change, ends_on):
         raise HarnessError("This request_id was already used for a different change.")
-    return _draft(existing) | {"repeat": True}
+    return _draft(db, existing) | {"repeat": True}
 
 
 def _uuid(value: str):
     import uuid
 
     return uuid.UUID(value)
+
+
+def team_surveys(
+    db: Session, user: User, team_id: str, today: date, week: str | None = None
+) -> dict:
+    """Shared app/MCP figures; no individual answers, participation list or HR access."""
+    team = _supervised(db, user, team_id)
+    day = _week(week)
+    window = wellbeing.round_of(day) if day else reports.last_full_week(today)
+    if window.start > today:
+        raise HarnessError("This collection round has not started.")
+    return {
+        "who5": wellbeing.aggregate(db, team, window, today),
+        "workload": pulse.pulse_evidence(db, team, window).model_dump(mode="json"),
+    }
+
+
+def team_action_followup(
+    db: Session, user: User, team_id: str, action_id: str, today: date
+) -> dict:
+    from app.teams import followup
+
+    team = _supervised(db, user, team_id)
+    try:
+        action = db.get(TeamAction, _uuid(action_id))
+    except ValueError:
+        action = None
+    if action is None or action.team_id != team.id:
+        raise HarnessError("No such action for this team.")
+    return followup.result(db, action, today)
+
+
+def team_checkin_alerts(db: Session, user: User, team_id: str) -> dict:
+    from app.teams import assistant_alerts
+
+    team = _supervised(db, user, team_id)
+    return {
+        "alerts": assistant_alerts.received(db, user, team),
+        "note": (
+            "Only already-sent alerts with separate member permission for assistant sharing. "
+            "No readings, reasons or private notes. An empty result does not mean there "
+            "are no alerts in the app."
+        ),
+    }
+
+
+def team_events(db: Session, user: User, team_id: str) -> dict:
+    team = _supervised(db, user, team_id)
+    rows = db.scalars(
+        select(TeamNote).where(TeamNote.team_id == team.id, TeamNote.lifecycle != "archived")
+    )
+    return {
+        "events": [
+            {
+                "event_id": str(n.id),
+                "category": n.category,
+                "starts_on": str(n.starts_on) if n.starts_on else None,
+                "ends_on": str(n.ends_on) if n.ends_on else None,
+                "state": n.lifecycle,
+                "revision": len(n.revisions),
+            }
+            for n in rows
+        ],
+        "note": "Free-text titles and notes are not returned. Dates are context, not causes.",
+    }
+
+
+def change_team_event(
+    db: Session, user: User, team_id: str, change: "EventChange", token_id, now: datetime
+) -> dict:
+    from app.teams import event_changes
+
+    team = _supervised(db, user, team_id)
+    try:
+        note = event_changes.find(db, team, change.event_id)
+        if len(note.revisions) != change.revision:
+            raise ValueError("The event revision has changed. Read team_events again.")
+        if change.replacement:
+            event = TeamEventIn.model_validate(change.replacement)
+            if event.ends_on and event.ends_on < event.starts_on:
+                raise ValueError("The event ends before it starts.")
+            if problem := team_agent._unsafe(event.title, note=True):
+                raise ValueError(f"Not sent: {problem}")
+            _in_range(event.starts_on, now.date())
+            if event.ends_on:
+                _in_range(event.ends_on, now.date())
+    except ValueError as exc:
+        raise HarnessError(str(exc)) from None
+    payload = {"event_change": change.model_dump(mode="json")}
+    return _hold(db, user, "team_event", payload, team, token_id, now)

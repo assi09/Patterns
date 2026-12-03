@@ -1,5 +1,7 @@
 # Evaluation audit of the team product (2026-11-26)
 
+> **Historical record** (2026-11-26), kept as written. For what is true now, see [current.md](current.md).
+
 **The standard:** every claim the shipped app makes is accounted for, by a reproducible result, an
 observed failure or a named gap. It is not "every possible behaviour is correct", which no finite
 suite can show.

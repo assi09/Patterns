@@ -5,7 +5,7 @@
 > the team's HR contact, is in [escalation.md](escalation.md); the calendar's meeting load joins
 > the team figures under the same 5-person rule.
 
-**Where things stand (2026-11-29).** Built and on production:
+**Where things stand (2026-12-03).** Built and on production:
 - the weekly report and Monday briefing (this page), which since 2026-11-27 **proposes no change
   itself**: the supervisor starts one with "Plan a change" from the playbook below, and its outcome
   is read as what followed, not proof it worked
@@ -14,6 +14,9 @@
   ([team-metrics.md](team-metrics.md));
 - team memory for assistants: decisions, events and past cases with dated evidence
   ([change-memory.md](change-memory.md), milestone 1);
+- daily team figures, today included ([team-metrics.md](team-metrics.md)), and since
+  2026-12-01 a briefing with five fixed metric slots ([fixed-five-brief.md](fixed-five-brief.md));
+- weekly WHO-5 averages and action follow-ups, since 2026-12-02 ([who5.md](who5.md));
 - the MCP server ([mcp.md](mcp.md)) and check-in alerts, rule `checkin-v3`
   ([escalation.md](escalation.md)).
 
@@ -248,14 +251,14 @@ The original order, kept as a record. Small PRs, each green and verified:
 
 ## November 11 backlog (historical)
 
-The team evaluation, backend screen checks and agent-written weekly briefing were completed after this list was recorded. See [results](evaluation.md#the-team-agent-privacy-attacks-planted-changes-real-people-2026-11-12) and the later implementation sections below.
+The team evaluation, backend screen checks and agent-written weekly briefing were completed after this list was recorded. See [results](legacy/evaluation-individual.md#the-team-agent-privacy-attacks-planted-changes-real-people-2026-11-12) and the later implementation sections below.
 
 Built since: the check across every area, daily alerts, and the team agent with chat, notes and
 challenges or messages that wait for approval (sections below). Left, as of 2026-11-11:
 
 - **An evaluation of the team agent**: planted team changes, privacy attacks (singling out,
   differencing, names, medical questions, instructions in notes), and alerts on PMData as one team.
-  The rules are in [plan.md](plan-individual-history.md#what-still-has-to-be-tested).
+  The rules are in [legacy/plan-individual-history.md](legacy/plan-individual-history.md#what-still-has-to-be-tested).
 - **The team screens against the real backend** (so far only on the mock).
 - **The weekly report written by the agent with its tools**, with the template as fallback.
 - **The consent wording**: "stress" or "physical stress signs" (see below). Undecided.

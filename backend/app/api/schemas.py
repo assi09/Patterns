@@ -1,7 +1,7 @@
 """Response models. Field names are camelCase on the wire to match mobile/src/api/types.ts."""
 
 from datetime import date, datetime
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
@@ -870,3 +870,75 @@ class TeamObservedFigure(ApiModel):
 class TeamObserved(ApiModel):
     figures: list[TeamObservedFigure]
     minimum_members: int
+
+
+class Who5Form(ApiModel):
+    team_id: str
+    round: Window
+    recall: Window
+    instruction: str
+    questions: list[str]
+    scale: list[str]
+    source: str
+    sharing: str
+    consent_version: str
+    answers: list[int] | None
+
+
+class Who5Answer(ApiModel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="forbid")
+    answers: list[Annotated[int, Field(strict=True, ge=0, le=5)]] = Field(
+        min_length=5, max_length=5
+    )
+    consent_version: str
+    round_start: date
+
+
+class Who5Aggregate(ApiModel):
+    collection: Window
+    partial: bool
+    recall_days: Literal[14]
+    source: str
+    evidence: Evidence
+    note: str
+
+
+class TeamSurveys(ApiModel):
+    who5: Who5Aggregate
+    workload: Evidence
+
+
+class ActionFollowup(ApiModel):
+    state: Literal["not_configured", "awaiting_confirmation", "declined", "observing", "ready"]
+    observation: Window | None = None
+    baseline: Window | None = None
+    figures: list[Evidence]
+    helpfulness: Evidence | None
+    note: str | None = None
+
+
+class ActionFeedbackForm(ApiModel):
+    action_id: str
+    title: str
+    observation: Window
+    question: str
+    sharing: str
+    consent_version: str
+    answered: bool
+    rating: int | None
+
+
+class ActionFeedbackAnswer(ApiModel):
+    rating: Annotated[int, Field(strict=True, ge=0, le=5)] | None
+    consent_version: str
+
+
+class AssistantAlertSharing(ApiModel):
+    enabled: bool
+    consent_version: str
+    wording: str
+
+
+class AssistantAlertSharingIn(ApiModel):
+    enabled: Annotated[bool, Field(strict=True)]
+    consent_version: str | None = None

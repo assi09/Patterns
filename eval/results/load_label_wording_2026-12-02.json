@@ -1,0 +1,90 @@
+{
+ "wording": "v5",
+ "chosen_by": "highest macro-F1 on the tuning group (main analysis); 5 wordings tried, the planned number of tuning passes",
+ "model": "jev-1.14.0",
+ "tuning_persons": 80,
+ "tuning_weeks": 1809,
+ "rules_only_tuning_macro_f1": 0.4499,
+ "tuning_scores": {
+  "tuning_main_v1": {
+   "agreement": 0.4478,
+   "macro_f1": 0.4063,
+   "kappa": 0.1425,
+   "recall": {
+    "minimal": 0.1797,
+    "normal": 0.4176,
+    "heavy": 0.7772
+   },
+   "predicted_shares": {
+    "minimal": 0.0934,
+    "normal": 0.3958,
+    "heavy": 0.5108
+   },
+   "cost": 0.065584
+  },
+  "tuning_main_v2": {
+   "agreement": 0.3975,
+   "macro_f1": 0.3722,
+   "kappa": 0.1263,
+   "recall": {
+    "minimal": 0.2025,
+    "normal": 0.2727,
+    "heavy": 0.8862
+   },
+   "predicted_shares": {
+    "minimal": 0.0945,
+    "normal": 0.2554,
+    "heavy": 0.6501
+   },
+   "cost": 0.069003
+  },
+  "tuning_main_v3": {
+   "agreement": 0.3687,
+   "macro_f1": 0.3513,
+   "kappa": 0.1112,
+   "recall": {
+    "minimal": 0.2405,
+    "normal": 0.2058,
+    "heavy": 0.8862
+   },
+   "predicted_shares": {
+    "minimal": 0.1294,
+    "normal": 0.1929,
+    "heavy": 0.6777
+   },
+   "cost": 0.067787
+  },
+  "tuning_main_v4": {
+   "agreement": 0.4947,
+   "macro_f1": 0.4382,
+   "kappa": 0.1867,
+   "recall": {
+    "minimal": 0.1646,
+    "normal": 0.5085,
+    "heavy": 0.7772
+   },
+   "predicted_shares": {
+    "minimal": 0.0636,
+    "normal": 0.4649,
+    "heavy": 0.4715
+   },
+   "cost": 0.068927
+  },
+  "tuning_main_v5": {
+   "agreement": 0.4837,
+   "macro_f1": 0.4741,
+   "kappa": 0.213,
+   "recall": {
+    "minimal": 0.3772,
+    "normal": 0.4096,
+    "heavy": 0.7651
+   },
+   "predicted_shares": {
+    "minimal": 0.1664,
+    "normal": 0.361,
+    "heavy": 0.4726
+   },
+   "cost": 0.067939
+  }
+ }
+}

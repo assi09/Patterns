@@ -28,9 +28,10 @@ from app.reminders import store
 from app.reminders.schedule import zone
 from app.teams import actions as team_actions
 from app.teams import agent as team_agent
-from app.teams import checkin, explorer, hr, playbook, pulse, reports, view
+from app.teams import checkin, explorer, hr, playbook, pulse, reports, view, wellbeing
 from app.teams import memberships as teams
 from app.teams import observed as observed_text
+from app.teams.briefing import displayed_briefing
 
 router = APIRouter(tags=["teams"])
 # Wrong codes count like wrong passwords, so codes cannot be guessed one after another.
@@ -166,7 +167,7 @@ def _report(db, team: Team, report: TeamReport, user: User, clock) -> schemas.Te
             proposals=told.get("proposals", 0),
             made_at=told["made_at"],
         )
-        if (told := report.body.get("briefing"))
+        if (told := displayed_briefing(report))
         else None,
         levels=[
             schemas.SharedLevels(
@@ -685,3 +686,164 @@ def share_levels(
 def leave(team_id: str, db: Db, clock: Now, user: Person) -> Response:
     teams.leave(db, user, team_id, clock)
     return Response(status_code=204)
+
+
+@router.get("/teams/{team_id}/who5/mine", response_model=schemas.Who5Form)
+def get_who5(team_id: str, db: Db, user: Person, clock: Now) -> schemas.Who5Form:
+    try:
+        member = wellbeing.membership(db, user.id, uuid.UUID(team_id))
+    except (ValueError, TypeError):
+        raise ApiError(404, "not_member", "No such membership.") from None
+    return schemas.Who5Form(**wellbeing.form(db, member, _local_today(user, clock)))
+
+
+@router.put("/teams/{team_id}/who5/mine", response_model=schemas.Who5Form)
+def put_who5(team_id: str, body: schemas.Who5Answer, db: Db, user: Person, clock: Now):
+    today = _local_today(user, clock)
+    try:
+        member = wellbeing.membership(db, user.id, uuid.UUID(team_id))
+        if body.round_start != wellbeing.round_of(today).start:
+            raise ValueError("This collection round has ended. Reload the questionnaire.")
+        wellbeing.save(db, member, today, body.answers, body.consent_version)
+    except (ValueError, TypeError) as exc:
+        raise ApiError(422, "invalid_survey", str(exc)) from None
+    return get_who5(team_id, db, user, clock)
+
+
+@router.delete("/teams/{team_id}/who5/mine", status_code=204)
+def delete_who5(team_id: str, db: Db, user: Person, clock: Now):
+    try:
+        member = wellbeing.membership(db, user.id, uuid.UUID(team_id))
+    except (ValueError, TypeError):
+        raise ApiError(404, "not_member", "No such membership.") from None
+    wellbeing.withdraw(db, member, _local_today(user, clock))
+
+
+@router.get("/teams/{team_id}/surveys", response_model=schemas.TeamSurveys)
+def get_team_surveys(team_id: str, db: Db, user: Supervisor, clock: Now, week: date | None = None):
+    from app.harness.tools import HarnessError, team_surveys
+
+    try:
+        return team_surveys(
+            db, user, team_id, _local_today(user, clock), week.isoformat() if week else None
+        )
+    except HarnessError as exc:
+        raise ApiError(403, "survey_unavailable", str(exc)) from None
+
+
+@router.get("/teams/{team_id}/actions/{action_id}/followup", response_model=schemas.ActionFollowup)
+def get_action_followup(team_id: str, action_id: str, db: Db, user: Supervisor, clock: Now):
+    from app.harness.tools import HarnessError, team_action_followup
+
+    try:
+        return team_action_followup(db, user, team_id, action_id, _local_today(user, clock))
+    except HarnessError as exc:
+        raise ApiError(404, "not_found", str(exc)) from None
+
+
+@router.get("/teams/{team_id}/action-feedback", response_model=list[schemas.ActionFeedbackForm])
+def get_action_feedback(team_id: str, db: Db, user: Person, clock: Now):
+    from app.db.models import ActionFeedback, ActionObservation
+    from app.teams import followup
+
+    try:
+        member = wellbeing.membership(db, user.id, uuid.UUID(team_id))
+    except (ValueError, TypeError):
+        raise ApiError(404, "not_found", "No such membership.") from None
+    today = _local_today(user, clock)
+    rows = db.scalars(
+        select(TeamActionRow).where(
+            TeamActionRow.team_id == member.team_id, TeamActionRow.status == "approved"
+        )
+    )
+    out = []
+    for action in rows:
+        observation = db.get(ActionObservation, action.id)
+        if (
+            observation is None
+            or today <= observation.end
+            or member.joined_at.date() > action.starts_on
+        ):
+            continue
+        answer = db.get(ActionFeedback, (action.id, member.id))
+        out.append(
+            {
+                "action_id": str(action.id),
+                "title": action.title,
+                "observation": {"start": observation.start, "end": observation.end},
+                "question": followup.QUESTION,
+                "sharing": followup.SHARING,
+                "consent_version": followup.CONSENT,
+                "answered": answer is not None,
+                "rating": answer.rating if answer else None,
+            }
+        )
+    return out
+
+
+@router.put("/teams/{team_id}/actions/{action_id}/feedback", status_code=204)
+def put_action_feedback(
+    team_id: str,
+    action_id: str,
+    body: schemas.ActionFeedbackAnswer,
+    db: Db,
+    user: Person,
+    clock: Now,
+):
+    from app.teams import followup
+
+    try:
+        member = wellbeing.membership(db, user.id, uuid.UUID(team_id))
+        action = db.get(TeamActionRow, uuid.UUID(action_id))
+        if action is None:
+            raise ValueError("No such action.")
+        followup.save_feedback(
+            db, member, action, _local_today(user, clock), body.rating, body.consent_version
+        )
+    except (ValueError, TypeError) as exc:
+        raise ApiError(422, "invalid_feedback", str(exc)) from None
+
+
+@router.delete("/teams/{team_id}/actions/{action_id}/feedback", status_code=204)
+def delete_action_feedback(team_id: str, action_id: str, db: Db, user: Person):
+    from app.db.models import ActionFeedback
+
+    try:
+        member = wellbeing.membership(db, user.id, uuid.UUID(team_id))
+        action = db.get(TeamActionRow, uuid.UUID(action_id))
+        if action is None or action.team_id != member.team_id:
+            raise ValueError("No such action.")
+    except (ValueError, TypeError):
+        raise ApiError(404, "not_found", "No such action.") from None
+    answer = db.get(ActionFeedback, (action.id, member.id))
+    if answer:
+        db.delete(answer)
+
+
+@router.get(
+    "/teams/{team_id}/assistant-alert-sharing", response_model=schemas.AssistantAlertSharing
+)
+def get_assistant_alert_sharing(team_id: str, db: Db, user: Person):
+    from app.teams import assistant_alerts
+
+    try:
+        member = wellbeing.membership(db, user.id, uuid.UUID(team_id))
+    except (ValueError, TypeError):
+        raise ApiError(404, "not_found", "No such membership.") from None
+    return assistant_alerts.setting(db, member)
+
+
+@router.put(
+    "/teams/{team_id}/assistant-alert-sharing", response_model=schemas.AssistantAlertSharing
+)
+def put_assistant_alert_sharing(
+    team_id: str, body: schemas.AssistantAlertSharingIn, db: Db, user: Person
+):
+    from app.teams import assistant_alerts
+
+    try:
+        member = wellbeing.membership(db, user.id, uuid.UUID(team_id))
+        assistant_alerts.set_sharing(db, member, body.enabled, body.consent_version)
+    except (ValueError, TypeError) as exc:
+        raise ApiError(422, "invalid_consent", str(exc)) from None
+    return assistant_alerts.setting(db, member)

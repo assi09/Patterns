@@ -1,4 +1,9 @@
 {
+ "superseded": {
+  "by": null,
+  "why": "Also run without skin temperature (the same join error), so 2 of 3 readable signals, not 2 of 4. Not rerun: this plan failed and nothing shipped from it. Numbers below are kept as first reported.",
+  "date": "2026-12-02"
+ },
  "ran": "2026-12-01",
  "plan": "eval/plan_alerts_2026-12-01.md (section B)",
  "rule": "unusual-night-v1",

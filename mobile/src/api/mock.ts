@@ -11,6 +11,9 @@ import type {
   NightStages,
   FeedbackRow,
   OpsMetrics,
+  AssistantAlertSharing,
+  Who5Form,
+  TeamSurveys,
   PulseToday,
   TeamPulse,
   AlarmSettings,
@@ -1015,6 +1018,30 @@ const MOCK_CONSENT = {
     "If your own data shows a sustained, extreme change, at least two of time asleep, heart rate variability and resting heart rate far outside your usual range on at least 4 days of a week, your supervisor and the team's HR contact will be asked to check in with you, by name. A few bad days in a row, such as a cold, can occasionally be enough. The inbox message and email do not include your name; they see it when they open Check-ins, with nothing else: no values, no metrics, no reason. You are told first, at once, and see what raised it. It goes out one hour later unless you stop it; you can also send it straight away. You can turn check-in alerts off at any time. These are roles: if someone else takes one on, they receive alerts from then on, and whoever leaves it loses access at once.",
   checkinConsentVersion: 'checkin-v3',
 };
+const assistantAlertSharing = new Map<string, boolean>();
+function mockAlertSharing(teamId: string): AssistantAlertSharing {
+  who5Form(teamId);
+  return {enabled: assistantAlertSharing.get(`${currentAccount().email}:${teamId}`) ?? false, consentVersion: 'supervisor-assistant-v1', wording: "Optional: allow your supervisor’s connected assistants to read already-sent check-in alerts, including your email address, sent date and follow-up status. This includes previous alerts. No readings, reasons or private notes. HR’s assistant has no access. You can turn this off."};
+}
+const who5Responses = new Map<string, {answers: number[]; completedOn: string}>();
+function who5Form(teamId: string): Who5Form {
+  if (!myTeams.some(t => t.teamId === teamId)) throw new ApiError('No such membership.', 'not_member', 404);
+  const now = new Date();
+  const today = isoDate(0);
+  const monday = new Date(now); monday.setDate(now.getDate() - (now.getDay()+6)%7);
+  const end = new Date(monday); end.setDate(end.getDate()+6);
+  const day = (d: Date) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const saved = who5Responses.get(`${currentAccount().email}:${teamId}:${day(monday)}`);
+  const completedOn = saved?.completedOn ?? today;
+  const recall = new Date(`${completedOn}T12:00:00`); recall.setDate(recall.getDate()-13);
+  return {teamId, round: {start: day(monday), end: day(end)}, recall: {start: day(recall), end: completedOn},
+    instruction: 'Please indicate for each of the five statements which is closest to how you have been feeling over the last two weeks. Notice that higher numbers mean better well-being.',
+    questions: ['I have felt cheerful and in good spirits', 'I have felt calm and relaxed', 'I have felt active and vigorous', 'I woke up feeling fresh and rested', 'My daily life has been filled with things that interest me'],
+    scale: ['At no time', 'Some of the time', 'Less than half of the time', 'More than half of the time', 'Most of the time', 'All of the time'],
+    source: 'https://www.who.int/publications/m/item/who-ucn-msd-mhe-2024.01', consentVersion: 'who5-v1',
+    sharing: 'Optional: team averages are shared with your supervisor in Patterns and connected assistants, from at least five respondents. No individual answers or participation list. HR has no access.',
+    answers: saved ? [...saved.answers] : null};
+}
 let myTeams: Membership[] = [];
 
 // Check-in alerts (docs/escalation.md), made up. Turning them on here raises a sample alert at
@@ -2646,6 +2673,35 @@ export const mockClient: ApiClient = {
 
   getCheckIn: (date) => later(() => checkIns.find((c) => c.day === date) ?? null),
 
+  getActionFollowup: (teamId, actionId) => later(() => { ownTeam(teamId); if (!actionsOf(teamId).some(a => a.id === actionId)) throw new ApiError('No such action.', 'not_found', 404); return {state: 'not_configured', figures: [], helpfulness: null}; }),
+  getActionFeedback: (teamId) => later(() => { who5Form(teamId); return []; }),
+  saveActionFeedback: () => later(() => { throw new ApiError('No action ready for feedback in this demo.', 'invalid_feedback', 422); }),
+  withdrawActionFeedback: () => later(() => undefined),
+  getAssistantAlertSharing: (teamId) => later(() => mockAlertSharing(teamId)),
+  setAssistantAlertSharing: (teamId, enabled, consentVersion) => later(() => {
+    const setting = mockAlertSharing(teamId);
+    if (enabled && consentVersion !== setting.consentVersion) throw new ApiError('Agree to sharing first.', 'invalid_consent', 422);
+    assistantAlertSharing.set(`${currentAccount().email}:${teamId}`, enabled); return mockAlertSharing(teamId);
+  }),
+  getWho5: (teamId) => later(() => who5Form(teamId)),
+  saveWho5: (teamId, answers, consentVersion, roundStart) => later(() => {
+    const form = who5Form(teamId);
+    if (consentVersion !== form.consentVersion || roundStart !== form.round.start || answers.length !== 5 || answers.some(n => !Number.isInteger(n) || n < 0 || n > 5)) throw new ApiError('Invalid survey response.', 'invalid_survey', 422);
+    who5Responses.set(`${currentAccount().email}:${teamId}:${roundStart}`, {answers: [...answers], completedOn: form.recall.end}); return who5Form(teamId);
+  }),
+  withdrawWho5: (teamId) => later(() => { const form = who5Form(teamId); who5Responses.delete(`${currentAccount().email}:${teamId}:${form.round.start}`); }),
+  getTeamSurveys: (teamId, week) => later<TeamSurveys>(() => {
+    ownTeam(teamId);
+    const day = new Date(`${week ?? lastFullWeek()}T00:00:00Z`);
+    day.setUTCDate(day.getUTCDate() - (day.getUTCDay()+6)%7);
+    const start = day.toISOString().slice(0,10); day.setUTCDate(day.getUTCDate()+6);
+    const window = {start, end: day.toISOString().slice(0,10)};
+    return {who5: {collection: window, partial: window.end >= isoDate(0), recallDays: 14,
+      source: 'https://www.who.int/publications/m/item/who-ucn-msd-mhe-2024.01',
+      evidence: {id: 'mock-who5', tool: 'team_who5', metrics: [], windows: [window], n: 0, sufficient: false, stats: {mean_score: null, respondents: 0, minimum_members: 5, recall_span: null, descriptive: true}},
+      note: 'Weekly collection rounds overlap in two-week recall. This is general reported well-being, not an action outcome.'},
+      workload: {id: 'mock-workload', tool: 'team_pulse', metrics: [], windows: [window], n: 0, sufficient: false, stats: {respondents: 0, minimum_members: 5}}};
+  }),
   getPulse: () => later(() => mockPulse()),
 
   sendFeedback: (feedback) =>

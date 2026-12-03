@@ -17,7 +17,7 @@ from app.db.session import session_scope
 from app.synthetic import Step, generate
 from app.teams import memberships, reports
 from app.teams.agent import TeamTools
-from app.teams.briefing import brief
+from app.teams.briefing import brief, displayed_briefing
 from app.teams.email import compose
 
 NOW = datetime(2026, 10, 26, 9, tzinfo=UTC)  # a Monday
@@ -354,6 +354,38 @@ def test_fixed_brief_keeps_missing_slot_without_inventing_a_figure():
     assert len(items) == 5
     assert all(item["kind"] == "not_enough_data" for item in items)
     assert all(item["evidence_ids"] == [] for item in items)
+
+
+def test_displayed_brief_keeps_only_evidenced_calendar_context():
+    calendar = {
+        "text": "Stored calendar context",
+        "kind": "calendar",
+        "metric": None,
+        "evidence_ids": ["calendar"],
+    }
+    report = TeamReport(
+        status="ready",
+        created_at=NOW,
+        evidence={"calendar": {}},
+        body={
+            "sections": [],
+            "briefing": {
+                "made_at": NOW.isoformat(),
+                "items": [
+                    calendar,
+                    {**calendar, "evidence_ids": ["gone"]},
+                    {**calendar, "kind": "ahead"},
+                    {**calendar, "kind": "proposal"},
+                ],
+            },
+        },
+    )
+    displayed = displayed_briefing(report)
+    assert len(displayed["items"]) == 6
+    assert displayed["items"][-1] == calendar
+    assert len(report.body["briefing"]["items"]) == 4
+    report.status = "withheld"
+    assert displayed_briefing(report) is None
 
 
 def test_fixed_brief_withholds_metric_with_only_four_contributors(engine):

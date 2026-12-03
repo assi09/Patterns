@@ -16,18 +16,23 @@ The supervisor sees:
   computed statistic the supervisor can open, the team's meeting load beside it, and a playbook of
   team-level changes to try;
 - **the team metric explorer:** daily figures and up to 26 metrics for a finished week, with
-  their evidence. Older stored weeks contain the metrics available when the report was made.
+  their evidence. Older stored weeks contain the metrics available when the report was made;
+- **weekly well-being and follow-up:** the team's average on the voluntary weekly WHO-5, and,
+  after a team change, what followed over the next 7 days, each from at least 5 people.
 
 Team figures come only from at least 5 people and never show one person's values. Two things
 name a person, each under its own rule: **named weekly levels**, only for members who turn that
 on themselves, and **check-in alerts**: when a member who opted in shows a sustained, extreme
 change in their own data, the supervisor and the team's HR contact are asked to check in. The
-member is told first and can stop it; the recipients see a name, never a value
+member is told first and can stop it; the recipients see the member's email address, never a value
 ([docs/escalation.md](docs/escalation.md)).
 
-An **MCP server** lets Claude, Codex and other assistants read the same team figures and record
-team decisions ([docs/mcp.md](docs/mcp.md)). Code computes the figures and writes the briefing
-in five fixed slots, including when there is too little data to show a figure.
+An **MCP server** lets Claude, Codex and other assistants read the same team figures, surveys
+and follow-ups, and record team decisions and event changes, each confirmed in the app
+([docs/mcp.md](docs/mcp.md)). A member can also turn on a one-night message that goes to them
+only ([docs/escalation.md](docs/escalation.md#8-the-one-night-message-is-a-different-thing)). Code computes the figures and writes the briefing.
+The briefing uses five fixed metric slots without model selection. The old highlight/event
+selection path is retained for historical tests and a planned comparison, not production.
 
 The product became team-first on 2026-11-25 ([docs/pivot.md](docs/pivot.md)). The earlier
 individual app (a chat about one's own data) is kept behind `FA_PERSONAL_FEATURES` (off) and
@@ -54,7 +59,8 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -e "backend[dev]"
 cp .env.example .env
 # In .env: set FA_TOKEN_KEY (the generation command is in the file) and
-# uncomment and set FA_ADMIN_EMAILS=["you@example.com"].
+# uncomment and set FA_ADMIN_EMAILS=["you@example.com"]. The fixed briefing needs no model key.
+# Optional model-written report prose (--narrate) requires FA_OPENAI_API_KEY.
 docker compose up -d db                       # Postgres on localhost:5433
 alembic -c backend/alembic.ini upgrade head
 uvicorn app.api.main:app --app-dir backend --reload   # API on :8000, its docs on /docs
@@ -136,6 +142,11 @@ older chat scripts in `eval/` use paid models. Read [docs/costs.md](docs/costs.m
 The deployed setup (Railway and Vercel) is in [docs/deployment.md](docs/deployment.md), the API
 in [docs/api.md](docs/api.md).
 
+[Expert feedback](docs/expert-feedback.md) separates team-reported meetings from measured
+results. The [alert review packet](docs/alert-thresholds-for-review.md) records the current
+rule and questions sent for review. The experimental weekly score remains in
+[draft PR #300](https://github.com/assi09/Patterns/pull/300), pending Dr. Romani's answer.
+
 ## Repository layout
 
 | Path | Contents |
@@ -143,7 +154,7 @@ in [docs/api.md](docs/api.md).
 | `backend/` | FastAPI service: data ingestion, analysis tools, agent, API |
 | `mobile/` | Expo (React Native) app for iOS, Android and web |
 | `eval/` | Evaluation scripts for check-in alerts, weekly reports, the explorer, MCP and the individual chat. Model costs are documented in [docs/costs.md](docs/costs.md). |
-| `docs/` | [Current state](docs/current.md) (start here), [what is left](docs/plan.md), [status log](docs/status.md), [teams](docs/teams.md), [check-in alerts](docs/escalation.md), [MCP](docs/mcp.md), [API reference](docs/api.md), [architecture](docs/architecture.md), [evaluation](docs/evaluation.md), [deployment](docs/deployment.md) |
+| `docs/` | [Current state](docs/current.md) (start here), [what is left](docs/plan.md), [status log](docs/status.md), [teams](docs/teams.md), [check-in alerts](docs/escalation.md), [MCP](docs/mcp.md), [API reference](docs/api.md), [architecture](docs/architecture.md), [evaluation](docs/evaluation.md), [deployment](docs/deployment.md), [expert feedback](docs/expert-feedback.md), [alert review](docs/alert-thresholds-for-review.md), [load-label extension, offline only](docs/extensions/load-label.md) |
 
 ## Contributing
 
@@ -247,7 +258,7 @@ written to Google until the person confirms it in the app. Writes also need
 app asks for the first time someone logs. Add both scopes to the consent screen's data access.
 Any of Google's workout types can be logged; the server adds what the tracker recorded during it
 (calories, heart rate and zones, and steps, distance or swim lengths where Fitbit records them).
-See [docs/workouts.md](docs/workouts.md).
+See [docs/legacy/workouts.md](docs/legacy/workouts.md).
 
 ### Mobile app
 
