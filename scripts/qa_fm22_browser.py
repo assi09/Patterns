@@ -35,6 +35,14 @@ def main():
         "wrong_date",
         "broken_later_metric",
     )
+    expected_errors = {
+        "network": "Could not reach the server.",
+        "unavailable": "Service temporarily unavailable.",
+        "malformed_json": "The server returned an unreadable response. Please try again.",
+        "missing_metrics": "The server returned incomplete or incompatible daily figures. Please try again.",
+        "broken_later_metric": "The server returned incomplete or incompatible daily figures. Please try again.",
+        "wrong_date": "The server returned figures for a different requested date. Please try again.",
+    }
     results = []
     with tempfile.TemporaryDirectory(prefix="patterns-fm22-") as scratch:
         bind = engine.__wrapped__(Path(scratch))
@@ -180,6 +188,7 @@ def main():
                     )
                     page.get_by_text("Could not load this", exact=True).wait_for()
                     assert faults
+                    page.get_by_text(expected_errors[fault], exact=True).wait_for()
                     assert (
                         page.get_by_text(
                             "Daily team figures · " + target, exact=True
@@ -211,6 +220,7 @@ def main():
                             "cached_figure_hidden": True,
                             "selected_date_retained": True,
                             "retry_uses_backend": True,
+                            "expected_error_matched": True,
                             "javascript_errors": len(errors),
                             "console_error_events": len(console_errors),
                             "injected_failed_requests": len(faults),

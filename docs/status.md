@@ -865,3 +865,21 @@ delivery records. Mobile lint/typecheck and all 30 suites/285 tests pass; Expo D
 20/20 and web export succeeds. The changed connection screen was inspected in light and dark
 modes with synthetic demo accounts and no browser errors. Full backend and required CI remain
 the merge gate; no new paid assistant run is claimed.
+
+
+## 2026-12-03 — FM-22, current contracts and duplicate-session retest
+
+Karim requested these reliability gaps be investigated if still undone. #320 already added
+the daily-response guard; stale docs still called FM-22 planned. A further date-entry reset
+after error/retry was reproduced and fixed (`af583be`). The exported daily view passes 12/12
+fault/theme cases; the FM-22 unit selection passes 29/29. Current API fixtures pass 45/45 shape
+checks in 11 groups, including the two consent fields missing from the older 42/44 replay.
+All new fixtures are fully generated, with no LifeSnaps/PMData records or real provider calls.
+
+#324 already fixed cross-session duplicates. The new `b24caf0` regression uses fresh MCP
+servers/auth contexts and new request IDs, finding one proposed draft and no notifications;
+conflicting overlap is refused. The old assistant benchmark remains 11/12. Complete backend
+3,399 passed/16 skipped/6 known xfails; mobile 292 tests/30 suites and coverage, lint/typecheck,
+Expo Doctor 20/20 and web export pass. See [the completed record](reliability-followup-2026-12-03.md)
+for revisions, repeat commands and boundaries. Raw bodies, screenshots and fixture credentials
+remain ignored. No paid run, production outage, email or deployment was performed.

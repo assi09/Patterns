@@ -17,6 +17,22 @@ evaluation counts below were measured with nine report metrics and have not been
 for this ten-metric family; they remain historical results at their recorded revisions.
 Stored reports and briefings are not rewritten. See [fixed-five-brief.md](fixed-five-brief.md).
 
+## App failure, contract and duplicate-draft follow-up, 2026-12-03
+
+[Completed evidence](reliability-followup-2026-12-03.md): FM-22 was partly implemented in
+merged #320; it is no longer only planned. A further date-entry reset after retry is fixed in
+`af583be`. The exported daily supervisor screen passes 12/12 controlled fault/recovery cases
+in light/dark mode, and 29 FM-22 unit cases pass. A fresh backend `5714fcc` capture matches the
+actual mobile types for 45/45 responses in all 11 sampled contract groups; the older 42/44
+replay remains at its original revisions. All fixtures here are fully generated; no LifeSnaps
+or PMData records are used. This is bounded local app evidence, not full release sign-off.
+
+The #324 duplicate fix also passes a new three-server/session-context regression (`b24caf0`):
+different request IDs yield one proposed draft and zero notifications; conflicting overlap is
+refused. All 33 decision-record tests pass. The historical assistant workflow stays 11/12;
+this is not a new external-assistant run. Full local backend: 3,399 passed, 16 skipped, six known
+expected failures; mobile: 30 suites/292 tests, required coverage met; Expo Doctor 20/20.
+
 ## Supervisor acceptance: completed contract follow-up, 2026-12-03
 
 The [latest completed follow-up](supervisor-contract-followup-2026-12-03.md) tests `094335c`:

@@ -107,7 +107,9 @@ python -m pytest -q \
 ```
 
 Keep the original [43/44 result and 44/44 repair check](qa-evidence-2026-11-28.md).
-The full contract checklist still needs fresh responses from the release candidate.
+A separate current-code capture now passes 45/45 sampled responses in all 11 groups:
+[December 3 follow-up](reliability-followup-2026-12-03.md). It does not relabel the older bodies
+or complete every variant in the final contract checklist.
 
 This is a sampled shape check. Date semantics, units, all empty/withheld/null variants, all
 permission transitions and comparisons with the MCP read tools still need explicit cases.
@@ -152,3 +154,15 @@ feedback, engineering regressions and final release acceptance remain separate e
   establish a real-world false-positive rate.
 - Review any resulting changes and rerun affected checks. Obtain the required CI and teammate
   review before merging; this preparation does not authorize release or deployment.
+
+
+## Current app and contract follow-up (2026-12-03)
+
+Use [the completed follow-up](reliability-followup-2026-12-03.md) for the new capture and browser
+commands, revisions, provenance, counts and limits. `qa_current_contracts.py` uses disposable
+fully generated FastAPI/SQLite fixtures and makes no provider or production requests.
+`qa_contracts.cjs --input ... --candidate <full revision>` explicitly labels a new capture and
+records input/type hashes; the default remains the pinned November input. The optional
+`qa_fm22_browser.py` exercises six faults and real retry requests in both themes, after expiring
+the cached query. Native phones, real-provider behavior and the original full release checklist
+retain their separate scope. The November Docker setup's revision refusal is unchanged.
