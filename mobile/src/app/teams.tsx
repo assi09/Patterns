@@ -126,7 +126,7 @@ function TeamSection({ membership }: { membership: Membership }) {
         detail={checkinSwitchDetail(membership, waiting?.sendAfter)}
         accessory={
           <Switch
-            accessibilityLabel="Check-in alerts to my supervisor and the team's HR contact"
+            accessibilityLabel="Check-in alerts to the team's HR contact"
             value={membership.checkinAlerts} // stays off until the consent below is confirmed
             disabled={checkin.isPending}
             onValueChange={(on) => {

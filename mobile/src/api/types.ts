@@ -554,8 +554,13 @@ export interface CheckinEvidence {
   id: string;
   metric: string;
   direction: 'up' | 'down';
-  usualLow: number;
-  usualHigh: number;
+  // checkin-v4: the person's own median of the 28 days before and the line a day had to reach;
+  // alerts raised under v1-v3 carry the usual range (25th-75th percentile) instead
+  usualLow?: number | null;
+  usualHigh?: number | null;
+  usualMedian?: number | null;
+  threshold?: number | null;
+  daysTogether?: number | null;
   margin: number;
   daysFar: number;
   daysWorn: number;

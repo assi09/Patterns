@@ -52,7 +52,6 @@ export function WellbeingForms() {
         <View key={t.teamId}>
           <Survey teamId={t.teamId} name={t.team} />
           <ActionFeedbackForms teamId={t.teamId} />
-          <AlertSharing teamId={t.teamId} />
         </View>
       ))}
     </View>
@@ -218,45 +217,6 @@ export function TeamWellbeing({ teamId, week }: { teamId: string; week?: string 
         onPress={() => setEvidence(!evidence)}
       />
       {evidence && <Text selectable>{JSON.stringify(result.evidence, null, 2)}</Text>}
-    </Tile>
-  );
-}
-
-function AlertSharing({ teamId }: { teamId: string }) {
-  const client = useQueryClient();
-  const query = useQuery({
-    queryKey: ['assistant-alert-sharing', teamId],
-    queryFn: () => api.getAssistantAlertSharing(teamId),
-  });
-  const [review, setReview] = useState(false);
-  const save = useMutation({
-    mutationFn: (enabled: boolean) =>
-      api.setAssistantAlertSharing(teamId, enabled, query.data?.consentVersion),
-    onSuccess: () => {
-      setReview(false);
-      void client.invalidateQueries({ queryKey: ['assistant-alert-sharing', teamId] });
-    },
-  });
-  if (!query.data) return null;
-  return (
-    <Tile>
-      <Text variant="headline">Supervisor assistant access · check-ins</Text>
-      <Text>{query.data.enabled ? 'On' : 'Off by default'}</Text>
-      {review && <Text>{query.data.wording}</Text>}
-      <Choice
-        label={
-          query.data.enabled
-            ? 'Turn off assistant sharing'
-            : review
-              ? 'I agree · enable sharing'
-              : 'Review optional sharing'
-        }
-        disabled={save.isPending}
-        onPress={() =>
-          query.data?.enabled ? save.mutate(false) : review ? save.mutate(true) : setReview(true)
-        }
-      />
-      {save.isError && <Text>Could not change sharing. Try again.</Text>}
     </Tile>
   );
 }

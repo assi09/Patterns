@@ -1016,8 +1016,8 @@ const MOCK_CONSENT = {
     "Your supervisor will also see your name with your own weekly recovery, sleep, strain and stress, each as below, within or above your own usual range and as the week's average. Nothing else: no days, no other metrics, no chats. You can turn this off at any time; your row then disappears, including from past weeks.",
   levelsConsentVersion: 'team-levels-v1',
   checkinConsent:
-    "If your own data shows a sustained, extreme change, at least two of time asleep, heart rate variability and resting heart rate far outside your usual range on at least 4 days of a week, your supervisor and the team's HR contact will be asked to check in with you, by name. A few bad days in a row, such as a cold, can occasionally be enough. The inbox message and email do not include your name; they see it when they open Check-ins, with nothing else: no values, no metrics, no reason. You are told first, at once, and see what raised it. It goes out one hour later unless you stop it; you can also send it straight away. You can turn check-in alerts off at any time. These are roles: if someone else takes one on, they receive alerts from then on, and whoever leaves it loses access at once.",
-  checkinConsentVersion: 'checkin-v3',
+    "If your own data shows a sustained, extreme change, at least two of these on at least 4 days of a week, on the same day: time asleep 60 minutes or more below your usual, heart rate variability 20% or more below your usual, resting heart rate 7 beats or more above your usual (your usual is your own median of the four weeks before), the team's HR contact will be asked to check in with you, by name. Your supervisor is never told. A few bad days in a row, such as a cold, can occasionally be enough. The inbox message and email do not include your name; they see it when they open Check-ins, with nothing else: no values, no metrics, no reason. You are told first, at once, and see what raised it. It goes out one hour later unless you stop it; you can also send it straight away. You can turn check-in alerts off at any time. This is a role: if someone else takes it on, they receive alerts from then on, and whoever leaves it loses access at once.",
+  checkinConsentVersion: 'checkin-v4',
 };
 const assistantAlertSharing = new Map<string, boolean>();
 function mockAlertSharing(teamId: string): AssistantAlertSharing {
@@ -1132,14 +1132,16 @@ function mockTeamCalendar() {
 function sampleCheckin(membership: Membership): OwnCheckin {
   const now = Date.now();
   const day = (offset: number) => new Date(now + offset * 86_400_000).toISOString().slice(0, 10);
-  const signal = (metric: string, direction: 'up' | 'down', low: number, high: number, mean: number) => ({
+  // checkin-v4: from the person's own median, a day counted when two signals were past their line
+  const signal = (metric: string, direction: 'up' | 'down', median: number, line: number, mean: number) => ({
     id: `checkin-${metric}`,
     metric,
     direction,
-    usualLow: low,
-    usualHigh: high,
-    margin: high - low,
+    usualMedian: median,
+    threshold: line,
+    margin: Math.abs(median - line),
     daysFar: 6,
+    daysTogether: 5,
     daysWorn: 7,
     recentMean: mean,
     usual: { start: day(-34), end: day(-7) },
@@ -1154,10 +1156,10 @@ function sampleCheckin(membership: Membership): OwnCheckin {
     sendAfter: new Date(now + 3_600_000).toISOString(), // one hour
     sentAt: null,
     withdrawnAt: null,
-    recipients: "your supervisor and the team's HR contact",
+    recipients: "the team's HR contact",
     evidence: [
-      signal('sleep_minutes', 'down', 400, 445, 250),
-      signal('hrv_ms', 'down', 40, 50, 22),
+      signal('sleep_minutes', 'down', 420, 360, 250),
+      signal('hrv_ms', 'down', 45, 36, 22),
     ],
   };
 }
@@ -1167,8 +1169,8 @@ let receivedCheckins: ReceivedCheckin[] = [
     person: 'sam@example.com',
     team: 'Design',
     sentAt: new Date(Date.now() - 3 * 3_600_000).toISOString(),
-    mine: { role: 'supervisor', outcome: null, markedAt: null },
-    others: [{ role: 'hr', outcome: null, markedAt: null }],
+    mine: { role: 'hr', outcome: null, markedAt: null },
+    others: [],
     note: null,
   },
 ];
@@ -1196,7 +1198,8 @@ function waitingCheckin(id: string): OwnCheckin {
 function receivedCheckin(id: string): ReceivedCheckin {
   const role = actionAccount().role;
   const found = receivedCheckins.find((c) => c.id === id);
-  if (!found || (role !== 'supervisor' && role !== 'hr')) {
+  if (!found || role !== 'hr') {
+    // checkin-v4: HR only; a supervisor never opens or marks an individual alert
     throw new ApiError('No such check-in alert.', 'not_found', 404);
   }
   return { ...found };
@@ -2431,7 +2434,7 @@ export const mockClient: ApiClient = {
   getReceivedCheckins: () =>
     later(() => {
       const role = actionAccount().role;
-      return role === 'supervisor' || role === 'hr' ? receivedCheckins : [];
+      return role === 'hr' ? receivedCheckins : []; // checkin-v4: never a supervisor
     }),
   openCheckin: (id) => later(() => receivedCheckin(id)),
   markCheckin: (id, outcome, note) =>
