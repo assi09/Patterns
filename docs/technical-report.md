@@ -159,9 +159,10 @@ assistant scores have not been rescored against those requirements.
 Issue #246 remains open. Draft [#271](https://github.com/assi09/Patterns/pull/271) fixes tested
 phrase cases and proposes a roster identity check, but that check can confirm hidden membership
 and emails do not provide every member's verified name. The
-[note-policy proposal](team-note-policy-proposal.md) makes the alternatives and legacy transition
-reviewable. Passing CI on a draft does not accept this consent conflict or establish general
-privacy. The implementation remains on hold.
+[December 3 implementation check](team-note-policy-proposal.md#december-3-implementation-check)
+records what landed in #307. Event changes already require approval, retain their ID and
+preserve historical dates. Free-text event creation and legacy note content reaching the
+team agent remain the unresolved parts of the structured-event proposal.
 
 The team recorded two expert meetings. Employee Health flagged privacy risks and advised
 using study-supported metrics consistently. Dr. Romani asked how alert thresholds are chosen
