@@ -830,20 +830,6 @@ def team_action_followup(
     return followup.result(db, action, today)
 
 
-def team_checkin_alerts(db: Session, user: User, team_id: str) -> dict:
-    """No alerts, ever: since checkin-v4 a supervisor receives none (Dr. Romani's review,
-    2026-12-03). The tool stays so an assistant that cached the old tool list gets a clear answer
-    instead of an unknown-tool error; it still refuses a team the caller does not supervise."""
-    _supervised(db, user, team_id)
-    return {
-        "alerts": [],
-        "note": (
-            "Check-in alerts go to the member and the team's HR contact only, never to a "
-            "supervisor or their assistant. Supervisors see team-level aggregates only."
-        ),
-    }
-
-
 def team_events(db: Session, user: User, team_id: str) -> dict:
     team = _supervised(db, user, team_id)
     rows = db.scalars(
