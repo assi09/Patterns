@@ -137,7 +137,7 @@ ready for review; deployment and an external final evaluation are separate steps
 Codex's live review showed that code rewriting the reader from phrases broke correct readings:
 "24 hours earlier than that day" lost its shift to "that day". The redesign follows one rule:
 **code checks the reader and never rewrites it**, except where only one reading is possible. The
-acceptance criteria were written first, in [acceptance-structured-requests.md](acceptance-structured-requests.md).
+acceptance criteria were written first, in [acceptance-structured-requests.md](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/acceptance-structured-requests.md).
 
 - **Checks, not rewrites** (`backend/app/agent/checks.py`). Code reads the facts the words fix:
   dates written out, a shift such as "two days earlier", "that same day", "this week" or "last
@@ -217,10 +217,10 @@ frozen expected meaning, plus the replay's bad readings where they show a check 
 
 ## After the v5 audit (2026-11-20)
 
-The [v5 audit](independent-audit-v5-handoff.md) recorded 66 pass, 8 partial and 17 fail over 91
+The [v5 audit](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/independent-audit-v5-handoff.md) recorded 66 pass, 8 partial and 17 fail over 91
 turns. It found the reader usually right and later code losing or contradicting its decision.
 All 25 turns that did not pass are targeted below; they are development material now, so a
-fresh frozen set is what can measure the change. The [plan](pr-195-v5-reliability-plan.md) fixes the places
+fresh frozen set is what can measure the change. The [plan](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/pr-195-v5-reliability-plan.md) fixes the places
 where that happens, by rule rather than by wording. Nothing here was checked with a paid run.
 
 - **Date relations.** New period kinds: `after_earlier` / `before_earlier` (the N days right
@@ -273,7 +273,7 @@ Not done: a fresh frozen evaluation; paired-phrasing consistency is for that run
 
 ## After the v6 audit (2026-11-20)
 
-The [v6 live audit](independent-audit-v6-handoff.md) of `9684d77` passed 209 of 254 fresh turns
+The [v6 live audit](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/independent-audit-v6-handoff.md) of `9684d77` passed 209 of 254 fresh turns
 fully (19 partial, 26 fail); direct lookups 67/68, actions 18/18 and explicit memory 20/20 held,
 while eight follow-ups answered the old interval and a "same week" count used the wrong week. Its
 45 non-passing turns had six causes, each fixed as a rule. Nothing here was checked with a paid run.
@@ -340,7 +340,7 @@ three-turn results may include failures from it.
 
 ## After the independent audit of `b730fda` (2026-11-20)
 
-Codex's audit of the frozen head ([handoff](independent-audit-b730fda-handoff.md)): 90/110 fresh
+Codex's audit of the frozen head ([handoff](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/independent-audit-b730fda-handoff.md)): 90/110 fresh
 turns fully correct, both wordings 37/55. Direct lookups 24/24, mixed requests 8/8, memory 16/16
 and the PHIA B1 gate 24/24 held. Adjacent-period follow-ups 15/24, investigations 5/12, guidance
 2/4. Each failure family was traced to its code path and fixed at that point, not per wording:
@@ -398,8 +398,8 @@ after them. The next independent run should reuse fresh paired wordings for thes
 
 ## Edits to an earlier result or card (2026-11-21)
 
-Codex's review of `a196c6d` ([plan](a196c6d-root-causes-and-fix-plan.md),
-[audit](independent-audit-a196c6d-handoff.md)) showed that the date executor reproduces all 48
+Codex's review of `a196c6d` ([plan](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/a196c6d-root-causes-and-fix-plan.md),
+[audit](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/independent-audit-a196c6d-handoff.md)) showed that the date executor reproduces all 48
 date follow-ups of the last two independent decks when given the intended edit, while the live
 agent got 30/48: 13 of the 18 misses had the right number of days on the wrong side of, or at
 the wrong distance from, the earlier period. The work moved from adding follow-up wordings to
@@ -452,7 +452,7 @@ Fixes from the same review that need no smarter model:
 
 ## After the independent audit of `9228fe6` (2026-11-21)
 
-Codex's audit ([handoff](independent-audit-9228fe6-handoff.md)) kept the paused-workout repair
+Codex's audit ([handoff](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/independent-audit-9228fe6-handoff.md)) kept the paused-workout repair
 (8/8), memory (6/6), evidence versioning and PHIA B1 (24/24), and held the merge on dates (16/24
 follow-ups), investigations (3/16), food (3/6) and guidance (0/4 fully correct). Its offline
 root-cause checks named the earliest wrong field in each; the changes follow them, with the
@@ -492,10 +492,10 @@ the unchanged gates.
 
 ## After the independent audit of `b3d64ca` and the general repair plan (2026-11-21)
 
-Codex's audit ([handoff](independent-audit-b3d64ca-handoff.md)) confirmed the food chain (10/10),
+Codex's audit ([handoff](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/independent-audit-b3d64ca-handoff.md)) confirmed the food chain (10/10),
 guidance (16/16), comparison and coaching scope, card patches and evidence versions, and held the
 merge on five date follow-ups and one correction moved the wrong way. Its
-[general repair plan](pr-195-general-repair-plan.md) named the contracts behind those and three
+[general repair plan](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/pr-195-general-repair-plan.md) named the contracts behind those and three
 more defects its offline probes reproduced. Each change below enforces one invariant, tested with
 the plan's reproduction and its contrasting control (`tests/test_b3_reliability.py`):
 
@@ -514,7 +514,7 @@ yet. The plan's matched-reader step and Codex's unseen paired deck decide whethe
 
 ## After the independent audit of `689fa7c` (2026-11-21)
 
-Codex's expanded audit ([handoff](independent-audit-689fa7c-handoff.md)) of 592 fresh turns held
+Codex's expanded audit ([handoff](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/independent-audit-689fa7c-handoff.md)) of 592 fresh turns held
 the merge: 504 full, 33 partial, 55 failed, with direct metric openings at 68/68 and date
 follow-ups at 44/68. Grouped by first wrong decision, most failures share a few causes. Twenty
 were a redo that could not carry an edit, and seven were a date edit's offset given for the
@@ -544,7 +544,7 @@ the verifier to check adjacent prose, a larger change.
 
 ## After the offline review of `40baaee` (2026-11-21)
 
-Codex's offline review ([findings](pr-195-40baaee-offline-review.md)) reproduced seven gaps the
+Codex's offline review ([findings](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/pr-195-40baaee-offline-review.md)) reproduced seven gaps the
 suite missed, with supplied reader fields and no paid call. Each fix enforces the contract and is
 tested with the review's reproduction and contrasting controls (`tests/test_40baaee_review.py`):
 
@@ -564,7 +564,7 @@ reader schema itself is still unmeasured live.
 
 ## After the offline review of `462f700` (2026-11-21)
 
-Codex's next review ([findings](pr-195-462f700-offline-review.md)) found that §7 above was not
+Codex's next review ([findings](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/pr-195-462f700-offline-review.md)) found that §7 above was not
 enough. The joined claim texts were still the model's: an unreported outcome ("You have been
 feeling more run down", "You have been walking to work") written inside a valid steps-change
 claim was accepted and published. It also found two replay boundaries. Fixes, tested with the
@@ -583,7 +583,7 @@ the capped matched-reader comparison.
 
 ## After the review and matched-reader comparison of `e1c1eec` (2026-11-22)
 
-Codex's matched comparison ([handoff](independent-audit-e1c1eec-handoff.md)) put the new reader
+Codex's matched comparison ([handoff](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/independent-audit-e1c1eec-handoff.md)) put the new reader
 at 133/150 against 103/150 on exposed development inputs, with 42 improved and 12 spoiled. Most
 of the spoiled cases were one regression: "the next four days after that block" fell from
 12/12 to 3/12, because the reader placed the new last day where the first belonged. The review
@@ -607,7 +607,7 @@ and the retry still reads the recall as unsure.
 
 ## After the review and matched-reader comparison of `bcdb0ff` (2026-11-22)
 
-Codex's comparison ([handoff](independent-audit-bcdb0ff-handoff.md)) put the reader at 146/152,
+Codex's comparison ([handoff](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/independent-audit-bcdb0ff-handoff.md)) put the reader at 146/152,
 against 138/152 for the e1c1eec reader on the same exposed inputs. Successor blocks went from
 7/12 to 12/12, with no other date relation spoiled. It also found three code gaps and three
 reader misses. Fixes, tested with the review's reproductions and controls

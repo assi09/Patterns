@@ -36,7 +36,7 @@ compare before calibration. None of these calculations is a significance test.
 
 Inputs list HRV / resting heart rate / sleep minutes / breathing rate / steps. The exact
 expected values are specified as fractions in [unit tests](../backend/tests/test_weekly_score.py),
-independently checked with decimal arithmetic before implementation. The handoff's estimates
+independently checked with decimal arithmetic before implementation. The proposal's estimates
 for A–D differ from the stated formula; all seven proposed classes agree with the computation.
 
 | Case | Synthetic weekly means | Computed change (6 decimals) | Class |

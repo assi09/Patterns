@@ -70,5 +70,5 @@ again, so a changed fact becomes a replacement card (#231).
   status (6 of 10 on main and with the fixes alike).
 - **Not re-measured:** a fresh multi-turn conversation set; a claim of better follow-ups
   overall needs one. PHIA and memory were re-run on 2026-11-23 (above).
-- Open items from the #195 backlog: [pr-195-followup-issues.md](pr-195-followup-issues.md), each
+- Open items from the #195 backlog: [pr-195-followup-issues.md](https://github.com/assi09/Patterns/blob/v0.9-personal/docs/pr-195-followup-issues.md), each
   marked fixed, partly fixed or open. The individual chat is retired, so none of them is planned.

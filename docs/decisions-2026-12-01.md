@@ -1,7 +1,7 @@
 # Decisions of 2026-12-01 and the evidence behind them
 
-For Claude Code and Codex. Read this before changing anything. Each decision says what to
-build, what backs it, and what is only a design choice. Nothing here is a medical claim.
+The team's decisions of 2026-12-01. Each says what to build, what backs it, and what is only a
+design choice. Nothing here is a medical claim.
 
 **Evidence status.** Every study below was read from its abstract or a search excerpt, not
 the full paper. Check a study before it goes on a slide or into the report. Where a number has

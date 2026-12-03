@@ -27,7 +27,7 @@ conversations for regression tests, then freeze fresh conversations with new wor
 evidence and card states before measuring generalization. Report full, partial and failed turns
 per area. A reader-only replay diagnoses interpretation and cannot establish a new answer score.
 See the [dated results](../experiments.md#agent-reliability-from-november-17-to-19) and
-[remaining issues](../status.md#open-issues).
+[remaining issues](status-individual.md#open-issues).
 
 ## The systems compared
 
