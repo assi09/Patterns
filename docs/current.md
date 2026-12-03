@@ -5,7 +5,7 @@
 > and [escalation.md](escalation.md). Results for the individual side stand for the code they were
 > measured on and are kept in [legacy/current-individual.md](legacy/current-individual.md).
 
-**The one page for what is true now.** This candidate integrates main `41fe46d`, #329 and the supervisor contract repairs (2026-12-03). The last recorded production deployment runs the app code of #307 (`e0ba319`, deployed 2026-12-02 with migrations 0047–0049);
+**The one page for what is true now.** This candidate integrates main `af098b4`, #329 and the supervisor contract repairs (2026-12-03). The last recorded production deployment runs the app code of #307 (`e0ba319`, deployed 2026-12-02 with migrations 0047–0049);
 The candidate also contains subsequent code changes; the HR-only routing and removed MCP alert tool are not claimed deployed here. Every result below names the revision it was measured on and whether it still describes
 today's code. The history (audits, plans, negative results, superseded numbers) is kept as it was
 written, in the documents listed at the end; where one of them contradicts this page, this page is
