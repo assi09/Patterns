@@ -21,11 +21,11 @@ Each item is its own small PR, per [AGENTS.md](../AGENTS.md).
 | What | Notes |
 |---|---|
 | Tell the pilot members who had check-in alerts on to agree again | checkin-v3 is live (#289, 2026-12-01); consents to earlier rules are paused until renewed; an alert already waiting keeps its deadline. Deploying `checkin-v4` pauses them all again |
-| Decide on deploying `checkin-v4` | Dr. Romani's thresholds, HR only; implemented and evaluated on its branch, not deployed ([evaluation.md](evaluation.md#checkin-v4-dr-romanis-thresholds-2026-12-03)) |
-| Sick-style alert on Dr. Romani's review | built as `two-nights-v1` (#329) after #330's evaluation: about 8x the detection of the reviewed proposal at the same firing; 1 in 1,000 not decidable on 51 people |
+| Deploy `checkin-v4` | merged (#329, with #326); deploys with main. Dr. Romani's thresholds, HR only ([evaluation.md](evaluation.md#checkin-v4-dr-romanis-thresholds-2026-12-03)) |
+| Sick-style alert on Dr. Romani's review | built as `two-nights-v1` after #330's evaluation: about 8x the detection of the reviewed proposal at the same firing; 1 in 1,000 not decidable on 51 people |
 | Weekly label band | #301 missed 80% steady because real weeks drift (mostly resting heart rate), not the weights she approved; decide whether to widen the band (0.70 meets it on 30 and 21) or rescale, each with its own run |
 | Review Jad's PRs | #265 and #270 are merged; #271 after the requested changes (#246); #295 and #303 are drafts |
-| Decide what waits on the owner | the one-night message's width (live 0.5; the corrected rerun of #304 picks 1.0); #300, the experimental weekly score (weights approved by Dr. Romani 2026-12-03), with #301 and #310 stacked on it; #302, the sick-style alert evaluation |
+| Decide what waits on the owner | the one-night message's width (live 0.5; the corrected rerun of #304 picks 1.0); the experimental weekly score (merged as isolated analysis in #300, with #301/#310 evaluations; no app/MCP exposure), and the evaluated but unbuilt sick-style alert (#302/#330) |
 | The pilot report, for the team product | aggregates only, computed inside Railway; `python -m app.pilot_report` was written for the chat, so the team parts (weekly reports, check-ins, consents, syncs) are what to report |
 | Agree the final version with Jad | one named revision, so his QA runs once on what is presented |
 | Final technical report | results from [evaluation.md](evaluation.md) and [current.md](current.md), with Jad's sections |
@@ -59,9 +59,32 @@ product and the agreed AUBMC review belong to current preparation.
 ## Done since 2026-12-01
 
 - [PR #307](https://github.com/assi09/Patterns/pull/307): weekly WHO-5, action follow-ups,
-  supervisor survey and follow-up reads, sent check-in alerts through MCP with separate consent,
+  supervisor survey and follow-up reads (individual check-in alerts are now HR-only, with no MCP tool),
   and event changes confirmed in the app ([who5.md](who5.md), [mcp.md](mcp.md)). Merged and
   deployed on 2026-12-02 with migrations 0047–0049, after #306 (Expo 58 patches).
 - #296: simultaneous approvals and "send now" lock the row (LOAD-04 15/15 after the fix).
 - The designed load-label extension, offline only: #308–#315
   ([extensions/load-label.md](extensions/load-label.md)). The health trigger stays today's rule.
+
+
+## Completed supervisor acceptance evidence, 2026-12-03
+
+Criterion 2's [completed local assessment](supervisor-acceptance-final-2026-12-03.md), candidate
+`2165c37`: supervisor tool/schema/guidance fixes, twenty fresh request/state variants, 17
+acceptable and three requiring review. Constructed LifeSnaps/PMData groups contain **real Fitbit
+records**; workplace scenarios are **fully generated** and labelled. This is AI semantic review,
+not human user validation. Both runs total $1.5148961 at subscription list price within $3;
+no further model run is planned. This does not execute the broader final-release checklist,
+deploy changes, or certify the separate direction-band work.
+
+
+### Supervisor contract follow-up completed
+
+[Latest measured evidence](supervisor-contract-followup-2026-12-03.md), `094335c`: 13/14
+acceptable, one default-week generalization requiring review. General metadata distinguishes
+counts from withheld averages, coverage from uncomputed sensitivity, and weekly tool defaults
+from selected dates. Research groups contain **real LifeSnaps/PMData Fitbit records**; workplace
+scenarios are **fully generated** and labelled. All three runs total $2.0540797 under the shared
+$3 authorization. Criterion 2's bounded acceptance/review evidence is complete; merge remains
+conditional on verification and the required backend/mobile checks. This is not release-wide
+QA sign-off, production verification or human user validation.

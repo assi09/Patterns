@@ -669,7 +669,7 @@ export interface HarnessSubmission {
   createdAt: ISODateTime;
 }
 
-/** A sent alert as HR or the supervisor sees it: who, which team, when; never why. */
+/** A sent alert as HR sees it: who, which team, when; never why. */
 export interface ReceivedCheckin {
   id: string;
   person: string;
@@ -1111,7 +1111,7 @@ export interface ApiClient {
   getTeamCalendar(teamId: string, week?: ISODate): Promise<TeamCalendar>; // supervisors
   sendCheckinNow(id: string): Promise<OwnCheckin>; // before the hour is up
   stopCheckin(id: string): Promise<OwnCheckin>; // this alert only; the switch stays on
-  getReceivedCheckins(): Promise<ReceivedCheckin[]>; // HR and supervisors
+  getReceivedCheckins(): Promise<ReceivedCheckin[]>; // HR only
   openCheckin(id: string): Promise<ReceivedCheckin>;
   markCheckin(id: string, outcome: CheckinOutcome, note?: string): Promise<ReceivedCheckin>;
   setTeamHr(

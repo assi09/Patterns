@@ -71,3 +71,19 @@ it('mock requires membership, current consent and complete WHO-5 responses', asy
     code: 'not_member',
   });
 });
+
+it('mock cannot reopen retired supervisor alert sharing with historical consent', async () => {
+  jest.useFakeTimers();
+  await saveToken((await fast(mockClient.logIn(DEMO_OWNER))).token);
+  const preview = await fast(mockClient.previewTeam('DEMO2345'));
+  const teams = await fast(mockClient.getMyTeams());
+  const joined =
+    teams.find((t) => t.team === preview.team) ??
+    (await fast(mockClient.joinTeam('DEMO2345', preview.consentVersion)));
+  const setting = await fast(mockClient.getAssistantAlertSharing(joined.teamId));
+  expect(setting.enabled).toBe(false);
+  await expect(
+    fast(mockClient.setAssistantAlertSharing(joined.teamId, true, 'supervisor-assistant-v1')),
+  ).rejects.toMatchObject({ code: 'invalid_consent' });
+  expect((await fast(mockClient.setAssistantAlertSharing(joined.teamId, false))).enabled).toBe(false);
+});

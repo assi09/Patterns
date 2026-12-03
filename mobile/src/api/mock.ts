@@ -1019,10 +1019,9 @@ const MOCK_CONSENT = {
     "If your own data shows a sustained, extreme change, at least two of these on at least 4 days of a week, on the same day: time asleep 60 minutes or more below your usual, heart rate variability 20% or more below your usual, resting heart rate 7 beats or more above your usual (your usual is your own median of the four weeks before), the team's HR contact will be asked to check in with you, by name. Your supervisor is never told. A few bad days in a row, such as a cold, can occasionally be enough. The same happens if, on two nights in a row, at least three of these are far from your usual on each night: resting heart rate 8 beats or more above, heart rate variability 25% or more below, breathing rate 3 breaths a minute or more above, skin temperature 0.7 degrees or more above (your usual is your own median of the 28 nights before). At most one alert of either kind goes out in four weeks. The inbox message and email do not include your name; they see it when they open Check-ins, with nothing else: no values, no metrics, no reason. You are told first, at once, and see what raised it. It goes out one hour later unless you stop it; you can also send it straight away. You can turn check-in alerts off at any time. This is a role: if someone else takes it on, they receive alerts from then on, and whoever leaves it loses access at once.",
   checkinConsentVersion: 'checkin-v4',
 };
-const assistantAlertSharing = new Map<string, boolean>();
 function mockAlertSharing(teamId: string): AssistantAlertSharing {
   who5Form(teamId);
-  return {enabled: assistantAlertSharing.get(`${currentAccount().email}:${teamId}`) ?? false, consentVersion: 'supervisor-assistant-v1', wording: "Optional: allow your supervisor’s connected assistants to read already-sent check-in alerts, including your email address, sent date and follow-up status. This includes previous alerts. No readings, reasons or private notes. HR’s assistant has no access. You can turn this off."};
+  return {enabled: false, consentVersion: 'supervisor-assistant-v1', wording: 'Individual check-in alerts go to the employee and HR only. Supervisor assistant sharing is no longer available, including for historical alerts.'};
 }
 const who5Responses = new Map<string, {answers: number[]; completedOn: string}>();
 function who5Form(teamId: string): Who5Form {
@@ -2710,10 +2709,10 @@ export const mockClient: ApiClient = {
   saveActionFeedback: () => later(() => { throw new ApiError('No action ready for feedback in this demo.', 'invalid_feedback', 422); }),
   withdrawActionFeedback: () => later(() => undefined),
   getAssistantAlertSharing: (teamId) => later(() => mockAlertSharing(teamId)),
-  setAssistantAlertSharing: (teamId, enabled, consentVersion) => later(() => {
+  setAssistantAlertSharing: (teamId, enabled) => later(() => {
     const setting = mockAlertSharing(teamId);
-    if (enabled && consentVersion !== setting.consentVersion) throw new ApiError('Agree to sharing first.', 'invalid_consent', 422);
-    assistantAlertSharing.set(`${currentAccount().email}:${teamId}`, enabled); return mockAlertSharing(teamId);
+    if (enabled) throw new ApiError('Supervisor assistant alert sharing is no longer available.', 'invalid_consent', 422);
+    return setting;
   }),
   getWho5: (teamId) => later(() => who5Form(teamId)),
   saveWho5: (teamId, answers, consentVersion, roundStart) => later(() => {

@@ -210,12 +210,10 @@ when, and no health data.
 ## 7. What never touches it
 
 - Detection, escalation and wording remain deterministic. Models never receive readings or reasons.
-  The 2026-12-02 implementation adds separately opted-in supervisor assistant access to already-sent
-  metadata only; it does not enable access through the existing check-in agreement.
-- **No MCP access since `checkin-v4`**: `team_checkin_alerts` stays in the tool list for
-  assistants that cached it, and always returns no alerts with a note saying alerts go to the
-  member and HR only. The `supervisor-assistant-v1` setting (2026-12-02) no longer opens anything
-  and its switch is gone from Settings. HR has no MCP access. See [mcp.md](mcp.md).
+- **No MCP access since `checkin-v4`**: `team_checkin_alerts` is removed; cached calls are
+  rejected. The legacy `supervisor-assistant-v1` setting always reads disabled and cannot be
+  enabled. Its switch is gone from Settings. Prior consent and historical supervisor deliveries
+  confer no access. HR has no MCP access. See [mcp.md](mcp.md).
 - Not in team reports, the briefing, team evidence or emails beyond "you have a check-in alert,
   open the app".
 

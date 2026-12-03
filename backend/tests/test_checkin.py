@@ -1,5 +1,5 @@
 """Check-in alerts (docs/escalation.md): the rule over many synthetic people, then the flow from
-consent to HR and the supervisor, and what each person may and may not see."""
+consent to HR only, and what each person may and may not see."""
 
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -532,6 +532,44 @@ def test_after_the_wait_only_hr_is_asked_to_check_in_and_nothing_more(engine, cl
         assert len(seen) == 1
         assert seen[0]["person"] == "member00@example.com"
         assert "evidence" not in seen[0]
+
+
+@pytest.mark.parametrize("send_now", [False, True])
+@pytest.mark.parametrize("has_hr", [False, True])
+def test_delivery_and_reminder_email_never_reach_supervisor(engine, send_now, has_hr):
+    from app.email import Email
+
+    class RecordingMailer:
+        def __init__(self):
+            self.messages: list[Email] = []
+
+        def send(self, email: Email) -> None:
+            self.messages.append(email)
+
+    team_id = make_team(engine)
+    if not has_hr:
+        with session_scope(engine) as db:
+            db.get(Team, uuid.UUID(team_id)).hr_id = None
+    raise_now(engine, team_id)
+    mailer = RecordingMailer()
+    with session_scope(engine) as db:
+        alert = db.scalar(select(CheckinAlert))
+        if send_now:
+            person = db.get(User, alert.user_id)
+            checkin.send_now(db, person, str(alert.id), NOW, mailer, "https://example.com")
+        else:
+            assert checkin.send_due(db, NOW + timedelta(minutes=61), mailer) == 1
+    assert [message.to for message in mailer.messages] == (["hr@example.com"] if has_hr else [])
+    with session_scope(engine) as db:
+        # Historical supervisor delivery records must not re-enable reminder emails.
+        boss = db.scalar(select(User).where(User.email == "boss@example.com"))
+        alert = db.scalar(select(CheckinAlert))
+        db.add(CheckinMark(alert_id=alert.id, user_id=boss.id, role="supervisor"))
+    mailer.messages.clear()
+    with session_scope(engine) as db:
+        checkin.remind_due(db, NOW + timedelta(days=5), mailer)
+    assert [message.to for message in mailer.messages] == (["hr@example.com"] if has_hr else [])
+    assert inbox(engine, "boss@example.com") == []
 
 
 def test_nobody_else_sees_or_marks_it(engine, client):

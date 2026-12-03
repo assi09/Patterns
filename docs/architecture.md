@@ -53,7 +53,7 @@ results and can only propose records a person then confirms in the app.
 | Context builder | `backend/app/agent/context.py` | conversation history, attachments, cited evidence and selected memory |
 | Accounts | `backend/app/auth/`, `backend/app/api/auth.py` | email and password (scrypt), sessions as hashed tokens, owner approval or a configured pilot invitation, `python -m app.auth` |
 | API | `backend/app/api/` | auth, `/teams/*` (reports, metrics, evidence, notes, changes, HR invitation, WHO-5 answers and survey averages, action follow-ups), `/checkins/*`, `/me/unusual-night`, `/google/*`, calendar, MCP tokens; a person's own data only to that person, a team's only as aggregates from at least 5 people ([api.md](api.md)) |
-| Mobile app | `mobile/` | landing, sign-up and sign-in, waiting for approval, Access requests (owner); Today (members), Team, its metric explorer and evidence (supervisors), Check-ins (supervisors and HR), Inbox, Settings (teams, consent, connections, MCP tokens) |
+| Mobile app | `mobile/` | landing, sign-up and sign-in, waiting for approval, Access requests (owner); Today (members), Team, its metric explorer and evidence (supervisors), Check-ins (HR only), Inbox, Settings (teams, consent, connections, MCP tokens) |
 | Advice guard and the Jev client | `backend/app/agent/guard.py`, `jev.py` | checks shown text by meaning |
 | Evaluation suite | `eval/` | PHIA and baselines, planted-effect tests, router, RAG, verifier, team and conversation evaluations; [results](evaluation.md) |
 | The individual side's switch | `backend/app/api/features.py`, `mobile/src/lib/features.ts` | done (#234): `FA_PERSONAL_FEATURES`, off; the individual endpoints answer 404 and its background jobs stop; the account tells the app |
@@ -64,7 +64,7 @@ results and can only propose records a person then confirms in the app.
 | Weekly WHO-5 and action follow-up | `backend/app/teams/wellbeing.py`, `followup.py` | done (#307): voluntary weekly WHO-5 averaged from at least 5 respondents; five measured changes over a fixed 7 days after a team change, with optional helpfulness ([who5.md](who5.md)) |
 | Team metric explorer | `backend/app/teams/explorer.py` | done (#267): 24 metrics a week, 26 since 2026-12-01 (breathing rate and skin temperature), figures made once per team-week and kept ([team-metrics.md](team-metrics.md)) |
 | Team memory | `backend/app/teams/history.py`, `outcome.py` | done (#263, #264): decisions, events and past cases with dated evidence ([change-memory.md](change-memory.md)) |
-| MCP server | `backend/app/harness/` | done (#242, #244): OAuth and hashed personal tokens, 19 role-scoped tools, held submissions; event changes held until confirmed (`teams/event_changes.py`) and sent check-in alerts only with separate consent (`teams/assistant_alerts.py`), #307 ([mcp.md](mcp.md)) |
+| MCP server | `backend/app/harness/` | done (#242, #244): OAuth and hashed personal tokens, 18 role-scoped tools, held submissions; event changes held until confirmed (`teams/event_changes.py`) and no individual check-in alerts through MCP (legacy sharing is disabled), #307 ([mcp.md](mcp.md)) |
 
 ## The team product
 

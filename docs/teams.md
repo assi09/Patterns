@@ -1,8 +1,8 @@
 # Teams: a weekly report for a supervisor
 
 > **2026-11-25:** teams are now the whole product ([pivot.md](pivot.md)). This page is the first
-> gateway, team aggregates. The second, a check-in alert about one person to the supervisor and
-> the team's HR contact, is in [escalation.md](escalation.md); the calendar's meeting load joins
+> gateway, team aggregates. The second, a check-in alert about one person to
+> the team's HR contact only (never the supervisor, since `checkin-v4`), is in [escalation.md](escalation.md); the calendar's meeting load joins
 > the team figures under the same 5-person rule.
 
 **Where things stand (2026-12-03).** Built and on production:

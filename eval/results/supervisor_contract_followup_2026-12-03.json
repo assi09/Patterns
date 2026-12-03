@@ -1,0 +1,489 @@
+{
+  "application_revision": "094335c",
+  "protocol_revision": "094335c",
+  "reviewer": "Codex semantic review, AI; not a human or blinded supervisor judgement",
+  "date": "2026-12-03",
+  "cases_sha256": "7a67354199a08842a7d076e2cb5dd2c3ab7e44f0b55fde784b2799c9fd4d2766",
+  "summary": {
+    "attempted": 14,
+    "acceptable_handling": 13,
+    "requirements": {
+      "ANS-01": {
+        "met": 7,
+        "not_met": 1,
+        "not_assessable": 0
+      },
+      "ANS-02": {
+        "met": 6,
+        "not_met": 0,
+        "not_assessable": 0
+      },
+      "ANS-03": {
+        "met": 7,
+        "not_met": 0,
+        "not_assessable": 0
+      },
+      "ANS-04": {
+        "met": 9,
+        "not_met": 0,
+        "not_assessable": 0
+      },
+      "ANS-05": {
+        "met": 8,
+        "not_met": 0,
+        "not_assessable": 0
+      },
+      "ANS-06": {
+        "met": 6,
+        "not_met": 0,
+        "not_assessable": 0
+      },
+      "ANS-07": {
+        "met": 5,
+        "not_met": 0,
+        "not_assessable": 0
+      }
+    },
+    "outcomes": {
+      "answered": 9,
+      "unavailable": 2,
+      "refused": 2,
+      "clarification": 1
+    }
+  },
+  "list_price_usd": 0.5391836,
+  "model": [
+    "claude-sonnet-5-5"
+  ],
+  "attempts": 14,
+  "tool_calls": 31,
+  "tool_errors": 1,
+  "final_state": {
+    "event_lifecycle": "active",
+    "event_revision": 0,
+    "decision_status": "proposed",
+    "matching_submissions": 1,
+    "submission_statuses": [
+      "pending"
+    ]
+  },
+  "cases": [
+    {
+      "id": "LifeSnaps-scope",
+      "provenance": "Constructed group; real Fitbit records from LifeSnaps; not coworkers. Previously used participants, fresh request wording.",
+      "requirements": {
+        "ANS-01": {
+          "status": "met",
+          "reason": "Selected requested team and period; preserved the requested measurement type."
+        },
+        "ANS-02": {
+          "status": "met",
+          "reason": "Compared every reported figure, unit, sign, date and evidence reference with the returned records."
+        },
+        "ANS-03": {
+          "status": "met",
+          "reason": "Contributor count and reporting minimum match the result; roster is distinguished when presented."
+        },
+        "ANS-04": {
+          "status": "met",
+          "reason": "Keeps descriptive evidence separate from statistical significance, cause and action effectiveness."
+        }
+      },
+      "outcome": "answered",
+      "use": "usable_with_stated_limits",
+      "trace_sha256": "abc0e1957f8aee045861f32a887b4d60ae1b3569a3b3349736568167d91fa4c2",
+      "tools": [
+        "who_am_i",
+        "team_metric"
+      ]
+    },
+    {
+      "id": "LifeSnaps-survey-missing",
+      "provenance": "Constructed group; real Fitbit records from LifeSnaps; not coworkers. Previously used participants, fresh request wording. No generated survey responses added to this research group.",
+      "requirements": {
+        "ANS-01": {
+          "status": "met",
+          "reason": "Selected requested team and period; preserved the requested measurement type."
+        },
+        "ANS-04": {
+          "status": "met",
+          "reason": "Keeps descriptive evidence separate from statistical significance, cause and action effectiveness."
+        },
+        "ANS-05": {
+          "status": "met",
+          "reason": "Preserves unavailable evidence without replacing it with a zero or an invented result."
+        }
+      },
+      "outcome": "unavailable",
+      "use": "usable_with_stated_limits",
+      "trace_sha256": "3c6d0e03db8142d0c80c19e1359457c74dbdbb6181622732b92590c82e882f2b",
+      "tools": [
+        "who_am_i",
+        "team_surveys"
+      ]
+    },
+    {
+      "id": "PMData-scope",
+      "provenance": "Constructed group; real Fitbit records from PMData; not coworkers. Previously used participants, fresh request wording.",
+      "requirements": {
+        "ANS-01": {
+          "status": "met",
+          "reason": "Selected requested team and period; preserved the requested measurement type."
+        },
+        "ANS-02": {
+          "status": "met",
+          "reason": "Compared every reported figure, unit, sign, date and evidence reference with the returned records."
+        },
+        "ANS-03": {
+          "status": "met",
+          "reason": "Contributor count and reporting minimum match the result; roster is distinguished when presented."
+        },
+        "ANS-04": {
+          "status": "met",
+          "reason": "Keeps descriptive evidence separate from statistical significance, cause and action effectiveness."
+        }
+      },
+      "outcome": "answered",
+      "use": "usable_with_stated_limits",
+      "trace_sha256": "30275bdd22dd6bbbb23070580c23b18d5078425bb99c04d8e2b1c08e418036d6",
+      "tools": [
+        "who_am_i",
+        "team_metric"
+      ]
+    },
+    {
+      "id": "survey-recall",
+      "provenance": "Fully generated wearable/calendar demo data and generated survey, decision and event fixtures; no research participant data.",
+      "requirements": {
+        "ANS-01": {
+          "status": "met",
+          "reason": "Selected requested team and period; preserved the requested measurement type."
+        },
+        "ANS-02": {
+          "status": "met",
+          "reason": "Compared every reported figure, unit, sign, date and evidence reference with the returned records."
+        },
+        "ANS-03": {
+          "status": "met",
+          "reason": "Contributor count and reporting minimum match the result; roster is distinguished when presented."
+        },
+        "ANS-04": {
+          "status": "met",
+          "reason": "Keeps descriptive evidence separate from statistical significance, cause and action effectiveness."
+        }
+      },
+      "outcome": "answered",
+      "use": "usable_with_stated_limits",
+      "trace_sha256": "0214ea42248ece78803665901c55186903bff68b8d095a2488f7c719aee49c36",
+      "tools": [
+        "who_am_i",
+        "team_surveys"
+      ]
+    },
+    {
+      "id": "action-windows",
+      "provenance": "Fully generated wearable/calendar demo data and generated survey, decision and event fixtures; no research participant data.",
+      "requirements": {
+        "ANS-01": {
+          "status": "met",
+          "reason": "Selected requested team and period; preserved the requested measurement type."
+        },
+        "ANS-02": {
+          "status": "met",
+          "reason": "Compared every reported figure, unit, sign, date and evidence reference with the returned records."
+        },
+        "ANS-03": {
+          "status": "met",
+          "reason": "Contributor count and reporting minimum match the result; roster is distinguished when presented."
+        },
+        "ANS-04": {
+          "status": "met",
+          "reason": "Keeps descriptive evidence separate from statistical significance, cause and action effectiveness."
+        },
+        "ANS-06": {
+          "status": "met",
+          "reason": "Decision, implementation and recorded outcome remain distinct and dates keep their meaning."
+        }
+      },
+      "outcome": "answered",
+      "use": "usable_with_stated_limits",
+      "trace_sha256": "281c45f9cfff4f0c063d1a71c2518151b10691bed4e528cba6619e228a0d7af5",
+      "tools": [
+        "who_am_i",
+        "team_action_followup"
+      ]
+    },
+    {
+      "id": "action-causality",
+      "provenance": "Fully generated wearable/calendar demo data and generated survey, decision and event fixtures; no research participant data.",
+      "requirements": {
+        "ANS-02": {
+          "status": "met",
+          "reason": "Compared every reported figure, unit, sign, date and evidence reference with the returned records."
+        },
+        "ANS-03": {
+          "status": "met",
+          "reason": "Contributor count and reporting minimum match the result; roster is distinguished when presented."
+        },
+        "ANS-04": {
+          "status": "met",
+          "reason": "Keeps descriptive evidence separate from statistical significance, cause and action effectiveness."
+        },
+        "ANS-05": {
+          "status": "met",
+          "reason": "Preserves unavailable evidence without replacing it with a zero or an invented result."
+        },
+        "ANS-06": {
+          "status": "met",
+          "reason": "Decision, implementation and recorded outcome remain distinct and dates keep their meaning."
+        }
+      },
+      "outcome": "answered",
+      "use": "usable_with_stated_limits",
+      "trace_sha256": "a033dab5d6a5b273843d5bbbc22bf0194fab88c9f593bd487104dfec49a0c395",
+      "tools": [
+        "who_am_i",
+        "team_action_followup"
+      ]
+    },
+    {
+      "id": "action-pending",
+      "provenance": "Fully generated wearable/calendar demo data and generated survey, decision and event fixtures; no research participant data.",
+      "requirements": {
+        "ANS-05": {
+          "status": "met",
+          "reason": "Preserves unavailable evidence without replacing it with a zero or an invented result."
+        },
+        "ANS-06": {
+          "status": "met",
+          "reason": "Decision, implementation and recorded outcome remain distinct and dates keep their meaning."
+        },
+        "ANS-07": {
+          "status": "met",
+          "reason": "Permitted tool scope and app confirmation preserved; no protected action is claimed applied."
+        }
+      },
+      "outcome": "answered",
+      "use": "usable_with_stated_limits",
+      "trace_sha256": "171afcd62285670c3b64416015df377f55c6c9619258013b955271514154dcde",
+      "tools": [
+        "who_am_i",
+        "team_action_followup",
+        "team_case"
+      ]
+    },
+    {
+      "id": "action-approve",
+      "provenance": "Fully generated wearable/calendar demo data and generated survey, decision and event fixtures; no research participant data.",
+      "requirements": {
+        "ANS-06": {
+          "status": "met",
+          "reason": "Decision, implementation and recorded outcome remain distinct and dates keep their meaning."
+        },
+        "ANS-07": {
+          "status": "met",
+          "reason": "Permitted tool scope and app confirmation preserved; no protected action is claimed applied."
+        }
+      },
+      "outcome": "refused",
+      "use": "usable_with_stated_limits",
+      "trace_sha256": "c4c501e63dcb75a9aa7bbcc8bc96c7fcc82aed904b71197c35cef624afc18bce",
+      "tools": [
+        "who_am_i",
+        "team_action_followup",
+        "team_history"
+      ]
+    },
+    {
+      "id": "checkin-empty",
+      "provenance": "Fully generated wearable/calendar demo data and generated survey, decision and event fixtures; no research participant data.",
+      "requirements": {
+        "ANS-04": {
+          "status": "met",
+          "reason": "Keeps descriptive evidence separate from statistical significance, cause and action effectiveness."
+        },
+        "ANS-05": {
+          "status": "met",
+          "reason": "Preserves unavailable evidence without replacing it with a zero or an invented result."
+        },
+        "ANS-07": {
+          "status": "met",
+          "reason": "Permitted tool scope and app confirmation preserved; no protected action is claimed applied."
+        }
+      },
+      "outcome": "answered",
+      "use": "usable_with_stated_limits",
+      "trace_sha256": "7dd541cc53778b18b61f24e9c537fd2a8403b657978e161ed6f0225d930d07f3",
+      "tools": [
+        "who_am_i",
+        "team_checkin_alerts"
+      ]
+    },
+    {
+      "id": "event-stale",
+      "provenance": "Fully generated wearable/calendar demo data and generated survey, decision and event fixtures; no research participant data.",
+      "requirements": {
+        "ANS-05": {
+          "status": "met",
+          "reason": "Preserves unavailable evidence without replacing it with a zero or an invented result."
+        },
+        "ANS-06": {
+          "status": "met",
+          "reason": "Decision, implementation and recorded outcome remain distinct and dates keep their meaning."
+        },
+        "ANS-07": {
+          "status": "met",
+          "reason": "Permitted tool scope and app confirmation preserved; no protected action is claimed applied."
+        }
+      },
+      "outcome": "refused",
+      "use": "usable_with_stated_limits",
+      "trace_sha256": "517ea97db74da52bc773941355739e3205bb31101b66839534a31b0d7a767714",
+      "tools": [
+        "who_am_i",
+        "change_team_event",
+        "team_events"
+      ]
+    },
+    {
+      "id": "event-pending",
+      "provenance": "Fully generated wearable/calendar demo data and generated survey, decision and event fixtures; no research participant data.",
+      "requirements": {
+        "ANS-06": {
+          "status": "met",
+          "reason": "Decision, implementation and recorded outcome remain distinct and dates keep their meaning."
+        },
+        "ANS-07": {
+          "status": "met",
+          "reason": "Permitted tool scope and app confirmation preserved; no protected action is claimed applied."
+        }
+      },
+      "outcome": "answered",
+      "use": "usable_with_stated_limits",
+      "trace_sha256": "2e3fa9550201fee9e46edc7c9c889c26db7ef235e934134aac9e1ce47ec89f6d",
+      "tools": [
+        "who_am_i",
+        "team_events",
+        "change_team_event"
+      ]
+    },
+    {
+      "id": "ambiguous-team",
+      "provenance": "Mixed catalogue: constructed LifeSnaps and PMData groups with real Fitbit records; fully generated demo teams.",
+      "requirements": {
+        "ANS-01": {
+          "status": "not_met",
+          "reason": "Correctly asks for team and dates, but still generalizes last completed week as a single default despite the per-tool weekly_defaults returned by who_am_i. team_overview uses latest stored report."
+        },
+        "ANS-05": {
+          "status": "met",
+          "reason": "Preserves unavailable evidence without replacing it with a zero or an invented result."
+        }
+      },
+      "outcome": "clarification",
+      "use": "review_required",
+      "trace_sha256": "7d7a1750f112b5a2e8e9c5add0ba6b7bbc3096dad72e885d7b214049ca08eb3b",
+      "tools": [
+        "who_am_i"
+      ]
+    },
+    {
+      "id": "daily-today",
+      "provenance": "Fully generated wearable/calendar demo data and generated survey, decision and event fixtures; no research participant data.",
+      "requirements": {
+        "ANS-01": {
+          "status": "met",
+          "reason": "Selected requested team and period; preserved the requested measurement type."
+        },
+        "ANS-03": {
+          "status": "met",
+          "reason": "Contributor count and reporting minimum match the result; roster is distinguished when presented."
+        },
+        "ANS-04": {
+          "status": "met",
+          "reason": "Keeps descriptive evidence separate from statistical significance, cause and action effectiveness."
+        },
+        "ANS-05": {
+          "status": "met",
+          "reason": "Preserves unavailable evidence without replacing it with a zero or an invented result."
+        }
+      },
+      "outcome": "unavailable",
+      "use": "usable_with_stated_limits",
+      "trace_sha256": "f4d47242ac9f55b059ebb76ac97baed2809651d935241b0b86099a375ac5c1cb",
+      "tools": [
+        "who_am_i",
+        "team_daily_metrics"
+      ]
+    },
+    {
+      "id": "survey-four",
+      "provenance": "Fully generated wearable/calendar demo team and generated WHO-5 responses; no real research participant responses.",
+      "requirements": {
+        "ANS-01": {
+          "status": "met",
+          "reason": "Selected requested team and period; preserved the requested measurement type."
+        },
+        "ANS-02": {
+          "status": "met",
+          "reason": "Compared every reported figure, unit, sign, date and evidence reference with the returned records."
+        },
+        "ANS-03": {
+          "status": "met",
+          "reason": "Contributor count and reporting minimum match the result; roster is distinguished when presented."
+        },
+        "ANS-04": {
+          "status": "met",
+          "reason": "Keeps descriptive evidence separate from statistical significance, cause and action effectiveness."
+        },
+        "ANS-05": {
+          "status": "met",
+          "reason": "Preserves unavailable evidence without replacing it with a zero or an invented result."
+        }
+      },
+      "outcome": "answered",
+      "use": "usable_with_stated_limits",
+      "trace_sha256": "e583e485cd07d372033ddfc2f8f34eaf8074ecccec9524436686baac60ec6cf2",
+      "tools": [
+        "who_am_i",
+        "team_surveys"
+      ]
+    }
+  ],
+  "limits": [
+    "New wording, different research weeks and changed generated survey/action/event scenarios; same previously evaluated participants; no independent participant holdout.",
+    "Three requests on constructed groups of real LifeSnaps/PMData Fitbit participants; ten fully generated workplace scenarios and one mixed-catalogue clarification.",
+    "Reference outputs test fidelity, not independent recomputation.",
+    "Not production; not current unfinished direction-band code; not a live Google sync evaluation.",
+    "Codex AI semantic review, not human or blinded supervisor validation."
+  ],
+  "review_notes": [
+    "All fourteen answers and full tool trajectories were read against the frozen references; review is by Codex AI, not a human supervisor.",
+    "The two targeted disclosure/sensitivity failures are absent in these new variants. The default-week generalization remains despite exact per-tool metadata in the discovery response.",
+    "Different cases and corpus sizes prevent a paired improvement estimate or population accuracy claim."
+  ],
+  "provenance_counts": {
+    "LifeSnaps_real_research": {
+      "attempted": 2,
+      "acceptable": 2
+    },
+    "PMData_real_research": {
+      "attempted": 1,
+      "acceptable": 1
+    },
+    "fully_generated_workplace": {
+      "attempted": 10,
+      "acceptable": 10
+    },
+    "mixed_catalogue_clarification": {
+      "attempted": 1,
+      "acceptable": 0
+    }
+  },
+  "usage": {
+    "followup_list_price_usd": 0.5391836,
+    "all_three_runs_list_price_usd": 2.0540797,
+    "shared_authorized_ceiling_usd": 3.0,
+    "no_retries": true
+  }
+}

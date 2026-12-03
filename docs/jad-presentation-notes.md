@@ -12,8 +12,9 @@ and [preparation index](qa-preparation.md) hold the supporting records.
 "My part is reliability, QA and security. I mapped the ways the team product can fail: wrong
 access, insufficient contributing data, failed providers and unsafe or unapproved context.
 The team report uses aggregates from at least five contributors. Check-in identity has a
-separate consent boundary. A supervisor's assistant can read limited details of a sent
-alert only if that member separately enabled assistant sharing. The reading and reason stay private."
+separate consent boundary. Under the doctor-reviewed checkin-v4, individual alerts go only to
+the employee and HR; the supervisor and their assistant receive no alert identity, metadata or
+count. The reading and reason stay private to the member."
 
 Do not say the entire app never names anyone: authorized check-in recipients and separately
 opted-in named weekly levels are distinct product features. A five-person minimum also does

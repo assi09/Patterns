@@ -188,6 +188,38 @@ individual alerts to the employee and HR only. Independent case ratings and an a
 protocol remain pending.
 [Meeting notes](expert-feedback.md) · [Independent rubric-design record](doctor-feedback-record.md).
 
+### 3.8 Completed supervisor task acceptance, 2026-12-03
+
+Local candidate `2165c37` fixes misleading supervisor tool guidance and clarifies ID/date argument
+schemas, without changing statistical calculations or the approval gate. The
+[completed acceptance report](supervisor-acceptance-final-2026-12-03.md) applies a frozen,
+consequence-based all-applicable-requirements threshold to twenty fresh request/state variants:
+**17 acceptable, three requiring review**. No answer retry or paid judge was used. Three
+remaining assistant additions concern hidden respondent counts, unsupported median sensitivity
+and a wrong report-default assumption; the result does not conceal them behind correct numbers.
+
+Eight requests use constructed groups with **real LifeSnaps/PMData Fitbit records**; eleven
+workplace scenarios use **fully generated data**, and one is mixed-catalogue clarification.
+Participants are reused and not coworkers. New weeks and generated states are used; this is
+not a real-world user-value study or an independent participant holdout. Semantic review is by
+Codex AI, not a human supervisor. Reference tool records and fresh database final-state checks
+support bounded acceptance, not independent statistical recomputation. Final cost $0.8196906;
+combined with the original acceptance run $1.5148961, within the shared $3 approval. Deployment
+and the active direction-band change are outside the measured candidate.
+
+### 3.9 Supervisor interpretation metadata follow-up
+
+Candidate `094335c` adds general MCP disclosure, statistical-scope and weekly-selection metadata.
+The [completed follow-up](supervisor-contract-followup-2026-12-03.md) applies the same justified
+acceptance threshold to fourteen fresh variants: **13 acceptable, one requiring review** for an
+assistant default-week generalization. Counts/sensitivity, figures, lifecycle and authority
+requirements pass in their applicable cases. This supplies criterion 2's fresh acceptance/review
+evidence, without claiming perfect external-agent behavior or human user validation.
+Three requests use constructed groups with **real LifeSnaps/PMData Fitbit records**, ten workplace
+scenarios are **fully generated**, and one is mixed-catalogue clarification. The AI reviewer,
+participant reuse, coverage limits and non-comparable corpora are explicit. All three runs cost
+$2.0540797 under the shared $3 subscription list-price ceiling.
+
 ## 4. What is not shown
 
 From [current.md, Known limitations now](current.md#known-limitations-now): the weekly report
