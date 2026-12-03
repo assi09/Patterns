@@ -50,7 +50,11 @@ weeks and reproduced. A model decides only where rules struggle:
   0.458 macro-F1, a zero-shot decision model 0.457, a local classifier 0.557, the only one to pass
   a rule fixed in advance.
 - **Where the model was taken out:** the briefing's model choice of highlights never had more than
-  one priority to choose from in 149 ready real weeks, so the brief now fills five fixed slots.
+  one priority to choose from in 149 ready real weeks, so the brief now fills five fixed slots
+  (HRV, time asleep, resting heart rate, steps, breathing rate). Each has published evidence
+  linking it to work stress, burnout or low mood, which the other metrics lacked. This follows Dr.
+  Sakr's advice (a consistent, study-backed set rather than arbitrary highlights); Dr. Romani called
+  the weights on the same five "all reasonable". Neither chose the five or approved the design.
   The frozen old-against-new comparison (D8) has not been run.
 
 ## 3. Main claims and their evidence

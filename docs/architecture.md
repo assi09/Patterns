@@ -192,10 +192,34 @@ learned part is a classifier, not an agent; it is offline only; the pass is narr
 The briefing used to let a model pick up to three highlights and match team events. On 320 real
 team-weeks (11 teams, 67 people from LifeSnaps and PMData), 149 reports were ready, 2 had a
 priority finding, and **none had more than one**: the model never had a choice to make
-([evaluation-audit.md](evaluation-audit.md#the-varied-team-experiment-real-people)). With Dr. Sakr's
-advice that a fixed set of the most important metrics beats an arbitrary one each time, the model
-was removed (D3 of [decisions-2026-12-01.md](decisions-2026-12-01.md)) and the brief now fills five
-fixed slots ([fixed-five-brief.md](fixed-five-brief.md)). **Not yet measured:** the frozen
+([evaluation-audit.md](evaluation-audit.md#the-varied-team-experiment-real-people)). The model was
+removed (D3 of [decisions-2026-12-01.md](decisions-2026-12-01.md)) and the brief now fills five
+fixed slots: HRV, time asleep, resting heart rate, steps and breathing rate
+([fixed-five-brief.md](fixed-five-brief.md)).
+
+**Why these five, and who reviewed them.**
+- **The studies** ([D1](decisions-2026-12-01.md#d1-the-brief-shows-the-same-five-metrics-every-time)).
+  Each of the five has published evidence linking it to work stress, burnout or low mood:
+  - lower HRV with occupational stress and burnout (systematic reviews);
+  - under 6 hours of sleep as the main risk factor for later burnout (388 workers);
+  - higher heart rate with job stress;
+  - 7,000 or more steps a day with lower depression risk (33 studies, 96,173 adults);
+  - higher breathing rate in sleep with weekly perceived stress (students, not workers).
+
+  The other metrics considered (bedtime, calories, heart-rate zones, Active Zone Minutes, the
+  strain and stress scores) had no such backing, so they are not in the brief. The studies are
+  about individuals and were read from their abstracts; none validates team well-being from
+  wearables.
+- **Dr. Sakr** (Employee Health, 2026-12-01) advised choosing metrics supported by studies and a
+  consistent set rather than arbitrary highlights, with HRV and resting heart rate weighted above
+  steps. The fixed brief follows that advice. The choice of the five is the team's: she did not
+  select them or approve the design ([expert-feedback.md](expert-feedback.md)).
+- **Dr. Romani** (AUB Health and Wellness Center, 2026-12-03) reviewed the weights given to these
+  same five metrics in the weekly label (HRV 30%, resting heart rate 25%, sleep 25%, breathing
+  rate 10%, steps 10%) and called them "all reasonable". She was not asked about the briefing
+  itself.
+
+**Not yet measured:** the frozen
 comparison of the old brief and the new one (D8, `eval/plan_brief_compare_2026-12-01.md`, 24
 synthetic multi-finding recipes in `eval/brief_compare_cases.json`) has not been run. So the claim
 is that the model had nothing to decide on real weeks, not that the fixed brief is better.
