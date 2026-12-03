@@ -1,6 +1,7 @@
 // Client for the real backend API. Endpoints the backend does not serve yet fall back to
 // `fallback` (the mock), so the app can move to the real API one endpoint at a time.
 import { getToken } from './token';
+import { isDailyResponse } from './dailyResponse';
 import type {
   AccessRequest,
   Account,
@@ -14,7 +15,6 @@ import type {
   MemoryPage,
   Credentials,
   DataStatus,
-  DailyTeamMetrics,
   DaySummary,
   DayWorkouts,
   Evidence,
@@ -109,7 +109,16 @@ export async function request<T>(
     clearTimeout(timer);
   }
 
-  const body = await response.json().catch(() => null);
+  const body = await response.json().catch(() => {
+    if (response.ok && response.status !== 204 && response.status !== 205) {
+      throw new ApiError(
+        'The server returned an unreadable response. Please try again.',
+        'invalid_response',
+        response.status,
+      );
+    }
+    return null;
+  });
   if (!response.ok) {
     // The backend answers errors as {"error": {"code", "message"}}.
     const error = body?.error;
@@ -293,11 +302,25 @@ export function httpClient(baseUrl: string, fallback: ApiClient): ApiClient {
       post<Membership>(baseUrl, `/me/teams/${encodeURIComponent(id)}/agreement`, {
         consentVersion,
       }),
-    getDailyTeamMetrics: (id, day) =>
-      request<DailyTeamMetrics>(
+    getDailyTeamMetrics: async (id, day) => {
+      const result = await request<unknown>(
         baseUrl,
         `/teams/${encodeURIComponent(id)}/daily-metrics${day ? '?day=' + encodeURIComponent(day) : ''}`,
-      ),
+      );
+      if (!isDailyResponse(result)) {
+        throw new ApiError(
+          'The server returned incomplete or incompatible daily figures. Please try again.',
+          'invalid_response',
+        );
+      }
+      if ((day && result.day !== day) || (!day && !result.partial)) {
+        throw new ApiError(
+          'The server returned figures for a different requested date. Please try again.',
+          'stale_response',
+        );
+      }
+      return result;
+    },
     getTeamMetrics: (teamId, week) =>
       request<TeamMetrics>(
         baseUrl,
