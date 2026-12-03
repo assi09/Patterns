@@ -516,3 +516,33 @@ def test_dots_only_fold_for_gmail():
 
     assert mailbox(" A.B+x@GoogleMail.com ") == "ab@gmail.com"
     assert mailbox("a.b@example.com") == "a.b@example.com"  # other providers keep their dots
+
+
+def test_the_email_check_accepts_exactly_what_the_old_pattern_did():
+    """The one-pass check replaced a backtracking regex; on random strings over the characters
+    that matter, both agree (inputs are stripped first, so none ends in a newline)."""
+    import random
+    import re
+
+    from app.auth.accounts import looks_like_email
+
+    old = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    rng = random.Random(503)
+    for _ in range(20_000):
+        text = "".join(rng.choice("ab.@ \t") for _ in range(rng.randint(0, 9))).rstrip("\n")
+        assert looks_like_email(text) == bool(old.match(text)), text
+    for good in ("a@b.co", "first.last@sub.example.org", "x@y.z"):
+        assert looks_like_email(good)
+    for bad in ("a@b", "a@.b", "a@b.", "@b.co", "a b@c.d", "a@b@c.d", "a@b.c\n", ""):
+        assert not looks_like_email(bad)
+
+
+def test_the_email_check_stays_fast_on_many_dots():
+    import time
+
+    from app.auth.accounts import looks_like_email
+
+    started = time.perf_counter()
+    for _ in range(200):
+        looks_like_email("!@!." + "!." * 150 + " ")  # CodeQL's slow case, made to fail at the end
+    assert time.perf_counter() - started < 1
