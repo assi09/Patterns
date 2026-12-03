@@ -130,6 +130,47 @@ def plays_for(metric: str) -> list[Play]:
     return [p for p in PLAYS if metric in p.fits]
 
 
+LIVE = ("proposed", "approved")  # declined changes are history, not plans
+
+
+class DuplicateChange(ValueError):
+    """The same change is already on record for overlapping days."""
+
+    def __init__(self, existing: TeamAction):
+        self.existing = existing
+        state = "waiting for approval" if existing.status == "proposed" else "approved"
+        start, end = existing.starts_on, existing.ends_on
+        super().__init__(
+            f"This change is already on record for {start.day} {start:%B %Y} to "
+            f"{end.day} {end:%B %Y} ({state}); change that one instead of planning it twice."
+        )
+
+
+def same_change(
+    db: Session, team: Team, play: str, title: str | None, starts_on: date, ends_on: date
+) -> TeamAction | None:
+    """A live record of the same change whose days overlap these: one change planned twice would
+    be counted twice in the team's history and followed up twice. The same playbook change, or
+    for a change in the supervisor's own words, the same title. Whoever records it (the app, the
+    coach or an assistant through MCP), a change is held once."""
+    for action in db.scalars(
+        select(TeamAction).where(
+            TeamAction.team_id == team.id,
+            TeamAction.kind == "challenge",
+            TeamAction.play == play,
+            TeamAction.status.in_(LIVE),
+            TeamAction.starts_on <= ends_on,
+            TeamAction.ends_on >= starts_on,
+        )
+    ):
+        if (
+            play != CUSTOM
+            or (action.title or "").strip().casefold() == (title or "").strip().casefold()
+        ):
+            return action
+    return None
+
+
 def start_change(
     db: Session,
     team: Team,
@@ -160,6 +201,11 @@ def start_change(
     days = days or (chosen.days if chosen else 14)
     if not CHALLENGE_DAYS[0] <= days <= CHALLENGE_DAYS[1]:
         raise ValueError(f"A change runs {CHALLENGE_DAYS[0]} to {CHALLENGE_DAYS[1]} days.")
+    ends_on = starts_on + timedelta(days=days - 1)
+    if (
+        existing := same_change(db, team, play, title.strip()[:80], starts_on, ends_on)
+    ) is not None:
+        raise DuplicateChange(existing)
     action = TeamAction(
         team_id=team.id,
         kind="challenge",
@@ -167,7 +213,7 @@ def start_change(
         body=body.strip()[:400],
         metric=metric,
         starts_on=starts_on,
-        ends_on=starts_on + timedelta(days=days - 1),
+        ends_on=ends_on,
         status=status,
         source=source,
         play=play,
@@ -347,18 +393,21 @@ def suggest(
         start = reason["starts_on"]
         if _busy(history, reason["metric"], start, start + timedelta(days=play.days - 1)):
             return None  # one thing at a time: a waiting proposal or a change already running
-        action = start_change(
-            db,
-            team,
-            play=play.id,
-            metric=reason["metric"],
-            title=None,
-            body=None,
-            starts_on=start,
-            days=None,
-            source="agent",
-            status="proposed",
-            now=now,
-        )
+        try:
+            action = start_change(
+                db,
+                team,
+                play=play.id,
+                metric=reason["metric"],
+                title=None,
+                body=None,
+                starts_on=start,
+                days=None,
+                source="agent",
+                status="proposed",
+                now=now,
+            )
+        except DuplicateChange:
+            return None  # already planned: proposing it again would be the same change twice
         return action, reason
     return None
