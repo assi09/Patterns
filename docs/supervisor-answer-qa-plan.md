@@ -1,9 +1,10 @@
 # Supervisor answer QA preparation
 
-**Draft by Jad, 2026-11-30. Final-candidate cases not executed.**
+**Historical preparation by Jad, 2026-11-30. Its broader final-candidate groups were not executed here.**
 
-**Update 2026-12-03:** the separate [acceptance evaluation](supervisor-acceptance-2026-12-03.md)
-reconciles #307 and freezes twenty fresh requests against the updated workflow. It does not
+**Update 2026-12-03:** the separate [completed acceptance evaluation](supervisor-acceptance-final-2026-12-03.md)
+reconciles #307, repairs supervisor tool clarity and assesses twenty fresh variants on `2165c37`:
+17 acceptable, three requiring review under AI semantic assessment. It does not
 execute all the final-candidate groups below or rescore the historical benchmark. Research
 cases use constructed groups of real Fitbit participants from LifeSnaps and PMData (not real
 coworkers or generated wearable readings); workplace scenario fixtures use fully generated

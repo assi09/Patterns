@@ -290,3 +290,26 @@ free-text briefing or note content. `my_recent_days` now includes breathing rate
 
 The supervisor gets one in-app notification when a confirmed action's observation period finishes.
 MCP supplies a read tool; it does not promise unsolicited delivery inside every assistant.
+
+
+## Supervisor tool clarity, 2026-12-03 local candidate
+
+Candidate `2165c37` clarifies the existing tool contract, without changing statistics or the
+app-confirmation gate. This is locally verified code; deployment is separate.
+
+- `team_id` is the UUID from `who_am_i`, never the team name. A follow-up takes an action UUID;
+  a case lookup takes the complete prefixed `case_id` from history.
+- `team_overview` defaults to the latest stored report, possibly old. Weekly explorer tools
+  default to the last full week. Daily tools take one date; omit the metric for all metrics.
+- Follow-up states distinguish missing configuration, awaiting confirmation, declined, observing
+  and ready. Fixed windows never extend on reread. Approval is not implementation.
+- Collection and recall dates differ. Missing/partial data and unflagged changes cannot establish
+  either a real change or its absence. A revision mismatch establishes no edit history.
+- Explorer descriptions can concern a metric also present in the fixed brief, using separate
+  report evidence. The Google Health daily-series label does not establish live-sync verification.
+
+The [completed acceptance report](supervisor-acceptance-final-2026-12-03.md) records twenty fresh
+supervisor requests: constructed LifeSnaps/PMData groups use **real Fitbit records**, while
+workplace survey/event/action scenarios are **fully generated**, never represented as actual
+participant responses. Seventeen answers satisfy all applicable requirements; three still need
+review for assistant-added claims. This is AI semantic review, not a human user-value rating.

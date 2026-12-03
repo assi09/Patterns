@@ -19,12 +19,13 @@ every paid request as spending real money that cannot be topped up casually.
 
 ## Estimated cost per request
 
-**The team product (since 2026-11-25)** is almost entirely free to run: team figures, change
-calls, the explorer, check-in alerts, the coach and MCP reads are code. The model is called only
-by the Monday briefing (`weekly --agent`): to select highlights when there are several priority
-findings, and to judge whether two team events are similar (an upcoming note and a past one that
-was followed by a measured change). Both are capped (`FA_LLM_SPEND_CAP_USD`, and per briefing);
-their cost on real teams has not been measured yet. The table below is the individual chat's.
+**The team product** computes figures, check-in rules and the fixed five-slot briefing in code;
+the current briefing selects no highlights or event matches with a model. The old model path is
+retained for historical comparisons. Optional model-written report prose and the retired
+individual assistant have separate budgets. An external supervisor assistant through MCP uses
+its own provider/subscription; evaluations below record the provider's list-price usage, which
+is not an additional API bill when the subscription is used. The table below describes the
+retired individual chat, not current fixed-brief costs.
 
 Measured on 2026-10-21 where noted; otherwise from published prices.
 
@@ -462,3 +463,22 @@ script) **$0.333**; the P7 listener probe **$0.002** and two single-scenario che
 **$0.235**. A new memory set of 100 cases (`eval/memory_bank.py`): written by the large model
 (**$0.142**), run on main (**$0.214**) and on #231 (**$0.227**). Total about **$5.99**.
 [Results](experiments.md#phia-and-memory-re-run-on-todays-code-2026-11-23).
+
+
+### December 3, 2026 — supervisor acceptance and tool-clarity retest
+
+Explicitly approved payload/destination and shared maximum **$3 list-price usage**. Claude Code
+used the existing subscription, no paid API keys or paid judge. Only permitted team aggregates
+from constructed groups of **real LifeSnaps and PMData Fitbit participants**, plus separately
+labelled **fully generated workplace scenarios**, were sent. The participants were not coworkers.
+No individual readings/participant IDs or production writes were sent.
+
+Original twenty attempts: **$0.6952055**, application `ef3509d`. Final twenty fresh variants
+following tool/schema/guidance repairs: **$0.8196906**, application `2165c37`. Combined
+**$1.5148961 of $3**, all attempts included, no automatic retries, budget terminations or paid
+judge. List-price usage on the subscription is not an additional API invoice. Final acceptable
+handling: **17/20**, cost per acceptable final task **$0.0482171**. The first original semantic
+review was 14/20; a disclosed consistent adjudication makes it 13/20. Results, provenance and
+remaining assistant-added errors are in
+[the completed report](supervisor-acceptance-final-2026-12-03.md). These are AI semantic reviews,
+not human supervisor ratings. No further model run is planned for this assessment.

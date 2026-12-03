@@ -4,8 +4,8 @@
 with the local supervisor tool-clarity repairs documented in the
 [final acceptance report](supervisor-acceptance-final-2026-12-03.md).**
 The evaluation and production rehearsal below retain their original dates and revisions; they
-are historical evidence, not verification of every later feature. The parallel, uncommitted
-one-live-change work and the newly observed `fix/direction-band` work are not part of this snapshot.
+are historical evidence, not verification of every later feature. The later upstream duplicate-decision rule (#324, `8aaa5c0`) is documented below but was not
+exercised by the frozen acceptance run; the `fix/direction-band` work remains separate.
 The latter replaces exact higher/lower counts with a majority-direction band; it changes the
 answer/privacy contract. Before a release acceptance run, reconcile that implementation, its
 migration and tests, update the case references, and freeze the actual final candidate. The
@@ -83,6 +83,15 @@ measuring how often they hold is separate work.
 | **Follow-up as it stood then** | A historical week's answer is as of the day after that week, or of the day its report was made if that was later (since 2026-11-27), so a report never appears under a date before it existed; `made_on` is given apart from the week. A change still running then shows *in progress* without a result; later results, today's readings and open alerts are left out. With `as_of`, the whole answer is cut off at that date: no report made later ("No report was available by that date."), decisions, tried reports and outcomes as recorded by then |
 | **MCP stays read-only for decisions** | MCP cannot approve or decline a change and cannot write to anyone's calendar |
 
+### Duplicate decision recording, upstream #324
+
+Since `8aaa5c0`, an identical live playbook change over overlapping dates is held once across
+app/MCP entry points. An exact repeated request can return its existing pending record; a
+conflicting duplicate is refused and the supervisor works with the existing record. Different
+playbook changes can coexist. For custom app changes, matching uses a normalized title. A
+repeat is not a new decision or evidence of a second implementation. The frozen acceptance
+candidate predates this merge and does not certify new decision creation under this rule.
+
 ## Historical production proposal (observed 2026-11-27)
 
 At the recorded rehearsal, the eight-person demo team on production had one **evening boundary** proposal (Nov 24 to Dec 7).
@@ -106,7 +115,7 @@ briefing creates no proposal automatically.
 | Tool | Answers | Notes |
 |---|---|---|
 | `who_am_i` | Role and teams | Team discovery; counted apart in the evaluation |
-| `team_overview(team_id, week?)` | The week in one call: `report.state` (`findings`, `no_priority_finding`, `withheld`, `no_report`), the report and week ids, `roster` and `with_enough_data`, each priority (label, metric, direction, signed change with unit, the weeks it held, its fixed baseline, contributors and how many moved that way, the rule that fired, `evidence_id`), `this_week_vs_previous_four` (label, dates, scoped summary, changed / steady / withheld metrics), and `follow_up` | `week` is any date in the week. Without it: the latest report, plus the first version's keys (`readings`, `weekly_report`, `open_alerts`), with an alert's note removed. With it: nothing current |
+| `team_overview(team_id, week?)` | The week in one call: `report.state` (`findings`, `no_priority_finding`, `withheld`, `no_report`), the report and week ids, `roster` and `with_enough_data`, each priority (label, metric, direction, signed change with unit, the weeks it held, its fixed baseline, contributors and how many moved that way, the rule that fired, `evidence_id`), `this_week_vs_previous_four` (label, dates, scoped summary, changed / steady / withheld metrics), and `follow_up` | `week` is any date in the week. Without it: the latest stored report (possibly older than the last full week), plus the first version's keys (`readings`, `weekly_report`, `open_alerts`), with an alert's note removed. With it: nothing current |
 | `team_finding_evidence(team_id, report_id, evidence_id)` | The bounded record | The same representation as the app's Evidence screen |
 | `team_meeting_load(team_id, week?)` | Scheduled meeting time that week against each member's previous four weeks: `state` is `observed`, `below_minimum`, `unavailable` or `week_not_over`, with week and baseline dates, coverage, figures, `cohort`, and `clear_changes` in either direction with `heavier_load` | The definition is in the response: scheduled meeting time, working hours 8:00 to 18:00 on weekdays, a synced day without meetings is 0, a day never synced is missing |
 

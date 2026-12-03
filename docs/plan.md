@@ -61,3 +61,14 @@ product and the agreed AUBMC review belong to current preparation.
 - #296: simultaneous approvals and "send now" lock the row (LOAD-04 15/15 after the fix).
 - The designed load-label extension, offline only: #308–#315
   ([extensions/load-label.md](extensions/load-label.md)). The health trigger stays today's rule.
+
+
+## Completed supervisor acceptance evidence, 2026-12-03
+
+Criterion 2's [completed local assessment](supervisor-acceptance-final-2026-12-03.md), candidate
+`2165c37`: supervisor tool/schema/guidance fixes, twenty fresh request/state variants, 17
+acceptable and three requiring review. Constructed LifeSnaps/PMData groups contain **real Fitbit
+records**; workplace scenarios are **fully generated** and labelled. This is AI semantic review,
+not human user validation. Both runs total $1.5148961 at subscription list price within $3;
+no further model run is planned. This does not execute the broader final-release checklist,
+deploy changes, or certify the separate direction-band work.

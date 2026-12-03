@@ -18,6 +18,24 @@ evaluation counts below were measured with nine report metrics and have not been
 for this ten-metric family; they remain historical results at their recorded revisions.
 Stored reports and briefings are not rewritten. See [fixed-five-brief.md](fixed-five-brief.md).
 
+## Supervisor acceptance: completed local assessment, 2026-12-03
+
+The [completed criterion-2 report](supervisor-acceptance-final-2026-12-03.md) tests local candidate
+`2165c37`, including supervisor tool/schema/guidance repairs. It is not a production deployment
+or certification of the unfinished direction-band work. Twenty fresh request/state variants:
+**17 meet every applicable requirement; 3 need review** for assistant-added claims about hidden
+respondent counts, median sensitivity and the default report week. All six originally failing
+case types pass in the new variants; sets differ, so this is not a matched effect estimate.
+The original first review (14/20) is preserved; a disclosed consistency adjudication is 13/20.
+
+Eight requests use constructed groups of **real LifeSnaps and PMData Fitbit participants**, not
+coworkers or generated readings. Eleven workplace scenarios are **fully generated**; one uses
+the mixed catalogue for clarification. New research weeks, survey completion dates and action
+windows are used, but participants are reused. This is Codex AI semantic review, not human user
+validation. Final usage $0.8196906; both runs $1.5148961 under the approved $3 ceiling. Final
+protected state: one pending event request, event still active at revision 0, decision proposed.
+Detailed per-case verdicts: `eval/results/supervisor_acceptance_final_2026-12-03.json`.
+
 ## Surveys and supervisor tools: merged and deployed, 2026-12-02
 
 [PR #307](https://github.com/assi09/Patterns/pull/307) (merged as `e0ba319`, deployed 2026-12-02

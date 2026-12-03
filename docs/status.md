@@ -714,3 +714,26 @@ The older numbered issues below keep their original numbers.
     Karim's decision: the fix would search an English version of the question, at a small cost per
     question.
 
+
+
+## 2026-12-03 — completed supervisor acceptance and tool-clarity repair
+
+Local branch `test/supervisor-acceptance`, measured application `2165c37`. The
+[completed report](supervisor-acceptance-final-2026-12-03.md) records generalized supervisor
+ID/date/schema/state/error guidance repairs, 74 focused checks and a full backend run:
+3,327 passed, 16 skipped, six known expected failures. No statistical calculation, protected
+approval gate, mobile code or breaking API shape changed.
+
+Twenty final fresh request/state variants: 17 acceptable, three requiring review for unsupported
+assistant claims. Eight requests use constructed groups with **real LifeSnaps and PMData Fitbit
+records**, eleven workplace scenarios are **fully generated**, and one is mixed-catalogue
+clarification. Participants are reused, not coworkers; review is Codex AI, not a human supervisor
+rating. The original first review (14/20) remains; a consistency adjudication is separately
+saved at 13/20. Corpus variants differ, so no paired causal improvement claim is made.
+
+Both approved subscription runs total $1.5148961 at list price, below $3. All attempts are
+included; no paid judge, Google traffic, production writes or automatic answer retries. A fresh
+DB session confirms one pending cancellation submission, event active at revision 0 and decision
+proposed. The final investigation found no further justified runtime repair within this scope;
+no additional model run is planned. The report discloses incomplete coverage, residual assistant
+mistakes, known release/privacy gaps and the separately evolving direction-band work.

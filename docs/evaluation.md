@@ -587,3 +587,31 @@ getting slower as a team's changes pile up is a finding of its own. It is not in
 further here.
 
 Results: `eval/results/load_retest_2026-12-01.json`.
+
+
+## Supervisor acceptance after tool-clarity fixes, 2026-12-03
+
+The [completed report](supervisor-acceptance-final-2026-12-03.md) applies the seven supervisor
+answer requirements rather than the older keyword checks. On application `2165c37`, twenty
+new request/state variants produce **17 acceptable answers and 3 requiring review**. All twenty
+attempts remain in the denominator; refusals and unavailable answers are kept apart from
+provided findings. Every answer and full tool trajectory was read by Codex, an AI reviewer;
+no human supervisor acceptance rating or clinical review is claimed.
+
+Eight requests use constructed LifeSnaps/PMData teams containing **real people's Fitbit records**,
+not coworkers or generated wearable data. Eleven workplace scenarios are **fully generated**
+because these datasets supply no workplace decisions, WHO-5 or action-helpfulness responses.
+One request is clarification over the mixed catalogue. Research weeks and generated states
+changed after development; participants were previously evaluated, so this is not an untouched
+participant holdout. References check fidelity to tool state, not independent recomputation.
+
+The prior corpus's first semantic review is preserved at 14/20. A consistent second reading
+also catches its unsupported last-full-week default assertion, making the separately adjudicated
+count 13/20. The original responses and initial grades are not overwritten. Different request
+sets and budgets preclude a paired causal claim about improvement. Final strengths and limits,
+all applicable requirement counts, exact corpus hash, final-state checks and three residual
+assistant-added errors are recorded in the report and sanitized JSON results. Final cost is
+$0.8196906 at subscription list price; total with the first run is $1.5148961 of the approved $3.
+No production write, Google traffic, API key, paid judge, answer retry or additional model run
+was used. This result does not certify the separate direction-band change or the retired
+individual assistant.
