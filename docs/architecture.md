@@ -100,8 +100,7 @@ held until the person approves them in the app; a team event is screened like a 
 current HR contact (never the supervisor, since `checkin-v4`) is asked to check in with the member:
 the inbox message and email carry no identity, and the member's email address is shown on the
 Check-ins screen only, never a metric, value or reason ([escalation.md](escalation.md)).
-`checkin-v4` is merged and not yet deployed; production runs `checkin-v3`
-([current.md](current.md#what-runs-now)).
+What is deployed, and since when: [current.md](current.md#what-runs-now).
 
 ### Where the agent decides, and why not rules
 
