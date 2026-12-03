@@ -575,6 +575,8 @@ def plan_change(
             status="proposed",
             now=clock,
         )
+    except playbook.DuplicateChange as error:
+        raise ApiError(409, "duplicate_change", str(error)) from error
     except ValueError as error:
         raise ApiError(422, "bad_change", str(error)) from error
     told = team_actions.decide(db, team, action, True, clock)

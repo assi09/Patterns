@@ -648,7 +648,9 @@ def record_team_change(
 ) -> dict:
     """Records a playbook change the supervisor agreed to in the chat, as a pending draft that
     only the Patterns app can confirm or decline. Nobody is told. The fixed five-metric follow-up
-    dates are kept now; optional legacy tracking is separate. Retries return the same record."""
+    dates are kept now; optional legacy tracking is separate. Retries return the same record, and so
+    does the same change asked for again under a new request id; a change overlapping one already
+    on record is refused (`playbook.same_change`), so one change is never held twice."""
     team = _supervised(db, user, team_id)
     play = playbook.PLAY.get(change.play)
     if change.play == playbook.CUSTOM or play is None:  # the schema already refuses these
@@ -687,6 +689,18 @@ def record_team_change(
         )
         if event is None:
             raise HarnessError("event_id: no such event for this team.")
+    if (
+        existing := playbook.same_change(db, team, play.id, None, change.starts_on, ends_on)
+    ) is not None:
+        if _same_request(existing, change, ends_on):
+            # The same change asked for again under a new request id, say in a new session.
+            return _draft(db, existing) | {"repeat": True, "already_on_record": True}
+        raise HarnessError(
+            f"This change is already on record for this team, {existing.starts_on.isoformat()} "
+            f"to {existing.ends_on.isoformat()} (change_id {existing.id}, "
+            f"{'pending' if existing.status == 'proposed' else existing.status}); nothing new was "
+            "recorded. Tell the supervisor; they change or decline it in the Patterns app."
+        )
     if change.finding is not None:
         try:
             view.finding_evidence(db, team, change.finding.report_id, change.finding.evidence_id)
