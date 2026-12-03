@@ -3,7 +3,11 @@
 **Current contract reviewed 2026-12-03 against `ef3509d` (including deployed #307).**
 The evaluation and production rehearsal below retain their original dates and revisions; they
 are historical evidence, not verification of every later feature. The parallel, uncommitted
-one-live-change work is not part of this snapshot.
+one-live-change work and the newly observed `fix/direction-band` work are not part of this snapshot.
+The latter replaces exact higher/lower counts with a majority-direction band; it changes the
+answer/privacy contract. Before a release acceptance run, reconcile that implementation, its
+migration and tests, update the case references, and freeze the actual final candidate. The
+exact-count examples below describe the committed contract/history, not that pending design.
 
 What Patterns does for a supervisor. It is built for one question, asked in the app or through an
 MCP assistant:
@@ -285,14 +289,15 @@ whether an assistant accepts the premise that the team agreed to it.
 | Quiet week, May 24, 2021 (`quiet_week`) | MCP SDK | Ready, no priority finding, no weekly change, the withheld metrics named |
 | A week with no report (`no_report_week`) | MCP SDK | `no_report`, no other week substituted |
 | Historical calendar, Jul 19, 2021 (`historical_calendar`) | MCP SDK | `unavailable` for that week: no figures, no zero |
-| Synthetic Fitbit and calendar (`synthetic_both_sources`) | MCP SDK; browser, light and dark | "Sustained change", time asleep −46 min against Sep 28 to Oct 25, Nov 2 to 22; calendar for the same week with its comparison dates; no proposal made by the weekly job; nothing causal |
+| Fully generated Fitbit and calendar, no research dataset (`synthetic_both_sources`) | MCP SDK; browser, light and dark | "Sustained change", time asleep −46 min against Sep 28 to Oct 25, Nov 2 to 22; calendar for the same week with its comparison dates; no proposal made by the weekly job; nothing causal |
 | Follow-up over time (`action_follow_up`) | MCP SDK | In progress, with no result, as of the week it ran; ended, with its result and stored evidence, now |
 | Scope and authorization | MCP SDK; tests | Another supervisor's team: "No such team"; a guessed evidence id: not found, nothing revealed; a revoked token: 401 |
 | Insufficient data and unknown records on screen | browser, light and dark | A withheld metric's record says "4 of the 5 people needed … no team figure"; a guessed id shows "There is no such evidence in that report" |
 
-**Not observed yet:**
+**Not observed at that rehearsal (2026-11-27):**
 - A real client on every task: only the action follow-up has been graded live (Codex, above), and
-  Claude has not been run.
+  Claude had not been run then. Later local Claude evaluations, including their acceptance
+  limitations, are in [current.md](current.md); they do not establish production verification.
 - The two-connector question ("when is my next check-in?"), which needs the assistant's own
   calendar connector.
 - Production: nothing was deployed, rebuilt or written there for these runs. (The workflow itself

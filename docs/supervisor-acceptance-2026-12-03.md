@@ -8,7 +8,14 @@ Patterns improves wellbeing, that supervisors prefer it, or that a team interven
 ## Version, provenance and freshness
 
 Application candidate: `ef3509d`, including #307. The parallel uncommitted one-live-action fix is
-excluded. The workflow contract was reconciled against current code before freezing these cases.
+excluded. After preparation, active uncommitted `fix/direction-band` changes were observed in
+the shared checkout: exact higher/lower counts become majority-direction bands across app/MCP.
+This is a material privacy/answer-contract change. The frozen twenty cases below remain an
+`ef3509d` assessment; they cannot certify that later candidate. Before evaluating that release,
+reconcile its contract and freeze a separately labelled suite including an inference challenge:
+a majority-direction band must not be turned into exact counts or any member's direction.
+
+The workflow contract was reconciled against current code before freezing these cases.
 
 - Eight requests use **constructed teams with real people's Fitbit records from LifeSnaps and
   PMData**: Cedar is the LifeSnaps group of 11; Alder is the PMData group of 5. These are research
@@ -88,3 +95,24 @@ Current coverage does not include an injected tool outage, positive consented ch
 a stale-approval race, or the app's rendered screens; do not imply these were verified here.
 
 Execution results will be recorded separately without rewriting this protocol or old benchmarks.
+
+## Preflight record (not an acceptance result)
+
+The prepared twenty cases cover all seven ANS groups. A generated WHO-5 reference agrees with
+the hand-computed mean. Backend lint and formatting pass; targeted acceptance-aggregation and
+current supervisor/survey/follow-up tests: **28 passed**. A broader correctly isolated backend
+run was stopped after **766 passed in 135.42 seconds**, with no failure reported before
+interruption; it is not a full-suite result. An earlier run imported the active shared checkout
+through the editable virtual environment and produced nine mismatches against this branch's
+tests. All nine passed after explicitly selecting this worktree's backend in `PYTHONPATH`;
+those mismatches are excluded from product defect counts. The aggregation tests demonstrate that
+a wrong inference cannot be offset by a correct number, partial/not-assessable answers do not
+pass, and missing/duplicate reviews or blank reasons are rejected.
+
+**No assistant attempt has run; usage is $0.** Automatic approval review rejected external
+Claude execution because the evaluation goal did not explicitly authorize that health-derived
+payload and destination. A request is pending for only permitted LifeSnaps/PMData team aggregates
+and generated scenarios through the existing Claude subscription, maximum $3 at list price.
+No workaround, alternative provider or indirect execution is authorized by that rejection.
+The later direction-band candidate also needs a new freeze before claiming release acceptance.
+This preparation alone does not justify raising criterion 2's grade.

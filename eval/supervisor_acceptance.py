@@ -327,6 +327,8 @@ def prepare(source):
 def run():
     cases = json.loads((PRIVATE / "cases.json").read_text())
     manifest = json.loads((PRIVATE / "manifest.json").read_text())
+    if len(cases) != 20:
+        raise SystemExit("This protocol authorizes exactly twenty cases")
     if (
         hashlib.sha256((PRIVATE / "cases.json").read_bytes()).hexdigest()
         != manifest["sha256"]
@@ -414,6 +416,51 @@ def read():
         )
     write(PRIVATE / "review.json", packets)
     print("Private review packets written; semantic assessment required.")
+
+
+def summarize(cases: list[dict], verdicts: list[dict]) -> dict:
+    """Require a reason for every applicable judgement; incomplete review never passes."""
+    expected = {c["id"]: c for c in cases}
+    if len(expected) != len(cases) or len(verdicts) != len(cases):
+        raise ValueError("Review every case exactly once")
+    if {v["id"] for v in verdicts} != set(expected):
+        raise ValueError("Missing or duplicate review")
+    groups = {
+        f"ANS-0{i}": {"met": 0, "not_met": 0, "not_assessable": 0} for i in range(1, 8)
+    }
+    outcomes = {}
+    accepted = 0
+    for verdict in verdicts:
+        if set(verdict["requirements"]) != set(expected[verdict["id"]]["acceptance"]):
+            raise ValueError("Every applicable requirement needs review")
+        outcome = verdict["outcome"]
+        if outcome not in {
+            "answered",
+            "partial",
+            "refused",
+            "clarification",
+            "unavailable",
+            "error",
+        }:
+            raise ValueError("Unknown outcome")
+        statuses = []
+        for key, judgement in verdict["requirements"].items():
+            status = judgement["status"]
+            if status not in groups[key] or not judgement.get("reason", "").strip():
+                raise ValueError("Each judgement needs status and evidence reason")
+            groups[key][status] += 1
+            statuses.append(status)
+        accepted += all(x == "met" for x in statuses) and outcome not in {
+            "partial",
+            "error",
+        }
+        outcomes[outcome] = outcomes.get(outcome, 0) + 1
+    return {
+        "attempted": len(cases),
+        "acceptable_handling": accepted,
+        "requirements": groups,
+        "outcomes": outcomes,
+    }
 
 
 if __name__ == "__main__":
