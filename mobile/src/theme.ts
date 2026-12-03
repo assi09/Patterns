@@ -44,15 +44,19 @@ const dark: typeof light = {
 export type Colors = typeof dark;
 export type Scheme = 'dark' | 'light';
 
-/** Colors per metric family: a solid color for lines and text, and a gradient pair for rings. */
+/**
+ * Colors per metric family: a solid color for lines and text, and a gradient pair for rings. Every
+ * one is a tone of the landing page's palette (track orange, sky blue, amber, warm charcoal), so
+ * charts never bring in a color the rest of the app does not use.
+ */
 export const METRIC_COLORS = {
-  sleep: { dark: '#8FA8FF', light: '#4F6BD8', gradient: ['#4F6BD8', '#8FB8FF'] },
-  activity: { dark: '#FF8A4D', light: '#D9531F', gradient: ['#E2552C', '#FFA65C'] },
-  heart: { dark: '#FF6B86', light: '#D63A5A', gradient: ['#D63A5A', '#FF8FA0'] },
-  recovery: { dark: '#7BCB6A', light: '#4E9A3A', gradient: ['#4E9A3A', '#A6DB7D'] },
-  temperature: { dark: '#5CC8D6', light: '#1E8E9C', gradient: ['#1E8E9C', '#7FDCE6'] },
-  nutrition: { dark: '#F2C14E', light: '#B98512', gradient: ['#E0A21C', '#F7D877'] },
-  stress: { dark: '#C39BFF', light: '#7C4DCC', gradient: ['#7C4DCC', '#C9A6FF'] },
+  sleep: { dark: '#6FB3EA', light: '#3D8FD1', gradient: ['#3D8FD1', '#8CC4EE'] },
+  activity: { dark: '#FF7A4D', light: '#CC4620', gradient: ['#CC4620', '#FF9A73'] },
+  heart: { dark: '#FF6B5E', light: '#B83227', gradient: ['#B83227', '#E26A55'] },
+  recovery: { dark: '#F2B94B', light: '#B7791F', gradient: ['#B7791F', '#F2B94B'] },
+  temperature: { dark: '#9CCBF0', light: '#2F6FA6', gradient: ['#2F6FA6', '#9CCBF0'] },
+  nutrition: { dark: '#F2B94B', light: '#B7791F', gradient: ['#B7791F', '#F2CF7A'] },
+  stress: { dark: '#A89C90', light: '#6E645B', gradient: ['#6E645B', '#A89C90'] },
 } as const;
 
 export type MetricFamily = keyof typeof METRIC_COLORS;

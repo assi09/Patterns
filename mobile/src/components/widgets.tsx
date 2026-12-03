@@ -20,6 +20,7 @@ import {
 } from '@/lib/day';
 import { metricLabel } from '@/lib/format';
 import { isHovered } from '@/lib/platform';
+import { useRaised } from '@/lib/surface';
 import {
   clockOf,
   gaugeArc,
@@ -46,7 +47,8 @@ export function Tile({
   style?: StyleProp<ViewStyle>;
 }) {
   const colors = useColors();
-  const base = [styles.tile, { backgroundColor: colors.surface }, style];
+  const raised = useRaised();
+  const base = [styles.tile, { backgroundColor: colors.surface }, raised, style];
   if (!onPress) return <View style={base}>{children}</View>;
   return (
     <Pressable

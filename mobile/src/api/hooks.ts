@@ -1,4 +1,10 @@
-import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  type QueryClient,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
@@ -794,6 +800,30 @@ export function useTeamMetrics(teamId?: string, week?: ISODate) {
     queryKey: [...keys.teams, teamId, 'metrics', week ?? 'latest'],
     queryFn: () => api.getTeamMetrics(teamId!, week),
     enabled: !!teamId,
+  });
+}
+
+/** Several weeks' explorer figures at once, for trends; shares the cache with useTeamMetrics. */
+export function useTeamMetricsWeeks(teamId: string | undefined, weeks: ISODate[]) {
+  return useQueries({
+    queries: weeks.map((week) => ({
+      queryKey: [...keys.teams, teamId, 'metrics', week],
+      queryFn: () => api.getTeamMetrics(teamId!, week),
+      enabled: !!teamId,
+      staleTime: 10 * 60_000, // a week's figures are made once and never change
+    })),
+  });
+}
+
+/** Several weeks' reports at once, for the "what changed" grid; shares useTeamReport's cache. */
+export function useTeamReportsWeeks(teamId: string | undefined, weeks: ISODate[]) {
+  return useQueries({
+    queries: weeks.map((week) => ({
+      queryKey: [...keys.teams, teamId, 'report', week],
+      queryFn: () => api.getTeamReport(teamId!, week),
+      enabled: !!teamId,
+      staleTime: 10 * 60_000,
+    })),
   });
 }
 

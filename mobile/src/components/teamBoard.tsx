@@ -19,6 +19,7 @@ import { Text } from '@/components/Text';
 import { Button } from '@/components/ui';
 import { TILE_RADIUS } from '@/components/widgets';
 import { metricLabel } from '@/lib/format';
+import { useRaised } from '@/lib/surface';
 import { changeRows, latestTeamWeek, majorityText, shortChange } from '@/lib/team';
 import { fonts, radius, spacing, type as typeScale, useColors } from '@/theme';
 
@@ -71,8 +72,9 @@ export function Cards({ children, basis = 320 }: { children: ReactNode; basis?: 
 /** A plain surface for the dashboard's cards. */
 export function Card({ title, children }: { title?: string; children: ReactNode }) {
   const colors = useColors();
+  const raised = useRaised();
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <View style={[styles.card, { backgroundColor: colors.surface }, raised]}>
       {title ? (
         <Text variant="label" color="muted">
           {title}
@@ -267,21 +269,25 @@ export function TeamBoard({
     )
     .slice(0, 3);
   const closed = (alerts.data ?? []).filter((a) => a.resolvedAt).slice(0, 2);
-  return (
-    <View style={styles.part}>
-      {planning ? <PlanChange teamId={teamId} /> : null}
-      <View style={styles.lanes}>
-        <Lane
-          icon="alert-circle-outline"
-          tint={colors.accent}
-          title="Open alerts"
-          count={open.length}
-        >
-          {open.map((alert) => (
-            <Item key={alert.id} title={alert.label} detail={alert.text} />
-          ))}
-        </Lane>
-        <Lane icon="time-outline" tint={colors.text} title="Waiting for you" count={waiting.length}>
+  const lanes: LaneSpec[] = [
+    {
+      key: 'alerts',
+      icon: 'alert-circle-outline',
+      tint: colors.accent,
+      title: 'Open alerts',
+      empty: 'no open alerts',
+      count: open.length,
+      body: open.map((alert) => <Item key={alert.id} title={alert.label} detail={alert.text} />),
+    },
+    {
+      key: 'waiting',
+      icon: 'time-outline',
+      tint: colors.text,
+      title: 'Waiting for you',
+      empty: 'nothing to approve',
+      count: waiting.length,
+      body: (
+        <>
           {waiting.map((action) => (
             <Item
               key={action.id}
@@ -315,26 +321,41 @@ export function TeamBoard({
             </Text>
           ) : null}
           {decide.error ? <ErrorLine error={decide.error} /> : null}
-        </Lane>
-        <Lane icon="calendar-outline" tint={colors.warning} title="Coming up" count={coming.length}>
-          {coming.map((item) => (
-            <Item key={item.text} title={item.text} plain />
-          ))}
-        </Lane>
-        <Lane icon="arrow-forward" tint={colors.secondary} title="Trying" count={trying.length}>
-          {trying.map((action) => (
-            <Running key={action.id} action={action} today={now}>
-              {(action.startsOn ?? now) <= now ? <Tried action={action} mark={mark} /> : null}
-              <ActionFollowupCard teamId={teamId} actionId={action.id} />
-            </Running>
-          ))}
-        </Lane>
-        <Lane
-          icon="checkmark-circle-outline"
-          tint={stateColor('improvement', colors)}
-          title="How it went"
-          count={ended.length + closed.length}
-        >
+        </>
+      ),
+    },
+    {
+      key: 'coming',
+      icon: 'calendar-outline',
+      tint: colors.warning,
+      title: 'Coming up',
+      empty: 'nothing coming up',
+      count: coming.length,
+      body: coming.map((item) => <Item key={item.text} title={item.text} plain />),
+    },
+    {
+      key: 'trying',
+      icon: 'arrow-forward',
+      tint: colors.secondary,
+      title: 'Trying',
+      empty: 'no change running',
+      count: trying.length,
+      body: trying.map((action) => (
+        <Running key={action.id} action={action} today={now}>
+          {(action.startsOn ?? now) <= now ? <Tried action={action} mark={mark} /> : null}
+          <ActionFollowupCard teamId={teamId} actionId={action.id} />
+        </Running>
+      )),
+    },
+    {
+      key: 'went',
+      icon: 'checkmark-circle-outline',
+      tint: stateColor('improvement', colors),
+      title: 'How it went',
+      empty: 'no ended change yet',
+      count: ended.length + closed.length,
+      body: (
+        <>
           {ended.map((action) => (
             <Item
               key={action.id}
@@ -359,10 +380,49 @@ export function TeamBoard({
               badge={alert.kind === 'concern' ? 'Back to usual' : 'Ended'}
             />
           ))}
-        </Lane>
-      </View>
+        </>
+      ),
+    },
+  ];
+  // A lane with nothing in it is one word in a quiet line, not an empty box.
+  const full = lanes.filter((lane) => lane.count > 0);
+  const empty = lanes.filter((lane) => lane.count === 0);
+  return (
+    <View style={styles.part}>
+      {planning ? <PlanChange teamId={teamId} /> : null}
+      {full.length ? (
+        <View style={styles.lanes}>
+          {full.map((lane) => (
+            <Lane key={lane.key} icon={lane.icon} tint={lane.tint} title={lane.title} count={lane.count}>
+              {lane.body}
+            </Lane>
+          ))}
+        </View>
+      ) : null}
+      {empty.length ? (
+        <View style={styles.clear} accessible accessibilityLabel={`Also: ${empty.map((l) => l.empty).join(', ')}`}>
+          {empty.map((lane) => (
+            <View key={lane.key} style={[styles.clearItem, { backgroundColor: colors.track }]}>
+              <Ionicons name={lane.icon} size={14} color={colors.muted} />
+              <Text variant="caption" color="muted">
+                {lane.title} · {lane.empty}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
     </View>
   );
+}
+
+interface LaneSpec {
+  key: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  tint: string;
+  title: string;
+  empty: string; // what an empty lane says, in the quiet line
+  count: number;
+  body: ReactNode;
 }
 
 function suggestedBy(action: TeamAction): string {
@@ -488,8 +548,9 @@ function Lane({
   children: ReactNode;
 }) {
   const colors = useColors();
+  const raised = useRaised();
   return (
-    <View style={[styles.lane, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <View style={[styles.lane, { backgroundColor: colors.surface }, raised]}>
       <View style={styles.laneHead}>
         <View style={[styles.laneIcon, { backgroundColor: `${tint}22` }]}>
           <Ionicons name={icon} size={15} color={tint} />
@@ -501,11 +562,6 @@ function Lane({
           {count}
         </Text>
       </View>
-      {count === 0 ? (
-        <Text variant="caption" color="muted" style={{ paddingHorizontal: 4 }}>
-          Nothing here.
-        </Text>
-      ) : null}
       {children}
     </View>
   );
@@ -528,7 +584,7 @@ function Item({
 }) {
   const colors = useColors();
   return (
-    <View style={[styles.item, { backgroundColor: colors.background, borderColor: colors.border }]}>
+    <View style={[styles.item, { backgroundColor: colors.background }]}>
       {kicker ? (
         <Text variant="caption" color="muted">
           {kicker}
@@ -728,8 +784,8 @@ const styles = StyleSheet.create({
   part: { gap: spacing.md },
   partHead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: spacing.md },
   partAction: { marginLeft: 'auto' },
-  cards: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  card: { borderRadius: TILE_RADIUS, borderWidth: 1, padding: spacing.lg, gap: spacing.md },
+  cards: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
+  card: { borderRadius: TILE_RADIUS, padding: spacing.lg, gap: spacing.md },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tile: {
     flexGrow: 1,
@@ -750,15 +806,23 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   areaLabel: { flex: 1 },
-  lanes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  lanes: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   lane: {
     flexGrow: 1,
-    flexBasis: 210,
+    flexBasis: 300,
     minWidth: 0,
-    borderRadius: 18,
-    borderWidth: 1,
-    padding: spacing.sm,
+    borderRadius: TILE_RADIUS,
+    padding: spacing.md,
     gap: spacing.sm,
+  },
+  clear: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  clearItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: radius.pill,
   },
   laneHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: 4 },
   laneIcon: {
@@ -768,7 +832,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  item: { borderRadius: 14, borderWidth: 1, padding: spacing.md, gap: 6 },
+  item: { borderRadius: 14, padding: spacing.md, gap: 6 },
   badge: {
     alignSelf: 'flex-start',
     borderRadius: radius.pill,
