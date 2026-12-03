@@ -38,3 +38,11 @@
 
 **Tie-break:** none applies, because no version passes. Any new version or target would be a
 separately labelled second run.
+
+**After Dr. Romani's review (2026-12-03).** She called the label's weights "all reasonable"; they
+are unchanged, so these results stand. Version A fires on 19.9% of ordinary weeks because the
+label itself calls about one ordinary week in five "worse". Shuffling days within each person
+shows that this comes from real weeks drifting from the previous 28 days, mostly resting heart
+rate, not from the weights ([evaluation.md](../../docs/evaluation.md#dr-romanis-review-and-why-ordinary-weeks-are-not-80-steady-2026-12-03)).
+A wider band (0.70 there) would change every version here and would need a separately labelled
+second run.
