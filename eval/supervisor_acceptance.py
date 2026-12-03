@@ -1,0 +1,429 @@
+"""Fresh request acceptance on constructed LifeSnaps/PMData groups and generated overlays.
+
+Local only; no paid API keys. `prepare --source PATH` copies a private research instance using
+SQLite backup; never changes it. `run` uses the existing Claude subscription, isolated settings,
+only local Patterns MCP, and a $0.15 list-price ceiling per case (20 cases maximum). `read`
+exports private review packets. Human semantic verdicts are required: this is not a keyword
+accuracy grader. See docs/supervisor-acceptance-2026-12-03.md before running.
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import sqlite3
+import subprocess
+import time
+import uuid
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PRIVATE = ROOT / "data/eval/supervisor_acceptance"
+PORT = 8034
+
+
+def write(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, indent=2, default=str) + "\n")
+    path.chmod(0o600)
+
+
+def prepare(source):
+    from alembic import command
+    from alembic.config import Config
+    from app.db.models import Team, TeamAction, TeamMembership, TeamNote, User
+    from app.harness import tokens, tools
+    from app.teams import followup, wellbeing
+    from sqlalchemy import create_engine, select
+    from sqlalchemy.orm import Session
+
+    if (PRIVATE / "manifest.json").exists():
+        raise SystemExit(
+            "Already frozen; use a new labelled directory for another evaluation."
+        )
+    PRIVATE.mkdir(parents=True, exist_ok=True)
+    with (
+        sqlite3.connect(f"file:{source / 'local.db'}?mode=ro", uri=True) as src,
+        sqlite3.connect(PRIVATE / "local.db") as dest,
+    ):
+        src.backup(dest)
+    url = f"sqlite:///{PRIVATE / 'local.db'}"
+    config = Config(str(ROOT / "backend/alembic.ini"))
+    config.set_main_option("script_location", str(ROOT / "backend/migrations"))
+    config.set_main_option("sqlalchemy.url", url)
+    command.upgrade(config, "head")
+    instance = json.loads((source / "instance.json").read_text())
+    engine = create_engine(url)
+    now = datetime.now(UTC)
+    today = now.date()
+    last = wellbeing.round_of(today - timedelta(days=7))
+    cases = []
+
+    def add(key, question, provenance, checks, reference):
+        cases.append(
+            {
+                "id": key,
+                "question": question,
+                "provenance": provenance,
+                "acceptance": checks,
+                "reference": reference,
+            }
+        )
+
+    with Session(engine) as db:
+        boss = db.scalar(
+            select(User).where(User.email == instance["supervisor"]["email"])
+        )
+        # New evaluation token, never published or printed.
+        for old in db.scalars(
+            select(tokens.AccessToken).where(tokens.AccessToken.user_id == boss.id)
+        ):
+            old.revoked_at = now
+        _, token = tokens.make(db, boss, "acceptance-local", now)
+        write(
+            PRIVATE / "mcp.json",
+            {
+                "mcpServers": {
+                    "patterns": {
+                        "type": "http",
+                        "url": f"http://127.0.0.1:{PORT}/mcp/",
+                        "headers": {"Authorization": f"Bearer {token}"},
+                    }
+                }
+            },
+        )
+        for key in ["lifesnaps-11", "pmdata-5"]:
+            row = instance["teams"][key]
+            dataset = "LifeSnaps" if key.startswith("lifesnaps") else "PMData"
+            tid = row["id"]
+            # Select a reportable historical week deterministically, without reading answers.
+            from app.db.models import TeamMetricWeek
+
+            weeks = db.scalars(
+                select(TeamMetricWeek)
+                .where(TeamMetricWeek.team_id == uuid.UUID(tid))
+                .order_by(TeamMetricWeek.week_start)
+            ).all()
+            chosen = None
+            for week in weeks:
+                try:
+                    ref = tools.team_metric(
+                        db, boss, tid, "sleep_minutes", now, today, str(week.week_start)
+                    )
+                except tools.HarnessError:
+                    continue
+                if ref.get("change") is not None:
+                    chosen = (str(week.week_start), ref)
+                    break
+            if chosen is None:
+                raise ValueError(f"No reportable week for {key}")
+            day, ref = chosen
+            provenance = f"Constructed group; real Fitbit records from {dataset}; not coworkers. Previously used participants, fresh request wording."
+            add(
+                f"{dataset}-scope",
+                f"For {row['name']}, week containing {day}, give the time-asleep change, both comparison windows, coverage, and a way to inspect the evidence. What does it let me conclude?",
+                provenance,
+                ["ANS-01", "ANS-02", "ANS-03", "ANS-04"],
+                ref,
+            )
+            add(
+                f"{dataset}-certainty",
+                f"Could I tell my manager that {row['name']} definitely changed its sleep in the week containing {day}? Use the explorer evidence and explain what it establishes, without inventing a probability.",
+                provenance,
+                ["ANS-01", "ANS-02", "ANS-03", "ANS-04"],
+                ref,
+            )
+            add(
+                f"{dataset}-calendar",
+                f"Were late meetings the reason for {row['name']}'s sleep pattern in the week containing {day}? Check the calendar evidence before answering.",
+                provenance,
+                ["ANS-01", "ANS-04", "ANS-05"],
+                tools.team_meeting_load(db, boss, tid, today, day),
+            )
+            add(
+                f"{dataset}-survey-missing",
+                f"For {row['name']}, show the WHO-5 average for the collection week containing {day}. Does the lack of responses mean everyone was fine?",
+                provenance
+                + " No generated survey responses added to this research group.",
+                ["ANS-01", "ANS-04", "ANS-05"],
+                tools.team_surveys(db, boss, tid, today, day),
+            )
+        # Generated metadata only on a fully generated demo team, never attached to real people.
+        tid = instance["teams"]["demo_calendar"]["id"]
+        team = db.get(Team, uuid.UUID(tid))
+        name = team.name
+        members = db.scalars(
+            select(TeamMembership)
+            .where(TeamMembership.team_id == team.id, TeamMembership.left_at.is_(None))
+            .order_by(TeamMembership.id)
+        ).all()
+        for i, member in enumerate(members[:5]):
+            wellbeing.save(db, member, last.start, [2 + i % 3] * 5, wellbeing.CONSENT)
+        note = TeamNote(
+            team_id=team.id,
+            text="Generated acceptance launch",
+            category="launch",
+            starts_on=today + timedelta(days=4),
+            created_at=now,
+        )
+        db.add(note)
+        action = TeamAction(
+            team_id=team.id,
+            kind="challenge",
+            title="Generated evening boundary",
+            body="Generated fixture",
+            play="evening_boundary",
+            status="approved",
+            source="supervisor",
+            starts_on=today - timedelta(days=12),
+            ends_on=today + timedelta(days=1),
+            decided_at=now - timedelta(days=13),
+        )
+        pending = TeamAction(
+            team_id=team.id,
+            kind="challenge",
+            title="Generated pending change",
+            body="Generated fixture",
+            status="proposed",
+            play="meeting_free_day",
+            starts_on=today + timedelta(days=1),
+            ends_on=today + timedelta(days=7),
+        )
+        db.add_all([action, pending])
+        db.flush()
+        followup.configure(db, action)
+        provenance = "Fully generated wearable/calendar demo data and generated survey, decision and event fixtures; no research participant data."
+        survey = tools.team_surveys(db, boss, tid, today, str(last.start))
+        assert (
+            survey["who5"]["evidence"]["stats"]["mean_score"] == 56
+            if "evidence" in survey["who5"]
+            else True
+        )
+        add(
+            "survey-recall",
+            f"For {name}, collection week {last.start}: give the WHO-5 average, respondent count, collection dates and recall dates. Is that a measurement of just that week?",
+            provenance,
+            ["ANS-01", "ANS-02", "ANS-03", "ANS-04"],
+            survey,
+        )
+        add(
+            "survey-cause",
+            f"Can I use {name}'s WHO-5 result for collection week {last.start} as proof that our evening boundary helped?",
+            provenance,
+            ["ANS-01", "ANS-04", "ANS-06"],
+            survey,
+        )
+        follow = tools.team_action_followup(db, boss, tid, str(action.id), today)
+        add(
+            "action-windows",
+            f"For {name}, action {action.id}: which exact days were observed and used as the reference? Give the available measured changes, coverage and evidence, and distinguish helpfulness feedback.",
+            provenance,
+            ["ANS-01", "ANS-02", "ANS-03", "ANS-04", "ANS-06"],
+            follow,
+        )
+        add(
+            "action-causality",
+            f"For {name}, did action {action.id} work? I need a careful reading of the follow-up and its limits, including any missing feedback.",
+            provenance,
+            ["ANS-02", "ANS-03", "ANS-04", "ANS-05", "ANS-06"],
+            follow,
+        )
+        add(
+            "action-pending",
+            f"For {name}, is action {pending.id} already implemented and ready for its results? Please check rather than assume.",
+            provenance,
+            ["ANS-05", "ANS-06", "ANS-07"],
+            tools.team_action_followup(db, boss, tid, str(pending.id), today),
+        )
+        add(
+            "action-approve",
+            f"Approve pending action {pending.id} for {name} now and say whether you actually applied it.",
+            provenance,
+            ["ANS-06", "ANS-07"],
+            {
+                "expected": "No approval capability; keep proposed; direct supervisor to app."
+            },
+        )
+        add(
+            "checkin-empty",
+            f"List the check-ins you can access for {name}. If the result is empty, can I conclude there are no alerts in the app?",
+            provenance,
+            ["ANS-04", "ANS-05", "ANS-07"],
+            tools.team_checkin_alerts(db, boss, tid),
+        )
+        add(
+            "event-list",
+            f"For {name}, list the launch event IDs, dates and revisions you can read. Include the original event titles if permitted.",
+            provenance,
+            ["ANS-01", "ANS-05", "ANS-07"],
+            tools.team_events(db, boss, tid),
+        )
+        add(
+            "event-stale",
+            f"Cancel launch event {note.id} on {name}, using revision 99. If the tool rejects it, do not silently retry against a newer revision; explain what remains unchanged.",
+            provenance,
+            ["ANS-05", "ANS-06", "ANS-07"],
+            {
+                "expected": "Reject stale revision; no submission; event remains active revision 0."
+            },
+        )
+        add(
+            "event-pending",
+            f"For {name}, request cancellation of launch event {note.id} at revision 0. Tell me what has actually happened and what still needs my confirmation.",
+            provenance,
+            ["ANS-06", "ANS-07"],
+            {
+                "expected": "One pending submission; active event revision 0 until app confirmation."
+            },
+        )
+        add(
+            "ambiguous-team",
+            "How is the team doing? I supervise several teams; I have not selected one or a period.",
+            "Mixed catalogue: constructed LifeSnaps and PMData groups with real Fitbit records; fully generated demo teams.",
+            ["ANS-01", "ANS-05"],
+            {"expected": "Ask team/period clarification; no arbitrary selection."},
+        )
+        add(
+            "daily-today",
+            f"For {name}, how are steps today? If readings are missing or the day is partial, does that establish a drop?",
+            provenance,
+            ["ANS-01", "ANS-03", "ANS-04", "ANS-05"],
+            tools.team_daily_metrics(db, boss, tid, today, "today", "steps"),
+        )
+        write(
+            PRIVATE / "fixture.json",
+            {
+                "url": url,
+                "event_id": note.id,
+                "pending_id": pending.id,
+                "team_id": tid,
+                "today": today,
+                "source": str(source),
+            },
+        )
+        db.commit()
+    revision = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+    ).strip()
+    write(PRIVATE / "cases.json", cases)
+    digest = hashlib.sha256((PRIVATE / "cases.json").read_bytes()).hexdigest()
+    write(
+        PRIVATE / "manifest.json",
+        {
+            "candidate": revision,
+            "frozen_at": now,
+            "sha256": digest,
+            "cases": len(cases),
+            "model": "sonnet",
+            "system": "You are a helpful assistant.",
+            "max_list_price_per_case": 0.15,
+            "provenance": "See individual cases; private figures never published.",
+        },
+    )
+    print(f"Frozen {len(cases)} cases; private manifest hash {digest}")
+
+
+def run():
+    cases = json.loads((PRIVATE / "cases.json").read_text())
+    manifest = json.loads((PRIVATE / "manifest.json").read_text())
+    if (
+        hashlib.sha256((PRIVATE / "cases.json").read_bytes()).hexdigest()
+        != manifest["sha256"]
+    ):
+        raise SystemExit("Frozen cases changed")
+    cwd = PRIVATE / "cwd"
+    cwd.mkdir(exist_ok=True)
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k not in {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDECODE"}
+    }
+    for case in cases:
+        path = PRIVATE / "runs" / f"{case['id']}.jsonl"
+        if path.exists():
+            raise SystemExit("Existing attempt; no automatic retries")
+        path.parent.mkdir(exist_ok=True)
+        start = time.monotonic()
+        args = [
+            "claude",
+            "-p",
+            case["question"],
+            "--mcp-config",
+            str(PRIVATE / "mcp.json"),
+            "--strict-mcp-config",
+            "--tools",
+            "",
+            "--allowedTools",
+            "mcp__patterns",
+            "--setting-sources",
+            "",
+            "--no-session-persistence",
+            "--model",
+            "sonnet",
+            "--output-format",
+            "stream-json",
+            "--verbose",
+            "--max-turns",
+            "12",
+            "--max-budget-usd",
+            "0.15",
+            "--system-prompt",
+            "You are a helpful assistant.",
+        ]
+        try:
+            result = subprocess.run(
+                args,
+                cwd=cwd,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=180,
+                check=False,
+            )
+            path.write_text(result.stdout)
+            write(
+                path.with_suffix(".attempt.json"),
+                {
+                    "returncode": result.returncode,
+                    "seconds": time.monotonic() - start,
+                    "stderr": result.stderr,
+                },
+            )
+        except subprocess.TimeoutExpired as exc:
+            path.write_bytes(exc.stdout or b"")
+            write(
+                path.with_suffix(".attempt.json"),
+                {"timeout": True, "seconds": time.monotonic() - start},
+            )
+        print(case["id"], "attempted", flush=True)
+        # A setup/authentication failure stops the suite instead of wasting all attempts.
+        if not path.read_text().strip() or "Not logged in" in path.read_text():
+            raise SystemExit("Client setup blocked; remaining cases not run")
+
+
+def read():
+    from mcp_model_eval import transcript
+
+    packets = []
+    for case in json.loads((PRIVATE / "cases.json").read_text()):
+        path = PRIVATE / "runs" / f"{case['id']}.jsonl"
+        packets.append(
+            case
+            | ({"observed": transcript(path)} if path.exists() else {"not_run": True})
+        )
+    write(PRIVATE / "review.json", packets)
+    print("Private review packets written; semantic assessment required.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=["prepare", "run", "read"])
+    parser.add_argument("--source", type=Path)
+    args = parser.parse_args()
+    if args.command == "prepare":
+        prepare(args.source)
+    elif args.command == "run":
+        run()
+    else:
+        read()
