@@ -17,9 +17,14 @@ Dr. Maya Romani answered the alert packet in writing; her words are in
   Per-signal counting of her numbers failed the three-bad-days bound in every form; the bound
   was not moved.
 - **Sick-style alert:** two nights in a row, her thresholds, to the employee and HR with consent.
-  Not built yet; it needs its own evaluation first.
-- **Weekly label:** her approval of the weights is recorded; why the real-data band missed its
-  target (#301) is still to be investigated.
+  Evaluated in #330 under a plan frozen first: chosen on 30 people (from the median, HRV 25%), it
+  fired on 2 of 708 two-night pairs of the other 21 (both one person), above #302's unchanged
+  target of under 1 per 1,000. **Not built.** #302 (the original proposal) is kept as the record.
+- **Weekly label:** her approval of the weights is recorded in #300. Why #301 missed its steady
+  target, checked under a frozen plan: with days shuffled within each person the label is 95%
+  steady, so the deviation comes from real weeks drifting from the previous 28 days, mostly
+  resting heart rate, not from the weights. A band of 0.70 chosen on 30 people meets the target
+  on the other 21 at a cost in detection; not adopted (Karim's decision).
 
 Known limits of v4, also in the PR: a team without an HR contact sends a v4 alert to nobody (the
 supervisor is never a fallback); a supervisor's marks on older alerts stay in the audit log but

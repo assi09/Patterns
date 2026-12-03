@@ -50,8 +50,10 @@ HR", supervisors seeing only team-level aggregates. **`checkin-v4`** implements 
 of these on a branch, **not deployed**: her thresholds from the person's own median, 2 signals on
 the same day on 4 of 7 days, HR only ([evaluation](evaluation.md#checkin-v4-dr-romanis-thresholds-2026-12-03)).
 Until it is deployed, production runs `checkin-v3` to the supervisor and HR as described below.
-The sick-style alert and the weekly label ([draft #300](https://github.com/assi09/Patterns/pull/300))
-are not yet changed.
+Her sick-style alert (two nights) was evaluated and fails its frozen pass condition, so it is not
+built (#330). The weekly label's weights ([#300](https://github.com/assi09/Patterns/pull/300)) are
+kept; why its ordinary weeks are 65% steady rather than 80% is explained in #301 (real weeks
+drift, mostly resting heart rate).
 
 | Part | Now | Since |
 |---|---|---|
