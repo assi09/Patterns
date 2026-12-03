@@ -60,6 +60,10 @@ at most 10% of ordinary weeks and catch at least 70% of 2-week planted drops.
 | C: weighted change ≤ −1.0 | 1.0% | 62.9% |
 
 None met both targets. B came closest, and it catches one week later than A.
+Dr. Romani called the label's weights "all reasonable" on 2026-12-03, so these results stand. A
+fires often because the label calls about one ordinary week in five "worse", which comes from real
+weeks drifting, mostly resting heart rate, not from the weights
+([evaluation.md](../evaluation.md#dr-romanis-review-and-why-ordinary-weeks-are-not-80-steady-2026-12-03)).
 
 **3. The load label: three designs on the same golden set** (#311, #312, #313).
 
