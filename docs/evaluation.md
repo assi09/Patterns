@@ -720,7 +720,7 @@ version needs its own frozen plan and evaluation before anything is built.
 
 **Method.** The plan was frozen first in `eval/sick_alert_romani_plan_2026-12-03.md`, and the
 script `eval/sick_alert_romani.py` was committed before it ran. Results are in
-`eval/results/sick_alert_romani_2026-12-03.json`, counts only. Not built yet (see below).
+`eval/results/sick_alert_romani_2026-12-03.json`, counts only. Built as `two-nights-v1` (below).
 
 **Her review, applied to the proposal we sent (#302).** Two nights in a row instead of one; resting
 heart rate +8 and breathing +3 kept; skin temperature +0.7 °C instead of +1.0; HRV personalised,
@@ -769,10 +769,13 @@ median lines were recomputed directly from the raw windows.
 Measuring from the person's median, as for `checkin-v4`, catches far more than measuring past the
 edge of the usual range, at the same firing.
 
-**Status.** Designed on her review and evaluated; **not built yet**. Building it means a new consent,
-delivery to the employee and HR, and the person's hour to stop it, as for the weekly check-in.
-Before it is relied on, its firing rate needs more nights than 51 people provide (about 3,000
-clean two-night pairs to show 1 in 1,000).
+**Status: built** as rule `two-nights-v1` in `app/teams/checkin.py` (`detect_two_nights`), with
+the weekly rule's consent, hour, HR-only delivery and 28-day limit (one alert of either kind in
+four weeks). Deterministic tests cover the median lines, exact boundaries, one night alone, two
+signals only, a missing signal or reading, old nights and too little history, and the full flow
+to HR. On real data, `eval/sick_alert_romani_app_check.py` shows the app's rule agrees with the
+evaluated one on all 3,818 nights with a reading. Its firing rate still needs more nights than 51
+people provide to be shown at 1 in 1,000 (about 3,000 clean two-night pairs).
 
 **What it cannot show.** No night is labelled ill. Planted changes move every signal at once. These
 are 2021 Fitbit Sense nights with an unverified temperature scale. Clinical validity is not
