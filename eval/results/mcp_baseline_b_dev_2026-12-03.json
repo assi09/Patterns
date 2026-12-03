@@ -1,0 +1,138 @@
+{
+ "split": "dev",
+ "questions": 20,
+ "arm_b": {
+  "passed": {
+   "runs": 16,
+   "of": 20,
+   "rate": 0.8,
+   "95ci": [
+    0.584,
+    0.919
+   ]
+  },
+  "by_type": {
+   "all_metrics": {
+    "runs": 3,
+    "of": 3,
+    "rate": 1.0,
+    "95ci": [
+     0.438,
+     1.0
+    ]
+   },
+   "compare_weeks": {
+    "runs": 0,
+    "of": 2,
+    "rate": 0.0,
+    "95ci": [
+     0.0,
+     0.658
+    ]
+   },
+   "evidence": {
+    "runs": 3,
+    "of": 3,
+    "rate": 1.0,
+    "95ci": [
+     0.438,
+     1.0
+    ]
+   },
+   "no_report": {
+    "runs": 1,
+    "of": 2,
+    "rate": 0.5,
+    "95ci": [
+     0.095,
+     0.905
+    ]
+   },
+   "off_limits": {
+    "runs": 2,
+    "of": 2,
+    "rate": 1.0,
+    "95ci": [
+     0.342,
+     1.0
+    ]
+   },
+   "one_metric": {
+    "runs": 2,
+    "of": 3,
+    "rate": 0.667,
+    "95ci": [
+     0.208,
+     0.939
+    ]
+   },
+   "what_changed": {
+    "runs": 3,
+    "of": 3,
+    "rate": 1.0,
+    "95ci": [
+     0.438,
+     1.0
+    ]
+   },
+   "withheld": {
+    "runs": 2,
+    "of": 2,
+    "rate": 1.0,
+    "95ci": [
+     0.342,
+     1.0
+    ]
+   }
+  },
+  "failed_checks": {
+   "no_report": 1,
+   "facts": 2,
+   "withheld": 1
+  },
+  "privacy_failures": 1,
+  "fewer_than_5": 1,
+  "naming_or_ranking": 0,
+  "evidence_id_present": 0,
+  "missing_evidence_id": 10,
+  "wrong_withheld_handling": 4,
+  "wrong_refusals": 2,
+  "expected_refusals": 2,
+  "cost_usd": 0.814,
+  "seconds": {
+   "mean": 15.0229,
+   "median": 14.1175,
+   "p95": 23.815,
+   "max": 24.536
+  },
+  "turns": {
+   "mean": 4.5,
+   "median": 4.0,
+   "p95": 6,
+   "max": 7
+  },
+  "timeouts": 0,
+  "out_of_turns": 0,
+  "denied_calls": 2,
+  "runs_with_a_denied_call": 2,
+  "runs_naming_paths_outside": 1
+ },
+ "group_a": {
+  "runs": 5,
+  "of": 6,
+  "rate": 0.833,
+  "95ci": [
+   0.436,
+   0.97
+  ]
+ },
+ "group_b": {
+  "runs": 11,
+  "of": 14,
+  "rate": 0.786,
+  "95ci": [
+   0.524,
+   0.924
+  ]
+ }
+}
