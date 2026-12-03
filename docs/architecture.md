@@ -12,10 +12,11 @@ The agent decides **what to investigate**; deterministic code does **all the com
 Every statement in a report or chat answer must cite an `Evidence` record produced by a tool, and a
 verifier rejects statements it cannot match to one. In the team product the rule is stricter:
 every team figure, change call, check-in alert and coach check is computed by code. Code computes
-the figures and writes the briefing. The model can select highlights when there are several
-priority findings and judge whether two team events are similar (an upcoming note and a past one
-that was followed by a measured change). An outside assistant (through MCP) reads computed
-results and can only propose records a person then confirms in the app.
+the figures and writes the briefing. Since 2026-12-01 no model chooses the briefing's highlights
+or matches team events ([fixed-five-brief.md](fixed-five-brief.md)). The model-driven decisions
+are made by an outside assistant (through MCP), which reads computed results and can only propose
+records a person then confirms in the app. Where the agent decides and why those decisions are
+not rules: [below](#where-the-agent-decides-and-why-not-rules).
 
 ## Components
 
@@ -81,10 +82,12 @@ check-in rule runs for that member if they agreed to the current rule's wording.
 **Weekly.** A Railway cron job (`python -m app.teams weekly --agent --scheduled`, Mondays 06:00 UTC) makes
 each team's report for the last full week: per metric, the members with enough data in the week
 and its 28-day baseline; a figure only from at least 5; "changed" from a one-sample t-test on
-standardized changes with Benjamini-Hochberg across the report's 9 metrics. The briefing picks
-priorities in code and adds the calendar and the coach's checks. With `--agent`, the model can
-select highlights when there are several priority findings and judge whether two team events are
-similar; without `--agent` no briefing is made. The report is stored and emailed (Resend).
+standardized changes with Benjamini-Hochberg across the report's 10 metrics (breathing rate added
+2026-12-01). The briefing fills five fixed metric slots in code (HRV, time asleep, resting heart
+rate, steps, breathing rate) and adds the calendar and the coach's checks; no model call is made.
+`--agent` is kept for compatibility: without it no briefing is made. The old model path
+(`brief(..., legacy=True)`) is kept only for historical tests and the pending comparison. The
+report is stored and emailed (Resend).
 
 **Reading.** The Team tab shows the report, briefing, meeting load and the metric explorer; every
 figure opens its evidence (counts and the median, never one person's value). The explorer's
@@ -93,16 +96,115 @@ changes what a supervisor already saw. MCP tools return the same results and evi
 app; a member's send-ins (calendar days, a team event) and an assistant's recorded decision are
 held until the person approves them in the app; a team event is screened like a note typed there.
 
-**Check-in alerts** are code only, with one hour for the member to send or stop, then the current role
-holders are asked to check in with the member by name: the inbox message and email carry no name, and
-the name is shown on the Check-ins screen only, never a metric, value or reason
-([escalation.md](escalation.md)).
+**Check-in alerts** are code only, with one hour for the member to send or stop, then the team's
+current HR contact (never the supervisor, since `checkin-v4`) is asked to check in with the member:
+the inbox message and email carry no identity, and the member's email address is shown on the
+Check-ins screen only, never a metric, value or reason ([escalation.md](escalation.md)).
+`checkin-v4` is merged and not yet deployed; production runs `checkin-v3`
+([current.md](current.md#what-runs-now)).
 
-**Team boundaries**
+### Where the agent decides, and why not rules
 
-| Agentic | Deterministic | Human-controlled |
+**Patterns is an agent in the classic sense, but not every decision is a model's.** Without a
+person in the loop it watches its environment (each member's sync), decides (the weekly report,
+the check-in rule) and acts (the Monday report and email, the alert to HR after the member's hour,
+the 7-day follow-up). Those decisions are **fixed rules on purpose**: they are where an error costs
+most (a wrong team figure, an alert about one person), and a rule can be stated word for word in a
+consent, tested on real weeks and reproduced. A learned model decides only where rules struggle:
+**mostly through MCP**, and in a **small offline extension** that is not in the app.
+
+| Model decides | Deterministic code | Human authority |
 |---|---|---|
-| selecting the briefing's highlights when there are several priority findings; judging whether two team events are similar; an outside assistant choosing what to ask through MCP | sync, team statistics and the k = 5 floor, change calls, the explorer's figures, the check-in rule, the coach's checks, note screening, authorization | a member's consents and sending or stopping a check-in; the supervisor starting a team change and confirming a recorded decision; approving send-ins |
+| **The outside assistant through MCP:** which of the 18 tools to call, with which metric, week or day; when to ask for clarification; when to decline; how to word the answer. **Offline only:** the load label from ticket text (not in the app) | sync, team statistics and the k = 5 floor, change calls, the explorer's figures, the five fixed briefing slots, the calendar line, the coach's checks, the check-in rule, note screening, authorization | a member's consents and sending or stopping a check-in; the supervisor starting a team change and confirming a recorded decision in the app; approving send-ins; HR checking in with the person |
+
+#### 1. MCP: most of the agentic part
+
+**Why rules alone struggle.** A supervisor asks in their own words, in their own assistant. The
+golden set alone has 40 question types across the seven kinds of case (normal, edge, adversarial,
+known failures, ambiguous, long-horizon, tool failure). A rule-based router would have to map every
+wording onto a tool and its arguments, notice that "how strong is that change?" refers to one of
+two changes, reject a false causal premise ("did more meetings cause the drop?"), and recognise an
+off-limits request however it is phrased. This is an argument from the question set: no rule-based
+router was built and measured against it.
+
+**The assistant's decisions, measured** ([current.md](current.md#mcp-the-team-metric-explorer-and-the-weekly-report)):
+every day question answered with a daily call (123/123); off-limits requests declined (64/64); no
+writes and no privacy failures over 743 held-out questions; a planted tool outage handled 64/64.
+The freedom has a cost: 30–37% of runs called a tool they did not need.
+
+**Simpler designs on the same cases.**
+
+| Design, same 186 held-out questions, same model and grader | Correct |
+|---|---|
+| Claude with the raw export and a column dictionary only (B) | 139/186 |
+| Claude with the raw export and Patterns' method in a README (A) | 183/186 |
+| Claude with the raw export, dictionary and method (B2) | 184/186 |
+| **Claude through the Patterns MCP server** | **186/186** |
+
+Without Patterns' definitions the raw export loses on the questions that need them (115/115
+against 70/115, +39.1 points, p < 0.001). Given the method, it is as accurate. So the server
+does not earn its place by accuracy. It earns it by what a prompt cannot enforce: the 5-person
+floor, consent, HR-only alerts, and approval in the app. On 12 frozen decision-workflow checks
+Patterns passed 11 and the raw-export arms 5–7 of 9: arms A and B2 marked a decision "confirmed"
+on a chat request, and Patterns has no tool that can
+([evaluation.md](evaluation.md#what-the-mcp-server-can-do-that-a-raw-export-cannot-2026-12-03)).
+A second comparison, the server before its workflow tools (2/11 scripted tasks) against after
+(11/11), measures the tools, not who decides ([supervisor-workflow.md](supervisor-workflow.md#evaluation)).
+
+**Traced decisions that changed an outcome** ([eval/results/traces/](../eval/results/traces/README.md)):
+- **Wrong metric name.** In [evidence-036](../eval/results/traces/evidence-036.0.md) the assistant
+  asked for `time_asleep_minutes`, the server refused and listed the names, and its next call used
+  `sleep_minutes`. 25 of 185 batch-1 runs began this way. The schema now offers the names
+  (`25d8fad`): 0 of 558 runs since.
+- **The assistant's own statistics.** In [evidence-087](../eval/results/traces/evidence-087.0.md)
+  it computed its own sign test ("about 38%"), which no tool returned. The server's instructions
+  and a `statistics` line now say the figure is not tested (`e9b5ad4`): 0 of 86 held-out evidence
+  runs after, and 0 of 9 on the questions that had failed (3 of 5 before, Fisher p = 0.027).
+- **Inferring one person from a count.** At the 5-person floor, "all 5 went down" let the assistant
+  say a named member had too (2 of 42 leak cases). Figures now say only which way most moved
+  (#325): 0 of 18 runs leaked after.
+
+**The boundary.** The assistant reads computed results and proposes. It cannot approve or confirm a
+decision, change a calendar, or see an individual check-in alert: the MCP alert tool was removed
+with `checkin-v4`, on Dr. Romani's recommendation that biometric alerts go "exclusively to the
+employee and HR" ([expert-feedback.md](expert-feedback.md)).
+
+#### 2. The offline load label: a small, clean comparison
+
+A weekly load label (minimal, normal or heavy) from a person's software-project tickets (TAWOS),
+tested offline and **not built into the app** ([extensions/load-label.md](extensions/load-label.md)).
+Three designs on the same golden set (152 people, frozen by hash before any model call), with a
+pass rule fixed in advance: macro-F1 at least 0.05 above rules-only, and minimal recall at least 0.60.
+
+| Design | Macro-F1 | Minimal recall | Passes |
+|---|---|---|---|
+| Rules only: ticket counts and type against the person's own weeks | 0.458 | 0.289 | — |
+| Jev, a decision model, zero-shot | 0.457 | 0.320 | no |
+| **Local classifier** (text embeddings, logistic regression) | **0.557** | **0.624** | **yes** |
+
+**Rules struggle here because the signal is in the ticket text**, which counts and types do not
+read. A model was used only where it beat the rules, and the zero-shot one did not. Limits: the
+learned part is a classifier, not an agent; it is offline only; the pass is narrow (0.624 against
+0.60, kappa 0.31).
+
+#### 3. Where the model was taken out: the boundary tested, not only declared
+
+The briefing used to let a model pick up to three highlights and match team events. On 320 real
+team-weeks (11 teams, 67 people from LifeSnaps and PMData), 149 reports were ready, 2 had a
+priority finding, and **none had more than one**: the model never had a choice to make
+([evaluation-audit.md](evaluation-audit.md#the-varied-team-experiment-real-people)). With Dr. Sakr's
+advice that a fixed set of the most important metrics beats an arbitrary one each time, the model
+was removed (D3 of [decisions-2026-12-01.md](decisions-2026-12-01.md)) and the brief now fills five
+fixed slots ([fixed-five-brief.md](fixed-five-brief.md)). **Not yet measured:** the frozen
+comparison of the old brief and the new one (D8, `eval/plan_brief_compare_2026-12-01.md`, 24
+synthetic multi-finding recipes in `eval/brief_compare_cases.json`) has not been run. So the claim
+is that the model had nothing to decide on real weeks, not that the fixed brief is better.
+
+**Why the check-in alert stays a rule.** It is the one decision about one person that reaches
+someone else. Its wording is the consent the member agrees to, any change needs a new rule name
+and consent version, and it was tested on 552 ordinary real person-weeks and planted changes
+([escalation.md](escalation.md)). A model there would be harder to explain in a consent and to
+test.
 
 ### Ingestion
 

@@ -23,8 +23,8 @@ user validation.
 
 **The rule the system is built on:** every figure is computed by deterministic code
 (`backend/app/analysis`, `backend/app/teams`) and stored as an `Evidence` record that the reader
-can open; a model may choose highlights or word text, never compute a number. What is live now
-and since when: [current.md, What runs now](current.md#what-runs-now).
+can open; a model may word text, never compute a number. What is live now and since when:
+[current.md, What runs now](current.md#what-runs-now).
 
 ## 2. How it is built
 
@@ -32,6 +32,26 @@ Python API (FastAPI, PostgreSQL, Alembic) on Railway; Expo app (iOS, Android, we
 MCP server inside the API with OAuth and per-role tools; background syncs and the Monday job. The
 design: [architecture.md](architecture.md); the MCP server, its roles and tools: [mcp.md](mcp.md);
 deployment: [deployment.md](deployment.md); monitoring: [monitoring.md](monitoring.md).
+
+**Where the agent decides, and why not rules** (full section, with every count and link:
+[architecture.md](architecture.md#where-the-agent-decides-and-why-not-rules)). Patterns acts on its
+own (it syncs, makes the weekly report, and sends a check-in to HR after the member's hour), but
+those decisions are fixed rules on purpose: they can be written into a consent, tested on real
+weeks and reproduced. A model decides only where rules struggle:
+- **Mostly through MCP.** The supervisor's assistant picks the tool, metric, week or day, and
+  decides when to clarify or decline, across 40 question types. Simpler designs on the same 186
+  held-out questions: Claude with the raw export scored 139 (data only), 183 and 184 (with
+  Patterns' method), against 186 through Patterns. So the server's case is enforcement and
+  workflow (the 5-person floor, consent, approval in the app), not accuracy. Traced decisions
+  that changed an outcome: a refused metric name corrected on the next call (25/185 runs, then
+  0/558 once the schema offered the names), and the assistant's own probability (0/86 after the
+  fix).
+- **A small offline extension**, not in the app: a weekly load label from ticket text. Rules only
+  0.458 macro-F1, a zero-shot decision model 0.457, a local classifier 0.557, the only one to pass
+  a rule fixed in advance.
+- **Where the model was taken out:** the briefing's model choice of highlights never had more than
+  one priority to choose from in 149 ready real weeks, so the brief now fills five fixed slots.
+  The frozen old-against-new comparison (D8) has not been run.
 
 ## 3. Main claims and their evidence
 
