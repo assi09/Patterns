@@ -274,7 +274,7 @@ existing team instead.
 Merged as #307 and deployed on 2026-12-02 with migrations 0047–0049. A connected plugin may
 cache an older catalogue: verify the deployed server's `tools/list`, then refresh or reconnect the
 client.
-The experimental five-metric composite in draft #300 remains held and is not exposed here.
+The experimental five-metric composite from merged #300 remains isolated and is not exposed here.
 
 - `team_surveys(team_id, week?)`: supervisor-only WHO-5 and existing workload pulse Evidence.
   Default: last completed collection week. Weekly WHO-5 retains the official two-week recall;

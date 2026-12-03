@@ -158,7 +158,7 @@ briefing creates no proposal automatically.
 The weekly overview now exposes a fixed brief: HRV, time asleep, resting heart rate, steps and
 breathing rate. An unavailable or historically unrecorded slot stays explicit; no model selects
 highlights or matches events. Survey responses, action helpfulness and wearable changes are
-separate evidence, not interchangeable outcomes. The experimental score in draft #300 and the
+separate evidence, not interchangeable outcomes. The isolated experimental score from merged #300 and the
 offline TAWOS extension are not shipped supervisor capabilities. Clients caching the old tool
 catalogue need refresh/reconnection. See [MCP](mcp.md), [WHO-5](who5.md) and
 [fixed-five brief](fixed-five-brief.md).

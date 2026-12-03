@@ -21,11 +21,11 @@ Each item is its own small PR, per [AGENTS.md](../AGENTS.md).
 | What | Notes |
 |---|---|
 | Tell the pilot members who had check-in alerts on to agree again | checkin-v3 is live (#289, 2026-12-01); consents to earlier rules are paused until renewed; an alert already waiting keeps its deadline. Deploying `checkin-v4` pauses them all again |
-| Decide on deploying `checkin-v4` | Dr. Romani's thresholds, HR only; implemented and evaluated on its branch, not deployed ([evaluation.md](evaluation.md#checkin-v4-dr-romanis-thresholds-2026-12-03)) |
+| Decide on deploying `checkin-v4` | Dr. Romani's thresholds, HR only; implemented and evaluated, integrated into #326, not deployed ([evaluation.md](evaluation.md#checkin-v4-dr-romanis-thresholds-2026-12-03)) |
 | Sick-style alert on Dr. Romani's review | evaluated in #330 (two nights, her thresholds): fails its frozen pass condition on the 21 (2/708 pairs, one person), so not built |
 | Weekly label band | #301 missed 80% steady because real weeks drift (mostly resting heart rate), not the weights she approved; decide whether to widen the band (0.70 meets it on 30 and 21) or rescale, each with its own run |
 | Review Jad's PRs | #265 and #270 are merged; #271 after the requested changes (#246); #295 and #303 are drafts |
-| Decide what waits on the owner | the one-night message's width (live 0.5; the corrected rerun of #304 picks 1.0); #300, the experimental weekly score (weights approved by Dr. Romani 2026-12-03), with #301 and #310 stacked on it; #302, the sick-style alert evaluation |
+| Decide what waits on the owner | the one-night message's width (live 0.5; the corrected rerun of #304 picks 1.0); the experimental weekly score (merged as isolated analysis in #300, with #301/#310 evaluations; no app/MCP exposure), and the evaluated but unbuilt sick-style alert (#302/#330) |
 | The pilot report, for the team product | aggregates only, computed inside Railway; `python -m app.pilot_report` was written for the chat, so the team parts (weekly reports, check-ins, consents, syncs) are what to report |
 | Agree the final version with Jad | one named revision, so his QA runs once on what is presented |
 | Final technical report | results from [evaluation.md](evaluation.md) and [current.md](current.md), with Jad's sections |

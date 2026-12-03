@@ -164,3 +164,25 @@ individual alerts, without inferring that no alerts exist. Other metadata, fixed
 windows and approval boundaries remain. A temporary combined #326/#329 tree passed 126
 selected MCP, supervisor, check-in and HR tests before this further tool removal. Final
 verification of the updated candidate is recorded separately; no new paid call is implied.
+
+
+### Final local verification of HR-only integration
+
+The complete local HR-only backend run passed **3,355 tests**, with 16 skips and six existing
+expected failures (770.12 s). While it ran, main added isolated experimental-score code; its
+43 tests pass separately. Final retirement of the unused internal alert adapter and historical
+consent tests passes a separate 58-test MCP/supervisor/wellbeing selection. Lint and formatting
+pass. These checks preserve their scopes; the final combined PR must pass required CI.
+
+Mobile lint/typecheck pass, as do 30 suites/285 tests and the coverage thresholds; a subsequent
+mock legacy-consent regression passes in its three-test selection. Expo Doctor passes 20/20
+and web export succeeds. Synthetic-only browser checks cover the supervisor connection screen,
+team screen without Check-ins, blocked supervisor check-in deep link, HR inbox and member's own
+alert in both light and dark modes, without browser errors. No external email was sent: the
+recipient tests capture delivery in memory. The repository's existing six expected failures
+remain open and are not counted as passes. No new assistant or clinical validity measurement
+is implied by these deterministic and UI checks.
+
+**Release gate:** #329 explicitly records that merging deploys to Railway and pauses existing
+check-in consent until members agree to v4. Code and documentation are reviewable in #326, but
+merging this expanded candidate requires Karim's explicit release decision after green CI.
