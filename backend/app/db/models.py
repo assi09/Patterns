@@ -609,6 +609,11 @@ class TeamMembership(Base):
     consent_version: Mapped[str] = mapped_column(String(32))
     share_levels: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     levels_consent_version: Mapped[str | None] = mapped_column(String(32), default=None)
+    # When this member was last counted in a supervisor's "not syncing" message
+    # (app/teams/disconnects.py); a later successful sync starts a new stretch. Never shown.
+    disconnect_reported_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), default=None
+    )
     levels_changed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), default=None
     )

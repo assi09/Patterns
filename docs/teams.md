@@ -356,6 +356,18 @@ Measured on made-up teams:
 A smaller team needs a bigger change, so five-person teams will rarely get an alert. Stricter settings
 cut false alarms but miss far more; looser ones raised false alarms in up to 26 of 60 teams.
 
+### Members not syncing (2026-12-04)
+
+`app/teams/disconnects.py`, in the same daily pass. A member counts as not syncing once 3 days have
+passed since their last successful Google Health sync (or since they joined, if they never synced):
+an expired or revoked Google sign-in and a phone that stopped opening the app look the same. The
+supervisor gets one inbox message and one email, with **how many** members and never which ones:
+"2 members of Design have not synced their Fitbit data for 3 days or more. Their data does not
+count in the team's figures until they reconnect." Each member is counted once per stretch without
+data; the stretch ends when they sync again, so a member who stays away does not cause a daily
+email. Members who left and the made-up members of a demo team are not counted. Tests:
+`tests/test_disconnects.py`. Migration 0051 adds the (never shown) time a member was last counted.
+
 ### What deserves an alert (2026-11-12)
 
 Being real is not enough: in a large team a change of minutes is significant and still not worth a
