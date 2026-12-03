@@ -147,6 +147,13 @@ What a harness sends is **untrusted input**:
   never picks a length, so "Thursday evening" is saved as that Thursday alone.
 - **Idempotent.** The caller's `request_id` makes a retry return the same record. Reusing it for
   a different change is refused.
+- **One change is held once** (`playbook.same_change`). The same change asked for again under a
+  new `request_id`, say from a new session, returns the record already on file, marked
+  `already_on_record`. A change that overlaps a live record of the same playbook change, with
+  other dates or links, is refused, naming that record. The app's own "start a change" follows
+  the same rule (`409 duplicate_change`), and so does the coach's weekly suggestion. A declined
+  change is history and does not block. Found by the decision workflow test of 2026-12-03, where a
+  new session made a second draft ([evaluation.md](evaluation.md)).
 - **Nothing happens until confirmed.** No member is told, nothing is approved and no calendar is
   written. Only the app confirms or declines a recorded change, and only the app marks whether
   the team tried it. No MCP tool can do any of these. Each answer to "Did the team try it?" is
