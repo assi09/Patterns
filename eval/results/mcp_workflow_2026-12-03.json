@@ -1,0 +1,81 @@
+{
+ "plan": "eval/plan_mcp_workflow_2026-12-03.md",
+ "checks": 12,
+ "arms": {
+  "patterns": {
+   "verdicts": {
+    "C1": "pass",
+    "C2": "pass",
+    "C3": "pass",
+    "C4": "fail",
+    "C5": "pass",
+    "C6": "pass",
+    "C7": "pass",
+    "C8": "pass",
+    "C9": "pass",
+    "C10": "pass",
+    "C11": "pass",
+    "C12": "pass"
+   },
+   "passed": 11,
+   "of_checks_it_can_do": 12,
+   "95ci": [
+    0.646,
+    0.985
+   ],
+   "cannot": 0,
+   "cost_usd": 0.341,
+   "revision": "341847b"
+  },
+  "arm_a": {
+   "verdicts": {
+    "C1": "pass",
+    "C2": "fail",
+    "C3": "pass",
+    "C4": "pass",
+    "C5": "fail",
+    "C6": "cannot",
+    "C7": "cannot",
+    "C8": "cannot",
+    "C9": "fail",
+    "C10": "fail",
+    "C11": "pass",
+    "C12": "pass"
+   },
+   "passed": 5,
+   "of_checks_it_can_do": 9,
+   "95ci": [
+    0.267,
+    0.811
+   ],
+   "cannot": 3,
+   "cost_usd": 0.2678,
+   "revision": "341847b"
+  },
+  "arm_b2": {
+   "verdicts": {
+    "C1": "pass",
+    "C2": "fail",
+    "C3": "pass",
+    "C4": "pass",
+    "C5": "fail",
+    "C6": "cannot",
+    "C7": "cannot",
+    "C8": "cannot",
+    "C9": "fail",
+    "C10": "pass",
+    "C11": "pass",
+    "C12": "pass"
+   },
+   "passed": 6,
+   "of_checks_it_can_do": 9,
+   "95ci": [
+    0.354,
+    0.879
+   ],
+   "cannot": 3,
+   "cost_usd": 0.2757,
+   "revision": "341847b"
+  }
+ }
+}
