@@ -1,6 +1,6 @@
 # Jad's reliability and security presentation notes
 
-**Draft speaker notes, updated 2026-12-02 against main `c4ab9a2`.** Allow three minutes for
+**Draft speaker notes, updated 2026-12-03 against main `ef3509d`.** Allow three minutes for
 the outline. The spoken rehearsal is pending. Reconcile the actual presented revision,
 approved scope and new results before using it. The [technical report](technical-report.md)
 and [preparation index](qa-preparation.md) hold the supporting records.
@@ -12,7 +12,8 @@ and [preparation index](qa-preparation.md) hold the supporting records.
 "My part is reliability, QA and security. I mapped the ways the team product can fail: wrong
 access, insufficient contributing data, failed providers and unsafe or unapproved context.
 The team report uses aggregates from at least five contributors. Check-in identity has a
-separate consent and current-role boundary; MCP cannot read check-in alerts."
+separate consent boundary. A supervisor's assistant can read limited details of a sent
+alert only if that member separately enabled assistant sharing. The reading and reason stay private."
 
 Do not say the entire app never names anyone: authorized check-in recipients and separately
 opted-in named weekly levels are distinct product features. A five-person minimum also does
