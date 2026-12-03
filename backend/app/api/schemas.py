@@ -753,6 +753,9 @@ class CheckinEvidence(ApiModel):
     id: str
     metric: str
     direction: Literal["up", "down"]
+    # the rule that raised it: "checkin-v4" counts days of a week, "two-nights-v1" the last two
+    # nights (days_far and days_worn are then nights); None on alerts stored before it was kept
+    rule: str | None = None
     # checkin-v4: the person's own 28-day median and the value a day had to reach; alerts raised
     # under v1-v3 carry the usual range (25th-75th percentile) instead
     usual_low: float | None = None

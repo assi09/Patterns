@@ -87,6 +87,24 @@ SIGNALS = {
     "resting_hr": ("up", 7.0, False),
 }
 FRESH_DAYS = 1  # the window ends yesterday or today, not on old data
+
+# The two-night ("sick-style") rule, also on Dr. Romani's review (2026-12-03): "2 nights in a row"
+# ("prodromal shifts typically spike 24-48 hours before symptoms"), resting heart rate +8, HRV
+# personalised ("about 2 SD or about 25% below"), skin temperature +0.7 C, breathing +3, at least
+# 3 of the 4 far on each night. Each night is measured from the person's own median of the 28
+# nights before it. Of her HRV readings compared on real people (eval/sick_alert_romani.py), 25%
+# from the median was chosen by the rule frozen before the run; on the same nights it found about
+# 8 times as many planted changes as the proposal she reviewed, at the same firing on ordinary
+# nights (docs/evaluation.md). Same consent, hour, recipients and cooldown as the weekly rule.
+TWO_NIGHT_RULE = "two-nights-v1"
+NIGHT_SIGNALS = {  # signal -> (worse direction, drop from the median, drop is a share of it)
+    "resting_hr": ("up", 8.0, False),
+    "hrv_ms": ("down", 0.25, True),
+    "respiratory_rate": ("up", 3.0, False),
+    "skin_temp_variation_c": ("up", 0.7, False),
+}
+NIGHTS = 2
+NIGHT_MIN_SIGNALS = 3  # far on each of the nights; also how many must be readable
 WAIT = timedelta(hours=1)  # the person's time to send it themselves or stop it
 COOLDOWN = timedelta(days=28)
 REMIND_AFTER = timedelta(days=3)
@@ -104,7 +122,12 @@ CONSENT_TEXT = (
     "usual (your usual is your own median of the four weeks before), "
     f"{RECIPIENTS} will be asked to check in with you, by name. Your supervisor is never told. "
     "A few bad days in a row, "
-    "such as a cold, can occasionally be enough. The inbox message and email do not include your "
+    "such as a cold, can occasionally be enough. The same happens if, on two nights in a row, at "
+    "least three of these are far from your usual on each night: resting heart rate 8 beats or "
+    "more above, heart rate variability 25% or more below, breathing rate 3 breaths a minute or "
+    "more above, skin temperature 0.7 degrees or more above (your usual is your own median of the "
+    "28 nights before). At most one alert of either kind goes out in four weeks. "
+    "The inbox message and email do not include your "
     "name; they see it when they open Check-ins, with nothing else: no values, no metrics, no "
     "reason. You are told first, at once, and see what raised it. "
     "It goes out one hour later unless you stop it; you can also send it straight away. You can "
@@ -114,9 +137,10 @@ CONSENT_TEXT = (
 
 PERSON_TITLE = "Check-in alert: you can still stop it"
 PERSON_BODY = (
-    "Your data in the last 7 days met the check-in rule you agreed to. At {at}, one hour from now, "
+    "Your data in {span} met the check-in rule you agreed to. At {at}, one hour from now, "
     f"{RECIPIENTS} will be asked to check in with you. Open it to see why, send it now, or stop it."
 )
+SPAN = {RULE: "the last 7 days", TWO_NIGHT_RULE: "the last two nights"}
 # What lands in a recipient's inbox (and email): never the person's name. The name is shown only on
 # the Check-ins screen, after checking that the reader still holds the role, so someone who leaves
 # the role cannot read it back from an old notification.
@@ -225,6 +249,86 @@ def detect(frame: pd.DataFrame, today: date) -> list[Evidence]:
     return found
 
 
+def _last_night(frame: pd.DataFrame) -> date | None:
+    """The latest night with any nightly signal (sleep is dated by the morning it ended)."""
+    columns = [m for m in NIGHT_SIGNALS if m in frame.columns]
+    if not columns:
+        return None
+    rows = frame[columns].dropna(how="all")
+    return rows.index.max().date() if not rows.empty else None
+
+
+def _night(frame: pd.DataFrame, night: date) -> tuple[int, dict[str, dict]]:
+    """How many signals can be read on `night` against at least MIN_BASELINE of the 28 nights
+    before it, and each readable signal's median, line and whether it is past it."""
+    stamp = pd.Timestamp(night)
+    start, end = stamp - pd.Timedelta(days=BASELINE_DAYS), stamp - pd.Timedelta(days=1)
+    readable: dict[str, dict] = {}
+    for metric, (direction, drop, relative) in NIGHT_SIGNALS.items():
+        if metric not in frame.columns or stamp not in frame.index:
+            continue
+        value = frame.at[stamp, metric]
+        before = frame[metric].loc[start:end].dropna()
+        if pd.isna(value) or len(before) < MIN_BASELINE:
+            continue
+        median = float(before.median())
+        margin = drop * median if relative else drop
+        line = median - margin if direction == "down" else median + margin
+        far = value <= line if direction == "down" else value >= line  # equality counts
+        readable[metric] = {
+            "value": float(value),
+            "median": median,
+            "margin": margin,
+            "line": line,
+            "far": bool(far),
+        }
+    return len(readable), readable
+
+
+def detect_two_nights(frame: pd.DataFrame, today: date) -> list[Evidence]:
+    """The evidence for a two-night alert: the last two nights each have at least
+    NIGHT_MIN_SIGNALS signals readable and far from the person's own median; one record per signal
+    far on either night. Empty when not met, or when the nights are old or not consecutive."""
+    last = _last_night(frame)
+    if last is None or last < today - timedelta(days=FRESH_DAYS):
+        return []
+    nights = [last - timedelta(days=k) for k in range(NIGHTS - 1, -1, -1)]
+    checked = [_night(frame, night) for night in nights]
+    for readable_count, readable in checked:
+        far = sum(r["far"] for r in readable.values())
+        if readable_count < NIGHT_MIN_SIGNALS or far < NIGHT_MIN_SIGNALS:
+            return []
+    recent = Window(start=nights[0], end=last)
+    usual = Window(start=last - timedelta(days=BASELINE_DAYS), end=last - timedelta(days=1))
+    found = []
+    for metric in NIGHT_SIGNALS:
+        rows = [readable[metric] for _, readable in checked if metric in readable]
+        far_nights = sum(r["far"] for r in rows)
+        if not far_nights:
+            continue
+        latest = checked[-1][1].get(metric) or rows[-1]
+        found.append(
+            Evidence(
+                tool="checkin_rule",
+                metrics=(metric,),
+                windows=(usual, recent),
+                n=len(rows),
+                sufficient=True,
+                stats={
+                    "rule": TWO_NIGHT_RULE,
+                    "direction": NIGHT_SIGNALS[metric][0],
+                    "usual_median": round(latest["median"], 2),
+                    "margin": round(latest["margin"], 2),
+                    "threshold": round(latest["line"], 2),
+                    "days_far": far_nights,  # nights, for this rule
+                    "days_worn": len(rows),
+                    "recent_mean": round(sum(r["value"] for r in rows) / len(rows), 2),
+                },
+            )
+        )
+    return found
+
+
 # --- consent --------------------------------------------------------------------------------
 
 
@@ -319,13 +423,16 @@ def _raise(db: Session, team: Team, membership: TeamMembership, now: datetime) -
     frame = load_daily(db, membership.user_id, SOURCE, start, today + timedelta(days=1))
     if frame.empty:
         return False
-    evidence = detect(with_scores(frame), today)
+    scored = with_scores(frame)
+    rule, evidence = RULE, detect(scored, today)
+    if not evidence:
+        rule, evidence = TWO_NIGHT_RULE, detect_two_nights(scored, today)
     if not evidence:
         return False
     alert = CheckinAlert(
         team_id=team.id,
         user_id=membership.user_id,
-        rule=RULE,
+        rule=rule,
         last_day=evidence[0].windows[1].end,
         evidence=[e.model_dump(mode="json") for e in evidence],
         status="waiting",
@@ -339,7 +446,9 @@ def _raise(db: Session, team: Team, membership: TeamMembership, now: datetime) -
         db,
         membership.user_id,
         PERSON_TITLE,
-        PERSON_BODY.format(at=_local_time(db, membership.user_id, alert.send_after)),
+        PERSON_BODY.format(
+            span=SPAN[rule], at=_local_time(db, membership.user_id, alert.send_after)
+        ),
         f"/checkin/{alert.id}",
         now,
     )

@@ -615,6 +615,7 @@ One signal behind a person's own check-in alert; shown to that person only.
 | `id` | string | yes |  |
 | `metric` | string | yes |  |
 | `direction` | `up` \| `down` | yes |  |
+| `rule` | string or null |  |  |
 | `usualLow` | number or null |  |  |
 | `usualHigh` | number or null |  |  |
 | `usualMedian` | number or null |  |  |
