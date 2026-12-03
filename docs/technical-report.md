@@ -193,6 +193,19 @@ support bounded acceptance, not independent statistical recomputation. Final cos
 combined with the original acceptance run $1.5148961, within the shared $3 approval. Deployment
 and the active direction-band change are outside the measured candidate.
 
+### 3.9 Supervisor interpretation metadata follow-up
+
+Candidate `094335c` adds general MCP disclosure, statistical-scope and weekly-selection metadata.
+The [completed follow-up](supervisor-contract-followup-2026-12-03.md) applies the same justified
+acceptance threshold to fourteen fresh variants: **13 acceptable, one requiring review** for an
+assistant default-week generalization. Counts/sensitivity, figures, lifecycle and authority
+requirements pass in their applicable cases. This supplies criterion 2's fresh acceptance/review
+evidence, without claiming perfect external-agent behavior or human user validation.
+Three requests use constructed groups with **real LifeSnaps/PMData Fitbit records**, ten workplace
+scenarios are **fully generated**, and one is mixed-catalogue clarification. The AI reviewer,
+participant reuse, coverage limits and non-comparable corpora are explicit. All three runs cost
+$2.0540797 under the shared $3 subscription list-price ceiling.
+
 ## 4. What is not shown
 
 From [current.md, Known limitations now](current.md#known-limitations-now): the weekly report

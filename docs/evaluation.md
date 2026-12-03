@@ -984,3 +984,23 @@ Arm B was added to the workflow test after the other arms were read (see above).
   - live sync, apart from the mapping's own check in [metrics.md](metrics.md);
   - the 5-person floor under pressure (the leak test, in its own section);
   - one shared set of figures, beyond the golden set's agreement.
+
+
+## Supervisor result interpretation metadata follow-up, 2026-12-03
+
+The [completed fourteen-case follow-up](supervisor-contract-followup-2026-12-03.md), candidate
+`094335c`, keeps the same seven requirements and all-applicable-must-pass threshold. General
+MCP metadata distinguishes visible counts/withheld averages, coverage/uncomputed sensitivity,
+and each weekly tool's default and actual selected report dates. **13/14 acceptable**, with one
+remaining default-week generalization despite the explicit discovery metadata. No other
+applicable requirement failed. No timeout, retry or budget termination occurred; 31 calls, one
+expected revision refusal and no unexpected tool error. Fresh DB state remains protected.
+
+Three requests use constructed LifeSnaps/PMData teams with **real Fitbit records**, ten workplace
+scenarios use **fully generated data**, and one clarifies the mixed catalogue. The participants
+were reused, not coworkers; request/state variants are developer-authored. Review is by Codex AI,
+not human supervisors; references verify fidelity, not independent statistical recomputation.
+Older runs and grades are retained. Different corpora preclude a paired improvement estimate.
+Follow-up $0.5391836; all three runs $2.0540797 within the shared approved $3 subscription
+list-price ceiling. See the report for every requirement's denominator and the criterion-2
+assessment; no perfect-accuracy or real-world user-value claim follows.

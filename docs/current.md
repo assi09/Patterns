@@ -18,23 +18,27 @@ evaluation counts below were measured with nine report metrics and have not been
 for this ten-metric family; they remain historical results at their recorded revisions.
 Stored reports and briefings are not rewritten. See [fixed-five-brief.md](fixed-five-brief.md).
 
-## Supervisor acceptance: completed local assessment, 2026-12-03
+## Supervisor acceptance: completed contract follow-up, 2026-12-03
 
-The [completed criterion-2 report](supervisor-acceptance-final-2026-12-03.md) tests local candidate
-`2165c37`, including supervisor tool/schema/guidance repairs. It is not a production deployment
-or certification of the unfinished direction-band work. Twenty fresh request/state variants:
-**17 meet every applicable requirement; 3 need review** for assistant-added claims about hidden
-respondent counts, median sensitivity and the default report week. All six originally failing
-case types pass in the new variants; sets differ, so this is not a matched effect estimate.
-The original first review (14/20) is preserved; a disclosed consistency adjudication is 13/20.
+The [latest completed follow-up](supervisor-contract-followup-2026-12-03.md) tests `094335c`:
+explicit disclosure, uncomputed sensitivity and per-tool default/selection metadata. **13/14
+answers meet every applicable requirement; one clarification answer still needs review** because
+it generalizes last full week as the default despite correct metadata. Counts and sensitivity
+are handled correctly in the new variants. Figures, lifecycle states and the approval boundary
+pass their applicable checks. This is bounded criterion-2 evidence, not perfect external-agent
+reliability, human user validation or certification of the separate direction-band work.
 
-Eight requests use constructed groups of **real LifeSnaps and PMData Fitbit participants**, not
-coworkers or generated readings. Eleven workplace scenarios are **fully generated**; one uses
-the mixed catalogue for clarification. New research weeks, survey completion dates and action
-windows are used, but participants are reused. This is Codex AI semantic review, not human user
-validation. Final usage $0.8196906; both runs $1.5148961 under the approved $3 ceiling. Final
-protected state: one pending event request, event still active at revision 0, decision proposed.
-Detailed per-case verdicts: `eval/results/supervisor_acceptance_final_2026-12-03.json`.
+Three requests use constructed groups with **real LifeSnaps/PMData Fitbit records**, ten workplace
+scenarios are **fully generated**, and one is mixed-catalogue clarification. Participants are
+reused and are not coworkers. Review is by Codex AI. Follow-up cost $0.5391836; all three runs
+$2.0540797 under the shared $3 ceiling. The event remains active at revision 0, the decision
+proposed, and one cancellation submission pending. Per-case results:
+`eval/results/supervisor_contract_followup_2026-12-03.json`.
+
+The previous [20-case completed assessment](supervisor-acceptance-final-2026-12-03.md), candidate
+`2165c37`, remains as measured: 17 acceptable, three requiring review. The first original
+review (14/20) and separate consistent adjudication (13/20) remain available. Different corpus
+sizes and states preclude a matched causal comparison or a population accuracy claim.
 
 ## Surveys and supervisor tools: merged and deployed, 2026-12-02
 

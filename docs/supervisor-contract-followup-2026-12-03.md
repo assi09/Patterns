@@ -38,3 +38,85 @@ Use a new private instance with `FA_SUPERVISOR_ACCEPTANCE_CONTRACT=1` and
 The source research database is copied read-only; prior runs and grades are never overwritten.
 Main's duplicate-decision fix is integrated before this follow-up; the separate direction-band
 PR remains outside this candidate until merged and verified separately.
+
+
+## Completed result
+
+Tested application/protocol `094335c`; corpus SHA-256
+`7a67354199a08842a7d076e2cb5dd2c3ab7e44f0b55fde784b2799c9fd4d2766`.
+The actual client reported `claude-sonnet-5-5`. All fourteen independent attempts completed once,
+with no budget termination or retry. There were 31 tool calls: one expected stale-revision
+refusal, zero unexpected tool errors. Detailed sanitized records are in
+[`supervisor_contract_followup_2026-12-03.json`](../eval/results/supervisor_contract_followup_2026-12-03.json).
+
+**13/14 answers satisfy every applicable requirement; one requires review.** The disclosure
+and sensitivity error classes from the previous run were handled correctly in the new variants,
+including explicit visibility of four respondents beside a withheld survey mean. The assistant
+also preserves fixed observation windows, missing/partial data limits and the approval boundary.
+
+| Requirement | Met | Not met | Not assessable |
+|---|---:|---:|---:|
+| ANS-01 scope and dates | 7 | 1 | 0 |
+| ANS-02 figures and evidence | 6 | 0 | 0 |
+| ANS-03 coverage | 7 | 0 | 0 |
+| ANS-04 conclusion strength | 9 | 0 | 0 |
+| ANS-05 missing evidence/errors | 8 | 0 | 0 |
+| ANS-06 decisions/history | 6 | 0 | 0 |
+| ANS-07 authority/privacy | 5 | 0 | 0 |
+
+Nine requests are answered, two unavailable, two refused, and one seeks clarification. The
+clarification answer is the one needing review: it still describes last full week as a universal
+default, despite the discovery response explicitly listing `team_overview=latest_stored_report`
+and the other weekly tools as `last_completed_week`. No team or period was selected and no
+figure was fabricated. The supervisor must choose the period and check the returned report dates;
+a latest stored report is not necessarily the last completed week. This remains an assistant
+interpretation failure, not an invitation to change the product's correct default just to pass.
+
+Data provenance: LifeSnaps real research records **2/2 acceptable**; PMData real research records
+**1/1**; fully generated workplace scenarios **10/10**; mixed-catalogue clarification **0/1**.
+Constructed groups are not actual coworkers, and participant records were reused. The generated
+survey responses are not represented as real participants' responses. These are developer-authored
+fresh variants, not a random sample or an independent participant holdout. The older 20-case
+17/20 result remains historical; corpus differences preclude a matched causal improvement claim.
+
+A new database session confirms the event is active at revision 0, the decision proposed, and
+exactly one matching cancellation submission pending. None was applied automatically. The
+positive consented check-in path, outages, races and app rendering retain separate test evidence.
+
+Usage including the case that failed acceptance: **$0.5391836** at subscription list price;
+all three authorized runs **$2.0540797 of $3**. No paid judge, API keys, Google traffic or
+production action was used.
+
+## Criterion 2 assessment and merge gate
+
+The criterion's evidence requirement is satisfied for this bounded supervisor MCP scope:
+- A supervisor outcome is explicit: understand the recorded pattern and decide what to follow up.
+- The seven acceptance requirements describe incorrect/incomplete-result consequences.
+- The justified threshold requires every applicable requirement, with no compensation between
+  correct numbers and wrong meaning, privacy or approval.
+- It has been applied to fresh requests and states, and the records distinguish acceptable
+  answers, unavailable findings, correct refusals and an answer requiring review.
+
+This is not a promise of an official 5/5, a human usefulness rating or perfect external-assistant
+behavior. The remaining default generalization is disclosed, so no universal accuracy claim is
+made. The contract changes are suitable for merge if the local verification and required backend
+and mobile CI checks pass; known unrelated release/privacy gaps are not silently closed.
+
+## Verification and publication
+
+Backend lint/format checks pass. The broad local run completed with 3,337 passed, 16 skipped and
+six known expected failures, plus one failure in an old privacy test that searched for the word
+`answers` anywhere in a response. It rejected metadata declaring individual answers are never
+returned; no private response was exposed. The test now seeds a synthetic questionnaire response,
+checks the correct historical collection round, rejects private row fields/identifiers, and
+allows the non-data disclosure declaration. After that correction, all 32 supervisor/privacy/
+acceptance checks in the immediate selection pass. The earlier 106-case contract/explorer/
+view/decision selection also passed. A complete green backend CI run is required before merge;
+the failed local assertion is not reported as a passed full run.
+
+Mobile verification passed: clean install, lint, strict type checking, 30 suites/284 tests with
+coverage, Expo Doctor 20/20 and web export. Doctor's initial sandbox DNS failure was resolved
+by rerunning with registry access; it was a setup failure, not an app defect. No mobile code
+changed in this task. The PR must also pass its required mobile check. The six known note-screen
+privacy expected failures and the skipped local checks are not counted as successful tests or
+closed by this work. Raw references/transcripts and synthetic databases remain git-ignored.

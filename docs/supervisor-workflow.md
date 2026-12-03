@@ -2,7 +2,8 @@
 
 **Current contract reviewed 2026-12-03 against `ef3509d` (including deployed #307),
 with the local supervisor tool-clarity repairs documented in the
-[final acceptance report](supervisor-acceptance-final-2026-12-03.md).**
+[acceptance report](supervisor-acceptance-final-2026-12-03.md) and
+[contract follow-up](supervisor-contract-followup-2026-12-03.md), measured on `094335c`.**
 The evaluation and production rehearsal below retain their original dates and revisions; they
 are historical evidence, not verification of every later feature. The later upstream duplicate-decision rule (#324, `8aaa5c0`) is documented below but was not
 exercised by the frozen acceptance run; the `fix/direction-band` work remains separate.
@@ -91,6 +92,19 @@ conflicting duplicate is refused and the supervisor works with the existing reco
 playbook changes can coexist. For custom app changes, matching uses a normalized title. A
 repeat is not a new decision or evidence of a second implementation. The frozen acceptance
 candidate predates this merge and does not certify new decision creation under this rule.
+
+### Machine-readable interpretation metadata
+
+Supervisor discovery returns `weekly_defaults`: `team_overview` selects `latest_stored_report`;
+weekly explorer and meeting-load defaults select `last_completed_week`. Overview's `selection`
+records the mode, requested date and selected report week, or null when no report was selected.
+Clients must preserve the actual returned dates, including an old latest report.
+
+Descriptive explorer/daily results return `statistical_scope`: significance is `not_tested` and
+sensitivity `not_computed`. Coverage alone supplies no counterfactual magnitude guarantee.
+Survey `disclosure` explicitly says respondent counts remain reported below the minimum while
+averages are withheld; individual answers and participation lists are never returned. These
+are MCP interpretation fields, not changes to the statistics or app confirmation gate.
 
 ## Historical production proposal (observed 2026-11-27)
 

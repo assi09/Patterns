@@ -320,3 +320,16 @@ supervisor requests: constructed LifeSnaps/PMData groups use **real Fitbit recor
 workplace survey/event/action scenarios are **fully generated**, never represented as actual
 participant responses. Seventeen answers satisfy all applicable requirements; three still need
 review for assistant-added claims. This is AI semantic review, not a human user-value rating.
+
+
+### General interpretation metadata and follow-up
+
+The [completed follow-up](supervisor-contract-followup-2026-12-03.md), `094335c`, adds MCP-only
+metadata: discovery `weekly_defaults`, report `selection`, descriptive `statistical_scope` and
+survey `disclosure`. Counts are distinct from withheld averages, coverage from uncomputed
+sensitivity, and latest stored reports from last completed weeks. No statistic or permission
+changed. Of fourteen fresh variants, thirteen meet all applicable requirements; the remaining
+clarification still generalizes a default incorrectly and requires explicit date verification.
+Three requests use constructed groups with **real LifeSnaps/PMData Fitbit records**; ten workplace
+scenarios are **fully generated**, and one is mixed-catalogue clarification. This is AI semantic
+review, not human user validation. All three runs total $2.0540797 under the shared $3 ceiling.

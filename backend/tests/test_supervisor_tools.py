@@ -162,6 +162,9 @@ def test_new_tools_are_registered_and_enforce_roles_through_mcp(engine):
     with session_scope(engine) as db:
         team = db.get(Team, uuid.UUID(team_id))
         boss_id = team.supervisor_id
+        member = wellbeing.membership(db, people[0], team.id)
+        member.joined_at = NOW - timedelta(days=30)
+        wellbeing.save(db, member, TODAY - timedelta(days=7), [0, 1, 2, 3, 4], wellbeing.CONSENT)
     server = build(engine)
     catalog = {t.name: t for t in asyncio.run(server.list_tools())}
     assert {
@@ -174,13 +177,39 @@ def test_new_tools_are_registered_and_enforce_roles_through_mcp(engine):
     schema = str(catalog["change_team_event"].input_schema)
     assert "starts_on" in schema and "ends_on" in schema and "category" in schema
     for tool in ("team_surveys", "team_checkin_alerts", "team_events"):
-        error, _ = call(server, people[0], tool, team_id=team_id)
+        arguments = {"team_id": team_id}
+        if tool == "team_surveys":
+            arguments["week"] = str(TODAY - timedelta(days=7))
+        error, _ = call(server, people[0], tool, **arguments)
         assert error
-        error, result = call(server, boss_id, tool, team_id=team_id)
+        error, result = call(server, boss_id, tool, **arguments)
         assert not error
         if tool == "team_surveys":
             assert result["who5"]["evidence"]["sufficient"] is False
-            assert "answers" not in str(result)
+            assert result["who5"]["evidence"]["n"] == 1
+            assert result["who5"]["evidence"]["stats"]["mean_score"] is None
+            assert result["disclosure"]["individual_answers"] == "never_returned"
+
+            def keys(value):
+                if isinstance(value, dict):
+                    for key, item in value.items():
+                        yield key
+                        yield from keys(item)
+                elif isinstance(value, list):
+                    for item in value:
+                        yield from keys(item)
+
+            # Descriptive metadata can say answers are never returned; actual row fields cannot.
+            assert not {
+                "answers",
+                "responses",
+                "participant_ids",
+                "respondent_ids",
+                "membership_id",
+                "user_id",
+                "email",
+            }.intersection(keys(result))
+            assert str(people[0]) not in str(result)
 
 
 def test_approval_revalidates_a_malformed_saved_payload(engine):

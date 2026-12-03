@@ -72,3 +72,15 @@ records**; workplace scenarios are **fully generated** and labelled. This is AI 
 not human user validation. Both runs total $1.5148961 at subscription list price within $3;
 no further model run is planned. This does not execute the broader final-release checklist,
 deploy changes, or certify the separate direction-band work.
+
+
+### Supervisor contract follow-up completed
+
+[Latest measured evidence](supervisor-contract-followup-2026-12-03.md), `094335c`: 13/14
+acceptable, one default-week generalization requiring review. General metadata distinguishes
+counts from withheld averages, coverage from uncomputed sensitivity, and weekly tool defaults
+from selected dates. Research groups contain **real LifeSnaps/PMData Fitbit records**; workplace
+scenarios are **fully generated** and labelled. All three runs total $2.0540797 under the shared
+$3 authorization. Criterion 2's bounded acceptance/review evidence is complete; merge remains
+conditional on verification and the required backend/mobile checks. This is not release-wide
+QA sign-off, production verification or human user validation.

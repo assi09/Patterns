@@ -737,3 +737,23 @@ DB session confirms one pending cancellation submission, event active at revisio
 proposed. The final investigation found no further justified runtime repair within this scope;
 no additional model run is planned. The report discloses incomplete coverage, residual assistant
 mistakes, known release/privacy gaps and the separately evolving direction-band work.
+
+
+## 2026-12-03 — supervisor interpretation contract and authorized follow-up
+
+User authorized the remaining general clarifications and conditional merge. Current main's
+#324 is integrated. Candidate `094335c` adds supervisor `weekly_defaults`, report `selection`,
+descriptive `statistical_scope` and survey `disclosure` fields; calculations and permission/
+approval rules are unchanged. The [completed follow-up](supervisor-contract-followup-2026-12-03.md)
+records 13/14 acceptable answers. One clarification still generalizes last full week as the
+default despite the per-tool metadata; choose dates explicitly and inspect the selected week.
+Counts and sensitivity errors are absent in the new variants. This supplies criterion 2's
+fresh acceptance/review evidence, not perfect assistant accuracy or a human usefulness score.
+
+Three requests use **real LifeSnaps/PMData Fitbit records in constructed groups**, ten workplace
+scenarios use **fully generated data**, and one clarifies the mixed catalogue. Participants are
+reused and not coworkers. Review is by Codex AI. The fourteen attempts cost $0.5391836; all three
+runs total $2.0540797 within the shared $3 approval, with no retry or paid judge. Event/decision
+state remains protected. Runtime fixes, tests and sanitized evidence are committed; merge waits
+for the required backend and mobile CI checks. See the report for the local broad-run assertion
+correction, focused verification, complete mobile checks and retained privacy/release limits.

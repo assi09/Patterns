@@ -485,3 +485,17 @@ review was 14/20; a disclosed consistent adjudication makes it 13/20. Results, p
 remaining assistant-added errors are in
 [the completed report](supervisor-acceptance-final-2026-12-03.md). These are AI semantic reviews,
 not human supervisor ratings. No further model run is planned for this assessment.
+
+
+### December 3, 2026 — authorized supervisor contract follow-up
+
+The user authorized the general remaining contract clarifications, a fresh check and conditional
+merge. Under the **same shared $3 ceiling**, fourteen fresh variants on `094335c` cost
+**$0.5391836**, including the one answer requiring review, with no retries or budget terminations.
+Combined with the two earlier runs: **$2.0540797 of $3**. Claude used the existing subscription;
+no paid API key or judge. Three requests used authorized team aggregates from constructed groups
+of **real LifeSnaps/PMData Fitbit participants**; ten workplace scenarios were **fully generated**,
+and one clarified the mixed catalogue. No individual readings/participant IDs or production
+writes. [Completed result](supervisor-contract-followup-2026-12-03.md): 13/14 acceptable;
+the remaining assistant default-week generalization is disclosed. This is AI semantic review,
+not a human supervisor score. The older runs and their costs remain as measured.
