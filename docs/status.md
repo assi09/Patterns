@@ -4,6 +4,28 @@ The working log of the project, with [plan.md](plan.md) for what is left (the te
 **For what is true now, with the revision behind every result, read [current.md](current.md)
 first**; the sections below are dated and kept as they were written.
 
+## 2026-12-03: Dr. Romani's review, and checkin-v4 (in review, not deployed)
+
+Dr. Maya Romani answered the alert packet in writing; her words are in
+[expert-feedback.md](expert-feedback.md). Karim's decisions on it:
+- **Who receives an individual alert:** the employee and HR only. The supervisor learns nothing
+  about alerts, not even a count; supervisors keep team-level aggregates. Done in `checkin-v4`.
+- **Weekly check-in:** her numbers from the person's own 28-day median (sleep −60 min, HRV −20%,
+  resting heart rate +7), 2 signals abnormal on the same day on at least 4 of 7 days. Chosen after
+  comparing 71 formulations with v3 under the unchanged criteria of 2026-11-26 and 2026-11-28
+  (`eval/checkin_v4_compare.py`, [evaluation.md](evaluation.md#checkin-v4-dr-romanis-thresholds-2026-12-03)).
+  Per-signal counting of her numbers failed the three-bad-days bound in every form; the bound
+  was not moved.
+- **Sick-style alert:** two nights in a row, her thresholds, to the employee and HR with consent.
+  Not built yet; it needs its own evaluation first.
+- **Weekly label:** her approval of the weights is recorded; why the real-data band missed its
+  target (#301) is still to be investigated.
+
+Known limits of v4, also in the PR: a team without an HR contact sends a v4 alert to nobody (the
+supervisor is never a fallback); a supervisor's marks on older alerts stay in the audit log but
+give no access; the 2026-12-02 assistant-sharing setting no longer opens anything;
+deploying pauses every member's consent until they agree to the v4 wording.
+
 ## 2026-12-03: both findings fixed, and everything merged
 
 Karim asked to fix the two findings below at the root and merge.

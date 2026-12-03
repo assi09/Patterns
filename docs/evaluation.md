@@ -163,6 +163,138 @@ their revision.
 **What it cannot show.** How often v3 fires in production, where the stress score exists.
 Removing a signal can only lower firing there.
 
+## checkin-v4: Dr. Romani's thresholds (2026-12-03)
+
+Script `eval/checkin_v4_compare.py`; every count below is in
+`eval/results/checkin_v4_compare_2026-12-03.json` (counts only; run on this branch's code before
+its first commit, so the file records the base `c788ede`). The rule's own run is `eval/results/checkin_real_2026-12-03.json`
+(`eval/checkin_real.py`, unchanged). **Not deployed.**
+
+**Why.** Dr. Maya Romani (AUB Health and Wellness Center) reviewed the rule in writing on
+2026-12-03 ([expert-feedback.md](expert-feedback.md), her reply quoted there): sleep −60 min or
+1 SD below; HRV −15 to −20% from baseline or −1 SD of the 28-day rolling window; resting heart
+rate +6 or +7; "2 of 3 signals off on at least 4 of 7 days" kept. Her numbers are drops from the
+person's baseline. v1-v3 measured their floors past the *edge* of the usual range (25th/75th
+percentile) by max(half its width, floor), which works out at roughly 1.35 to 1.7 standard
+deviations from the median: a stricter bar than "−45 min" reads.
+
+**Three different things, kept apart.**
+
+| What | How it is shown | Result |
+|---|---|---|
+| **Rule correctness**: the rule fires exactly when its stated conditions hold | Deterministic unit tests on a person built by hand (`backend/tests/test_checkin.py`, `test_v4_*`): the bar measured from the person's own median; a value exactly at the bar counts and one just inside does not (sleep 360/360.5, HRV 40/40.1, resting heart rate 67/66.9); 3 days with two signals together do not fire and 4 do; two signals each abnormal on 4 different days do not fire (simultaneous, not per-signal); a missing reading is not abnormal; too little data is reported as such (`checkable`), not as normal. And an independent implementation in the comparison script agrees with `app.teams.checkin.detect` | **3,312 of 3,312** weeks agree (552 eligible weeks × the ordinary week and 5 planted versions) |
+| **Detection of a planted change**: an empirical rate | A known change added to real people's recorded weeks (`eval/checkin_real.py`): time asleep down and resting heart rate up on all 7 days; HRV keeps its recorded values | below |
+| **Clinical validity**: whether an alert marks someone who needed a check-in | Not measured. No dataset here has a label for that, and planted changes are not illness | **not established** |
+
+"100% correct" applies only to the first row. A planted change the rule misses is not a bug: the
+misses are explained one by one below.
+
+**Acceptance criteria: the original ones, unchanged.** From `eval/checkin_variants.py`
+(2026-11-26), on the tuning set (PMData 16 + LifeSnaps 30): fires on at most 1 in 200 eligible
+ordinary weeks; "sleep alone" (120 min less sleep, nothing else) at most 1 in 100; among
+admissible formulations, the one finding the most planted changes of 90 min and 8 beats is chosen.
+From `backend/tests/test_checkin.py`: calm synthetic people under 0.5% of windows; a planted
+extreme week at least 95/100; one signal alone and one bad night at most 1/30; three bad days at
+most 15/200 (bound fixed on 2026-11-28). The other 21 LifeSnaps people are reported apart and were
+not used to choose. They are **not untouched**: they were the held-out set on 2026-11-26 and were
+reported on 2026-11-28 and 2026-12-01.
+
+**What was compared, under identical conditions** (same weeks, same planted changes, same
+synthetic people, one pass): 68 per-signal formulations (each signal far on 4 of 7 days, 2
+signals, as v1-v3), with sleep {edge 45, edge 60, 60, 1 SD, max(60, 1 SD)} × HRV {edge 8 ms,
+edge 15%, 15%, 20%, 1 SD, max(15%, 1 SD), max(20%, 1 SD)} × resting heart rate {edge 5, edge 6,
++6, +7, max(6, 1 SD), max(7, 1 SD)} (edge forms with edge forms only), plus **simultaneous**
+counting (a day counts only when at least 2 signals are abnormal that same day; 4 such days) for
+v3 and the two leading forms of her numbers.
+
+**Result.** 11 of 71 pass every criterion: 8 edge forms (v3 among them), v3 counted
+simultaneously, and her numbers counted simultaneously with HRV as 20% or as max(20%, 1 SD).
+**All 60 per-signal formulations measured from the median fail three bad days** (23 to 48 of
+200 against at most 15); 24 also fail "sleep alone" and 6 ordinary weeks. The frozen choice rule
+picks **sleep 60 / HRV 20% / resting heart rate +7, simultaneous**: that is `checkin-v4`.
+
+| Tuning set (PMData 16 + LifeSnaps 30) | v3 (edge 45/8/5, per-signal) | her numbers, per-signal (60 / 20% / +7) | **v4** (60 / 20% / +7, simultaneous) | 60 / max(20%, 1 SD) / +7, simultaneous |
+|---|---|---|---|---|
+| Ordinary weeks fired (of 402 eligible) | 1 | 1 | **1** | 1 |
+| 90 min / 8 beats found (the choice rule) | 138/401 | 169/401 | **145/401** | 143/401 |
+| 2 h / 10 beats, all eligible weeks | 235/401 (58.6%) | 271/401 | **262/401 (65.3%)** | 259/401 |
+| … complete weeks (all 7 worn, sleep and resting heart rate every day) | 161/214 (75.2%) | 176/214 | **170/214 (79.4%)** | 170/214 |
+| … partial weeks | 74/187 (39.6%) | 95/187 | **92/187 (49.2%)** | 89/187 |
+| … observable weeks (≥4 sleep and ≥4 resting heart rate readings) | 235/349 | 271/349 | **262/349 (75.1%)** | 259/349 |
+| Sleep alone, 2 h | 1/401 | 2/401 | **1/401** | 1/401 |
+| Three bad days (synthetic, bound ≤15/200) | 9 | **23 (fails)** | **12** | 10 |
+| Calm synthetic windows; extreme week; one signal; one night | 0/11,400; 100/100; 0/30; 0/30 | same | same | same |
+
+| LifeSnaps 21, reported apart | v3 | **v4** |
+|---|---|---|
+| Ordinary weeks fired (of 150) | 0 | **1** |
+| 2 h / 10 beats, all eligible | 80/150 | **96/149** |
+| … complete / partial | 58/78 / 22/72 | **63/77 / 33/72** |
+| … observable | 80/118 | **96/117** |
+| 90 min / 8 beats | 46/150 | **57/149** |
+| Sleep alone | 1/150 | **3/149** |
+
+**Why three bad days fire under per-signal counting.** The synthetic case is 3 days of much
+less sleep and much lower HRV. Counted per signal, each signal needs 4 far days of 7; the 3
+planted days plus **one ordinary day** past a bar 60 minutes (or 20%) from the median make 4, and
+with a bar that close to the median an ordinary bad night is common. Counted simultaneously, that
+4th day must have two signals abnormal together, which is much rarer: 12 of 200.
+
+**Why the 2 h / 10 beats plant is missed** (v4, tuning set, 139 misses of 401; one cause each, the
+first that applies, from `miss_cause` in the script):
+
+| Cause | Weeks |
+|---|---|
+| Missing data: fewer than 2 signals readable on 4 worn days | 51 |
+| 2 of 3: only one signal qualified; resting heart rate did not: the person's own day-to-day swings kept days short of +7 despite +10 added (28), too few readings (1) | 29 |
+| 2 of 3: only one signal qualified; time asleep did not (same reason) | 14 |
+| Same day: 2 signals each far on 4+ days, but not on the same 4 | 14 |
+| 4 of 7: only 3 days with 2 signals together | 24 |
+| Threshold: neither planted signal reached its line on enough days | 7 |
+| Contamination of the baseline, or implementation | **0** (the baseline is the 28 days *before* the window, so planted days never enter it; the implementations agree on every week) |
+
+Overlapping, not exclusive: in 95 of the 139 a planted day had no reading. HRV is not planted, but
+it can still count: in 55 of the 262 found weeks, HRV was abnormal on a counted day.
+
+**The denominators, reconciled.**
+- **402 ordinary, 401 planted** (tuning): 402 eligible weeks; a planted change is measured only on
+  weeks the rule did not already fire on, and v3 and v4 each fired on 1. A formulation that fired
+  on 2 or 3 ordinary weeks has 400 or 399.
+- **150 / 149 / 148** (LifeSnaps 21): 150 eligible; v3 fired on none (150), v4 and
+  max(20%, 1 SD)-per-signal on 1 (149), 60 / 15% / +6 per-signal on 2 (148).
+- **118 / 117 observable, and 111** (LifeSnaps 21): the observable weeks have at least 4 sleep and
+  4 resting-heart-rate readings (`DAYS_FAR` = 4): 118, 117 after v4's one ordinary alert. The 111
+  of 2026-11-26 used `DAYS_FAR` = 5, as noted in the v3 section.
+- **214 complete** (tuning): 215 complete eligible weeks; the one ordinary alert was in a
+  complete week.
+- Per dataset in `checkin_real_2026-12-03.json`: PMData 137/189, LifeSnaps 30 125/212, LifeSnaps
+  21 96/149; 137 + 125 = 262 of 401, the comparison's figure.
+
+**Coverage: too little data is not "nothing unusual".** Of 402 eligible tuning weeks, 215 (53%)
+are complete, 350 observable, and only 125 (31%) have HRV readable on 4 days with a baseline
+(LifeSnaps 21: 78 of 150 complete, 118 observable, 95 HRV). Weeks that are not eligible (fewer
+than 5 worn days, under 14 days of history, no recent data) are not counted at all: `checkin.checkable`
+returns which, and the rule says nothing about such a person rather than "normal". Detection in
+partial weeks (49%) is far below complete weeks (79%), so a member who wears the watch little is
+much less likely to be flagged: a limit of the rule, not a sign that they are well.
+
+**Trade-offs, all reported.**
+- More detection than v3 (+27 tuning weeks at 2 h / 10 beats, +7 at 90 min / 8 beats; +16 on the
+  21), at the cost of 3 more of 200 three-bad-day cases (12 vs 9), 1 more ordinary alert on the
+  21 (1 of 150 vs 0), and 2 more "sleep alone" on the 21 (3 of 149 vs 1 of 150).
+- Per-signal counting of her numbers would find more (271/401) but fails a fixed bound; it was not
+  chosen and the bound was not moved.
+- HRV max(20%, 1 SD) is admissible and very close (143 vs 145; three bad days 10); the frozen rule
+  picks 20%.
+- v4 moves the bar for everyone toward the median, so people with naturally variable sleep are
+  flagged more easily than under v3; the simultaneous requirement is what keeps ordinary weeks at
+  1 in 402.
+
+**What it cannot show.** Whether an alert marks someone who needed a check-in (no labels);
+production firing (v4 has not run there); the
+effect on people whose HRV is read every day, since HRV is readable in only 31% of tuning weeks;
+anything about the sick-style alert, which needs its own evaluation.
+
 ## The weekly report's change call on real teams (2026-11-28)
 
 `eval/report_power_real.py` at `adccc34`, on the real teams of 5 to 13 people from

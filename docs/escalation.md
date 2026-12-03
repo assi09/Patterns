@@ -7,6 +7,11 @@ migration 0033, the member and recipient screens), after four review rounds reco
 responsible for them are asked to check in. The first gateway, team aggregates with at least 5
 people, is unchanged ([teams.md](teams.md)).
 
+**Since `checkin-v4` (2026-12-03, not yet deployed): the employee and HR only.** On Dr. Romani's
+review ([expert-feedback.md](expert-feedback.md)), "biometric alerts go exclusively to the employee
+and HR"; a supervisor sees only team-level aggregates, never an individual flag, not even a count
+of alerts. The rule itself changed with it (section 4).
+
 This page records each choice with the options we considered, so a choice can be changed later
 without redesigning the rest. **Current** marks what is built; the others are kept on purpose.
 
@@ -14,9 +19,9 @@ without redesigning the rest. **Current** marks what is built; the others are ke
 
 | Option | What it means | For | Against |
 |---|---|---|---|
-| A. HR only | the team's HR contact | one trained recipient | HR may not know the person's work |
+| **A. HR only** (current since `checkin-v4`, 2026-12-03) | the team's HR contact, after the person's hour | one trained recipient; Dr. Romani's recommendation: "biometric alerts go exclusively to the employee and HR" | HR may not know the person's work; with no HR contact a sent alert reaches nobody (the supervisor is never a fallback) |
 | B. Supervisor only | the team's supervisor | knows the workload behind it | a manager holding health-derived signals about a report |
-| **C. HR and the supervisor** (current) | both, at the same time, the same message | the professor's proposal: HR acts, the supervisor can change the workload | two people learn of it |
+| C. HR and the supervisor (v1-v3, 2026-11-25 to 2026-12-03) | both, at the same time, the same message | the professor's proposal: HR acts, the supervisor can change the workload | two people learn of it; a manager holds an individual health-derived flag, which the expert review advised against |
 | D. A contact the person picks | a colleague, HR or the supervisor | the most respectful of the person | the person may pick no one |
 | E. The person only | a nudge to themselves | no one else learns anything | not a team feature; Today already does this (smart alarms) |
 
@@ -46,8 +51,9 @@ without redesigning the rest. **Current** marks what is built; the others are ke
 - Recipients are also emailed "You have a check-in request", with no member identity, when an alert goes out
   or is reminded.
 
-**Roles, not people.** Alerts go to whoever holds the supervisor and HR-contact roles when the
-alert goes out. One rule decides who holds a role, for delivery and for every later access
+**Roles, not people.** Alerts go to whoever holds the HR-contact role when the alert goes out
+(`ALERT_ROLES`; the supervisor role was a recipient until `checkin-v4`, and a supervisor's mark from
+then gives no access any more). One rule decides who holds a role, for delivery and for every later access
 (`current_holder`): the account assigned to the team for it, still carrying the matching account
 role. Someone who leaves a role (replaced as the team's HR contact, or an HR or supervisor account
 demoted while still assigned) loses access to that team's alerts at once: they can no longer list, open or mark them,
@@ -58,7 +64,7 @@ audit. `tests/test_checkin.py` covers this as a regression test.
 
 | Option | Notes |
 |---|---|
-| **Separate opt-in, off by default** (current) | a third switch after "join the team" and "show my weekly levels", with its own versioned consent text, given to the roles "your supervisor and the team's HR contact"; member screens never name who holds them, and a change of who holds a role needs no fresh consent |
+| **Separate opt-in, off by default** (current) | a third switch after "join the team" and "show my weekly levels", with its own versioned consent text, given to the role "the team's HR contact" (to "your supervisor and the team's HR contact" until `checkin-v4`); member screens never name who holds them, and a change of who holds a role needs no fresh consent |
 | On for every member | simpler, but sends health-derived signals about people who never agreed |
 | Required to join | turns joining into a condition of the job |
 
@@ -85,15 +91,32 @@ signal never raises it, and a few bad days (a cold, a trip) only occasionally:
 - at least 5 of the 7 days **confirmed worn**: a recorded wear time of at least 10 hours (awake
   wear, from activity-level minutes). A day without a wear time does not count, even with other
   readings, because the rule can disclose a member's email address to HR; the reported "days worn" counts only these;
-- in at least **2** of: time asleep, HRV, resting heart rate, at least **4 of the
-  confirmed-worn days** past the worse edge of the person's usual range (the middle half of the
-  28 days) by **half** its width; only the worse direction counts (less sleep, lower HRV, higher
-  resting heart rate);
+- on at least **4 of the confirmed-worn days**, at least **2** of time asleep, HRV and resting
+  heart rate abnormal **on that same day**: time asleep at least **60 minutes** below the
+  person's own median of the 28 days, HRV at least **20%** below it, resting heart rate at least
+  **7 bpm** above it (equality counts); only the worse direction counts, and a missing reading
+  counts as not abnormal;
 - not again within 28 days of the last one.
 
-The rule and its numbers live in one place (`app/teams/checkin.py`, rule `checkin-v3` since
-2026-12-01), so a change is one diff with its test results. The gap counted as "far" has a floor
-per signal for narrow ranges: 45 minutes of sleep, 8 ms of HRV, 5 bpm.
+The rule and its numbers live in one place (`app/teams/checkin.py`, rule `checkin-v4` since
+2026-12-03, not yet deployed), so a change is one diff with its test results. A week the rule
+cannot judge (fewer than 5 worn days, under 14 days of history for 2 signals, or no recent data)
+is reported by `checkable` with its reason: **too little data is not the same as nothing
+unusual**, and nobody is told either way.
+
+**Why checkin-v4 replaced checkin-v3** (2026-12-03; [evaluation.md](evaluation.md#checkin-v4-dr-romanis-thresholds-2026-12-03)).
+Dr. Romani reviewed the rule: sleep −60 min or 1 SD below, HRV −15 to −20% or −1 SD, resting heart
+rate +6 or +7, "2 of 3 signals" kept. Her numbers are drops from the person's baseline; v3 measured
+its floors past the edge of the usual range, a stricter bar than it reads. Measured from the median
+and counted per signal (as v1-v3 did), every formulation of her numbers failed the three-bad-days
+bound fixed on 2026-11-28 (23 to 48 of 200 against at most 15), because one ordinary bad night
+completes "4 days" for a signal. Read as "2 signals abnormal on the same day, on 4 days", her
+numbers pass every check fixed beforehand, unchanged. Among those, sleep 60 / HRV 20% / resting
+heart rate +7 found the most planted changes of 90 minutes and 8 beats on the tuning set (145 of
+401 weeks against v3's 138) and was chosen by that rule; HRV as max(20%, 1 SD) found 143. On the
+same weeks: ordinary weeks fired 1 of 402 (v3: 1), 2 hours less sleep and 10 more beats found in
+262 of 401 (v3: 235), three bad days 12 of 200 (v3: 9), sleep alone 1 of 401 (v3: 1). The 21
+LifeSnaps people reported apart: 1 of 150 ordinary weeks (v3: 0 of 150), 96 of 149 planted (v3: 80 of 150; the denominator is the eligible weeks the rule did not already fire on).
 
 **Why checkin-v2 replaced checkin-v1** (decided 2026-11-28; `eval/checkin_variants.py`,
 `eval/checkin_why.py`, [evaluation.md](evaluation.md#candidate-rules-2026-11-26)). On real people,
@@ -116,10 +139,11 @@ already measured without it. v3 reproduces every one of them exactly
 where the score exists, v3 can only fire less often than v2; by how much is unknown.
 
 **Consent follows the rule.** The consent text names the rule (`CONSENT_VERSION` =
-`checkin-v3`), and only someone who agreed to the current wording is checked. Everyone who turned
+`checkin-v4`), and only someone who agreed to the current wording is checked. Everyone who turned
 alerts on under an earlier rule is paused: the app shows "Paused: the rule changed" until they read the new
 wording and turn it on again. Only new alerts are paused: one raised under v1 before the change
-keeps the time the person was told and still goes to the supervisor and HR unless they stop it,
+keeps the time the person was told and still goes out unless they stop it (since `checkin-v4`,
+to HR only, whatever rule raised it),
 so the screen says "New alerts paused" and, while one waits, when it goes and that it can be
 stopped (`tests/test_checkin.py`, both ways). The consent also says what recipients get: they are
 asked to check in with the person **by name** in the consent wording. In the current implementation,
@@ -165,7 +189,7 @@ is still in the team with check-in alerts on.
 
 ## 6. What the recipients do
 
-HR and the supervisor each mark it **checked in** or **not needed**, optionally with a note
+HR marks it **checked in** or **not needed** (until `checkin-v4` the supervisor did too), optionally with a note
 (stored, never shown to a model). An alert nobody marks within 3 days is shown again once, to
 whoever still holds the role. Every step (raised, withdrawn, sent, opened, marked, reminded) is
 written to an append-only log with who and
@@ -176,10 +200,10 @@ when, and no health data.
 - Detection, escalation and wording remain deterministic. Models never receive readings or reasons.
   The 2026-12-02 implementation adds separately opted-in supervisor assistant access to already-sent
   metadata only; it does not enable access through the existing check-in agreement.
-- **Restricted MCP access**: `team_checkin_alerts` requires the current supervisor recipient and
-  the member’s separate `supervisor-assistant-v1` permission (off by default, revocable). Only the
-  email address, sent date and follow-up status leave; never readings, reasons, private notes,
-  waiting or withdrawn alerts. HR has no MCP access. See [mcp.md](mcp.md).
+- **No MCP access since `checkin-v4`**: `team_checkin_alerts` stays in the tool list for
+  assistants that cached it, and always returns no alerts with a note saying alerts go to the
+  member and HR only. The `supervisor-assistant-v1` setting (2026-12-02) no longer opens anything
+  and its switch is gone from Settings. HR has no MCP access. See [mcp.md](mcp.md).
 - Not in team reports, the briefing, team evidence or emails beyond "you have a check-in alert,
   open the app".
 

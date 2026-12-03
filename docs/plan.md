@@ -3,7 +3,8 @@
 Updated **2026-12-03**. Presentations are on **5 December**; December 1–4 are for the report, the
 demo and the rehearsal. The product is the team product ([pivot.md](pivot.md)): a supervisor's
 weekly team figures, the Monday briefing and coach, the team metric explorer, the MCP server, and
-the check-in alert to the supervisor and HR ([escalation.md](escalation.md)). What is true now,
+the check-in alert to HR (to the supervisor and HR until `checkin-v4`, not yet deployed;
+[escalation.md](escalation.md)). What is true now,
 with the revision behind every result, is in [current.md](current.md); the working log is
 [status.md](status.md).
 
@@ -19,7 +20,9 @@ Each item is its own small PR, per [AGENTS.md](../AGENTS.md).
 
 | What | Notes |
 |---|---|
-| Tell the pilot members who had check-in alerts on to agree again | checkin-v3 is live (#289, 2026-12-01); consents to earlier rules are paused until renewed; an alert already waiting keeps its deadline |
+| Tell the pilot members who had check-in alerts on to agree again | checkin-v3 is live (#289, 2026-12-01); consents to earlier rules are paused until renewed; an alert already waiting keeps its deadline. Deploying `checkin-v4` pauses them all again |
+| Decide on deploying `checkin-v4` | Dr. Romani's thresholds, HR only; implemented and evaluated on its branch, not deployed ([evaluation.md](evaluation.md#checkin-v4-dr-romanis-thresholds-2026-12-03)) |
+| Sick-style alert on Dr. Romani's review | two nights in a row, her thresholds, to the employee and HR with consent; its own evaluation before it ships |
 | Review Jad's PRs | #265 and #270 are merged; #271 after the requested changes (#246); #295 and #303 are drafts |
 | Decide what waits on the owner | the one-night message's width (live 0.5; the corrected rerun of #304 picks 1.0); draft #300, the experimental weekly score, held for Dr. Romani's reply, with #301 and #310 stacked on it; #302, the sick-style alert evaluation |
 | The pilot report, for the team product | aggregates only, computed inside Railway; `python -m app.pilot_report` was written for the chat, so the team parts (weekly reports, check-ins, consents, syncs) are what to report |

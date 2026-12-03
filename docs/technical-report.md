@@ -10,8 +10,8 @@
 Patterns turns a team's Fitbit data (Google Health, synced live) into what a supervisor can use
 without seeing any one person: weekly team figures from at least 5 people, a Monday briefing that
 puts the team's calendar beside its wellbeing, a small playbook of team changes, and a check-in
-alert that reaches the supervisor and the team's HR contact only when a member agreed to it and did
-not stop it. A supervisor reads the same figures in the app or from an assistant (Claude, Codex)
+alert that reaches the team's HR contact (never the supervisor, since `checkin-v4` on Dr. Romani's
+review) only when a member agreed to it and did not stop it. A supervisor reads the same figures in the app or from an assistant (Claude, Codex)
 through an MCP server. The product, its screens and why: [product.md](product.md),
 [pivot.md](pivot.md) (the team product since 2026-11-25), [escalation.md](escalation.md) (the
 check-in alert).
@@ -181,8 +181,11 @@ team agent remain the unresolved parts of the structured-event proposal.
 
 The team recorded two expert meetings. Employee Health flagged privacy risks and advised
 using study-supported metrics consistently. Dr. Romani asked how alert thresholds are chosen
-and how the five metrics would form a score. The team reports sending those questions for
-review. Her answers, independent case ratings and an agreed pilot protocol remain pending.
+and how the five metrics would form a score. She answered in writing on 2026-12-03: new
+thresholds for the weekly check-in (implemented as `checkin-v4`, not yet deployed), two nights
+and personalised HRV for the sick-style alert, the score's weights "all reasonable", and
+individual alerts to the employee and HR only. Independent case ratings and an agreed pilot
+protocol remain pending.
 [Meeting notes](expert-feedback.md) · [Independent rubric-design record](doctor-feedback-record.md).
 
 ## 4. What is not shown

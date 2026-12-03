@@ -91,10 +91,12 @@ day is never read as a drop. The same figures and evidence ids as the app's dail
 ([team-metrics.md](team-metrics.md#5-daily-figures-including-today-2026-11-30)). The server's
 instructions say the same.
 
-Sent check-in metadata is available only through `team_checkin_alerts`, only to the current
-supervisor recipient and only with the member's separate optional assistant-sharing consent.
-No readings, reasons, private notes, waiting alerts or withdrawn alerts pass through it.
-HR still has no MCP access. Existing check-in consent alone does not enable this.
+**Since `checkin-v4` (2026-12-03, not yet deployed) no check-in alert reaches a supervisor or
+their assistant.** Dr. Romani's review: alerts go to the employee and HR only, and supervisors
+see only team-level aggregates. `team_checkin_alerts` stays in the tool list so an assistant
+that cached it gets a clear answer: it always returns no alerts, with that note, and still
+refuses anyone who does not supervise the team. The optional assistant-sharing consent of
+2026-12-02 no longer opens anything. HR still has no MCP access.
 
 The server registers **19 tools**, each refused for a role it is not meant for:
 
@@ -288,8 +290,9 @@ The experimental five-metric composite in draft #300 remains held and is not exp
   No significance tests, causal conclusion or recommendation. Existing historical actions retain
   their old outcome; no follow-up dates are invented for them. Current shared data are used on
   each read, so withdrawals and corrected syncs can affect figures; the dates stay fixed.
-- `team_checkin_alerts(team_id)`: sent alerts permitted by the separate member consent described
-  above. Only email address, sent date, the supervisor's follow-up status and marked date.
+- `team_checkin_alerts(team_id)`: since `checkin-v4`, always no alerts (above). Until then:
+  sent alerts permitted by the separate member consent, with email address, sent date and
+  follow-up status.
 - `team_events(team_id)`: stable IDs, category, dates, lifecycle and revision, including cancelled
   events. No free-text titles. Archived events stay in linked history but leave current lists.
 - `change_team_event(team_id, change)`: edit, cancel, reschedule or delete (archive). Requires
