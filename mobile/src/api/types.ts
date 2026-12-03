@@ -554,6 +554,9 @@ export interface CheckinEvidence {
   id: string;
   metric: string;
   direction: 'up' | 'down';
+  // the rule that raised it: 'checkin-v4' counts days of a week, 'two-nights-v1' the last two
+  // nights (daysFar and daysWorn are then nights)
+  rule?: string | null;
   // checkin-v4: the person's own median of the 28 days before and the line a day had to reach;
   // alerts raised under v1-v3 carry the usual range (25th-75th percentile) instead
   usualLow?: number | null;

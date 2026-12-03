@@ -1,4 +1,11 @@
-import { checkinSwitchDetail, goesOut, waitingDetail } from '../checkin';
+import {
+  checkinSwitchDetail,
+  goesOut,
+  waitingDetail,
+  countedUnit,
+  evidenceFooter,
+  TWO_NIGHT_RULE,
+} from '../checkin';
 
 describe('when a check-in alert goes out', () => {
   const now = new Date(2026, 10, 25, 11, 17, 0);
@@ -53,5 +60,21 @@ describe('the check-in switch after a rule change', () => {
     expect(waitingDetail(due, now)).toBe(
       "Goes to the team's HR contact at 12:00 (in 43 min) unless you stop it. Open it to see why, or stop it",
     );
+  });
+});
+
+describe('the rule behind an alert', () => {
+  it('counts nights for the two-night rule and days for the weekly one', () => {
+    expect(countedUnit(TWO_NIGHT_RULE)).toBe('nights');
+    expect(countedUnit('checkin-v4')).toBe('days');
+    expect(countedUnit(undefined)).toBe('days'); // alerts stored before the rule was kept
+  });
+
+  it('explains each rule in its own words, never as medical advice', () => {
+    expect(evidenceFooter(TWO_NIGHT_RULE)).toContain('each of the last two nights');
+    expect(evidenceFooter('checkin-v4')).toContain('on that same day');
+    for (const rule of [TWO_NIGHT_RULE, 'checkin-v4', null]) {
+      expect(evidenceFooter(rule)).toContain('not medical advice');
+    }
   });
 });

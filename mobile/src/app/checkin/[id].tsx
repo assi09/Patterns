@@ -7,7 +7,7 @@ import { Row, Section } from '@/components/list';
 import { QueryState, Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { Button } from '@/components/ui';
-import { goesOut } from '@/lib/checkin';
+import { countedUnit, evidenceFooter, goesOut } from '@/lib/checkin';
 import { formatWithUnit, metricLabel, timeAgo, windowLabel } from '@/lib/format';
 import { spacing } from '@/theme';
 
@@ -68,10 +68,7 @@ function Alert({ alert }: { alert: OwnCheckin }) {
           </View>
         ) : null}
       </Section>
-      <Section
-        title="What raised it"
-        footer="Your own data, each signal against your usual: your own median of the four weeks before. A day counted when at least two signals were past their line on that same day. Only you see this. Patterns in your data, not medical advice."
-      >
+      <Section title="What raised it" footer={evidenceFooter(alert.evidence[0]?.rule)}>
         {alert.evidence.map((e) => (
           <Signal key={e.id} evidence={e} />
         ))}
@@ -82,10 +79,11 @@ function Alert({ alert }: { alert: OwnCheckin }) {
 
 function Signal({ evidence: e }: { evidence: CheckinEvidence }) {
   const side = e.direction === 'down' ? 'below' : 'above';
+  const unit = countedUnit(e.rule);
   // checkin-v4 measures from the person's median; alerts from before it carry a usual range
   const detail =
     e.usualMedian != null && e.threshold != null
-      ? `${e.direction === 'down' ? 'At or below' : 'At or above'} ${formatWithUnit(e.metric, e.threshold)} (your usual ${formatWithUnit(e.metric, e.usualMedian)}) on ${e.daysFar} of ${e.daysWorn} days, ${windowLabel(e.recent)}; averaged ${formatWithUnit(e.metric, e.recentMean)}`
+      ? `${e.direction === 'down' ? 'At or below' : 'At or above'} ${formatWithUnit(e.metric, e.threshold)} (your usual ${formatWithUnit(e.metric, e.usualMedian)}) on ${e.daysFar} of ${e.daysWorn} ${unit}, ${windowLabel(e.recent)}; averaged ${formatWithUnit(e.metric, e.recentMean)}`
       : `Far ${side} your usual (${formatWithUnit(e.metric, e.usualLow ?? 0)} to ${formatWithUnit(e.metric, e.usualHigh ?? 0)}) on ${e.daysFar} of ${e.daysWorn} days, ${windowLabel(e.recent)}; averaged ${formatWithUnit(e.metric, e.recentMean)}`;
   return (
     <Row
