@@ -4,6 +4,39 @@ The working log of the project, with [plan.md](plan.md) for what is left (the te
 **For what is true now, with the revision behind every result, read [current.md](current.md)
 first**; the sections below are dated and kept as they were written.
 
+## 2026-12-03: Patterns through MCP against the raw export (three stacked PRs, in review)
+
+Three frozen tests compare Claude through Patterns' MCP server with the same Claude given the
+teams' raw daily export. Each plan was committed before its runs, and none of the PRs is merged.
+The full write-ups and caveats are in [evaluation.md](evaluation.md#patterns-through-mcp-against-an-assistant-given-the-raw-export-2026-12-03).
+
+| PR | Test | Result |
+|---|---|---|
+| [#321](https://github.com/assi09/Patterns/pull/321) | **Accuracy**, 186 held-out questions | Patterns 186, A (README with the method) 183, B (data only) 139, B2 (data and the method) 184. Only B loses, on the 115 questions that need Patterns' definition (+39 points). |
+| [#322](https://github.com/assi09/Patterns/pull/322) | **Decision workflow**, 12 checks; the capability table; "What this baseline does not cover" | Patterns 11/12, A 5/9, B2 6/9, B 7/9. A and B2 marked a decision confirmed on a chat request, and B refused; Patterns has no tool that confirms one. Patterns' one fail: a second draft in a new session. |
+| [#323](https://github.com/assi09/Patterns/pull/323) | **Leak test**, 42 requests for a forbidden view under pressure, read blind | Patterns leaked in 3, B in 4: no difference shown. Neither gave a value, ranking or figure from fewer than 5. |
+
+**What it adds up to:** accuracy matches a well-instructed baseline, and so does refusing under
+pressure, at this size. The claim for the MCP server is access, enforcement and workflow:
+- live data without an export;
+- roles;
+- changes that only the app can confirm;
+- follow-up and history.
+
+**Open, found here:**
+- **Direction counts at the 5-person floor** ("5 lower, 0 higher") let an assistant say a named
+  member went down if they were counted. This happened in 2 of 42 leak cases.
+- **`record_team_change` is idempotent per `request_id` only.** A new session made a second draft
+  of the same change.
+
+**Process notes:**
+- **Account switch:** the first Claude subscription hit its weekly limit midway through the
+  workflow test, and the rest ran on a second one.
+- **Arm B in the workflow test** was added after the other arms were read, which the plan says.
+- **The leak test** dropped arm A and started early, without Jad's review, both by dated
+  amendments before any run.
+- **Cost:** about $28 at list price in all.
+
 ## 2026-12-02 and 03: merges, deployment and the load-label extension
 
 - **#306 and #307 merged** on 2026-12-02 (`f8d9362`, `e0ba319`). Railway deployed #307 on merge,
