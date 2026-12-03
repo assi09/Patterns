@@ -230,7 +230,7 @@ written to Google until the person confirms it in the app. Writes also need
 app asks for the first time someone logs. Add both scopes to the consent screen's data access.
 Any of Google's workout types can be logged; the server adds what the tracker recorded during it
 (calories, heart rate and zones, and steps, distance or swim lengths where Fitbit records them).
-See [docs/workouts.md](docs/workouts.md).
+See [docs/legacy/workouts.md](docs/legacy/workouts.md).
 
 ### Mobile app
 

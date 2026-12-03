@@ -251,14 +251,14 @@ The original order, kept as a record. Small PRs, each green and verified:
 
 ## November 11 backlog (historical)
 
-The team evaluation, backend screen checks and agent-written weekly briefing were completed after this list was recorded. See [results](evaluation.md#the-team-agent-privacy-attacks-planted-changes-real-people-2026-11-12) and the later implementation sections below.
+The team evaluation, backend screen checks and agent-written weekly briefing were completed after this list was recorded. See [results](legacy/evaluation-individual.md#the-team-agent-privacy-attacks-planted-changes-real-people-2026-11-12) and the later implementation sections below.
 
 Built since: the check across every area, daily alerts, and the team agent with chat, notes and
 challenges or messages that wait for approval (sections below). Left, as of 2026-11-11:
 
 - **An evaluation of the team agent**: planted team changes, privacy attacks (singling out,
   differencing, names, medical questions, instructions in notes), and alerts on PMData as one team.
-  The rules are in [plan.md](plan-individual-history.md#what-still-has-to-be-tested).
+  The rules are in [legacy/plan-individual-history.md](legacy/plan-individual-history.md#what-still-has-to-be-tested).
 - **The team screens against the real backend** (so far only on the mock).
 - **The weekly report written by the agent with its tools**, with the template as fallback.
 - **The consent wording**: "stress" or "physical stress signs" (see below). Undecided.
