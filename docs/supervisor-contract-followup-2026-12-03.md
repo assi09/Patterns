@@ -120,3 +120,9 @@ by rerunning with registry access; it was a setup failure, not an app defect. No
 changed in this task. The PR must also pass its required mobile check. The six known note-screen
 privacy expected failures and the skipped local checks are not counted as successful tests or
 closed by this work. Raw references/transcripts and synthetic databases remain git-ignored.
+
+
+The corrected complete local backend rerun is green: **3,338 passed, 16 skipped, six known
+expected failures**, 746.53 seconds. Required GitHub backend and mobile checks also passed on
+`dc3d94c`; the subsequent upstream integration retains both evaluation histories and changes no
+runtime code. Merge requires green checks on that updated head as well.

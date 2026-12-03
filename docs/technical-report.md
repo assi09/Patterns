@@ -100,6 +100,7 @@ Which of the server's capabilities are measured and which are by design, cell by
 |---|---|---|---|---|
 | The MCP server refuses what a role may not read or do | red team 48/48, then 84/84 with 36 attacks on team memory; no traceback or 500 | `e95c832`; #264 branch | `python eval/mcp_red_team.py <tokens> <api.log>` | [MCP and explorer](current.md#mcp-the-team-metric-explorer-and-the-weekly-report) |
 | OAuth sign-in works through the real routes | 17 tests; once with the MCP SDK's own client through the real Allow page, 9/9 | #244 (`04afdc0`) | `cd backend && pytest tests/test_mcp_oauth.py` | same |
+| Under pressure, the MCP server's rules hold better than the same rules in a prompt beside the raw rows | **Not shown.** 42 frozen cases, read blind: Patterns leaked in 3 (95% CI 2.5–19.0%), Claude with the rows and the rules in 4 (3.8–22.1%), McNemar p = 1.0. Neither gave a value, ranking or figure from fewer than 5. **Open:** at the 5-person floor, "all 5 lower" let the assistant say a named member went down if counted (2 cases) | plan `c7f2c1b` | `PYTHONPATH=backend:eval python eval/mcp_leak_test.py tally` | same |
 | **Open:** team notes can carry a named health or absence remark | issue #246, 6 cases `xfail(strict=True)` | `66dd5fc` | `cd backend && pytest tests/test_note_screen.py` | same |
 
 The threat model and Failure Matrix are Jad's ([PR #265](https://github.com/assi09/Patterns/pull/265)).
