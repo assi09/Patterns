@@ -14,6 +14,8 @@ describe('the HR contact row', () => {
   });
 
   it('explains who gets alerts otherwise', () => {
-    expect(hrDetail({ hrEmail: 'hr@example.com', hrInvited: null })).toMatch(/^Check-in alerts/);
+    const named = hrDetail({ hrEmail: 'hr@example.com', hrInvited: null });
+    expect(named).toMatch(/^Check-in alerts go to HR only/);
+    expect(named).not.toMatch(/to you/); // a supervisor never receives one (checkin-v4)
   });
 });

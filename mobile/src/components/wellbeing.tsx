@@ -10,6 +10,13 @@ import { Tile } from '@/components/widgets';
 import { spacing, useColors } from '@/theme';
 import { metricLabel } from '@/lib/format';
 
+// The API's notes are written for an assistant reading the same records over MCP ("do not
+// invent...", "do not call..."); people see these instead, saying the same limits plainly.
+export const WHO5_NOTE =
+  'Each answer looks back over two weeks, so one week overlaps the next. It describes general well-being, not the effect of a change.';
+export const FOLLOWUP_NOTE =
+  'These are the changes measured after the action, not proof that it caused them. The dates are fixed, and no significance test is made.';
+
 function Choice({
   label,
   selected,
@@ -211,7 +218,7 @@ export function TeamWellbeing({ teamId, week }: { teamId: string; week?: string 
           Responses cover {recall.start} – {recall.end}; each response recalls two weeks.
         </Text>
       )}
-      <Text>{result.note}</Text>
+      <Text color="muted">{WHO5_NOTE}</Text>
       <Choice
         label={evidence ? 'Hide evidence' : 'View evidence and dates'}
         onPress={() => setEvidence(!evidence)}
@@ -385,7 +392,7 @@ export function ActionFollowupCard({ teamId, actionId }: { teamId: string; actio
                   </Text>
                 </View>
               )}
-              {result?.note && <Text>{result.note}</Text>}
+              {result?.observation && <Text color="muted">{FOLLOWUP_NOTE}</Text>}
               {result?.state === 'ready' && (
                 <>
                   <Choice label="View evidence" onPress={() => setShowEvidence(!showEvidence)} />
