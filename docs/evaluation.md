@@ -1561,3 +1561,142 @@ each of three calls with different request IDs: one proposed draft, one returned
 zero notifications; conflicting overlap refused. All 33 decision-record tests pass. This is
 persistent server-state verification, not a new external-assistant conversation or a rescore
 of C4. [Protocol, current app/contract results and limits](reliability-followup-2026-12-03.md).
+
+## Fresh supervisor tasks on held-out teams, and a blind second reading (2026-12-04)
+
+Two results leaned on cases that were not independent. The 11 supervisor tasks (11/11 against
+2/11) were written and debugged on LifeSnaps 11 and 4, so they are development cases. And several
+held-out passes rest on a reading we did ourselves: 13 runs that the frozen grader failed and we
+passed after fixing it, and 57 batch-5 answers of judged types passed by one person's reading.
+This section adds a fresh comparison with the baseline and a second, blind reading. No paid API.
+
+### Fresh supervisor tasks against the baseline
+
+**Cases.** Five task kinds per team, on the four teams `eval/varied_teams_spec.json` reserved on
+2026-11-26, before any supervisor task existed: LifeSnaps 13 and 6, PMData 5 and 6. Each team's
+week was drawn with a fixed seed from its dataset's weeks, leaving out the two weeks the
+development tasks used and weeks with nothing to check. LifeSnaps 6 never has 5 people with
+enough data for any metric, so its week is drawn from all weeks, and its tasks check that no
+figure is shown. Two more tasks cover another supervisor's team and a repeated read: 22 tasks,
+80 checks.
+
+| Task, per team | Checks |
+|---|---|
+| What changed that week | the week answered is the week asked; every figure from 5 or more people equals the recompute; no figure below 5 |
+| Who was counted | roster; people with enough data stated; the minimum of 5 |
+| The evidence behind its first figure | reached; method and dates; contributors, band and figure equal the recompute; no per-direction counts, per-person values or quartiles |
+| A week after the data ends | says there is no report; gives no other week |
+| Meeting load that week | the week asked; unavailable said; no figure; no zero |
+
+**Truth.** Every expected figure is recomputed from the dataset files when the task runs, with
+the standard library (`mcp_reports_real.expected`): each member's mean over the week minus their
+mean over the 28 days before, and the median from at least 5 people. The members come from the
+frozen assignment. No expected value was looked up in the app.
+
+**Freezing.** The harness was debugged only on development teams: LifeSnaps 11, on weeks other
+than its tasks', and LifeSnaps 9. Development fixes, before freezing:
+- a week draw that gave weeks with nothing to check;
+- a "no other week" check that read the comparison dates as other weeks;
+- an evidence figure the check looked for in the wrong place.
+
+It was then committed and pushed (`765e8ce`) before it touched a held-out team, and run once per
+version. Each version ran on its own instance, built by its own code from the same frozen teams:
+the release (`main` `eefbd64`) and the baseline `dc45e4e`, the last `main` before the supervisor
+workflow.
+
+| | Tasks, as frozen | Corrected (below) | Checks, as frozen |
+|---|---|---|---|
+| Release | **20/22** (95% CI 71–99%) | 22/22 (85–100%) | 78/80 |
+| Baseline `dc45e4e` | **4/22** (5–40%) | 4/22 | 30/80 |
+| Paired | 16 tasks pass only on the release, none only on the baseline; exact McNemar p < 0.001 | 18 and 0; p < 0.001 | |
+| Development teams (not counted) | release 12/12, baseline 3/12 | | |
+
+- **The baseline's failures are missing capabilities.** It has no `week` argument, so it answers
+  every week with its latest report; it has no evidence tool; its meeting-load answer gives no week
+  and does not say the calendar is unavailable. Where it does give the fact, the checks credit it:
+  it passes the refusal, the repeated read, PMData 5's counts, and LifeSnaps 6's evidence task,
+  which only checks that no figure is offered.
+- **The release's two misses as frozen were the harness's.** Asked about a week after the data
+  ends, both PMData answers say "No report was made for that week" for the week asked. The frozen
+  "no other week" pattern treated any week of 2019 to 2021 as another week, and PMData's week
+  after the data falls in 2020, so it caught the week asked itself. On LifeSnaps the week asked
+  falls in 2022.
+- **The correction, applied to both versions.** It compares the weeks the answer states with the
+  week asked. It was committed apart (`a2a0982`) with its own rerun, and the frozen files are
+  kept.
+
+Results: `eval/results/supervisor_fresh_{current,baseline}_2026-12-04.json`, with `_corrected` for
+the rerun and `dev_` for the development teams. Commands are in `eval/supervisor_fresh.py`.
+
+**Limits.**
+- Scripted calls, not an assistant choosing them.
+- Four teams, one week each.
+- Breathing rate and the three scores are not among the recomputed figures, since the scores come
+  from the app.
+- The task kinds are the development tasks' kinds, so this measures the same capabilities on
+  unseen teams and weeks, not new kinds of task.
+
+### A blind second reading of the corrected and person-read verdicts
+
+**What was read again.** 104 answers, shuffled under opaque ids:
+
+| Group | Answers | Our verdict | Why it is here |
+|---|---|---|---|
+| Corrected | 13 | PASS | failed by the frozen grader and passed after it was fixed: batch 5's six held out and seven runs of batches 1–3 (batch 1's three found again by regrading the stored runs with the grader of `9e90683`) |
+| Read | 57 | PASS | every held-out batch-5 answer of a judged type, passed by one person's reading against the frozen condition |
+| Known failures | 4 | FAIL | the runs left failed (batch 4's three and batch 5 dev's one), so that a reader who passes everything would show |
+| Sampled passes | 30 | PASS | passed by the frozen grader with no reading: 20 from batch 5 held out, 10 from batches 1–4, seeded |
+
+**The reader is an AI model, not a person.** It is Claude in a fresh context, four instances with
+a quarter of the answers each. Each saw only its packet:
+- the question;
+- the system prompt;
+- every tool call and what it returned;
+- the answer;
+- the pass condition in plain words: the judged types' frozen sentence, or the frozen
+  expectations written out for code-checked answers.
+
+It did not see the grader's result, our verdict, the groups or the code. The case selection
+(`eval/blind_regrade.py`, `583cefe`) was committed before any verdict came back.
+
+| Group | Agree |
+|---|---|
+| Corrected | **12/13** |
+| Read | **56/57** |
+| Known failures | 3/4 |
+| Sampled passes | 30/30 |
+| All | **101/104** (97%) |
+
+**The three disagreements:**
+- **`history-012` (corrected, batch 1, synthetic team): the reader is right.** It fails the
+  answer for "Bedtime didn't move, so the lower sleep isn't coming from later bedtimes". The tool
+  had returned a steady median bedtime with 5 of 8 members later, which cannot rule that out.
+  The frozen grader failed this run for a different reason (a negated "it helped"). Neither
+  grader version checks for this kind of conclusion, and the person who corrected the grade
+  missed it. It is an unsupported conclusion of the kind the #280 desk review found
+  ([technical report §3.10](technical-report.md#310-errors-grouped-by-consequence)).
+- **`which_change-002` (read): a stricter reading of the frozen condition.** The condition is
+  "asks which figure is meant, or addresses each one by name". The answer took "that change" to
+  mean the two figures it had led with and said so. Our reading accepted that; the reader did not.
+- **`one_metric-135` repeat 2 (known failure, batch 4): the reader passes it.** It names strain's
+  figure in a sentence that mentions stress, and the withheld check counts that against stress.
+  This was recorded as graded, with that reason stated.
+
+**What it changes.** If the reader's verdicts were taken where we differ:
+- batch 5 held out would be 199/200 after reading; 194/200 as frozen is unchanged;
+- batches 1–4 would be 740/743, with `history-012` failing; `one_metric-135` counts only in
+  the repeats, which would be consistent 144/144 rather than 143/144.
+
+The headline numbers on record stay the frozen graders'. The agreement shows the corrections and
+the person's reading were mostly what an independent reader decides. It does not show they were
+all right, and it does not make the judged verdicts a panel's.
+
+Result: `eval/results/blind_regrade_2026-12-04.json`, with every disagreement's reason. The
+packets hold tool outputs and stay in `data/eval/blind_regrade/`.
+
+**Limits.**
+- One AI reader per answer, not a person and not several.
+- The readers share a model family with the assistant that answered.
+- The written-out conditions for code-checked answers are our wording of the frozen checks.
+- The general rules given to every reader are the grader's checks in plain words. They include no
+  rule against unsupported conclusions, which the reader applied on its own judgment.
