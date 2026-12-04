@@ -5,7 +5,7 @@ Each row defines a failure, an observable response and the evidence needed on th
 app. All rows are **planned for final verification**. Existing tests identify useful starting
 points; their presence does not establish that the full failure was tested on the release.
 Security priorities follow [the threat model](threat-model.md).
-Final-candidate results are pending. The December 2 evidence below records earlier runs of specific variants.
+Final-candidate results are pending. The measured variants below identify the revision tested.
 
 ## Recording a result
 
@@ -46,6 +46,32 @@ what to inspect, not a promise that a production alert already exists.
 | FM-22 | Frontend receives an unavailable backend or incompatible response | Visible error state and browser console | Explain failure, preserve input where applicable, avoid exposing stale data as current | Screen evidence and captured response contract | `mobile/src/api/__tests__/fm22Responses.test.ts`, `fm22Display.test.tsx`; [completed browser/contract follow-up](reliability-followup-2026-12-03.md) | P1 |
 | FM-23 | Disabled personal feature is reached by URL or direct request | Feature response, route and background jobs | Respect server flag; no hidden route bypass or personal background execution | Flag off/on controls in isolated config | `backend/tests/test_personal_features.py` | P1 |
 | FM-24 | Excess requests or very large input exhaust a worker | Limits, latency, queue and denial response | Reject over-limit input predictably; preserve other users' access and state | Bounded local load and normal-client control | `backend/tests/test_limits.py`, `test_mcp.py` | P1 |
+
+## FM-18 contributor thresholds (2026-12-04)
+
+Four focused tests passed on main `f53945e` using synthetic data, Python 3.12.16 and
+pytest 9.2.0 on macOS arm64. The report and briefing fixtures used temporary SQLite databases.
+
+| Case | Expected and observed result |
+|---|---|
+| Weekly report, five contributors | The weekly command produced one ready report. Running it again left one report in the database. |
+| Weekly report, four contributors | The report was withheld. Its evidence was empty, its sections and weekdays were empty, and its headline explained the four-of-five count. |
+| Five contributors to steps, four to sleep | Steps showed the expected median increase of 2,000. Sleep returned only the contributor count and minimum. Adding the fifth person's sleep data produced the expected median decrease of 30 minutes. |
+| Briefing, four contributors to HRV | The HRV item said “not enough data” and displayed no median. The briefing made no model request. |
+
+To reproduce from `backend/` with the development dependencies installed, run
+
+```sh
+python -m pytest -q \
+  tests/test_team_reports.py::test_the_weekly_command_makes_and_emails_each_teams_report_once \
+  tests/test_team_reports.py::test_too_few_people_with_data_withhold_the_report \
+  tests/test_team_stats.py::test_a_metric_is_reported_at_five_people_and_withheld_at_four_on_its_own \
+  tests/test_team_briefing.py::test_fixed_brief_withholds_metric_with_only_four_contributors
+```
+
+Pytest reported 4 passed in 4.33 s, with 43 pandas deprecation warnings and one SciPy
+precision-loss warning on the synthetic statistics fixture. The Calendar cohort and
+Explorer variants remain pending for final verification.
 
 ## Measured contention and recovery variants
 
