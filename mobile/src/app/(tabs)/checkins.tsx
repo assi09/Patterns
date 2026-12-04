@@ -4,6 +4,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { useMarkCheckin, useReceivedCheckins } from '@/api/hooks';
 import type { CheckinMark, ReceivedCheckin } from '@/api/types';
 import { Row, Section } from '@/components/list';
+import { HrRemoveMembers } from '@/components/removeMember';
 import { QueryState, Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { Button } from '@/components/ui';
@@ -49,6 +50,7 @@ export default function CheckinsScreen() {
                   ))}
                 </Section>
               ) : null}
+              <HrRemoveMembers />
             </>
           );
         }}

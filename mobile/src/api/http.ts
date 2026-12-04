@@ -61,6 +61,8 @@ import type {
   TeamMetrics,
   TeamReport,
   TeamReportSummary,
+  HrTeam,
+  RemovalReply,
 } from './types';
 
 const TIMEOUT_MS = 15_000;
@@ -290,6 +292,9 @@ export function httpClient(baseUrl: string, fallback: ApiClient): ApiClient {
         method: 'PUT',
         body: JSON.stringify(emails),
       }),
+    removeTeamMember: (teamId, email) =>
+      post<RemovalReply>(baseUrl, `/teams/${encodeURIComponent(teamId)}/removals`, { email }),
+    getHrTeams: () => request<HrTeam[]>(baseUrl, '/hr/teams'),
     getTeams: () => request<SupervisedTeam[]>(baseUrl, '/teams'),
     createTeam: (name) => post<SupervisedTeam>(baseUrl, '/teams', { name }),
     rotateTeamCode: (teamId) =>

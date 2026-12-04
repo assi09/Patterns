@@ -105,7 +105,7 @@ that the deployed server keeps them off.
 
 ## Endpoints
 
-126 operations, grouped by area.
+128 operations, grouped by area.
 
 ### meta
 
@@ -179,6 +179,8 @@ that the deployed server keeps them off.
 | `POST` | `/checkins/{alert_id}/open` | approved | `alert_id` |  | [ReceivedCheckin](#receivedcheckin) |  |
 | `POST` | `/checkins/{alert_id}/mark` | approved | `alert_id` | [MarkCheckin](#markcheckin) | [ReceivedCheckin](#receivedcheckin) |  |
 | `PUT` | `/teams/{team_id}/hr` | supervisor | `team_id` | [TeamHr](#teamhr) | [TeamHr](#teamhr) | Names the team's HR contact. An existing HR account is linked at once; an address without an account is emailed an invitation to sign up as this team's HR; none removes it. |
+| `GET` | `/hr/teams` | approved |  |  | list[[HrTeam](#hrteam)] | The teams whose HR contact this user is, by name, for removing someone who left. |
+| `POST` | `/teams/{team_id}/removals` | approved | `team_id` | [RemoveMember](#removemember) | 202: [RemovalReply](#removalreply) | Ends the membership of someone who left. The reply is the same whether or not the address was a member, and so is its status; only the person removed is emailed. |
 
 ### google
 
@@ -915,6 +917,15 @@ The admin's view: who wrote it, so the team can follow up.
 | `available` | boolean | yes |  |
 | `steps` | list[integer or null] | yes |  |
 
+### HrTeam
+
+A team whose HR contact the user is: its name only.
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `id` | string | yes |  |
+| `name` | string | yes |  |
+
 ### Inbox
 
 | Field | Type | Required | Limits |
@@ -1238,6 +1249,22 @@ A sent alert as HR sees it: who, which team, when; never why.
 | `nextDueAt` | string (date-time) or null | yes |  |
 | `version` | integer | yes |  |
 | `createdAt` | string (date-time) | yes |  |
+
+### RemovalReply
+
+The same text whether or not the address was a member (docs/teams.md).
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `message` | string | yes |  |
+
+### RemoveMember
+
+The email of someone who left the team, as the supervisor or HR knows it.
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `email` | string | yes | min length 3, max length 320 |
 
 ### Report
 

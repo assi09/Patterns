@@ -1,5 +1,5 @@
 // A supervisor's team settings, in Settings: the invite code, who joined, the HR contact, which
-// emails the team sends, and a new team. The figures themselves are on Overview, Metrics and Actions (docs/teams.md).
+// emails the team sends, removing someone who left, and a new team. The figures themselves are on Overview, Metrics and Actions (docs/teams.md).
 import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
 import { Switch, TextInput, View } from 'react-native';
@@ -7,6 +7,7 @@ import { Switch, TextInput, View } from 'react-native';
 import { useRotateTeamCode, useSetTeamEmails, useSetTeamHr } from '@/api/hooks';
 import type { SupervisedTeam, TeamEmails } from '@/api/types';
 import { Row, Section } from '@/components/list';
+import { RemoveMember } from '@/components/removeMember';
 import { CreateTeam, ErrorLine, TeamPills, fieldStyles } from '@/components/teamShell';
 import { Text } from '@/components/Text';
 import { Button } from '@/components/ui';
@@ -35,6 +36,7 @@ export function TeamAdmin() {
         <View key={team.id} style={{ gap: spacing.md }}>
           <InviteSection team={team} />
           <TeamEmailsSection team={team} />
+          <RemoveMember teamId={team.id} teamName={team.name} />
         </View>
       ) : (
         <CreateTeam
