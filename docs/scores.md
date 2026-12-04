@@ -114,7 +114,7 @@ The chat gives the agent the scores as daily metrics. Strain and the zone minute
 activity expert; recovery, stress and the still-time inputs to the recovery expert, whose notes
 say they are the app's own estimates built from other metrics, and that stress means signs in
 the data, never a feeling or a condition. The router knows both words. One synthetic run is in
-[experiments.md](experiments.md#the-apps-own-scores-in-ask-2026-10-26).
+[experiments.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/experiments.md#the-apps-own-scores-in-ask-2026-10-26).
 
 ## Storage and computation
 
@@ -146,7 +146,7 @@ Minute heart rate is never stored, only the daily values.
 
 - Whether stress also uses skin temperature, as Oura does. It is nightly only in the API.
 - The constants rest on one person's 60 days; revisit them with more people.
-- **Validation is incomplete.** The PMData evaluation found median within-person correlation of −0.03 between the physical stress score and reported stress. Strain versus perceived effort and validation against pilot check-ins remain open. See [the team evaluation](legacy/evaluation-individual.md#the-team-agent-privacy-attacks-planted-changes-real-people-2026-11-12).
+- **Validation is incomplete.** The PMData evaluation found median within-person correlation of −0.03 between the physical stress score and reported stress. Strain versus perceived effort and validation against pilot check-ins remain open. See [the team evaluation](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/evaluation-individual.md#the-team-agent-privacy-attacks-planted-changes-real-people-2026-11-12).
 
 ## Separate weekly experiment
 

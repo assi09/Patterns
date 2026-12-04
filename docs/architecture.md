@@ -286,7 +286,7 @@ Methods are chosen for short, noisy personal data: Mann-Whitney U with Cliff's d
 comparisons, Theil-Sen slopes with Kendall's tau for trends, and Spearman correlation across lags
 with a Bonferroni adjustment for the lags tried.
 
-The individual side's design (the per-person screen and report, the agent, the verifier, confirmed actions, memory and context, and its boundaries) is in [legacy/architecture-individual.md](legacy/architecture-individual.md).
+The individual side's design (the per-person screen and report, the agent, the verifier, confirmed actions, memory and context, and its boundaries) is in [legacy/architecture-individual.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/architecture-individual.md).
 
 ## Data and privacy
 

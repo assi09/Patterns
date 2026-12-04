@@ -395,5 +395,5 @@ restart, and the classmate's reports both fixtures passing
 Before 2026-11-25 Patterns was a chat about one's own data (router, experts, verifier, memory,
 logging), evaluated on public data (PHIA held out: 97.0% against a single agent's 92.3%). It is off
 behind `FA_PERSONAL_FEATURES` and kept with its tests; its results, as measured, are in
-[legacy/current-individual.md](legacy/current-individual.md#the-individual-side-benchmarks-and-component-tests-retired-as-measured)
+[legacy/current-individual.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/current-individual.md#the-individual-side-benchmarks-and-component-tests-retired-as-measured)
 and [evaluation.md](evaluation.md).

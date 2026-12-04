@@ -227,7 +227,7 @@ For each person who opted in, the Team tab shows one row for the past week:
   ("one member", "she"), diagnosis or cause; every change found must be covered. On any failure
   the templated text stands, and the report records why. The prose is stored beside the figures,
   never instead of them. Cap `FA_TEAM_REPORT_CAP_USD` (default $0.02); a passing synthetic run
-  cost $0.0037 ([experiments.md](experiments.md#the-weekly-team-report-written-by-a-model-2026-10-26)).
+  cost $0.0037 ([experiments.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/experiments.md#the-weekly-team-report-written-by-a-model-2026-10-26)).
 
 **What it leads with** (2026-11-12, `priorities` in `app/teams/reports.py`). The four-week scan says
 which metrics are lasting (two or more weeks running) or new; each one that is also worth a
@@ -290,14 +290,14 @@ The original order, kept as a record. Small PRs, each green and verified:
 
 ## November 11 backlog (historical)
 
-The team evaluation, backend screen checks and agent-written weekly briefing were completed after this list was recorded. See [results](legacy/evaluation-individual.md#the-team-agent-privacy-attacks-planted-changes-real-people-2026-11-12) and the later implementation sections below.
+The team evaluation, backend screen checks and agent-written weekly briefing were completed after this list was recorded. See [results](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/evaluation-individual.md#the-team-agent-privacy-attacks-planted-changes-real-people-2026-11-12) and the later implementation sections below.
 
 Built since: the check across every area, daily alerts, and the team agent with chat, notes and
 challenges or messages that wait for approval (sections below). Left, as of 2026-11-11:
 
 - **An evaluation of the team agent**: planted team changes, privacy attacks (singling out,
   differencing, names, medical questions, instructions in notes), and alerts on PMData as one team.
-  The rules are in [legacy/plan-individual-history.md](legacy/plan-individual-history.md#what-still-has-to-be-tested).
+  The rules are in [legacy/plan-individual-history.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/plan-individual-history.md#what-still-has-to-be-tested).
 - **The team screens against the real backend** (so far only on the mock).
 - **The weekly report written by the agent with its tools**, with the template as fallback.
 - **The consent wording**: "stress" or "physical stress signs" (see below). Undecided.

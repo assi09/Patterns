@@ -78,7 +78,7 @@ Besides the codes listed under [Error codes](#error-codes):
   together reaches `FA_CHAT_DAILY_CAP_TOTAL_USD` ([costs.md](costs.md)).
 - **Writes to Google** happen only through `POST /actions/{action_id}/confirm` on a draft the
   person reviewed, and only with `FA_GOOGLE_WRITES_ENABLED=true` and the write scope granted
-  ([agent-actions.md](legacy/agent-actions.md)).
+  ([agent-actions.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/agent-actions.md)).
 
 ## Routes not in the schema
 

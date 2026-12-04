@@ -12,7 +12,7 @@ The individual app (the chat and its experts, PHIA, memory, logging, reminders, 
 experiments) was retired on 2026-11-25. Its code stays behind `FA_PERSONAL_FEATURES` (off) with its
 tests, and tag `v0.9-personal` holds it whole, but **none of its work is planned**: not the blind
 grading of its answers, a fresh conversation set, PHIA or memory re-runs, or its deferred issues.
-Its old plan is kept as history in [plan-individual-history.md](legacy/plan-individual-history.md).
+Its old plan is kept as history in [plan-individual-history.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/plan-individual-history.md).
 
 Each item is its own small PR, per [AGENTS.md](../AGENTS.md).
 

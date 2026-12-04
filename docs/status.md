@@ -268,7 +268,7 @@ people; the HR invitation by email (half built). Outlook is set aside (Karim, 20
 
 The retired chat app's last record (the follow-ups of 2026-11-23, PR #195's merge and the pilot's
 start) and its open issues moved word for word to
-[legacy/status-individual.md](legacy/status-individual.md) on 2026-12-03.
+[legacy/status-individual.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/status-individual.md) on 2026-12-03.
 
 ## 2026-11-22: deliverables and DevSecOps
 
@@ -293,15 +293,15 @@ checked).
   day, $50 in all.
 - **The agent tuned against the course notes** (#163, #164): code names dates and refuses what the
   data cannot answer; "why" answers on real people 16 to 28 of 33.
-- **Testing plan written** ([testing-plan.md](legacy/testing-plan.md), with the methods in
-  [evaluation-plan.md](legacy/evaluation-plan.md)): PHIA's questions on 58 real people and on PHIA's own
+- **Testing plan written** ([testing-plan.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/testing-plan.md), with the methods in
+  [evaluation-plan.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/evaluation-plan.md)): PHIA's questions on 58 real people and on PHIA's own
   users, against three baselines, as the main benchmark for data answers (pipeline in #165, checked,
   waiting for the card); the verifier, RAG, logging and the router each tested on their own; then
   the pilot and the team feature live.
 
 ## 2026-11-16 and 17
 
-Two days of work are logged in [progress-2026-11-17.md](legacy/progress-2026-11-17.md): Today and the Team
+Two days of work are logged in [progress-2026-11-17.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/progress-2026-11-17.md): Today and the Team
 tab redesigned (#166, #167), the team agent's own Monday briefing (#169, live from 2026-11-23) and
 its warning before a noted crunch (#173), meal logging and corrections fixed (#171), and the
 evaluation: **PHIA held-out batch 97.0%** on real people (single agent 92.3%, chatbot 69.1%), the
@@ -313,7 +313,7 @@ left.
 
 **Presentations are on 2026-12-05.** Our own finish target stays 2026-11-23, with the time after it
 as buffer. What is left, what still has to be tested and the order of work are in
-[the old plan](legacy/plan-individual-history.md#where-we-are-and-what-is-left-2026-11-11).
+[the old plan](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/plan-individual-history.md#where-we-are-and-what-is-left-2026-11-11).
 
 **Done since the plan of 2026-10-27** (PRs #100-#149):
 
@@ -340,7 +340,7 @@ as buffer. What is left, what still has to be tested and the order of work are i
 - Team alerts on made-up teams: a false alarm in 12% of 8-person teams a month; a 1.2 SD sleep drop
   found in 20 of 24 such teams, typically by day 8; 5-person teams rarely get one.
 
-**Since this November 11 snapshot:** the weekly team briefing is scheduled, the pilot started November 17, and Settings → Operations and Prometheus/Grafana cover quality and service monitoring. Personal experiments remain on hold. See [pilot progress](legacy/progress-2026-11-17.md) and [monitoring](monitoring.md).
+**Since this November 11 snapshot:** the weekly team briefing is scheduled, the pilot started November 17, and Settings → Operations and Prometheus/Grafana cover quality and service monitoring. Personal experiments remain on hold. See [pilot progress](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/progress-2026-11-17.md) and [monitoring](monitoring.md).
 
 ## Objective
 
@@ -390,7 +390,7 @@ Google consent can request just food or workout logging while preserving analysi
 **Real Google writes are off by default** (`FA_GOOGLE_WRITES_ENABLED=false`). They have been
 tested once for real, on 2026-10-25 with the flag on for the test: the owner logged a test snack
 from the app, edited it, granted the nutrition write scope, confirmed it, saw it in the Fitbit app,
-read it back from Google and undid it ([experiments.md](experiments.md#first-real-google-write-and-answers-that-read-like-one-reply-2026-10-25)).
+read it back from Google and undid it ([experiments.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/experiments.md#first-real-google-write-and-answers-that-read-like-one-reply-2026-10-25)).
 A real workout (a 20-minute walk with no distance) was written, read back and undone on
 2026-10-25 after PR #57 added the fields Google requires; it carries only the given values, so the
 next step is adding the tracker's own measurements for that interval. Pending Google operations or crashes remain blocked
@@ -404,14 +404,14 @@ Workout drafts accept every Google exercise type and carry what the tracker reco
 interval, the metrics Fitbit records for that kind of workout (calories, heart rate and zones,
 Active Zone Minutes, and steps, distance or swim lengths where they apply), and warn about an
 exercise the tracker already recorded then; see
-[agent-actions.md](legacy/agent-actions.md).
+[agent-actions.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/agent-actions.md).
 
 Food lookup and gram-based serving arithmetic are built. Remaining work includes nutrition sync and
 provider deduplication, photo estimates (kept for the demo), and hydration. The optional
-[recorded routes/regions extra](legacy/product-individual.md#recorded-routes-and-regions-never-built-retired-with-the-individual-app) needs GPS
+[recorded routes/regions extra](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/product-individual.md#recorded-routes-and-regions-never-built-retired-with-the-individual-app) needs GPS
 exercise data and separate location consent; daily step totals cannot reconstruct locations.
-See [agent-actions.md](legacy/agent-actions.md), [legacy/architecture-individual.md](legacy/architecture-individual.md#confirmed-action-execution)
-and [roadmap.md](legacy/roadmap.md#agent-assisted-logging-workstream-planned).
+See [agent-actions.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/agent-actions.md), [legacy/architecture-individual.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/architecture-individual.md#confirmed-action-execution)
+and [roadmap.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/roadmap.md#agent-assisted-logging-workstream-planned).
 
 ## Local setup
 
@@ -484,7 +484,7 @@ To let someone else sign in, add their Google account as a test user in the cons
 - **Consulting is the router's decision**, not the depth's and not the lead's. Jev answers, in one
   call, the topic (which expert leads, or general, the conversation itself, or out of scope) and,
   per expert, whether the question needs its data; a single topic distribution could not mark
-  cross-domain questions ([experiments.md](experiments.md#router-pr-29-2026-10-23)). Depth only
+  cross-domain questions ([experiments.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/experiments.md#router-pr-29-2026-10-23)). Depth only
   sets the budget; each allowed consult adds its own.
 - **Routing thresholds** (hand-set, to be tuned by the router evaluation): refuse when out of scope
   is at least 0.5, even if the person picked an expert; the general agent answers when no expert
@@ -504,7 +504,7 @@ To let someone else sign in, add their Google account as a test user in the cons
 - **Jev is called with our own small `httpx2` client** rather than TypeSafe's SDK: a 2 s timeout
   with no retries so a slow call falls back to the keyword rule, error bodies (which may repeat the
   question) never kept, cost in our own accounting, tests on a fake transport; no new dependency.
-- **Nutrition** can draft food entries and look up nutrients; PR #195 also reads confirmed food logs. Coverage of external daily nutrition history is a separate ingestion question. See [logging capabilities](legacy/agent-actions.md).
+- **Nutrition** can draft food entries and look up nutrients; PR #195 also reads confirmed food logs. Coverage of external daily nutrition history is a separate ingestion question. See [logging capabilities](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/agent-actions.md).
 - **Each person sees only their own data.** Live Google Health days from the database; only the
   owner falls back to the Takeout export, and only with no live data at all. New people get their
   whole history on the first sync (the API has no lookback limit; 90 or 14 days per request).
@@ -521,7 +521,7 @@ To let someone else sign in, add their Google account as a test user in the cons
 
 > **Retired on 2026-11-29.** This list is from 2026-11-22, before the team product. The blind grading, the fresh conversation set and the rest of the individual chat's work are no longer planned; what is left is in [plan.md](plan.md).
 
-What is left to the presentations on 2026-12-05, in order ([the old plan](legacy/plan-individual-history.md#where-we-are-2026-11-22)):
+What is left to the presentations on 2026-12-05, in order ([the old plan](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/plan-individual-history.md#where-we-are-2026-11-22)):
 
 1. **Jad's reliability and security deliverables** (15% of the grade, none in the repository yet):
    the Failure Matrix, the threat model, the red-team set, chaos, load and contract tests.
@@ -567,7 +567,7 @@ local time in the task, logging follow-ups, one natural reply, named evidence ch
 58 (#55).
 
 On 2026-10-25: workouts (#57-#60: Google's required fields, the tracker's reading on drafts,
-all 181 types, [workouts.md](legacy/workouts.md)); the [UI plan](legacy/ui-plan.md) (#61); Settings in place of
+all 181 types, [workouts.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/workouts.md)); the [UI plan](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/ui-plan.md) (#61); Settings in place of
 Data (#62); Today with the day's numbers (#63) and finished with recovery, check-in, steps by hour
 and workouts (#69); answers about today and consults kept with the answer (#64); the evidence page
 (#65); conversations with shared memory (#66), their controls (#67) and chat polish (#68). Both
@@ -615,7 +615,7 @@ The earlier real runs, on synthetic people, are logged with their findings in
   Then the owner connected Google from the app for real (4 read scopes), logged a test snack,
   confirmed it, read it back from Google and undid it; the chat problems this showed were fixed in
   PR #54 and rechecked with three more real runs.
-- **Workouts** (PRs #57-#59, [workouts.md](legacy/workouts.md)): a real walk without a distance and a
+- **Workouts** (PRs #57-#59, [workouts.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/workouts.md)): a real walk without a distance and a
   real measured walk were written and read back; range roll-ups reproduced Fitbit's summaries of
   the owner's 119 tracked workouts; real agent runs drafted `KICKBOXING` and `TENNIS` at the right
   local times. Fitbit labels our writes "Cronometer" (issue 22).

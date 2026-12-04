@@ -1,14 +1,14 @@
 # Test results
 
 Every test run on the agent, what it shows, on what data, against what, and what it found. One row
-per test; the method behind each is in [evaluation-plan.md](legacy/evaluation-plan.md), the schedule in
-[testing-plan.md](legacy/testing-plan.md), the full write-ups in [evaluation.md](evaluation.md) and
+per test; the method behind each is in [evaluation-plan.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/evaluation-plan.md), the schedule in
+[testing-plan.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/testing-plan.md), the full write-ups in [evaluation.md](evaluation.md) and
 [experiments.md](experiments.md), and the cost of each run in [costs.md](costs.md). Results files are
 in `eval/results/` (totals only; anything holding a real person's values stays in the git-ignored
 `data/eval/results`). Updated 2026-11-19 for the individual chat; **the team product's tests (since 2026-11-25) are at the end**, and [current.md](current.md) has every headline with its revision. **Which results are final accuracy and which are
-development, and what is left: [progress-2026-11-17.md](legacy/progress-2026-11-17.md).**
+development, and what is left: [progress-2026-11-17.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/progress-2026-11-17.md).**
 
-The individual chat's tests (until 2026-11-25) are in [legacy/test-results-individual.md](legacy/test-results-individual.md).
+The individual chat's tests (until 2026-11-25) are in [legacy/test-results-individual.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/test-results-individual.md).
 
 ## The team product's tests (2026-11-25 to 28)
 
