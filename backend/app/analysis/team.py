@@ -18,7 +18,7 @@ from scipy import stats
 
 from app.analysis.day import with_scores
 from app.analysis.evidence import Evidence, Window
-from app.analysis.report import MetricInfo, info
+from app.analysis.report import MetricInfo, clock, info
 from app.analysis.screen import FDR, benjamini_hochberg, without_low_wear
 
 MIN_MEMBERS = 5  # no team figure is built from fewer people
@@ -145,6 +145,51 @@ def team_info(metric: str) -> MetricInfo:
     return replace(known, label=TEAM_LABELS[metric]) if metric in TEAM_LABELS else known
 
 
+# Minutes that read best as hours and minutes once they pass an hour.
+CLOCK_MINUTES = {
+    "sleep_minutes",
+    "time_in_bed",
+    "deep_sleep_minutes",
+    "light_sleep_minutes",
+    "rem_sleep_minutes",
+    "awake_in_bed_minutes",
+    "wear_minutes",
+    "sedentary_minutes",
+}
+
+
+def level_text(metric: str, value: float) -> str:
+    """A level, not a change: "7 h 12 min", "23:40" for bedtime, "8,412 steps", "41.5 ms"."""
+    if metric == "bedtime_hour":
+        return clock(value)
+    if metric in CLOCK_MINUTES and value >= 60:
+        minutes = round(value)
+        return f"{minutes // 60} h {minutes % 60} min"
+    unit = team_info(metric).unit
+    digits = 0 if abs(value) >= 100 else 1
+    number = f"{value:,.{digits}f}"
+    if unit == "%":
+        return f"{number}%"
+    return f"{number} {unit}".rstrip()
+
+
+# What the usual and this week's levels are, in words, wherever they are shown.
+USUAL_MEANS = (
+    "Usual: the median across the same people of each person's own average over the 28 days "
+    "before the week. This week: the median of their averages over the week. The median change "
+    "is the median of each person's own change, so it need not equal the difference of the two."
+)
+
+
+def level_figure(metric: str, value: float) -> dict:
+    """A level for the API, in stored units (bedtime in hours) with its text."""
+    return {
+        "value": round(value, 2),
+        "unit": team_info(metric).unit or None,
+        "text": level_text(metric, value),
+    }
+
+
 def week_of(day: date) -> Window:
     """The Monday-to-Sunday week that contains `day`."""
     start = day - timedelta(days=day.weekday())
@@ -170,6 +215,8 @@ def _values(frame: pd.DataFrame, metric: str, window: Window) -> pd.Series:
 class MemberChange:
     change: float  # the week's mean minus the 28 days before, in the metric's units
     standardized: float  # the same, in units of the person's own spread over the 28 days
+    usual: float | None = None  # the person's own mean over the 28 days before
+    level: float | None = None  # the person's own mean over the week
 
 
 def member_change(
@@ -186,7 +233,7 @@ def member_change(
     spread = float(before.std(ddof=1))
     if not np.isfinite(spread) or spread == 0:
         return None
-    return MemberChange(change, change / spread)
+    return MemberChange(change, change / spread, float(before.mean()), float(recent.mean()))
 
 
 def team_change(
@@ -224,6 +271,7 @@ def team_change(
         stats={
             "members": n,
             "median_change": round(float(np.median(raw)), 2),
+            **_levels([(c.usual, c.level) for c in changes]),
             "change_q1": round(float(np.quantile(raw, 0.25)), 2),
             "change_q3": round(float(np.quantile(raw, 0.75)), 2),
             "mean_standardized_change": round(float(standardized.mean()), 3),
@@ -240,13 +288,40 @@ def member_raw_change(frame: pd.DataFrame, metric: str, week: Window) -> float |
     own 28 days before. The same coverage rule as `member_change` (MIN_WEEK_DAYS of the week and
     MIN_BASELINE_DAYS of the 28 days); no spread is needed, as nothing is standardized, so a
     member whose zone minutes were a genuine 0 every day still counts, with a change of 0."""
+    levels = member_means(frame, metric, week)
+    return None if levels is None else levels[1] - levels[0]
+
+
+def member_means(frame: pd.DataFrame, metric: str, week: Window) -> tuple[float, float] | None:
+    """One member's own usual (mean of the 28 days before) and week mean, on the coverage rule
+    of `member_raw_change`; None when either side has too little data."""
     recent, before = _values(frame, metric, week), _values(frame, metric, baseline_of(week))
     if len(recent) < MIN_WEEK_DAYS or len(before) < MIN_BASELINE_DAYS:
         return None
-    return float(recent.mean() - before.mean())
+    return float(before.mean()), float(recent.mean())
 
 
-def team_metric_change(changes: list[float], metric: str, week: Window) -> Evidence:
+def _levels(pairs: list[tuple[float | None, float | None]]) -> dict:
+    """The team's usual and this week's level: the median across people of each person's own
+    28-day mean, and of their week mean. Medians from the same people as the median change, so
+    no more is shown about anyone than that figure shows. The median of the changes need not
+    equal the difference of these two medians, and the screens say so."""
+    usual = [u for u, w in pairs if u is not None and w is not None]
+    week = [w for u, w in pairs if u is not None and w is not None]
+    if not usual:
+        return {}
+    return {
+        "median_usual": round(float(np.median(usual)), 2),
+        "median_week": round(float(np.median(week)), 2),
+    }
+
+
+def team_metric_change(
+    changes: list[float],
+    metric: str,
+    week: Window,
+    levels: list[tuple[float, float]] | None = None,
+) -> Evidence:
     """Descriptive: the median of eligible members' changes from their own 28 days before, for
     the metric explorer (app.teams.explorer). No test and no verdict: a supervisor browses many
     metrics on request, so none is claimed to have changed. Below MIN_MEMBERS people there is no
@@ -274,6 +349,7 @@ def team_metric_change(changes: list[float], metric: str, week: Window) -> Evide
         stats=base
         | {
             "median_change": round(float(np.median(raw)), 2),
+            **_levels(list(levels or [])),
             "most_moved": most_moved(int((raw > 0).sum()), int((raw < 0).sum()), n),
             "most_share": BREADTH,
         },

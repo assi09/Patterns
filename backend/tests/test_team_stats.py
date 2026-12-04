@@ -208,3 +208,55 @@ def test_breathing_does_not_change_the_group_alert_family_or_add_a_cutoff():
     )
     assert team.kind_of("respiratory_rate", "up") == "change"
     assert team.kind_of("respiratory_rate", "down") == "change"
+
+
+def test_the_team_usual_and_week_are_medians_of_each_persons_own_means():
+    """The levels shown beside a change: the median of each person's 28-day mean and of their
+    week mean, from exactly the people the change counts."""
+    rng = np.random.default_rng(7)
+    frames = [member(rng, shift_sd=0.5) for _ in range(7)]
+    found = [member_change(f, "sleep_minutes", WEEK) for f in frames]
+    evidence = team_change([c for c in found if c is not None], "sleep_minutes", WEEK)
+    before = [f["sleep_minutes"].iloc[:BASELINE_DAYS].mean() for f in frames]
+    during = [f["sleep_minutes"].iloc[BASELINE_DAYS:].mean() for f in frames]
+    assert evidence.stats["median_usual"] == pytest.approx(np.median(before), abs=0.01)
+    assert evidence.stats["median_week"] == pytest.approx(np.median(during), abs=0.01)
+
+
+def test_no_levels_below_the_floor():
+    rng = np.random.default_rng(8)
+    found = [member_change(member(rng), "sleep_minutes", WEEK) for _ in range(MIN_MEMBERS - 1)]
+    stats = team_change([c for c in found if c is not None], "sleep_minutes", WEEK).stats
+    assert "median_usual" not in stats and "median_week" not in stats
+
+
+def test_the_explorer_levels_follow_the_same_rule():
+    rng = np.random.default_rng(9)
+    frames = [member(rng) for _ in range(6)]
+    means = [team.member_means(f, "sleep_minutes", WEEK) for f in frames]
+    changes = [w - u for u, w in means]
+    stats = team.team_metric_change(changes, "sleep_minutes", WEEK, means).stats
+    assert stats["median_usual"] == pytest.approx(np.median([u for u, _ in means]), abs=0.01)
+    assert stats["median_week"] == pytest.approx(np.median([w for _, w in means]), abs=0.01)
+    below = team.team_metric_change(changes[:4], "sleep_minutes", WEEK, means[:4]).stats
+    assert "median_usual" not in below
+
+
+def test_a_member_without_enough_days_has_no_means():
+    frame = member(np.random.default_rng(10)).iloc[: BASELINE_DAYS - 20]
+    assert team.member_means(frame, "sleep_minutes", WEEK) is None
+
+
+@pytest.mark.parametrize(
+    ("metric", "value", "text"),
+    [
+        ("sleep_minutes", 432.4, "7 h 12 min"),
+        ("sleep_minutes", 45.0, "45.0 min"),
+        ("bedtime_hour", 23.5, "23:30"),
+        ("bedtime_hour", 24.25, "00:15"),
+        ("steps", 8412.3, "8,412 steps"),
+        ("hrv_ms", 41.53, "41.5 ms"),
+    ],
+)
+def test_levels_read_in_the_metrics_own_units(metric, value, text):
+    assert team.level_text(metric, value) == text

@@ -151,6 +151,7 @@ export function TeamEvidenceView({ record }: { record: TeamFindingEvidence }) {
       <Section title="How this was worked out">
         <View style={styles.explain}>
           <Text>{record.measured}</Text>
+          {record.usualMeans ? <Text>{record.usualMeans}</Text> : null}
           <Text color="muted">{record.method}</Text>
         </View>
       </Section>

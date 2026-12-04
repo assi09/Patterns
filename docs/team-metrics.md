@@ -126,6 +126,15 @@ For each metric, separately:
   and the contributors.
   There are no quartiles and no person's value. With 5 people, quartiles sit next to single
   people's values.
+- **What it is compared with (2026-12-04).** Beside each figure, the comparison's dates (the
+  week, and the 28 days just before it: the baseline moves forward one week at a time, it does
+  not reset every 28 days) and the team's **usual** level: the median, across the same
+  contributors, of each person's own 28-day average (`median_usual`). The evidence page also
+  gives **this week's** level, the median of their week averages (`median_week`), and says why
+  the median change need not equal the difference of the two medians. Both are medians from the
+  same 5 or more people as the change, so they show no more about anyone than it does. The
+  report's weekly figures (the Overview tiles) carry the same two levels. Weeks stored before
+  this change have neither and are never recomputed.
 - **Unchanged report and briefing.** `TEAM_METRICS`, `team_statistics`, `build_report` and the
   briefing are untouched. An explorer figure is never tested, never adjusted and never a
   headline candidate.

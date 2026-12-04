@@ -248,6 +248,7 @@ export function StatTile({
   value,
   unit,
   chip,
+  note,
   footer,
   trend,
   dark = false,
@@ -258,6 +259,8 @@ export function StatTile({
   value: string;
   unit?: string;
   chip?: ReactNode;
+  /** A quiet line under the chip, e.g. what the figure is compared with. */
+  note?: string;
   footer?: string;
   trend?: TrendPoint[];
   dark?: boolean;
@@ -298,6 +301,11 @@ export function StatTile({
           ) : null}
         </View>
         <View style={styles.tileChip}>{chip}</View>
+        {note ? (
+          <Text variant="caption" style={{ color: tone.muted }} numberOfLines={1}>
+            {note}
+          </Text>
+        ) : null}
         {/* The weeks before as a line the tile's width; the same height when there is none. */}
         <View style={styles.tileLine} onLayout={(e) => setLineWidth(e.nativeEvent.layout.width)}>
           {hasTrend && lineWidth > 0 ? (

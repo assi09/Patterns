@@ -1536,6 +1536,9 @@ One record of one team report, bounded: what was measured, its dates, method, th
 | `baselineLabel` | string or null |  |  |
 | `outcome` | `above` \| `below` \| `no_clear_difference` \| `insufficient_data` or null |  |  |
 | `outcomeLabel` | string or null |  |  |
+| `usual` | [ChangeFigure](#changefigure) or null |  |  |
+| `thisWeek` | [ChangeFigure](#changefigure) or null |  |  |
+| `usualMeans` | string or null |  |  |
 
 ### TeamFindingView
 
@@ -1611,6 +1614,9 @@ One explorer metric's evidence, bounded as MCP gives it: what was measured, its 
 | `change` | [ChangeFigure](#changefigure) or null |  |  |
 | `mostMoved` | `up` \| `down` or null |  |  |
 | `mostMeans` | string or null |  |  |
+| `usual` | [ChangeFigure](#changefigure) or null |  |  |
+| `thisWeek` | [ChangeFigure](#changefigure) or null |  |  |
+| `usualMeans` | string or null |  |  |
 | `coverage` | [TeamMetricCoverage](#teammetriccoverage) or null |  |  |
 | `withheld` | string or null |  |  |
 | `measured` | string or null |  |  |
@@ -1633,6 +1639,8 @@ One metric in the explorer's list: its change, or why it has none (app.teams.exp
 | `evidenceId` | string | yes |  |
 | `contributors` | integer | yes |  |
 | `change` | [ChangeFigure](#changefigure) or null |  |  |
+| `usual` | [ChangeFigure](#changefigure) or null |  |  |
+| `thisWeek` | [ChangeFigure](#changefigure) or null |  |  |
 | `withheld` | string or null |  |  |
 
 ### TeamMetricSubgroup
