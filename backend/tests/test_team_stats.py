@@ -256,6 +256,8 @@ def test_a_member_without_enough_days_has_no_means():
         ("bedtime_hour", 24.25, "00:15"),
         ("steps", 8412.3, "8,412 steps"),
         ("hrv_ms", 41.53, "41.5 ms"),
+        ("recovery_score", 51.6, "51.6 points"),
+        ("stress_score", 49.25, "49.2 points"),
     ],
 )
 def test_levels_read_in_the_metrics_own_units(metric, value, text):

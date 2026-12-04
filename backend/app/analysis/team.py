@@ -165,12 +165,20 @@ def level_text(metric: str, value: float) -> str:
     if metric in CLOCK_MINUTES and value >= 60:
         minutes = round(value)
         return f"{minutes // 60} h {minutes % 60} min"
-    unit = team_info(metric).unit
+    unit = _level_unit(metric)
     digits = 0 if abs(value) >= 100 else 1
     number = f"{value:,.{digits}f}"
     if unit == "%":
         return f"{number}%"
     return f"{number} {unit}".rstrip()
+
+
+# Patterns' scores have no unit of their own; their levels read in points, as their changes do.
+SCORES = {"recovery_score", "strain", "stress_score"}
+
+
+def _level_unit(metric: str) -> str:
+    return "points" if metric in SCORES else team_info(metric).unit
 
 
 # What the usual and this week's levels are, in words, wherever they are shown.
@@ -185,7 +193,7 @@ def level_figure(metric: str, value: float) -> dict:
     """A level for the API, in stored units (bedtime in hours) with its text."""
     return {
         "value": round(value, 2),
-        "unit": team_info(metric).unit or None,
+        "unit": _level_unit(metric) or None,
         "text": level_text(metric, value),
     }
 
