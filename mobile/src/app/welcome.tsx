@@ -5,6 +5,7 @@ import type { ComponentProps } from 'react';
 import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BrandLogo } from '@/components/BrandLogo';
 import { PressableScale } from '@/components/PressableScale';
 import { ScrollExpandHero } from '@/components/ScrollExpandHero';
 import { Text } from '@/components/Text';
@@ -48,10 +49,7 @@ export default function Welcome() {
   const header = (
     <View style={[styles.header, { top: insets.top + spacing.sm }]}>
       <View style={styles.brand}>
-        <Ionicons name="pulse" size={20} color="#FFFFFF" />
-        <Text variant="headline" color="#FFFFFF">
-          Patterns
-        </Text>
+        <BrandLogo height={width < 360 ? 22 : 28} onPhoto />
       </View>
       <View style={styles.headerActions}>
         <PressableScale accessibilityRole="button" onPress={signIn} style={styles.headerGhost}>
@@ -139,17 +137,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  brand: { padding: spacing.sm, borderRadius: radius.sm, backgroundColor: 'rgba(0,0,0,0.45)' },
   headerActions: { flexDirection: 'row', gap: spacing.sm },
   // Over the photo the header keeps its own colors whatever the theme.
   headerGhost: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 10,
     paddingVertical: 7,
     borderRadius: radius.pill,
     backgroundColor: 'rgba(0,0,0,0.35)',
   },
   headerSolid: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 10,
     paddingVertical: 7,
     borderRadius: radius.pill,
     backgroundColor: '#FFFFFF',

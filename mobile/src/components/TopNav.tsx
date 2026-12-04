@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { BrandLogo } from '@/components/BrandLogo';
 import { Text } from '@/components/Text';
 import { WIDE_CONTENT } from '@/lib/layout';
 import { isHovered } from '@/lib/platform';
@@ -34,10 +35,7 @@ export function TopNav({ state, descriptors, emitter, navigateToTab }: BottomTab
     >
       <View style={styles.inner}>
         <View style={styles.brand}>
-          <View style={[styles.mark, { backgroundColor: colors.accent }]}>
-            <Ionicons name="pulse" size={16} color={colors.onAccent} />
-          </View>
-          <Text variant="headline">Patterns</Text>
+          <BrandLogo />
         </View>
         <View
           accessibilityRole="tablist"
@@ -135,7 +133,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   brand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  mark: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   pills: {
     flexDirection: 'row',
     gap: 2,

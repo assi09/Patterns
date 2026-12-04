@@ -12,6 +12,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { BrandLogo } from '@/components/BrandLogo';
 import { SessionProvider, useSession } from '@/lib/session';
 import { fonts, ThemeProvider, useColors, useScheme } from '@/theme';
 
@@ -49,7 +50,18 @@ export default function RootLayout() {
 
 function Splash() {
   const colors = useColors();
-  return <View style={{ flex: 1, backgroundColor: colors.background }} />;
+  return (
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.background,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <BrandLogo height={40} />
+    </View>
+  );
 }
 
 function Navigation() {
