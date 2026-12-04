@@ -18,7 +18,7 @@ from app.agent.llm import LLMError, ScriptedLLM
 from app.api import prometheus
 from app.config import Settings
 from app.db.daily import save_daily
-from app.db.models import CheckinAlert, Team, TeamMembership, TeamReport, User, WeeklyRun
+from app.db.models import CheckinAlert, DemoTeam, Team, TeamMembership, TeamReport, User, WeeklyRun
 from app.db.session import session_scope
 from app.synthetic import Step, generate
 from app.teams import checkin, memberships, reports
@@ -145,11 +145,26 @@ def test_a_failed_run_is_told_apart_from_one_that_withheld_reports(engine):
     assert 'patterns_weekly_reports{status="paused"} 0.0' in text
     assert "patterns_weekly_reports_not_emailed 1.0" in text
     assert "patterns_weekly_briefings 1.0" in text
+    assert "patterns_weekly_reports_not_briefed 0.0" in text  # the withheld one needs none
     week_start = datetime(2026, 10, 19, tzinfo=UTC).timestamp()
     assert value(text, "patterns_weekly_week_start_timestamp_seconds") == week_start
     assert value(text, "patterns_weekly_report_last_made_timestamp_seconds") > week_start
     for secret in ("Design", "Small", "Forgotten", "boss@", "example.com"):
         assert secret not in text
+
+
+def test_a_demo_teams_report_built_without_email_is_not_an_unsent_email(engine):
+    real = make_team(engine, "Design", 7)
+    demo = make_team(engine, "Showcase", 7)
+    with session_scope(engine) as db:
+        db.add(DemoTeam(team_id=demo))
+    make_report(engine, real, emailed=False)
+    make_report(engine, demo, emailed=False)  # as `weekly --no-email` builds a demo's weeks
+
+    text = exposition(engine)
+    assert "patterns_weekly_reports_not_emailed 1.0" in text  # the real team's still counts
+    assert 'patterns_weekly_reports{status="ready"} 2.0' in text  # both reports are still there
+    assert "patterns_weekly_reports_not_briefed 2.0" in text  # neither was briefed
 
 
 def test_a_scheduled_run_that_withheld_every_report_finished_and_nothing_is_missing(
@@ -378,6 +393,7 @@ def test_the_new_numbers_reach_the_metrics_endpoint(engine, monkeypatch):
         "patterns_weekly_reports",
         "patterns_weekly_reports_not_emailed",
         "patterns_weekly_briefings",
+        "patterns_weekly_reports_not_briefed",
         "patterns_weekly_report_last_made_timestamp_seconds",
         "patterns_weekly_week_start_timestamp_seconds",
         "patterns_checkin_alerts",

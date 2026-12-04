@@ -113,7 +113,7 @@ groups:
     noDataState: OK
     execErrState: Error
     annotations:
-      summary: Over 30% of the last hour's answers failed (at least 5 answers).
+      summary: "Over 30% of the last hour's answers failed (at least 5). With the chat off, these are the Monday briefings."
     labels:
       project: patterns
     data:
@@ -470,6 +470,72 @@ groups:
             type: gt
             params:
             - 0
+  - uid: weekly-briefings-missing
+    title: Monday briefings missing
+    condition: C
+    for: 1h
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: 'A ready team report of the due week has no Monday briefing: its supervisor sees the figures without the five-metric summary.'
+    labels:
+      project: patterns
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 3600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: patterns_weekly_reports_not_briefed
+        instant: true
+        intervalMs: 60000
+        maxDataPoints: 43200
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+  - uid: assistant-calls-failing
+    title: Assistant calls failing
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: 'More than 3 calls from supervisors'' assistants (MCP) failed in the last hour: Claude, ChatGPT or Codex cannot read the team figures.'
+    labels:
+      project: patterns
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 3600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: sum(increase(patterns_mcp_calls_total{result="failed"}[1h]))
+        instant: true
+        intervalMs: 60000
+        maxDataPoints: 43200
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 3
   - uid: checkin-alerts-overdue
     title: Check-in alerts overdue
     condition: C

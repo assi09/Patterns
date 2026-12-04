@@ -107,6 +107,7 @@ _TEAM_OUTCOMES = {
     "ranked": "answered",
     "selected": "answered",
     "ranked_fallback": "answered",
+    "fixed_metrics": "answered",  # the Monday briefing's five fixed sections, made by code
     "answered": "answered",
     "answered_in_part": "answered_in_part",
     "about_a_person": "refused",

@@ -1,11 +1,15 @@
 """What is stored about each answer: the outcome and the counts read from the agent's trace."""
 
+import uuid
+from datetime import UTC, datetime
+
 import pytest
 
 from app.agent.agent import NO_ANSWER, AgentResult
 from app.agent.llm import Budget
 from app.agent.trace import OUTCOMES, failed_trace, personal_trace, team_trace
 from app.agent.verifier import Claim
+from app.api.prometheus import BRIEFING_RESULTS
 
 
 def claim() -> Claim:
@@ -127,6 +131,13 @@ def test_the_team_agents_stops_map_to_the_same_outcomes(stop, outcome):
     assert team_trace(stop, [], 0.0, 1.0)["outcome"] == outcome
 
 
+@pytest.mark.parametrize("stop", sorted(BRIEFING_RESULTS))
+def test_every_kind_of_monday_briefing_is_an_answer_not_a_failure(stop):
+    # Each briefing the Monday job makes, the code-only one included, is a finished answer: a
+    # stop missing from the map would count every Monday's briefings as failed answers.
+    assert team_trace(stop, [], 0.0, 1.0)["outcome"] == "answered"
+
+
 def test_a_team_answer_out_of_budget_says_so_and_counts_its_steps():
     trace = [
         {"model": "m", "latency_s": 0.8, "cost_usd": 0.001},
@@ -143,3 +154,40 @@ def test_a_team_answer_out_of_budget_says_so_and_counts_its_steps():
     assert record["model_calls"] == 2 and record["tool_calls"] == 2 and record["tool_errors"] == 1
     assert record["repair_rounds"] == 1 and record["rejected_claims"] == 2
     assert record["stages_ms"] == {"model": 1500, "other": 500}
+
+
+def test_the_migration_turns_stored_code_only_briefings_into_answers(tmp_path):
+    from alembic import command
+    from alembic.config import Config
+    from sqlalchemy import create_engine, select
+
+    from app.db.chat import add_trace
+    from app.db.models import AnswerTrace, TeamChatMessage, User
+    from app.db.session import session_scope
+    from app.teams import memberships
+
+    url = f"sqlite:///{tmp_path / 'm.db'}"
+    config = Config("alembic.ini")
+    config.set_main_option("sqlalchemy.url", url)
+    command.upgrade(config, "0053")  # 0054 changes data only
+    engine = create_engine(url)
+    with session_scope(engine) as db:
+        boss = User(email="boss@example.com", status="approved", role="supervisor")
+        db.add(boss)
+        db.flush()
+        team = memberships.create_team(db, boss, "Design", None, datetime(2026, 11, 1, tzinfo=UTC))
+
+        def message() -> uuid.UUID:
+            row = TeamChatMessage(team_id=team.id, role="agent", text="Made-up summary.")
+            db.add(row)
+            db.flush()
+            return row.id
+
+        stored = team_trace("fixed_metrics", [], 0.0, 0.2)
+        # As stored from 2026-12-01, and a real failure, which stays one.
+        add_trace(db, {**stored, "outcome": "failed"}, team_message_id=message())
+        add_trace(db, team_trace("no_answer", [], 0.0, 0.2), team_message_id=message())
+    command.upgrade(config, "head")
+    with session_scope(engine) as db:
+        rows = db.execute(select(AnswerTrace.stop_reason, AnswerTrace.outcome)).all()
+    assert sorted(rows) == [("fixed_metrics", "answered"), ("no_answer", "failed")]

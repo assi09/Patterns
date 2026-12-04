@@ -38,6 +38,7 @@ from app.db.models import (
     ChatMessage,
     CheckIn,
     CheckinAlert,
+    DemoTeam,
     GoogleConnection,
     HarnessCall,
     HarnessSubmission,
@@ -171,14 +172,25 @@ def _weekly(db, now: datetime) -> list:
     for status, count in counts.items():
         reports.add_metric([status], count)
     made = list(stored.values())
+    # Demo teams (`demo-team`, `research-teams`) have made-up members and their weeks are built
+    # with --no-email on purpose: an email nobody was meant to get is not a missed one.
+    demo = set(db.scalars(select(DemoTeam.team_id)))
     unsent = GaugeMetricFamily(
-        "patterns_weekly_reports_not_emailed", "The due week's stored reports not yet emailed."
+        "patterns_weekly_reports_not_emailed",
+        "The due week's stored reports not yet emailed, demo teams aside.",
     )
-    unsent.add_metric([], sum(1 for r in made if r.emailed_at is None))
+    unsent.add_metric([], sum(1 for r in made if r.emailed_at is None and r.team_id not in demo))
     briefed = GaugeMetricFamily(
         "patterns_weekly_briefings", "The due week's ready reports with a Monday briefing."
     )
     briefed.add_metric([], sum(1 for r in made if (r.body or {}).get("briefing")))
+    unbriefed = GaugeMetricFamily(
+        "patterns_weekly_reports_not_briefed",
+        "The due week's ready reports with no Monday briefing (the Monday run briefs each one).",
+    )
+    unbriefed.add_metric(
+        [], sum(1 for r in made if r.status == "ready" and not (r.body or {}).get("briefing"))
+    )
     last = GaugeMetricFamily(
         "patterns_weekly_report_last_made_timestamp_seconds",
         "When the due week's last report was made (0: none).",
@@ -188,7 +200,7 @@ def _weekly(db, now: datetime) -> list:
         "patterns_weekly_week_start_timestamp_seconds", "The Monday that starts the week now due."
     )
     due.add_metric([], datetime.combine(week.start, clock(0), tzinfo=UTC).timestamp())
-    return [state, finished, armed, reports, unsent, briefed, last, due]
+    return [state, finished, armed, reports, unsent, briefed, unbriefed, last, due]
 
 
 def _checkins(db, now: datetime) -> list:
