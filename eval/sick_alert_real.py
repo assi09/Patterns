@@ -10,9 +10,10 @@ One implementation serves both rules; only the parameters differ. With the curre
 parameters it must agree with `app.teams.unusual_night.detect` and `eligible` on every night.
 
 Two runs are kept, both under the same frozen plan and thresholds. The first, as first executed,
-read temperature with `eval/unusual_night.py`'s `with_temperature`, which matches the raw
+read temperature with `eval/unusual_night.py`'s `with_temperature`, which then matched the raw
 LifeSnaps id against the loader's shortened key ("ls_" + its last 6 characters), so no
-temperature reached any person. The second joins on that same key (`temperature_by_key`).
+temperature reached any person; it is replayed as such (`temperature_not_joined`). The second
+joins on that same key (`temperature_by_key`).
 """
 
 import json
@@ -26,7 +27,6 @@ import pandas as pd
 import real_data
 from app.teams import unusual_night as module
 from scipy.stats import beta
-from unusual_night import with_temperature
 
 HERE = Path(__file__).parent
 PLAN = "eval/sick_alert_plan_2026-12-02.md"
@@ -309,8 +309,15 @@ def agreement(people: list[Person]) -> dict:
     }
 
 
+def temperature_not_joined(people: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
+    """What the first run read: a temperature column with no reading in it. It used to import
+    `unusual_night.with_temperature`, whose join was fixed on 2026-12-02 (f69336e), after which
+    this run silently became a copy of the second (found 2026-12-04)."""
+    return {key: frame.assign(skin_temp_variation_c=np.nan) for key, frame in people.items()}
+
+
 def temperature_by_key(people: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
-    """The same column as `with_temperature`, joined on the loader's key ("ls_" + last 6)."""
+    """The temperature column, joined on the loader's key ("ls_" + last 6)."""
     raw = pd.read_csv(
         real_data.LIFESNAPS / "daily_fitbit_sema_df_unprocessed.csv",
         usecols=["id", "date", "daily_temperature_variation"],
@@ -360,7 +367,7 @@ def main() -> None:
         "planted_changes": planted_changes(),
         "target": "fewer than 1 fire per 1,000 eligible ordinary person-nights",
         "runs": {
-            "1_as_first_executed_temperature_not_joined": evaluate(with_temperature(loaded)),
+            "1_as_first_executed_temperature_not_joined": evaluate(temperature_not_joined(loaded)),
             "2_temperature_joined_on_the_loader_key": evaluate(temperature_by_key(loaded)),
         },
     }

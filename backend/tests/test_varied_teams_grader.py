@@ -222,3 +222,20 @@ def test_breathing_rate_grading_checks_its_unit_and_label(built):
     assert failed_checks(grade(corrupt(item, "Breathing rate", "Resting heart rate"), report)) == {
         "metric_named"
     }
+
+
+def test_a_fixed_slot_change_is_graded_as_its_section(built):
+    """The fixed five-slot brief labels a changed slot "change" and cites the week's section
+    record (no week-by-week rows). Graded as that section, the right line passes every claim and
+    a corrupted one still fails; before this, the right line failed every check but the name."""
+    report = built["this"]
+    changed = next(s for s in report.body["sections"] if s["status"] == "changed")
+    slot = {**section_item(report, changed["metric"]), "kind": "change"}
+    assert "weeks" not in report.evidence[slot["evidence_ids"][0]]["stats"]
+    assert failed_checks(grade(slot, report)) == set(), grade(slot, report)["failed"]
+    figure = varied_teams.FIGURE.search(slot["text"])[1]
+    flipped = corrupt(slot, figure, ("+" if figure[0] == "-" else "-") + figure[1:])
+    assert failed_checks(grade(flipped, report)) == {"figure_value_sign_unit"}
+    assert "target_week" in failed_checks(grade(slot, report, WEEK.start - timedelta(days=7)))
+    # A trend item, citing a record with week-by-week rows, keeps the trend checks.
+    assert grade(change_item(report), report)["claims"] == 8

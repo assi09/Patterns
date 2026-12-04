@@ -272,6 +272,15 @@ stay comparable (`eval/results/supervisor_revised_2026-11-27.json`, run at `11b8
 10/11, revised 11/11). Whether a real assistant passes `as_of` by itself for the question in plain
 words is checked in the fresh-chat rehearsal.
 
+**Rerun on the ten-metric app, 2026-12-04** ([rerun-2026-12-04.md](rerun-2026-12-04.md)). Both
+versions were rebuilt and scored on the same day by the same checker: current `275f3e2` **11/11**
+in the revised suite, baseline `dc45e4e` **2/11** (exactly as on 2026-11-27: 13 calls, 11.4 kB).
+The frozen suite scores 9/11: besides `action_follow_up`, `ls11_evidence` now fails on purpose,
+because it looks for "0 higher, 5 lower" and #325 stopped publishing per-direction counts. Its
+versioned task, `ls11_evidence_v2`, checks the band and that no count is given. With 11 tasks the
+95% intervals are 72–100% and 2–52%; paired, 9 tasks pass only on the current version and none
+only on the baseline (exact p = 0.004). These are development tasks, not fresh cases.
+
 **Reading it.** This shows **better task coverage**: the tools now supply information the old
 interface lacked. It does not show that a real assistant answers better or that a supervisor saves
 time; both are still to be measured.

@@ -1,0 +1,94 @@
+{
+ "ran": "2026-12-04",
+ "plan": "eval/plan_alerts_v2_2026-12-01.md (second plan, after the first failed on tuning)",
+ "rule": "unusual-night-v2",
+ "people": {
+  "tuning": 46,
+  "held_out": 21
+ },
+ "checked_against_module": 1200,
+ "tuning": {
+  "0.5": {
+   "eligible_nights": 1003,
+   "fired": 8,
+   "fired_rate": 0.008,
+   "per_person_per_30_nights_max": 3.33,
+   "per_person_per_30_nights_median": 0.0,
+   "people_eligible": 20,
+   "planted_found": {
+    "small": "31/995",
+    "medium": "192/995",
+    "large": "669/995"
+   },
+   "resting_hr_alone": "10/990"
+  },
+  "1.0": {
+   "eligible_nights": 1003,
+   "fired": 4,
+   "fired_rate": 0.004,
+   "per_person_per_30_nights_max": 1.67,
+   "per_person_per_30_nights_median": 0.0,
+   "people_eligible": 20,
+   "planted_found": {
+    "small": "23/999",
+    "medium": "129/999",
+    "large": "571/999"
+   },
+   "resting_hr_alone": "9/994"
+  },
+  "1.5": {
+   "eligible_nights": 1003,
+   "fired": 2,
+   "fired_rate": 0.002,
+   "per_person_per_30_nights_max": 0.67,
+   "per_person_per_30_nights_median": 0.0,
+   "people_eligible": 20,
+   "planted_found": {
+    "small": "8/1001",
+    "medium": "65/1001",
+    "large": "334/1001"
+   },
+   "resting_hr_alone": "6/996"
+  },
+  "2.0": {
+   "eligible_nights": 1003,
+   "fired": 2,
+   "fired_rate": 0.002,
+   "per_person_per_30_nights_max": 0.67,
+   "per_person_per_30_nights_median": 0.0,
+   "people_eligible": 20,
+   "planted_found": {
+    "small": "0/1001",
+    "medium": "13/1001",
+    "large": "147/1001"
+   },
+   "resting_hr_alone": "4/996"
+  }
+ },
+ "admissible": [
+  "1.0",
+  "1.5",
+  "2.0"
+ ],
+ "chosen": "1.0",
+ "held_out": {
+  "eligible_nights": 778,
+  "fired": 6,
+  "fired_rate": 0.0077,
+  "per_person_per_30_nights_max": 2.93,
+  "per_person_per_30_nights_median": 0.0,
+  "people_eligible": 16,
+  "planted_found": {
+   "small": "24/772",
+   "medium": "114/772",
+   "large": "448/772"
+  },
+  "resting_hr_alone": "2/771"
+ },
+ "conditions": {
+  "1_admissible_on_tuning": true,
+  "2_can_fire_at_all": true,
+  "3_held_out_within_limits": true
+ },
+ "ships": true
+}
