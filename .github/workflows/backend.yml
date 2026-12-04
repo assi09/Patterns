@@ -11,12 +11,37 @@ on:
 permissions:
   contents: read
 
+# The whole suite runs on every change, the retired individual app's tests included
+# (docs/testing.md). It is split across four runners, each running its share in parallel, so a
+# PR waits about 8 minutes instead of 33. The job named `backend` is the required check: it
+# passes only if every shard passed, then holds the suite's coverage floor.
 jobs:
-  lint-and-test:
-    name: backend
+  lint:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      - run: pip install "ruff>=0.6"
+      - run: ruff check .
+      - run: ruff format --check .
+
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    name: tests ${{ matrix.shard }}/4
     runs-on: ubuntu-latest
     # A real PostgreSQL for the tests that need one (overlapping requests, row locks); the rest
-    # build their own SQLite databases.
+    # build their own SQLite databases. Each Postgres test creates and drops its own database,
+    # so tests can run side by side.
     services:
       postgres:
         image: postgres:16  # as in docker-compose.yml
@@ -39,10 +64,46 @@ jobs:
           cache: pip
           cache-dependency-path: backend/pyproject.toml
       - run: pip install -e ".[dev]"
-      - run: ruff check .
-      - run: ruff format --check .
-      # Coverage with a floor (pyproject.toml); sys.monitoring keeps the overhead small.
-      - run: pytest -q --cov --cov-report=term
+      # This shard's files (tests/conftest.py), in parallel on the runner's cores. The floor is
+      # checked once, on all four shards together, by the `backend` job.
+      - run: pytest -q -n auto --cov --cov-report= --cov-fail-under=0
         env:
-          COVERAGE_CORE: sysmon
+          COVERAGE_CORE: sysmon  # sys.monitoring keeps the overhead small
+          FA_TEST_SHARD: ${{ matrix.shard }}/4
           FA_TEST_POSTGRES_URL: postgresql+psycopg://ci:ci-only@localhost:5432/postgres
+      - run: mv .coverage .coverage.shard${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ matrix.shard }}
+          path: backend/.coverage.shard${{ matrix.shard }}
+          include-hidden-files: true
+          retention-days: 1
+
+  backend:
+    needs: [lint, tests]
+    # Runs even when a shard failed, so the required check fails instead of being skipped (a
+    # skipped required check would let the merge through).
+    if: always()
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: every shard and the lint passed
+        working-directory: .
+        run: |
+          echo "lint: ${{ needs.lint.result }}, tests: ${{ needs.tests.result }}"
+          test "${{ needs.lint.result }}" = success && test "${{ needs.tests.result }}" = success
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install "coverage>=7.6"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-*
+          path: backend
+          merge-multiple: true
+      # The four shards' coverage as one, against the floor in pyproject.toml.
+      - run: coverage combine .coverage.shard*
+      - run: coverage report
