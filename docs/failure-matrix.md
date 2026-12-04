@@ -106,6 +106,7 @@ SQLite databases. Result: **11 passed, 16 warnings in 9.04 s**.
 |---|---|---|
 | #346 merge `00e0378` | Both the briefing-outcome and structured-event migrations claimed Alembic revision `0054`. Upgrading a fresh database to `head` raised `MultipleHeads`. | 11 setup errors, 11 warnings, 2.27 s. No privacy assertions ran. |
 | #350 repair branch `df4391d` | The structured-event migration follows the briefing migration. `python -m alembic heads` reported a single head, `0055`. | 11 passed, 16 warnings, 8.05 s. |
+| [#350 merge on main](https://github.com/assi09/Patterns/commit/275f3e283d1efc4ebfc84cd2ddf546e9b69bc76e) (`275f3e2`) | A clean checkout reported one Alembic head, `0055`. The test fixtures upgraded fresh SQLite databases successfully. | 11 passed, 16 warnings, 8.73 s. |
 
 | Check | Observed result |
 |---|---|

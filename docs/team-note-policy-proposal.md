@@ -13,8 +13,8 @@ read the generated event wording. Structured fields preserve context such as the
 offsite without requiring the server to look up whether a person named in a memo joined.
 The local verification and its limits are in the
 [FM-05 results](failure-matrix.md#fm-05-structured-event-verification).
-[Merged implementation](https://github.com/assi09/Patterns/pull/346) and
-[migration repair](https://github.com/assi09/Patterns/pull/350).
+The migration repair merged at `275f3e2`, where all 11 privacy checks passed.
+[Structured events](https://github.com/assi09/Patterns/pull/346) · [Migration repair](https://github.com/assi09/Patterns/pull/350)
 
 The sections through the November decision record below preserve the proposal as it stood
 on December 3. The December 4 decision above supersedes its instructions to hold #271.
