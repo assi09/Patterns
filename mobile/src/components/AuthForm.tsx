@@ -141,8 +141,10 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
   const form = (
     <View style={styles.form}>
+      <View style={styles.identity}>
+        <BrandLogo height={32} />
+      </View>
       <View style={styles.heading}>
-        <BrandLogo height={36} />
         <Text variant="display" style={styles.title}>
           {copy.title}
         </Text>
@@ -300,6 +302,8 @@ const styles = StyleSheet.create({
   scrollWide: { justifyContent: 'center' },
   formWrap: { paddingHorizontal: spacing.xl, paddingTop: spacing.xl },
   form: { width: '100%', maxWidth: 400, alignSelf: 'center', gap: spacing.lg },
+  // Branding has its own row; the form gap plus this margin separates it from the heading.
+  identity: { alignSelf: 'flex-start', marginBottom: spacing.lg },
   heading: { gap: spacing.sm, marginBottom: spacing.sm },
   title: { fontSize: 30, lineHeight: 36 },
   switchRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
