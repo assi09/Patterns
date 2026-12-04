@@ -1,9 +1,23 @@
 # Team note policy proposal
 
-**Draft for Karim and Jad, 2026-11-30, updated 2026-12-03.** Original preparation snapshot:
-main `a04db4a`. [Issue #246](https://github.com/assi09/Patterns/issues/246) remains open and
-[PR #271](https://github.com/assi09/Patterns/pull/271) remains a draft. This document is a
-decision proposal; merging documentation would not approve its API or product changes.
+## December 4 decision
+
+Jad found that the roster-based check in #271 could reveal hidden membership through a change
+in whether the app accepted a note. He proposed storing an event type and dates so the server
+could generate the wording shared with readers. Karim credited that finding and closed #271
+in favor of #346. [Karim’s decision](https://github.com/assi09/Patterns/pull/271)
+
+Karim’s implementation at `cd9a240` also lets the supervisor keep a private memo. The
+supervisor can read that memo in the app. Reports, email, agent tools, the briefing and MCP
+read the generated event wording. Structured fields preserve context such as the dates of an
+offsite without requiring the server to look up whether a person named in a memo joined.
+The local verification and its limits are in the
+[FM-05 results](failure-matrix.md#fm-05-structured-event-verification).
+The migration repair merged at `275f3e2`, where all 11 privacy checks passed.
+[Structured events](https://github.com/assi09/Patterns/pull/346) · [Migration repair](https://github.com/assi09/Patterns/pull/350)
+
+The sections through the November decision record below preserve the proposal as it stood
+on December 3. The December 4 decision above supersedes its instructions to hold #271.
 
 ## December 3 implementation check
 
@@ -134,7 +148,7 @@ Expand app, MCP, approval and legacy-consumer variants before freezing the denom
 error is recorded as schema validation, not relabelled as a semantic privacy refusal. A single
 HTTP 422 is not sufficient proof. Use synthetic data only, with no production or paid calls.
 
-## Decision record
+## November decision record
 
 | Decision | Owner | State |
 |---|---|---|

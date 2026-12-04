@@ -1,11 +1,12 @@
 # Team product threat model
 
-**Draft for review. Owner: Jad. Prepared 2026-11-27 against `2b31471`.**
+**Owner: Jad. Prepared 2026-11-27 against `2b31471`; results on the release `488cebc` recorded
+2026-12-04.**
 This model covers team reports, Calendar, MCP and check-in alerts. It defines the security
 properties to verify when the final app is frozen; it does not certify the release. Product
 decisions come from [the team scope](pivot.md), [the supervisor workflow](supervisor-workflow.md)
 and [check-in design](escalation.md). Reconcile changes in those decisions before execution.
-Refreshed 2026-11-30 against main `a04db4a`; execution and release sign-off remain open.
+Refreshed 2026-11-30 against main `a04db4a`. Every threat has a result on the release `488cebc` ([below](#results-on-the-release-2026-12-04)).
 
 ## Assets and consequences
 
@@ -81,16 +82,49 @@ write failure; P1 means resolve or explicitly restrict the affected feature befo
 | TM-13 | Elevation | Personal routes reappear despite the team feature flag | Server and UI enforce the flag; direct requests cannot bypass it | P1 |
 | TM-14 | Tampering | Historical report or outcome uses today's data or claims a cause | Preserve week, baseline and as-of meaning; cite bounded evidence and outcome limits | P1 |
 
+## Results on the release (2026-12-04)
+
+The release is `main` `488cebc`, the app code deployed on production. On 2026-12-04 the whole
+backend suite ran once on it, PostgreSQL race tests included, with a record of every test
+(3,499 tests: 3,498 passed, and 1 failed from the run's own empty `FA_SENTRY_DSN`, passing with it unset; [failure matrix](failure-matrix.md#results-on-the-release-2026-12-04)); `eval/release_rows.py` scores each row's named tests from that record. These are
+synthetic fixtures through the real handlers and a fresh database per test, not production traffic.
+
+**Threat → control → test → final state.** Each threat's control, where it is in the code, the
+tests that try to get past it, and the state the tests check afterwards.
+
+| Threat | Control | Tests on the release | Final state checked | Residual risk |
+|---|---|---|---|---|
+| TM-01 A stolen, expired or revoked session or MCP token is replayed | Every API request resolves its session (`api/auth.py`, `current_user`); MCP tokens are stored as hashes and checked per call, OAuth tokens expire in an hour (`harness/tokens.py`, `harness/oauth.py`) | FM-01, FM-03: **15/15 passed** | The refused call changes nothing; a revoked token's rows stay revoked; logging out ends only that session | A token copied before revocation works until revoked |
+| TM-02 A caller substitutes another team's or person's id | Each read goes through the caller's own team or person (`teams/memberships.py`, `supervised_team`); MCP tools recheck the current role per call | FM-02, FM-04: **8/8 passed** | The other person's rows untouched; a demoted supervisor's open connection refused at once | — |
+| TM-03 A small group or sparse metric reveals a person | The 5-person floor on every figure, slot, calendar figure and explorer metric (`analysis/team.py`, `MIN_MEMBERS`) | FM-18: **34/34 passed** | Withheld reports store no figure and no evidence; a same-day joiner cannot lift a withheld figure | Not a differential-privacy guarantee; differencing across overlapping weeks not tested |
+| TM-04 An individual alert, its identity or signal reaches a supervisor | Recipients are the current HR contact only (`teams/checkin.py`, `_recipients`); no MCP alert tool; old supervisor alerts no longer shown | FM-15 and 3 more: **12/12 passed** | No supervisor mark, inbox message or email; alerts a supervisor received before v4 are gone from their screen | The alert itself tells HR that an opted-in rule fired |
+| TM-05 An assistant approves its own submission, or an approval applies twice | Submissions are held until approved in the app (`harness/approvals.py`); deciding locks the row (`with_for_update`) | FM-06 and 1 more: **5/5 passed** | One decision, one event, one set of messages after concurrent requests; a recorded change tells nobody until approved | — |
+| TM-06 A team event carries personal words, or a refusal reveals who joined | An event is a type and dates; wording for every reader is made from those; the memo is shown only to its supervisor (#346) | FM-05: **11/11 passed** | No reader returns a memo, an older note's words or an old title; the same answer whoever is in the team; invalid events store nothing | Custom team-change titles take a separate path, not yet reviewed; old revision text can remain in storage |
+| TM-07 An OAuth code, callback or HR invitation is replayed or swapped | Sign-in state answered once and expiring (`harness/oauth.py`); HR invitations bound to team and address, replaced and expiring (`teams/hr.py`) | FM-03, FM-15 and 3 more: **15/15 passed** | A replayed state or expired invitation connects nothing and takes no role | — |
+| TM-08 Consent withdrawal or a role change races a delivery | Consent, membership and recipients rechecked at delivery and access; sending locks the row (`teams/checkin.py`) | FM-14, FM-15: **12/12 passed** | A stopped or left member's alert is never sent; a former HR contact gets nothing and loses access | — |
+| TM-09 Stale or wrong-source data becomes a current reading | Daily values stored per source and never mixed; unknown sources rejected; a failed sync runs no rule (`db`, `sync`) | FM-07 to FM-10 and 2 more: **24/24 passed** | Each source's rows; failed runs recorded; missing calendar days stay missing | Google's own data quality is not ours to check |
+| TM-10 A decision, role change or alert cannot be attributed | Check-in marks and every step are logged with actor and time, without health values (`CheckinEvent`) | **1/1 passed** | The event log after each step | Only the check-in path is tested for attribution here |
+| TM-11 Floods or large inputs exhaust the service | Per-token MCP call limits; 429 on repeated sign-in failures, invite codes and removal requests | FM-24: **4/4 passed** | Requests past the limit refused with 429 | Worker exhaustion is the load test's (2026-12-01, nine metrics) |
+| TM-12 Errors, traces or metrics leak private values | Sentry events scrubbed to their shape (`observability.py`, `scrub`); metrics by route pattern only | FM-21: **4/4 passed** | The outbound event and metric labels hold no value, name or token | Who can open Grafana and Sentry is an account setting, not tested here |
+| TM-13 Personal routes return despite the flag | Every personal router depends on `personal_features` (`api/features.py`), which refuses while `FA_PERSONAL_FEATURES` is off | FM-23: **26/26 passed** | Routes missing with the flag off; team routes stay | — |
+| TM-14 A past week's answer uses today's data | A requested week is answered from its stored report and cutoff | FM-19: **3/3 passed** | The week and evidence dates returned | — |
+
+Each "Tests on the release" cell counts every case of the named tests, including their
+parametrized variants. The unauthorized side of each threat and the legitimate side (the owner,
+the right supervisor, the current HR contact still reaching what is theirs) are in the same tests.
+
 ## Known gaps and residual risks
 
-- **Issue #246 is open at the preparation revision.** The note filter misses named health and
-  absence remarks and some group health remarks through both app notes and MCP events. The six
-  expected failures in `backend/tests/test_note_screen.py` are regression evidence of the gap,
-  not passes. Use synthetic non-personal demo notes until repaired and reverified.
-- The draft roster gate in [#271](https://github.com/assi09/Patterns/pull/271) can disclose hidden
-  membership through accept/refuse behavior. A generic refusal message does not remove that
-  distinction. Account emails are not a verified source of all names or aliases. Resolving
-  this policy is a release gate; the proposed patch's green CI is not risk acceptance.
+- TM-06 originally covered personal text reaching shared readers. The six expected failures
+  in the original note-screen suite documented that gap. Jad also found that the proposed
+  roster check could reveal membership through a change in whether a note was accepted.
+  Karim closed #271 and implemented structured event fields in #346. Shared readers use the
+  server’s event label. The supervisor can still store and read a private memo in the app.
+  [Decision and rationale](team-note-policy-proposal.md#december-4-decision)
+- On merged revision `275f3e2`, synthetic memo and historical text stayed out of the checked
+  report, email, agent, briefing and MCP outputs. Old revision text can remain in storage.
+  Custom team-change titles have a separate briefing path that still needs review. The
+  [FM-05 results](failure-matrix.md#fm-05-structured-event-verification) identify the tested scope.
 - A minimum of five reduces direct disclosure but does not prove anonymity against a supervisor
   with outside knowledge or repeated overlapping reports. Include differencing attacks in the
   final review; do not claim this is a differential privacy guarantee.
@@ -109,8 +143,9 @@ write failure; P1 means resolve or explicitly restrict the affected feature befo
 
 Existing starting points are `backend/tests/test_privacy_isolation.py`, `test_mcp.py`,
 `test_mcp_oauth.py`, `test_mcp_postgres.py`, `test_hr_invite_postgres.py`, `test_checkin.py`,
-`test_calendar.py`, `test_note_screen.py` and `test_observability.py` in that same directory.
-They are pointers for the final review, not execution results for this draft.
+`test_calendar.py`, `test_event_privacy.py` (which replaced `test_note_screen.py` in #346) and
+`test_observability.py` in that same directory. Their results on the release are
+[above](#results-on-the-release-2026-12-04).
 Also inspect `backend/tests/test_team_metric_explorer.py`, `test_team_metrics_postgres.py`,
 `test_team_monitoring.py` and `test_agentops_metrics.py`: per-metric withholding, schema names,
 weekly run/report states and aggregate telemetry need their own final-candidate controls.

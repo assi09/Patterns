@@ -7,7 +7,7 @@ migration 0033, the member and recipient screens), after four review rounds reco
 responsible for them are asked to check in. The first gateway, team aggregates with at least 5
 people, is unchanged ([teams.md](teams.md)).
 
-**Since `checkin-v4` (2026-12-03, not yet deployed): the employee and HR only.** On Dr. Romani's
+**Since `checkin-v4` (live since 2026-12-03): the employee and HR only.** On Dr. Romani's
 review ([expert-feedback.md](expert-feedback.md)), "biometric alerts go exclusively to the employee
 and HR"; a supervisor sees only team-level aggregates, never an individual flag, not even a count
 of alerts. The rule itself changed with it (section 4).
@@ -100,8 +100,8 @@ signal never raises it, and a few bad days (a cold, a trip) only occasionally:
   counts as not abnormal;
 - not again within 28 days of the last one.
 
-The rule and its numbers live in one place (`app/teams/checkin.py`, rule `checkin-v4` since
-2026-12-03, not yet deployed), so a change is one diff with its test results. A week the rule
+The rule and its numbers live in one place (`app/teams/checkin.py`, rule `checkin-v4`, live since
+2026-12-03), so a change is one diff with its test results. A week the rule
 cannot judge (fewer than 5 worn days, under 14 days of history for 2 signals, or no recent data)
 is reported by `checkable` with its reason: **too little data is not the same as nothing
 unusual**, and nobody is told either way.

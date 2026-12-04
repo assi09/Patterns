@@ -4,7 +4,7 @@ Prepared 2026-12-02 against application revision `a086ccf`. This records existin
 not new thresholds or an expert recommendation. Thresholds and score were sent for review,
 as reported by Karim on 2026-12-02. **Dr. Romani answered in writing on 2026-12-03**; her words
 are quoted in [expert-feedback.md](expert-feedback.md), and the column below summarises them.
-The rows describe `checkin-v3` as it was reviewed; `checkin-v4` (2026-12-03, not deployed)
+The rows describe `checkin-v3` as it was reviewed; `checkin-v4` (live since 2026-12-03)
 implements her answers ([escalation.md](escalation.md#4-what-counts-as-extreme)). The values
 specified for that email are recorded separately from implemented settings below.
 

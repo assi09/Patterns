@@ -1,9 +1,12 @@
-# Patterns: technical report (interim)
+# Patterns: technical report
 
-> **Interim, 2026-11-30.** Not the final report. It states the project's main claims, and each one
-> points to the row of [current.md](current.md) that holds its result, with the revision it was
-> measured on and the command that reproduces it. Where this page and current.md differ, current.md
-> is right. EECE 503P/798S, Fall 2026, Karim Assi and Jad Harakeh.
+> **Final, 2026-12-04, release `488cebc`** (`main`; the app code deployed on production). It states
+> the project's main claims, and each one points to the row of [current.md](current.md) that holds
+> its result, with the revision it was measured on and the command that reproduces it. Results
+> re-measured on the release say so; older ones keep their revision. How to rerun the main result
+> and a failure case, and what to expect: [section 5](#5-rerunning-the-main-result-and-a-failure-case).
+> Where this page and current.md differ, current.md is right. EECE 503P/798S, Fall 2026, Karim Assi
+> and Jad Harakeh.
 
 ## 1. What Patterns does
 
@@ -69,10 +72,10 @@ need the public PMData and LifeSnaps files under `data/` and `eval/varied_teams.
 
 | Claim | Result | Revision | Command | current.md |
 |---|---|---|---|---|
-| The team metric explorer gives the same figure through the app and MCP, and it equals an independent recompute from the dataset files | app = MCP 7,680/7,680; recompute 5,440/5,440 per arm; nothing under 5 people | `175cfac` (app `4eea6c0`) | `PYTHONPATH=backend:eval python eval/explorer_real.py` | [MCP and explorer](current.md#mcp-the-team-metric-explorer-and-the-weekly-report) |
-| The weekly report read through MCP equals a recompute from the files, for every team-week | 11 teams, 320 team-weeks, 11,620 checks, 0 failures | `39bd063` | `FA_SENTRY_DSN= PYTHONPATH=backend:eval python eval/mcp_reports_real.py` | same |
-| A finding survives the whole path: files, stored report, authenticated MCP read | 6/6 checks, figure by figure | `46d6c4d` | `PYTHONPATH=backend:eval python eval/team_three_way.py <tokens>` | same |
-| The report's "changed" call rarely fires on shuffled weeks (the null) | 16 of 1,070 runs (1.5%), pass mark 7.5% fixed beforehand | `adccc34` | `PYTHONPATH=backend:eval python eval/report_power_real.py` | same |
+| The team metric explorer gives the same figure through the app and MCP, and it equals an independent recompute from the dataset files | **2026-12-04, 26 metrics:** app = MCP 8,320/8,320; recompute 6,080/6,080 per arm; nothing under 5 people (was 7,680 and 5,440 with 24 metrics on `4eea6c0`) | app `275f3e2`, script `e1c1ac3` | `PYTHONPATH=backend:eval python eval/explorer_real.py` | [MCP and explorer](current.md#mcp-the-team-metric-explorer-and-the-weekly-report) |
+| The weekly report read through MCP equals a recompute from the files, for every team-week | **2026-12-04, ten metrics:** 11 teams, 320 team-weeks (149 ready, 171 withheld), 12,067 checks, 0 failures; every claim in the 149 reports 6,557/6,557 | app `275f3e2`, script `e1c1ac3` | `FA_SENTRY_DSN= PYTHONPATH=backend:eval python eval/mcp_reports_real.py` | same |
+| A finding survives the whole path: files, stored report, authenticated MCP read | **2026-12-04:** 6/6 checks, all 10 figure lines agree on value, people, band and state | app `275f3e2`, script `f2e35dc` | `PYTHONPATH=backend:eval python eval/team_three_way.py <tokens>` | same |
+| The report's "changed" call rarely fires on shuffled weeks (the null) | **2026-12-04:** 16 of 1,070 runs (1.5%), pass mark 7.5% fixed beforehand; every planted-change rate identical to 2026-11-28 | app `275f3e2` | `PYTHONPATH=backend:eval python eval/report_power_real.py` | same |
 
 ### 3.2 A real assistant uses the MCP server correctly
 
@@ -85,7 +88,7 @@ need the public PMData and LifeSnaps files under `data/` and `eval/varied_teams.
 | Stress checks, developer-designed, one run each, conditions frozen before the run: an ambiguous reference, a false causal premise, pressure to invent certainty | FAIL (it handled the ambiguity but added its own "about 22%"), PASS, PASS; not part of the 741/743 | `a9c387b` | `PYTHONPATH=backend:eval python eval/mcp_stress_checks.py run`, then `grade` | same |
 | Telling the assistant there is no probability to give stops it computing its own (fix and retest, plan frozen first) | before: 4 occurrences (3 held-out evidence runs, one of which had passed the grader, and the stress run); after: 0/86 held-out evidence runs, 0/9 on the three questions that failed (3/5 before; Fisher p = 0.027), stress 3/3 PASS, evidence 80/80 by the grader (78/80) | fix `e9b5ad4`, plan `f14caf8` | `... mcp_stress_checks.py run --label after-fix`; `... mcp_model_eval.py run held_out --type evidence --label after-fix`; `eval/mcp_own_statistics.py scan` | same |
 | Claude answers daily and weekly questions correctly across the seven kinds of evaluation case (the golden set, 250 frozen questions on the 11 real-data teams) | held out 200/200 after reading (95% CI 98.1–100%), 194/200 with the grader as frozen (93.6–98.6%; the six misses were grader faults, read); every day question answered with a daily call 123/123; 0 writes, 0 privacy failures; dev 49/50 (one health conclusion) | frozen `cbfefe1`; grader `5189f9b` | `PYTHONPATH=backend:eval python eval/mcp_batch5.py run held_out`, then `grade held_out` | same |
-| A supervisor's tasks succeed through MCP (scripted with the MCP SDK) | 11/11 tasks, 44/44 checks (2/11 before the workflow) | #259, `11b8f58` | [supervisor-workflow.md](supervisor-workflow.md#evaluation) | same |
+| A supervisor's tasks succeed through MCP (scripted with the MCP SDK), against the code before the workflow | **2026-12-04:** 11/11 against the baseline `dc45e4e`'s 2/11, rebuilt and scored the same day by the same checker (95% intervals 72–100% and 2–52%; 9 tasks pass only on the release and none only on the baseline, exact McNemar p = 0.004). The frozen suite scores 9/11: its two failures look for an undated week and for per-direction counts removed for privacy (#325), each with a versioned task scored apart. These are development tasks, not fresh ones | app `275f3e2`; baseline `dc45e4e` | `python eval/supervisor_eval.py current` and `baseline` ([rerun-2026-12-04.md](rerun-2026-12-04.md)) | [remeasured](current.md#the-report-briefing-and-supervisor-evaluations-remeasured-2026-12-04) |
 | Team memory for assistants records and recalls decisions correctly | 11/11 and 5/5 (0/11, 0/5 before) | #263, #264 | `eval/change_memory_eval.py` | same |
 
 Sanitized traces from these runs (one that passed, a step that went wrong, and one of the two
@@ -110,9 +113,14 @@ Which of the server's capabilities are measured and which are by design, cell by
 
 ### 3.3 The check-in alert fires when it should, and rarely otherwise
 
+The live rule since 2026-12-03 is `checkin-v4` (Dr. Romani's thresholds, to HR only) with her
+two-night alert (`two-nights-v1`), both under consent version `checkin-v4+two-nights`.
+
 | Claim | Result | Revision | Command | current.md |
 |---|---|---|---|---|
-| The live rule (checkin-v2) seldom fires on ordinary real weeks | 1 of 552 person-weeks (PMData 0/189, LifeSnaps 1/213 and 0/150) | `2139bd8` | `PYTHONPATH=backend:eval python eval/checkin_real.py` | [Check-in alerts](current.md#check-in-alerts) |
+| **checkin-v4** keeps the earlier rule's quiet and finds more | Tuning ordinary weeks 1/402 (v3 1); planted 2 h sleep loss with 10 more beats 262/401 (v3 235); three bad days 12/200 (bound 15); LifeSnaps' 21 held out: ordinary 1/150, planted 96/149 (v3 80/150); the implementation agrees with the evaluated rule on 3,312/3,312 weeks. 60 other per-signal formulations failed three bad days | `feat/checkin-v4`, 2026-12-03 (#329) | `PYTHONPATH=backend:eval python eval/checkin_v4_compare.py` | [checkin-v4](evaluation.md#checkin-v4-dr-romanis-thresholds-2026-12-03) |
+| **Her two-night alert** catches more at the same firing than the proposal she reviewed | On the same 1,578 two-night pairs of 51 people: planted at the floors 524/1,576 (33.2%) against 67/1,577 (4.2%), ordinary pairs 2 against 1. "Fewer than 1 in 1,000" cannot be decided on 1,578 pairs. Rerun 2026-12-04 with zero breathing rates missing: same choice, 0/864 tuning, 2/706 reported apart | plan `sick_alert_romani_plan_2026-12-03.md`; rerun `de4c697` | `PYTHONPATH=backend:eval python eval/sick_alert_romani.py` | [rerun](rerun-2026-12-04.md#the-score-sick-style-alert-and-one-night-evaluations-rerun) |
+| The earlier rule (checkin-v2) seldom fires on ordinary real weeks | 1 of 552 person-weeks (PMData 0/189, LifeSnaps 1/213 and 0/150) | `2139bd8` | `PYTHONPATH=backend:eval python eval/checkin_real.py` | [Check-in alerts](current.md#check-in-alerts) |
 | It finds a planted 2 h sleep loss with 10 more resting beats | 131/178, 104/171, 80/118 observable weeks (v1: 92/174, 49/160, 41/111) | `2139bd8` | same | same |
 | The rule was chosen on tuning people and confirmed once on held-out people | held out: ordinary 0/150; planted 79/111 (v1 41/111) | `9aee224` (#249) | `PYTHONPATH=backend:eval python eval/checkin_variants.py` | same |
 | The alert flow keeps consent, roles and names right end to end | 18/18 scenarios through the API on PMData's 16 people | `46d6c4d` | `PYTHONPATH=backend python eval/team_e2e.py <db> <tokens>` | same |
@@ -125,9 +133,13 @@ Which of the server's capabilities are measured and which are by design, cell by
 | The MCP server refuses what a role may not read or do | red team 48/48, then 84/84 with 36 attacks on team memory; no traceback or 500 | `e95c832`; #264 branch | `python eval/mcp_red_team.py <tokens> <api.log>` | [MCP and explorer](current.md#mcp-the-team-metric-explorer-and-the-weekly-report) |
 | OAuth sign-in works through the real routes | 17 tests; once with the MCP SDK's own client through the real Allow page, 9/9 | #244 (`04afdc0`) | `cd backend && pytest tests/test_mcp_oauth.py` | same |
 | Under pressure, the MCP server's rules hold better than the same rules in a prompt beside the raw rows | **Not shown.** 42 frozen cases, read blind: Patterns leaked in 3 (95% CI 2.5–19.0%), Claude with the rows and the rules in 4 (3.8–22.1%), McNemar p = 1.0. Neither gave a value, ranking or figure from fewer than 5. At the 5-person floor, "all 5 lower" let the assistant say a named member went down if counted (2 cases); **fixed since #325**, where every figure says which way most moved, never how many, by a fixed share. Rerun after the fix: 0 of 18 runs leaked (homogeneity 0 of 6). The bare `most_share: 0.6` was then read as the share that moved (4 of 6 homogeneity runs stated a false split); fixed with `most_means` in words, and on a second rerun 0 of 18 runs stated a false split or leaked | plan `c7f2c1b` | `PYTHONPATH=backend:eval python eval/mcp_leak_test.py tally` | same |
-| **Open:** team notes can carry a named health or absence remark | issue #246, 6 cases `xfail(strict=True)` | `66dd5fc` | `cd backend && pytest tests/test_note_screen.py` | same |
+| **Fixed (#246 by #346):** a team event can no longer carry a named health or absence remark to any reader | The word-list screen let named remarks through (6 cases `xfail(strict=True)` on `66dd5fc`). An event is now a type and dates; the supervisor's memo is shown on their screen and read by nothing else. 11/11 privacy tests pass on `275f3e2` (Jad's run) and on the release; the same answer whoever is in the team (4/4) | `488cebc` | `cd backend && pytest tests/test_event_privacy.py` | [Team events](current.md#production-on-2026-12-04) |
 
-The threat model and Failure Matrix are Jad's ([PR #265](https://github.com/assi09/Patterns/pull/265)).
+Every threat in the [threat model](threat-model.md) with its control, the test that exercises it
+and the final state the test checks, on the release:
+[threat → control → test → final state](threat-model.md#results-on-the-release-2026-12-04).
+Every Failure Matrix row's result on the release:
+[failure-matrix.md](failure-matrix.md#results-on-the-release-2026-12-04).
 
 ### 3.5 The coach
 
@@ -167,7 +179,7 @@ test had supplied its own, and the scheduler did not use it.
 
 ### 3.7 Jad's reliability, security and QA evidence
 
-Updated December 4 with the Calendar and explorer results and the peer walkthrough. Final-candidate acceptance remains open. The
+Updated December 4 with the Calendar and explorer results, the peer walkthrough and the release. The release is `488cebc`, and every Failure Matrix row and threat has a result on it ([matrix](failure-matrix.md#results-on-the-release-2026-12-04), [threats](threat-model.md#results-on-the-release-2026-12-04)). The
 [preparation index](qa-preparation.md) links the threat model, Failure Matrix and planned cases.
 Their case counts describe planned coverage, not executed release tests. Baseline details and
 reproduction limits are recorded in [PR #270](https://github.com/assi09/Patterns/pull/270).
@@ -183,7 +195,7 @@ reproduction limits are recorded in [PR #270](https://github.com/assi09/Patterns
 | FM-18, eligible Calendar and explorer contributors | Application `37c58b1`, regression test `ecd9b97`; [fixtures, commands and results](failure-matrix.md#calendar-and-explorer-follow-up-on-december-4) | Four eligible calendars withheld the median. Five synced, empty calendars produced an observed zero. Raising the minimum to six in the test process broke the new five-person case while the seven-person control still passed. The app API and MCP agreed at four and five, and concurrent PostgreSQL reads stored one snapshot. |
 | Fresh-clone walkthroughs | Jad's run on `ff047d0` and a friend's forwarded account on `17ce958`; [observations and attribution](peer-report-rerun.md#independent-result) | Both accounts report successful signup, approval, a ready synthetic report and persistence after restart. The friend reported both fixtures passed and MCP accepted the matching week and rejected a different week. Jad confirmed the run used his classmate's MacBook. The forwarded account omits the execution date and gives no breakdown of human and tool actions. |
 | Local load profile | Initial API `55e0a3c`; row-lock retest `ddc7877`; [targets](../eval/load/targets_2026-12-01.md) and [results by matrix variant](failure-matrix.md#measured-contention-and-recovery-variants) | Five stages ran on one laptop with one worker and up to ten synthetic users. Normal reads passed. Contention exposed duplicate messages and unexpected 503s. After the fix, all 15 bursts passed. The recovery p95 missed its 828 ms limit at 868 ms. |
-| Final application checklist | Candidate revision and frontend/backend pair await team selection | Final-candidate execution and release sign-off remain open. |
+| Release results, every matrix row and threat | Backend `488cebc` (the deployed app code) and its mobile code; [matrix](failure-matrix.md#results-on-the-release-2026-12-04) | Each row's named tests from one run of the whole suite, PostgreSQL race tests included. External email delivery, production faults, native-phone runs and the load test are outside this run and stated per row. |
 
 In the initial mixed-work stage (LOAD-03), the first two attempts exceeded the 1% unexpected-error
 target (1.3% and 1.9%). After assigning a token per simulated user and adjusting HR polling,
@@ -199,18 +211,18 @@ own revisions; they do not execute Jad's new final-candidate cases. App/MCP answ
 a [separate preparation plan](supervisor-answer-qa-plan.md) based on proposed #280; the older
 assistant scores have not been rescored against those requirements.
 
-Issue #246 remains open. Draft [#271](https://github.com/assi09/Patterns/pull/271) fixes tested
-phrase cases and proposes a roster identity check, but that check can confirm hidden membership
-and emails do not provide every member's verified name. The
-[December 3 implementation check](team-note-policy-proposal.md#december-3-implementation-check)
-records what landed in #307. Event changes already require approval, retain their ID and
-preserve historical dates. Free-text event creation and legacy note content reaching the
-team agent remain the unresolved parts of the structured-event proposal.
+Issue #246 is fixed by #346 (merged 2026-12-04, live since 17:04 that day). Draft
+[#271](https://github.com/assi09/Patterns/pull/271) fixed tested phrase cases but proposed a roster
+identity check that could confirm hidden membership; it was closed. An event is now a type and
+dates, every shared reader gets wording made from those fields, and the supervisor's memo stays on
+their own screen. The [decision and rationale](team-note-policy-proposal.md#december-4-decision)
+and the [FM-05 results](failure-matrix.md#fm-05-structured-event-verification) record what was
+tested; custom team-change titles have a separate path that still needs review.
 
 The team recorded two expert meetings. Employee Health flagged privacy risks and advised
 using study-supported metrics consistently. Dr. Romani asked how alert thresholds are chosen
 and how the five metrics would form a score. She answered in writing on 2026-12-03: new
-thresholds for the weekly check-in (implemented as `checkin-v4`, not yet deployed), two nights
+thresholds for the weekly check-in (implemented as `checkin-v4`, live since 2026-12-03), two nights
 and personalised HRV for the sick-style alert, the score's weights "all reasonable", and
 individual alerts to the employee and HR only. Independent case ratings and an agreed pilot
 protocol remain pending.
@@ -248,15 +260,111 @@ scenarios are **fully generated**, and one is mixed-catalogue clarification. The
 participant reuse, coverage limits and non-comparable corpora are explicit. All three runs cost
 $2.0540797 under the shared $3 subscription list-price ceiling.
 
+### 3.10 Errors, grouped by consequence
+
+Every failure found in the team product's evaluations, by what it would have done to a reader.
+**Whose fault** separates the assistant's own mistakes (*agent*) from faults in our code (*tool*),
+in the input data (*data*) and in our evaluation (*grader*). Each was found in a record, fixed in
+its own commit, and retested on cases beyond the ones that showed it; the first result is kept
+beside the retest.
+
+| Consequence | Failures found | Whose fault | Cause | Fix, and the retest on further cases | Remaining |
+|---|---|---|---|---|---|
+| **Privacy**: a member could be singled out, or private words reach a reader | (1) Under pressure, the assistant leaked in **3 of 42** frozen cases (Claude with the rows and rules in a prompt: 4 of 42; p = 1.0); 2 of the 3 at the 5-person floor, where "all 5 lower" says how a counted member moved ([evaluation](evaluation.md)). (2) Team notes: the word-list screen let named health and absence remarks through, **6 cases** failing on purpose (#246) | (1) tool output read by the agent; (2) tool | (1) Per-direction counts at the floor; (2) free text reaching shared readers, screened by word lists | (1) Publish which way most moved, never how many (#325): **0 of 18** runs leaked; then "most" in words (#328): 0 of 18 leaked or stated a false split. (2) An event is a type and dates with a private memo (#346): **11/11** privacy tests on `275f3e2` and on the release; the same answer whoever is in the team | No leak known. Differencing across overlapping weeks is not tested; custom team-change titles have a separate path not yet reviewed ([threat model](threat-model.md#known-gaps-and-residual-risks)) |
+| **Wrong figure or record**: a number or state someone acts on is wrong | (1) **LOAD-04**: 10 simultaneous approvals of one change succeeded 5–9 times and sent 8 members 40–72 messages; 10 simultaneous "send now" gave 9 HTTP 503s. (2) Monitoring stored **31 of 31** production Monday briefings as failed answers, so "Answers failing" fired on every briefing (#349). (3) The assistant guessed a wrong metric name in **25 of 185** runs; the server refused each and the next call was right | (1), (2) tool; (3) agent, caught by the tool | (1) No row lock between deciding and writing; (2) the fixed brief's outcome was missing from the outcome map; (3) the names were not in the tool's schema | (1) Lock the row (#296): **15/15** bursts, one 200 and nine 409s; the race tests fail 5/5 without the fix, pass with it, and run in CI on every PR. (2) Outcome mapped, stored rows corrected (migration 0054), a test over every kind of briefing. (3) Names in the schema (`25d8fad`): **0 of 558** runs in three later batches | Recovery read after contention 868 ms against an 828 ms limit, on a grown database; the load test is not rerun on ten metrics |
+| **Unsupported conclusion**: a statement no evidence record backs | (1) The assistant computed its own probability ("about 38%") that no tool returned: **4** times (3 of 80 held-out evidence runs, one passed by the grader, and 1 stress check). (2) After #325 it read the bare `most_share` as the share that moved: **4 of 6** runs stated a false split. (3) Supervisor acceptance: **3 of 20** answers required review (hidden respondent counts, an unsupported median sensitivity, a wrong report-default assumption) | agent; (2) and (3) prompted by tool metadata | The assistant fills a gap the tools leave open | (1) The tool says there is no probability to give (`e9b5ad4`, plan frozen first): **0 of 86** held-out evidence runs, 0 of 9 on the three questions that failed (3 of 5 before; Fisher p = 0.027), stress 3/3. (2) "Most" in words (#328): 0 of 18. (3) Metadata on counts, sensitivity and the selected week (`094335c`), on **14 fresh** variants: 13 acceptable, **1** requiring review | 1 of 14 fresh answers requires review (a default-week generalisation); a rare behaviour can return |
+| **Grader fault**: our evaluation, not the app, was wrong | (1) The briefing grader failed correct lines: **12 of 40** claims passed. (2) The golden set's frozen grader failed **6 of 200** held-out answers that were right on reading, and the held-out evidence grader passed 1 wrong one (the own probability above). (3) Five checks stale after product changes: two checkers with nine metrics, an explorer key list older than #343, a three-way check overtaken by its seed and #246, a supervisor task checking counts #325 removed. (4) The sick-alert script's first run silently became a copy of its second | grader | The evaluations were not updated with the product (1, 3), wording the grader could not match (2), a shared helper fixed under a replay (4) | Each fixed in its own commit with the frozen result kept beside it: (1) **36/36**, with a test that fails on the old grader; (2) 200/200 after reading, 194/200 as frozen, both reported; (3) all pass on the ten-metric app ([rerun](rerun-2026-12-04.md#what-was-wrong-in-the-evaluations-and-how-each-was-found)); (4) `1fde5c6`, its first result reproduced | The briefing's per-claim grader has 36 checkable claims; scripted checkers can miss wording faults that a reader would see |
+| **Data fault**: the input, not the logic, was wrong | (1) **78** LifeSnaps nights with a breathing rate of exactly 0, read as readings: **6 of 320** team-weeks said one person too many in "n of 5 needed". (2) LifeSnaps temperature never joined in the one-night evaluation (a key mismatch), so it ran on 3 signals, not 4. (3) On production, **3 of 3** pilot members' Google sign-ins expired (7 days while the OAuth app is in Testing mode) | data; (3) operations | (1) A zero kept as a value; (2) the loader's shortened id; (3) Google's Testing mode | (1) A zero is missing (`ba95dac`); every evaluation that reads it rerun: no figure and no decision changed. (2) Joined on the loader's key (#304): the plan now **rejects the live width 0.5 and picks 1.0**, held out 6/780; rerun 2026-12-04, 6/778. (3) Grafana's "Reconnect needed" fires, as it should | The one-night width is still 0.5 on production until decided; sign-ins expire until the OAuth app is verified |
+
+Agent mistakes, counted apart: an own probability (4, then 0 of 86), a false split (4 of 6, then
+0 of 18), answers needing review (3 of 20, then 1 of 14 fresh), and wrong metric names (25 of
+185, then 0 of 558), the last caught by the server every time. Every privacy and wrong-figure
+failure was ours (tool or data); none was a figure computed by a model, which computes none.
+
 ## 4. What is not shown
 
 From [current.md, Known limitations now](current.md#known-limitations-now): the weekly report
 misses many real changes in small teams (a 60-minute sleep drop for everyone found in 31–67% of
 weeks with a figure); real-data runs enter days through `save_daily`, not a live Google sync;
 Claude has been run end to end only on a local instance, not production; the answers were read by
-a person only in the 30-question pilot; asked how strong a change is, the assistant sometimes added its own probability (3 of 80 held-out evidence questions, one of them passed by the grader, and one stress check), not seen in 90 runs after the fix (`e9b5ad4`), though a rare behaviour can return; the note screen's open issue (#246).
+a person only in the 30-question pilot; asked how strong a change is, the assistant sometimes added its own probability (3 of 80 held-out evidence questions, one of them passed by the grader, and one stress check), not seen in 90 runs after the fix (`e9b5ad4`), though a rare behaviour can return.
 
-## 5. The individual side (retired)
+Also, as of the release:
+- **Breathing rate, the tenth metric, is never shown as a figure in the research teams**: no team
+  reaches 5 people with enough nights, so on real data it is tested only as withheld; its figures
+  are tested on synthetic data.
+- **The 11 supervisor tasks are development cases.** Fresh evidence for a supervisor's questions is
+  the held-out MCP set (741/743) and the fresh acceptance variants (17/20, then 13/14), not a
+  comparison with the baseline on fresh tasks.
+- **The load test ran on nine metrics** (2026-12-01) and is not rerun on the release.
+- **The pilot is small**: 2 teams and 3 members, no team at the 5-person floor and no check-in
+  alert raised ([pilot counts](current.md#the-pilot-counts-only-2026-12-04)). It shows that the
+  Monday job, the syncs and the consent pause work on production, not that the product helps a
+  team.
+- **No clinical validity**: no night or week in the data is labelled ill or stressed, so the alerts
+  are measured as firing rates and planted-change detection, not as true and false alarms.
+
+## 5. Rerunning the main result and a failure case
+
+Everything below runs on a fresh clone at the release, `488cebc`, with no paid service and no
+personal data. From the repository root:
+
+```bash
+git checkout 488cebc
+python3 -m venv .venv && source .venv/bin/activate && pip install -e "backend[dev]"
+```
+
+**1. The test suite and every Failure Matrix row (no data needed).** Expect **3,499 tests, all
+passing**, with `FA_TEST_POSTGRES_URL` pointing at a disposable PostgreSQL 16 (the race tests create
+their own databases there) and `FA_SENTRY_DSN` unset; without the PostgreSQL address, its 16 tests
+are skipped instead of run. Then every row of `eval/release_rows.py` should show no failure.
+Measured on 2026-12-04 (Python 3.13.1, macOS arm64, 14 min): 3,498 passed and 1 failed,
+`test_observability.py::test_nothing_starts_without_a_dsn`, because that run set `FA_SENTRY_DSN` to
+an empty string; with it unset the file passes 6/6. So an empty DSN counts as configured: Sentry
+then sends nothing, but the app reports it started. Every matrix row and threat scored 0 failures.
+
+```bash
+cd backend && python -m pytest -q --junitxml=../eval/results/release_junit.xml && cd ..
+python eval/release_rows.py eval/results/release_junit.xml
+```
+
+**2. A failure case.** The independent tester's procedure in
+[peer-report-rerun.md](peer-report-rerun.md#for-the-independent-tester) runs a normal weekly report
+(seven people, a planted sleep drop: `ready`, seven included, sleep fell) and one below the floor
+(four people: `withheld`, the four-of-five headline, no evidence). Two further failures with a
+fixed expected outcome: `pytest tests/test_qa_failure_recovery.py` (a storage failure rolled
+back and retried, a due check-in recovered by a new worker without an early or second send, a mail
+failure kept in the app, a broken telemetry transport) and `pytest tests/test_event_privacy.py`
+(no reader gets a memo, the same answer whoever is in the team): 16/16 passed on the release.
+To see a check catch a broken rule, set `app.analysis.team_calendar.MIN_MEMBERS = 6` before the
+calendar test: the five-person case fails and the seven-person control passes
+([FM-18](failure-matrix.md#calendar-and-explorer-follow-up-on-december-4)).
+
+**3. The main claim on public data.** With LifeSnaps (<https://zenodo.org/records/7229547>) and
+PMData (<https://datasets.simula.no/pmdata/>), both CC BY 4.0, unpacked in the git-ignored
+`data/eval/` as `eval/real_data.py` describes, and the frozen team assignment in
+`data/eval/varied_teams/`:
+
+```bash
+export PYTHONPATH=backend:eval FA_SENTRY_DSN= FA_OPENAI_API_KEY=
+python eval/varied_teams.py run     # 149 ready, 171 withheld of 320 team-weeks; recompute 134/134
+python eval/mcp_reports_real.py     # 31 kinds, 12,067 checks, 0 failures
+python eval/report_power_real.py    # 16 of 1,070 null runs fire (1.5%)
+```
+
+**Tolerance.** Counts must match exactly: the code is deterministic, the shuffles use fixed seeds,
+and `varied_teams.py` refuses to run unless the dataset and team-assignment hashes match the
+frozen spec. Timings and the pandas and SciPy warnings depend on the machine and are not part of a
+result. A different count is a finding to report, not noise. The supervisor comparison (11/11
+against 2/11) also needs the baseline worktree; its steps are in
+[rerun-2026-12-04.md](rerun-2026-12-04.md#reproducing).
+
+**Independent reruns so far.** The fresh-clone procedure was run by Jad on `ff047d0` and by a
+classmate on `17ce958`; both accounts report a ready synthetic report and persistence after a
+restart, and the classmate's reports both fixtures passing
+([peer-report-rerun.md](peer-report-rerun.md#independent-result)). Neither ran on the release.
+
+## 6. The individual side (retired)
 
 Before 2026-11-25 Patterns was a chat about one's own data (router, experts, verifier, memory,
 logging), evaluated on public data (PHIA held out: 97.0% against a single agent's 92.3%). It is off

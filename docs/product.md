@@ -25,7 +25,7 @@ helped, without seeing or asking about anyone's own data. Each member wears a Fi
 what to share. The app gives the supervisor team-level figures from at least 5 people, each with
 its evidence, a Monday briefing and a playbook of team changes. When one member who opted in shows
 a sustained, extreme change, the team's HR contact is asked to check in, with the member told
-first and able to stop it; since `checkin-v4` (on Dr. Romani's review, not yet deployed) the
+first and able to stop it; since `checkin-v4` (on Dr. Romani's review, live since 2026-12-03) the
 supervisor never receives an individual alert ([escalation.md](escalation.md)). Why this problem matters, with
 published evidence and the frequencies from our real-data runs: [problem.md](problem.md).
 

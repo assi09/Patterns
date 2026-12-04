@@ -27,8 +27,8 @@ Each item is its own small PR, per [AGENTS.md](../AGENTS.md).
 | Review Jad's PRs | #265, #270, #295, #303, #340 and #341 are merged; #271 closed, replaced by structured team events (#246, #346); #347 approved 2026-12-04, open |
 | Decide what waits on the owner | the one-night message's width (live 0.5; the corrected rerun of #304 picks 1.0); the experimental weekly score (merged as isolated analysis in #300, with #301/#310 evaluations; no app/MCP exposure), and the evaluated but unbuilt sick-style alert (#302/#330) |
 | ~~The pilot report, for the team product~~ | `python -m app.teams.pilot` (counts only: weekly reports, check-ins, consents, syncs), run inside Railway on 2026-12-04; results in [current.md](current.md#the-pilot-counts-only-2026-12-04) |
-| Agree the final version with Jad | one named revision, so his QA runs once on what is presented |
-| Final technical report | results from [evaluation.md](evaluation.md) and [current.md](current.md), with Jad's sections |
+| Agree the final version with Jad | proposed: `488cebc`, the deployed app code; every matrix row and threat has a result on it. Left: an independent rerun of [technical-report.md section 5](technical-report.md#5-rerunning-the-main-result-and-a-failure-case) on it (criterion 13) |
+| ~~Final technical report~~ | [technical-report.md](technical-report.md), final on `488cebc` (2026-12-04): remeasured results, errors grouped by consequence, how to rerun the main result and a failure case |
 | Demo script with failure cases, final rehearsal on production, the presentation, a `v1.0-demo` tag | The captioned demo video is done ([docs/demo/patterns-demo.mp4](demo/patterns-demo.mp4), #351); team events are a type and dates since #346 (#246); left: rehearsal on production, the tag, refreshing the demo weeks the night before |
 | Load test on the ten-metric app | not rerun (2026-12-01 results are for nine metrics); only on mains power, never on battery ([rerun](rerun-2026-12-04.md#what-these-runs-do-not-show)) |
 
@@ -52,7 +52,7 @@ product and the agreed AUBMC review belong to current preparation.
 | ~~Fix #271 (#246, the note screen)~~ | Done differently (#346): no words are screened; an event is a type and dates with a private memo, and no reader gets the memo |
 | Bring the drafts up to the final version | checkin-v3 and its consent pause, the team metric explorer, the real-data checks |
 | Run, on the final version | the 30 security scenarios, 10 fault cases, 5 load stages (targets agreed first), 11 contract groups (10 original plus the explorer), the 20 app QA checks in light and dark mode, and a fresh clone through the README |
-| Threat model and Failure Matrix | each row with its measured result |
+| ~~Threat model and Failure Matrix~~ | Every row has a result on `488cebc` (2026-12-04), with a threat → control → test → final state table ([threat-model.md](threat-model.md#results-on-the-release-2026-12-04), [failure-matrix.md](failure-matrix.md#results-on-the-release-2026-12-04)) |
 | The AUBMC doctors' review | his examples and feedback record, adapted with Karim; the doctors' feedback recorded as given |
 | His sections of the report, and the demo's failure cases | |
 
