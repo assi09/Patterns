@@ -31,6 +31,7 @@ dependencies = [
 dev = [
     "pytest>=8",
     "pytest-cov>=7",
+    "pytest-xdist>=3.6",
     "ruff>=0.6",
 ]
 
@@ -42,6 +43,9 @@ include = ["app*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "personal: covers only the retired individual app (tests/legacy_tests.txt, docs/testing.md)",
+]
 
 # CI runs `pytest --cov` and fails below the floor (94% when it was set, 2026-11-22). Raise it as
 # coverage rises; lowering it needs a reason in the PR.
