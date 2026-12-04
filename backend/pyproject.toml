@@ -48,6 +48,7 @@ include = ["app*"]
 testpaths = ["tests"]
 markers = [
     "personal: covers only the retired individual app (tests/legacy_tests.txt, docs/testing.md)",
+    "slow: a team statistical test over many seeds (tests/slow_tests.txt, docs/testing.md)",
 ]
 
 # CI runs `pytest --cov` and fails below the floor (94% when it was set, 2026-11-22). Raise it as

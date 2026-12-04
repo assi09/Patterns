@@ -5,8 +5,9 @@ code is kept and must keep working, so its tests run with it on. Tests of the sw
 it off again. No test reports to a real Sentry project, even with `FA_SENTRY_DSN` in a local
 `.env`: tests of Sentry build their own settings and keep events in memory.
 
-Tests marked `personal` (listed in legacy_tests.txt) cover only the retired individual app; how
-the list was made and how to run without them is in docs/testing.md.
+Tests marked `personal` (listed in legacy_tests.txt) cover only the retired individual app; tests
+marked `slow` (listed in slow_tests.txt) are the team's many-seed statistical tests. CI runs both.
+How the lists were made and how to run without them is in docs/testing.md.
 """
 
 import json
@@ -28,38 +29,39 @@ def no_real_sentry(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "sentry_dsn", None)
 
 
-# --- Which tests only test the retired individual app, and CI's shards -----------------------
+# --- Marks from the test lists, and CI's shards -----------------------------------------------
 
 HERE = Path(__file__).parent
-LEGACY = HERE / "legacy_tests.txt"
+LISTS = {"personal": HERE / "legacy_tests.txt", "slow": HERE / "slow_tests.txt"}
 FILE_SECONDS = HERE / "file_seconds.json"
 
 
-def _legacy_ids() -> set[str]:
-    lines = LEGACY.read_text().splitlines()
+def _listed(path: Path) -> set[str]:
+    lines = path.read_text().splitlines()
     return {line for line in lines if line and not line.startswith("#")}
 
 
 @pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    """Mark the individual app's tests `personal`, then keep this CI shard's files only.
+    """Mark the listed tests `personal` or `slow`, then keep this CI shard's files only.
 
-    Runs first, so `-m "not personal"` sees the marks. When every test file was collected, a
-    listed test that no longer exists is an error: the list must not go stale silently. A test
-    that is not listed counts as the team product's, so a new test is never left out.
+    Runs first, so `-m "not personal"` and `-m "not slow"` see the marks. When every test file
+    was collected, a listed test that no longer exists is an error: a list must not go stale
+    silently. A test in neither list counts as the team product's and runs in every set.
     """
-    legacy = _legacy_ids()
     # Listed by test function: a parametrized case's id can depend on how its values print.
     collected = {item.nodeid.split("[")[0] for item in items}
-    for item in items:
-        if item.nodeid.split("[")[0] in legacy:
-            item.add_marker(pytest.mark.personal)
     every_file = {f"tests/{p.name}" for p in HERE.glob("test_*.py")}
-    if every_file <= {item.nodeid.split("::")[0] for item in items}:
-        gone = sorted(legacy - collected)
+    all_collected = every_file <= {item.nodeid.split("::")[0] for item in items}
+    for mark, path in LISTS.items():
+        listed = _listed(path)
+        for item in items:
+            if item.nodeid.split("[")[0] in listed:
+                item.add_marker(getattr(pytest.mark, mark))
+        gone = sorted(listed - collected) if all_collected else []
         if gone:
             raise pytest.UsageError(
-                f"tests/legacy_tests.txt lists {len(gone)} tests that do not exist, e.g. {gone[0]}"
+                f"tests/{path.name} lists {len(gone)} tests that do not exist, e.g. {gone[0]}"
             )
     shard = os.environ.get("FA_TEST_SHARD")
     if shard:
