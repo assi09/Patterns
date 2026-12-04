@@ -138,9 +138,14 @@ current checkout. Each case gets a temporary SQLite database and a separate resu
 **The full CI checks:**
 
 ```bash
-(source .venv/bin/activate && cd backend && ruff check . && ruff format --check . && pytest -q)
+(source .venv/bin/activate && cd backend && ruff check . && ruff format --check . && pytest -q -n auto)
 (cd mobile && npm run lint && npm run typecheck && npm test && npx expo export --platform web)
 ```
+
+`-n auto` runs the backend tests in parallel on every core. The 3,499 tests take about 33 minutes
+one at a time. To test only the team product, leave out the 1,662 tests of the retired individual
+app: `pytest -q -n auto -m "not personal"`. CI still runs every test. How the two sets were chosen
+and how long each takes are in [docs/testing.md](docs/testing.md).
 
 **4. The evaluation.** The current results, each with the revision it was measured on, are in
 [docs/current.md](docs/current.md). Methods and the command behind each result are in
@@ -184,7 +189,7 @@ Personal Fitbit exports (Google Takeout) are **never committed**. Unzip an expor
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e "backend[dev]"
-(cd backend && pytest -q)
+(cd backend && pytest -q -n auto)
 ```
 
 Run the API on a local export. Run it **from the repository root** with the virtual environment
