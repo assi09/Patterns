@@ -83,14 +83,16 @@ write failure; P1 means resolve or explicitly restrict the affected feature befo
 
 ## Known gaps and residual risks
 
-- **Issue #246 is open at the preparation revision.** The note filter misses named health and
-  absence remarks and some group health remarks through both app notes and MCP events. The six
-  expected failures in `backend/tests/test_note_screen.py` are regression evidence of the gap,
-  not passes. Use synthetic non-personal demo notes until repaired and reverified.
-- The draft roster gate in [#271](https://github.com/assi09/Patterns/pull/271) can disclose hidden
-  membership through accept/refuse behavior. A generic refusal message does not remove that
-  distinction. Account emails are not a verified source of all names or aliases. Resolving
-  this policy is a release gate; the proposed patch's green CI is not risk acceptance.
+- TM-06 originally covered personal text reaching shared readers. The six expected failures
+  in the original note-screen suite documented that gap. Jad also found that the proposed
+  roster check could reveal membership through a change in whether a note was accepted.
+  Karim closed #271 and implemented structured event fields in #346. Shared readers use the
+  server’s event label. The supervisor can still store and read a private memo in the app.
+  [Decision and rationale](team-note-policy-proposal.md#december-4-decision)
+- On the tested PR revision, synthetic memo and historical text stayed out of the checked
+  report, email, agent, briefing and MCP outputs. Old revision text can remain in storage.
+  Custom team-change titles have a separate briefing path that still needs review. The
+  [FM-05 results](failure-matrix.md#fm-05-structured-event-verification) identify the tested scope.
 - A minimum of five reduces direct disclosure but does not prove anonymity against a supervisor
   with outside knowledge or repeated overlapping reports. Include differencing attacks in the
   final review; do not claim this is a differential privacy guarantee.
