@@ -1,11 +1,12 @@
 # Team product failure matrix
 
-**Draft for review. Owner: Jad. Prepared 2026-11-27 against `2b31471`.**
+**Owner: Jad. Prepared 2026-11-27 against `2b31471`; results on the release `488cebc` recorded
+2026-12-04.**
 Each row defines a failure, an observable response and the evidence needed on the frozen final
-app. All rows are **planned for final verification**. Existing tests identify useful starting
-points; their presence does not establish that the full failure was tested on the release.
+app. Each row's result on the release and what its tests do not reach are
+[recorded below](#results-on-the-release-2026-12-04).
 Security priorities follow [the threat model](threat-model.md).
-Final-candidate results are pending. The measured variants below identify the revision tested.
+Every row has a result on the release `488cebc` ([below](#results-on-the-release-2026-12-04)). The measured variants identify the revision each tested.
 
 ## Recording a result
 
@@ -46,6 +47,54 @@ what to inspect, not a promise that a production alert already exists.
 | FM-22 | Frontend receives an unavailable backend or incompatible response | Visible error state and browser console | Explain failure, preserve input where applicable, avoid exposing stale data as current | Screen evidence and captured response contract | `mobile/src/api/__tests__/fm22Responses.test.ts`, `fm22Display.test.tsx`; [completed browser/contract follow-up](reliability-followup-2026-12-03.md) | P1 |
 | FM-23 | Disabled personal feature is reached by URL or direct request | Feature response, route and background jobs | Respect server flag; no hidden route bypass or personal background execution | Flag off/on controls in isolated config | `backend/tests/test_personal_features.py` | P1 |
 | FM-24 | Excess requests or very large input exhaust a worker | Limits, latency, queue and denial response | Reject over-limit input predictably; preserve other users' access and state | Bounded local load and normal-client control | `backend/tests/test_limits.py`, `test_mcp.py` | P1 |
+
+## Results on the release (2026-12-04)
+
+Every row now has a result on the release, `main` `488cebc` (the app code deployed on
+production). The whole backend suite ran once on it on 2026-12-04, PostgreSQL race tests included
+(Python 3.13.1, PostgreSQL 16, macOS arm64): **3,499 tests, 3,498 passed, 1 failed**. The failure,
+`test_observability.py::test_nothing_starts_without_a_dsn`, came from the run's own setting
+(`FA_SENTRY_DSN` set to an empty string); with it unset that file passes 6/6. It shows that an
+empty DSN counts as configured: Sentry then sends nothing, but the app reports it started.
+
+Each row is scored from that run's record by `eval/release_rows.py`, counting every case of the
+row's named tests ([record](../eval/results/release_junit_2026-12-04.xml),
+[scores](../eval/results/release_rows_2026-12-04.json)). FM-22 is the app's own test. These are
+synthetic fixtures through the real handlers, each test on a fresh database, not production
+faults; the last column says what each row's tests do not reach. The measured variants below
+(load, FM-05, FM-18, FM-22) keep their own revisions.
+
+| Row | What the tests check | State checked | Result on the release | Not covered by this run |
+|---|---|---|---|---|
+| FM-01 | Bearer token required; logging out ends only that session; sessions expire; a rejected account is signed out; a pending account reaches only its status | Response codes and the session rows | **9/9 passed** | — |
+| FM-02 | Another supervisor learns nothing through MCP; no route hands one person's records to another; records untouched afterwards | Responses and the other person's rows | **4/4 passed** | — |
+| FM-03 | A missing, revoked, unapproved or expired token is refused; tokens are stored as hashes; refresh rotates both tokens | Token rows and the refused call | **6/6 passed** | — |
+| FM-04 | A demoted supervisor loses team access at once, through the same open connection; members and HR read no team | Before and after the role change | **4/4 passed** | — |
+| FM-05 | Memos, older notes' words and old titles reach no reader (report, email, agent, briefing, every MCP tool); the same answer whoever is in the team; invalid events stored as nothing | Every reader's output and the note table | **11/11 passed** | Custom team-change titles take a separate path, not covered |
+| FM-06 | Two approvals at once apply once; approve and decline at once leave one decision; the second waits, then is refused (PostgreSQL, two sessions) | Decisions, events and messages after both | **4/4 passed** | — |
+| FM-07 | An expired sign-in asks to reconnect; a sync refused before any day is shown as failed; the check-in rule runs only after a successful sync | Connection status, sync run and alerts | **7/7 passed** | A real Google expiry is seen on production (Reconnect needed), not tested end to end |
+| FM-08 | 429 retried honouring Retry-After; persistent timeouts end in a clear error; a rejected sign-in is not retried; a failed pull is recorded with its reason | Attempts and the sync run row | **4/4 passed** | — |
+| FM-09 | Calendar keeps syncing when Health expired, and the reverse; disconnecting one leaves the other; rows never mix | Each provider's connection and rows | **4/4 passed** | — |
+| FM-10 | A missing calendar day is never zero; an observed zero is reported as zero and as no change | Returned state and coverage | **7/7 passed** | — |
+| FM-11 | A storage failure rolls back a note and a retry is safe; unavailable data is a clear error; migrations roll back | Committed rows from a fresh session | **3/3 passed** | A database outage on production not tested |
+| FM-12 | Overlapping HR invitations leave one live link; an old link accepted during a replacement takes no role; alert sending at once delivers once | Invitations, roles and deliveries | **5/5 passed** | — |
+| FM-13 | A new worker sends a due check-in once, never early; repeat syncs neither restart the hour nor send twice; the timer and send now at once deliver once | Sent events, marks and inbox | **5/5 passed** | A real process restart and its delay are not measured |
+| FM-14 | The person can stop a waiting alert; leaving the team stops it; a rule change pauses old consents; send and stop at once leave one outcome | Alert status and recipients | **6/6 passed** | — |
+| FM-15 | A former or demoted HR contact gets nothing and loses access at once, including the name in their inbox; an old invitation takes no role | Marks, inbox and access after the change | **6/6 passed** | — |
+| FM-16 | A mail failure keeps the alert in the app with no blind resend; refusals and outages raise a mail error without the key; the supervisor is told an invitation failed | Alert state and the attempt | **6/6 passed** | External delivery and a timeout after acceptance are not tested |
+| FM-17 | One team failing stops no other; a failed or crashed run is told apart from one that withheld reports, naming no team | Each team's outcome and the run record | **5/5 passed** | — |
+| FM-18 | Four people withhold a report, a metric, a briefing slot and a calendar figure; five show them; the explorer at four and five, app and MCP | Stored reports and returned evidence | **34/34 passed** | — |
+| FM-19 | A week asked for mixes in nothing current and borrows no other week; a week without a report says so | Returned week and evidence dates | **3/3 passed** | — |
+| FM-20 | The weekly briefing and email need no model credentials; the fixed brief makes no model call; cost per success has truthful denominators | Stored briefing and call accounting | **10/10 passed** | — |
+| FM-21 | Errors are sent without personal data, as templates; a failing telemetry transport does not break the response; metrics name no one | The outbound event and metric labels | **4/4 passed** | — |
+| FM-22 | Six response faults in both themes; no cached figure during an error; retry rereads the date | Screen state and requests | **29/29 passed** (mobile, `fm22Responses`, `fm22Display`) | Native phones and a production outage |
+| FM-23 | Personal routes are missing when the flag is off and team routes stay | Routes with the flag off and on | **26/26 passed** | — |
+| FM-24 | MCP calls are limited per token per minute; repeated sign-in failures, wrong invite codes and removal requests are slowed with 429 | Responses past the limit | **4/4 passed** | Worker exhaustion under load is in the 2026-12-01 load run, not this one |
+
+**Status of every row: pass on the release**, with the limits in the last column. No row is
+excluded. FM-13's recovery is a new worker built from stored state, not a real process restart;
+FM-16 does not reach an external mail provider; FM-24's worker exhaustion is the load test's, run
+on 2026-12-01 with nine metrics.
 
 ## FM-18 contributor thresholds (2026-12-04)
 
