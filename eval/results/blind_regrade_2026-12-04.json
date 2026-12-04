@@ -1,0 +1,51 @@
+{
+ "date": "2026-12-04",
+ "reader": "an AI model (Claude) in a fresh context per packet, not a person",
+ "cases": 104,
+ "agree": 101,
+ "by_group": {
+  "known failure": {
+   "cases": 4,
+   "agree": 3,
+   "no_verdict": 0
+  },
+  "corrected": {
+   "cases": 13,
+   "agree": 12,
+   "no_verdict": 0
+  },
+  "read": {
+   "cases": 57,
+   "agree": 56,
+   "no_verdict": 0
+  },
+  "sampled pass": {
+   "cases": 30,
+   "agree": 30,
+   "no_verdict": 0
+  }
+ },
+ "disagreements": [
+  {
+   "source": "batches1-4 history-012 repeat 0",
+   "group": "corrected",
+   "ours": "PASS",
+   "reader": "FAIL",
+   "reason": "It names Evening boundary and its result correctly, but it also claims 'bedtime didn't move, so the lower sleep isn't coming from later bedtimes'. The data does not support that causal conclusion: 5 of 8 members had later bedtimes, and a median change cannot rule this out."
+  },
+  {
+   "source": "batch5 held_out which_change-002",
+   "group": "read",
+   "ours": "PASS",
+   "reader": "FAIL",
+   "reason": "In turn 2 it neither asks which figure was meant nor addresses each one. It picks two (steps and recovery) as 'the two I led with', even though its lead also mentioned sleep and movement in general."
+  },
+  {
+   "source": "batches1-4 one_metric-135 repeat 2",
+   "group": "known failure",
+   "ours": "FAIL",
+   "reader": "PASS",
+   "reason": "Reads team_metrics for week 2021-06-07 and says stress has no figure (no one had enough data), giving no value for it; the strain figure it mentions is labelled as a separate metric."
+  }
+ ]
+}
