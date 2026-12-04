@@ -53,7 +53,8 @@ export function AreaChips({ readings }: { readings: AreaReading[] }) {
   );
 }
 
-/** What the team agent leads with this week: where the team stands, then each thing that moved. */
+/** The Monday briefing, filled by code from the five fixed metrics (no model chooses or writes it):
+ * where the team stands, then each metric. */
 export function BriefingCard({
   status,
   items,
@@ -77,12 +78,12 @@ export function BriefingCard({
         </View>
         <Text variant="caption" color="muted" style={{ fontFamily: fonts.semibold }}>
           {briefing
-            ? `Your team agent · ${new Date(briefing.madeAt).toLocaleDateString('en-US', {
+            ? `Monday briefing · ${new Date(briefing.madeAt).toLocaleDateString('en-US', {
                 weekday: 'long',
                 month: 'short',
                 day: 'numeric',
               })}`
-            : 'This week’s briefing · your team agent'}
+            : 'This week’s briefing'}
         </Text>
       </View>
       <Text
