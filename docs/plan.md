@@ -1,10 +1,10 @@
 # What is left (team product)
 
-Updated **2026-12-03**. Presentations are on **5 December**; December 1–4 are for the report, the
+Updated **2026-12-04**. Presentations are on **5 December**; December 1–4 are for the report, the
 demo and the rehearsal. The product is the team product ([pivot.md](pivot.md)): a supervisor's
 weekly team figures, the Monday briefing and coach, the team metric explorer, the MCP server, and
-the check-in alert to HR (to the supervisor and HR until `checkin-v4`, not yet deployed;
-[escalation.md](escalation.md)). What is true now,
+the check-in alert to HR only (`checkin-v4` with the two-night alert, live since 2026-12-03;
+[escalation.md](escalation.md)). Production runs `main` `275f3e2` (2026-12-04). What is true now,
 with the revision behind every result, is in [current.md](current.md); the working log is
 [status.md](status.md).
 
@@ -20,16 +20,17 @@ Each item is its own small PR, per [AGENTS.md](../AGENTS.md).
 
 | What | Notes |
 |---|---|
-| Tell the pilot members who had check-in alerts on to agree again | `checkin-v4` merged 2026-12-03 (#329) and the two-night rule adds its own consent version (`checkin-v4+two-nights`): every earlier consent is paused until renewed; an alert already waiting keeps its deadline. One pilot membership had alerts on (production, 2026-12-03, counts only) |
-| Deploy `checkin-v4` | merged (#329, with #326); deploys with main. Dr. Romani's thresholds, HR only ([evaluation.md](evaluation.md#checkin-v4-dr-romanis-thresholds-2026-12-03)) |
+| Tell the pilot members who had check-in alerts on to agree again | `checkin-v4` merged 2026-12-03 (#329) and the two-night rule adds its own consent version (`checkin-v4+two-nights`): every earlier consent is paused until renewed; an alert already waiting keeps its deadline. One pilot membership had alerts on (production, 2026-12-03, counts only); on 2026-12-04 it is still paused on its older version ([pilot counts](current.md#the-pilot-counts-only-2026-12-04)) |
+| ~~Deploy `checkin-v4`~~ | Live since 2026-12-03 20:21 with the two-night alert (#329, #332, with #326). Dr. Romani's thresholds, HR only ([evaluation.md](evaluation.md#checkin-v4-dr-romanis-thresholds-2026-12-03)) |
 | Sick-style alert on Dr. Romani's review | built as `two-nights-v1` after #330's evaluation: about 8x the detection of the reviewed proposal at the same firing; 1 in 1,000 not decidable on 51 people |
 | Weekly label band | #301 missed 80% steady because real weeks drift (mostly resting heart rate), not the weights she approved; decide whether to widen the band (0.70 meets it on 30 and 21) or rescale, each with its own run |
-| Review Jad's PRs | #265 and #270 are merged; #271 closed, replaced by structured team events (#246, #346); #295 and #303 are drafts |
+| Review Jad's PRs | #265, #270, #295, #303, #340 and #341 are merged; #271 closed, replaced by structured team events (#246, #346); #347 approved 2026-12-04, open |
 | Decide what waits on the owner | the one-night message's width (live 0.5; the corrected rerun of #304 picks 1.0); the experimental weekly score (merged as isolated analysis in #300, with #301/#310 evaluations; no app/MCP exposure), and the evaluated but unbuilt sick-style alert (#302/#330) |
-| The pilot report, for the team product | aggregates only, computed inside Railway; `python -m app.pilot_report` was written for the chat, so the team parts (weekly reports, check-ins, consents, syncs) are what to report |
+| ~~The pilot report, for the team product~~ | `python -m app.teams.pilot` (counts only: weekly reports, check-ins, consents, syncs), run inside Railway on 2026-12-04; results in [current.md](current.md#the-pilot-counts-only-2026-12-04) |
 | Agree the final version with Jad | one named revision, so his QA runs once on what is presented |
 | Final technical report | results from [evaluation.md](evaluation.md) and [current.md](current.md), with Jad's sections |
-| Demo script with failure cases, final rehearsal on production, the presentation, a `v1.0-demo` tag | Dec 1–4; team events are a type and dates since #346 (#246) |
+| Demo script with failure cases, final rehearsal on production, the presentation, a `v1.0-demo` tag | The captioned demo video is done ([docs/demo/patterns-demo.mp4](demo/patterns-demo.mp4), #351); team events are a type and dates since #346 (#246); left: rehearsal on production, the tag, refreshing the demo weeks the night before |
+| Load test on the ten-metric app | not rerun (2026-12-01 results are for nine metrics); only on mains power, never on battery ([rerun](rerun-2026-12-04.md#what-these-runs-do-not-show)) |
 
 **Only if there is time:** a live Claude run through MCP against production (Codex ran once on
 2026-11-27); write down why the live wear time is longer than Fitbit's; the briefing's
@@ -55,6 +56,20 @@ product and the agreed AUBMC review belong to current preparation.
 | The AUBMC doctors' review | his examples and feedback record, adapted with Karim; the doctors' feedback recorded as given |
 | His sections of the report, and the demo's failure cases | |
 
+
+## Done since 2026-12-03
+
+- Deployed with `main` `275f3e2` (2026-12-04): `checkin-v4` and the two-night alert, HR only
+  (#326, #329, #332); email switches and the "members stopped syncing" email (#335); Overview,
+  Metrics and Actions with evidence and usual levels (#339, #343, #345); removing someone who
+  left (#342); research-participant teams (#336); Grafana's alerts fitted to the team product,
+  with the briefing-outcome fix in migration 0054 (#349); structured team events (#346, #350,
+  migration 0055). See [current.md](current.md#production-on-2026-12-04).
+- The captioned demo video (#351).
+- The report, briefing, supervisor, score, sick-style alert and one-night evaluations rerun on
+  the ten-metric app with zero breathing rates missing; every decision stands
+  ([rerun-2026-12-04.md](rerun-2026-12-04.md)).
+- The team pilot report, counts only (`python -m app.teams.pilot`).
 
 ## Done since 2026-12-01
 
