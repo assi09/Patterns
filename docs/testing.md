@@ -25,7 +25,7 @@ own database. The Postgres tests run only when `FA_TEST_POSTGRES_URL` is set, as
 |---|---|---|
 | Everything, one test at a time (before) | CI, 1 core | 33 min 30 s (run 47363251129) |
 | Everything, in parallel | CI, 4 cores | 20 min 10 s (run 47381041325) |
-| Everything, 4 shards in parallel (now) | CI, 4 runners × 4 cores | see the PR that added this page |
+| Everything, 4 shards in parallel (now) | CI, 4 runners × 4 cores | 7 min 1 s from start to the `backend` check (run 47390539013): shards 3 min 16 s to 5 min 41 s, 3,499 passed, coverage 95% |
 
 The two slowest tests are team tests that must stay: a team where nothing changed rarely shows a
 lasting change (`test_team_scan.py`, about 4 minutes on CI), and calm people almost never raise
