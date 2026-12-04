@@ -70,8 +70,37 @@ python -m pytest -q \
 ```
 
 Pytest reported 4 passed in 4.33 s, with 43 pandas deprecation warnings and one SciPy
-precision-loss warning on the synthetic statistics fixture. The Calendar cohort and
-Explorer variants remain pending for final verification.
+precision-loss warning on the synthetic statistics fixture.
+
+### Calendar and explorer follow-up on December 4
+
+Application revision `37c58b1`, synthetic fixtures, macOS arm64, Python 3.12.16 and
+pytest 9.2.0. The test change adds an exactly-five case alongside the existing
+seven-contributor Calendar control.
+
+| Check | Expected and observed result |
+|---|---|
+| Calendar, four eligible contributors and a fifth joining after the report | The historical view counted four, reported insufficient coverage and omitted the weekly median. |
+| Calendar, five eligible contributors with synced but empty calendars | The view reported an observed median of zero meeting minutes and five contributors. The seven-contributor control also reported zero. |
+| Explorer, app API and MCP queried in either order | With four eligible contributors both returned no change value. With five, both returned the expected median sleep change of −58 min and the same evidence ID. Replacing a member left four eligible and the change stayed withheld. |
+| Explorer, concurrent first reads on PostgreSQL | The second reader waited for the first transaction. Both returned identical results and the database contained one weekly snapshot. |
+
+The two full SQLite modules below and the four report checks above passed together
+(61 passed, 1,002 warnings, 55.70 s). The PostgreSQL fixture initially hit a connection
+refusal on local port 5433. It passed in 1.47 s on a disposable PostgreSQL 16.16
+instance. From `backend/`, add the first two paths to the pytest command above.
+Run the third path separately with `FA_TEST_POSTGRES_URL` set to a local disposable
+server on which the fixture can create a database.
+
+- `tests/test_supervisor_view.py`
+- `tests/test_team_metric_explorer.py`
+- `tests/test_team_metrics_postgres.py`
+
+**Regression control.** Before invoking the Calendar test, setting
+`app.analysis.team_calendar.MIN_MEMBERS = 6` in the test process made the five-person
+case fail and the seven-person case pass. In a fresh process with the application
+default, both passed (3.12 s). The result covers the supervisor view, app API,
+MCP and database paths above. The live demo rehearsal is tracked separately.
 
 ## Measured contention and recovery variants
 

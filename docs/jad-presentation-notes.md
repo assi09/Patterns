@@ -66,8 +66,8 @@ before and after a membership change must produce the same outcome in the app an
 
 "The local load retest passed all 15 contention bursts. Recovery still missed its target:
 868 milliseconds at the 95th percentile, above the 828-millisecond limit. Before sign-off
-we need a frozen release and its results. An independent tester still needs to repeat the
-normal and withheld reports. The doctors have given meeting feedback. Independent ratings
+we need a frozen release and its results. A friend reported that the normal and withheld reports both behaved as expected.
+The walkthrough used my classmate's MacBook. The message gives the report week but omits the run date. The doctors have given meeting feedback. Independent ratings
 are pending."
 
 Use the [measured load results](failure-matrix.md#measured-contention-and-recovery-variants),
@@ -77,12 +77,13 @@ Use the [measured load results](failure-matrix.md#measured-contention-and-recove
 
 | Question | Bounded answer |
 |---|---|
+| What did your new Calendar test catch? | Raising the minimum from five to six in a test process still let the existing seven-person case pass. My five-person case failed. With the real minimum restored, both showed an observed zero for synced calendars with no meetings. [Run and control](failure-matrix.md#calendar-and-explorer-follow-up-on-december-4) |
 | Why did CI pass while privacy was still open? | Expected-failure markers can keep the build green. Track the actual requirement outcome and open issue, not only the process exit code |
 | Why not merge the roster check? | Its response can expose hidden membership and emails do not identify every real name. It needs a policy decision; passing regressions do not accept that tradeoff |
 | Does 185/185 mean every answer is acceptable? | It is the original evaluation's score on its frozen checks and local instance. The two-export review shows why broader conclusion/evidence requirements need separate assessment |
 | Did the trace review recompute the research data? | No. It compared the sanitized question, tool payload and answer; the original exporter attributes its expected values to recomputation |
 | Have we shown a real false-positive rate or medical usefulness? | No. Unlabelled ordinary weeks and planted changes do not establish a real-world false-positive rate, and engineering tests do not establish medical usefulness |
-| Did someone else reproduce the README? | Jad recorded his fresh-clone run. The four independent observations are still pending in [#295](https://github.com/assi09/Patterns/pull/295). |
+| Did someone else reproduce the README? | The [peer record](peer-report-rerun.md#independent-result) includes both report fixtures, restart and MCP. Jad sent the guide and received the results from his classmate's MacBook. The write-up omits the run date and gives no breakdown of human and tool actions. |
 | Did the load profile pass? | The local contention retest passed. Recovery missed its target. Final-candidate measurements are pending. |
 
 ## Presenter preparation record

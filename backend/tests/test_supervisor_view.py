@@ -253,13 +253,15 @@ def test_the_calendar_state_is_said_and_missing_is_never_zero(engine, setup, sta
         assert time["label"] == "Scheduled meeting time" and "q1_week" not in time
 
 
-def test_an_observed_zero_is_reported_as_zero(engine):
+@pytest.mark.parametrize("contributors", [5, 7])
+def test_an_observed_zero_is_reported_as_zero(engine, contributors):
     team_id = reported(engine)  # the week's report, as the Monday job makes it
-    zero_calendar(engine, 7)
+    zero_calendar(engine, contributors)
     with session_scope(engine) as db:
         out = view.meeting_load(db, team_of(db, team_id), WEEK.start, TODAY)
     [time] = [f for f in out["figures"] if f["metric"] == "meeting_minutes"]
-    assert time["median_week"] == 0 and time["contributors"] == 7
+    assert out["state"] == "observed"
+    assert time["median_week"] == 0 and time["contributors"] == contributors
 
 
 def test_a_busy_week_is_a_clear_change_and_another_week_is_not_borrowed(engine):
