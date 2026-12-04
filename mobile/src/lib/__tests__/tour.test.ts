@@ -33,7 +33,7 @@ describe('first-use guide', () => {
   it('links only to screens that exist, and keeps each step short', () => {
     for (const step of ALL) {
       if (step.action)
-        expect(['/settings', '/teams', '/ask', '/team', '/checkins']).toContain(step.action.href);
+        expect(['/settings', '/teams', '/ask', '/overview', '/checkins']).toContain(step.action.href);
       expect(step.points.length).toBeLessThanOrEqual(3);
     }
   });

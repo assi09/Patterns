@@ -2036,6 +2036,7 @@ export const mockClient: ApiClient = {
         members: 8,
         minimumMembers: 5,
         reportEmail: null,
+        emails: { reportEmail: null, report: true, alerts: true, disconnects: true },
         createdAt: new Date().toISOString(),
       };
       supervisedTeams = [...supervisedTeams, team];
@@ -2465,6 +2466,18 @@ export const mockClient: ApiClient = {
       if (linked) team.hrEmail = address;
       team.hrInvited = linked ? null : address;
       return { email: address, invited: !linked };
+    }),
+  setTeamEmails: (teamId, emails) =>
+    later(() => {
+      const team = supervisedTeams.find((t) => t.id === teamId);
+      if (!team) throw new ApiError('No such team.', 'not_found', 404);
+      const address = emails.reportEmail?.trim().toLowerCase() || null;
+      if (address && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) {
+        throw new ApiError('Enter an email address.', 'invalid_email', 422);
+      }
+      team.reportEmail = address;
+      team.emails = { ...emails, reportEmail: address };
+      return { ...team };
     }),
   getActions: () =>
     later(() => {

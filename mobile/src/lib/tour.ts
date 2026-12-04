@@ -13,7 +13,7 @@ export interface TourStep {
   action?: { label: string; href: TourHref };
 }
 
-export type TourHref = '/settings' | '/teams' | '/ask' | '/team' | '/checkins';
+export type TourHref = '/settings' | '/teams' | '/ask' | '/overview' | '/checkins';
 export type TourRole = 'member' | 'supervisor' | 'hr';
 
 /** The individual app's guide, shown only while its features are on (docs/pivot.md). */
@@ -109,18 +109,18 @@ export const SUPERVISOR_STEPS: TourStep[] = [
   {
     icon: 'people',
     title: "Your team's week",
-    body: "The Team tab: this week's briefing, which way most of the team moved, meeting load and the weekly well-being survey.",
+    body: "Overview: the week's five figures, the briefing, what changed week by week, which way most of the team moved, meeting load and reported well-being.",
     points: [
       'A figure from fewer than 5 people is withheld, and the screen says so.',
       'Past weeks keep each report as it was made.',
       'Members who choose to can share their own weekly levels with you.',
     ],
-    action: { label: 'Open the team', href: '/team' },
+    action: { label: 'Open Overview', href: '/overview' },
   },
   {
     icon: 'analytics',
     title: 'Explore and plan',
-    body: 'Open any team metric week by week, and plan a change for the whole team on the team board.',
+    body: 'Metrics shows every team metric week by week or day by day; Actions is where you plan a change for the whole team.',
     points: [
       'The briefing may suggest a change; you decide, and nothing happens without you.',
       'A change you try is followed up after seven days with the same figures.',
@@ -143,7 +143,7 @@ export const SUPERVISOR_STEPS: TourStep[] = [
     points: [
       "If a member turned check-in alerts on and their data meets the rule, only the team's HR contact is told, after the person had an hour to stop it.",
       'You are not told that an alert happened, or how many.',
-      'You name the HR contact on the Team tab.',
+      'You name the HR contact in Settings, under your team.',
     ],
   },
 ];

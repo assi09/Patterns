@@ -1,10 +1,17 @@
-import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  type QueryClient,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
 import { ApiError } from './http';
 import { api } from './index';
 import type {
+  TeamEmails,
   Account,
   AlarmSettings,
   CheckinOutcome,
@@ -141,6 +148,14 @@ export function useTeamPulse(teamId?: string) {
     queryKey: ['team-pulse', teamId],
     queryFn: () => api.getTeamPulse(teamId!),
     enabled: !!teamId,
+  });
+}
+
+/** The team's voluntary WHO-5 round; the same key the well-being card uses. */
+export function useTeamSurveys(teamId: string, week?: ISODate) {
+  return useQuery({
+    queryKey: ['team-surveys', teamId, week ?? 'last'],
+    queryFn: () => api.getTeamSurveys(teamId, week),
   });
 }
 
@@ -718,6 +733,15 @@ export function useSetTeamHr() {
   });
 }
 
+export function useSetTeamEmails() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ teamId, emails }: { teamId: string; emails: TeamEmails }) =>
+      api.setTeamEmails(teamId, emails),
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.teams }),
+  });
+}
+
 export function useLeaveTeam() {
   const client = useQueryClient();
   return useMutation({
@@ -794,6 +818,30 @@ export function useTeamMetrics(teamId?: string, week?: ISODate) {
     queryKey: [...keys.teams, teamId, 'metrics', week ?? 'latest'],
     queryFn: () => api.getTeamMetrics(teamId!, week),
     enabled: !!teamId,
+  });
+}
+
+/** Several weeks' explorer figures at once, for trends; shares the cache with useTeamMetrics. */
+export function useTeamMetricsWeeks(teamId: string | undefined, weeks: ISODate[]) {
+  return useQueries({
+    queries: weeks.map((week) => ({
+      queryKey: [...keys.teams, teamId, 'metrics', week],
+      queryFn: () => api.getTeamMetrics(teamId!, week),
+      enabled: !!teamId,
+      staleTime: 10 * 60_000, // a week's figures are made once and never change
+    })),
+  });
+}
+
+/** Several weeks' reports at once, for the "what changed" grid; shares useTeamReport's cache. */
+export function useTeamReportsWeeks(teamId: string | undefined, weeks: ISODate[]) {
+  return useQueries({
+    queries: weeks.map((week) => ({
+      queryKey: [...keys.teams, teamId, 'report', week],
+      queryFn: () => api.getTeamReport(teamId!, week),
+      enabled: !!teamId,
+      staleTime: 10 * 60_000,
+    })),
   });
 }
 

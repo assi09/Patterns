@@ -1,11 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { router, Tabs } from 'expo-router';
+import { BottomTabBar } from 'expo-router/js-tabs';
 import { type ComponentProps, useEffect } from 'react';
 import { StyleSheet, useWindowDimensions } from 'react-native';
 
 import { useAutoSync, useNotifications, useSyncTimezone } from '@/api/hooks';
+import { TopNav } from '@/components/TopNav';
 import { usePersonal } from '@/lib/features';
+import { useWide } from '@/lib/layout';
 import { select } from '@/lib/haptics';
 import { useSession } from '@/lib/session';
 import { tourSeen } from '@/lib/tour';
@@ -23,9 +26,40 @@ const TABS: {
   recipients?: boolean; // shown only to HR: check-in alerts (docs/escalation.md; never supervisors)
   personal?: boolean; // part of the individual side, hidden when it is off (docs/pivot.md)
   notHr?: boolean; // hidden from HR accounts, which see check-in alerts only
+  never?: boolean; // kept only so older links still open (it redirects)
 }[] = [
-  { name: 'index', title: 'Today', icon: 'pulse-outline', iconActive: 'pulse', notHr: true },
-  { name: 'team', title: 'Team', icon: 'people-outline', iconActive: 'people', supervisors: true },
+  // Today is one's own day of data: the individual side, off with it since the team pivot.
+  {
+    name: 'index',
+    title: 'Today',
+    icon: 'pulse-outline',
+    iconActive: 'pulse',
+    notHr: true,
+    personal: true,
+  },
+  // A supervisor's team: the dashboard, every metric, and what they decide (docs/teams.md).
+  {
+    name: 'overview',
+    title: 'Overview',
+    icon: 'grid-outline',
+    iconActive: 'grid',
+    supervisors: true,
+  },
+  {
+    name: 'metrics',
+    title: 'Metrics',
+    icon: 'stats-chart-outline',
+    iconActive: 'stats-chart',
+    supervisors: true,
+  },
+  {
+    name: 'actions',
+    title: 'Actions',
+    icon: 'checkmark-done-circle-outline',
+    iconActive: 'checkmark-done-circle',
+    supervisors: true,
+  },
+  { name: 'team', title: 'Team', icon: 'people-outline', iconActive: 'people', never: true },
   {
     name: 'checkins',
     title: 'Check-ins',
@@ -60,11 +94,11 @@ export default function TabLayout() {
   // checkin-v4: a supervisor never receives an individual alert, so has no Check-ins tab
   const recipient = hr;
   // HR opens on Check-ins: Today is someone's own data, which an HR account does not have. A
-  // supervisor opens on Team, what the team product is for; Today stays one tap away.
+  // supervisor opens on Overview, what the team product is for (app/(tabs)/index.tsx redirects too).
   const opensOnTeam = supervisor && !personal;
   useEffect(() => {
     if (hr) router.replace('/checkins');
-    else if (opensOnTeam) router.replace('/team');
+    else if (opensOnTeam) router.replace('/overview');
   }, [hr, opensOnTeam]);
   const colors = useColors();
   const email = account?.email;
@@ -83,11 +117,15 @@ export default function TabLayout() {
   // On wide screens keep the tabs within the content column instead of spread edge to edge.
   const { width } = useWindowDimensions();
   const inset = Math.max(0, (width - CONTENT_WIDTH) / 2);
+  // A wide screen gets the tabs as a bar along the top; a phone keeps them at the bottom.
+  const wide = useWide();
   return (
     <Tabs
       screenListeners={{ tabPress: () => select() }}
+      tabBar={(props) => (wide ? <TopNav {...props} /> : <BottomTabBar {...props} />)}
       screenOptions={{
         headerShown: false,
+        tabBarPosition: wide ? 'top' : 'bottom',
         tabBarActiveTintColor: colors.text,
         tabBarInactiveTintColor: colors.faint,
         tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 11, lineHeight: 15, flexShrink: 0 },
@@ -111,7 +149,7 @@ export default function TabLayout() {
         sceneStyle: { backgroundColor: colors.background },
       }}
     >
-      {TABS.map(({ name, title, icon, iconActive, supervisors, recipients, personal: own, notHr }) => (
+      {TABS.map(({ name, title, icon, iconActive, supervisors, recipients, personal: own, notHr, never }) => (
         <Tabs.Screen
           key={name}
           name={name}
@@ -120,7 +158,10 @@ export default function TabLayout() {
             title: name === 'reminders' && !personal ? 'Inbox' : title,
             // hidden, not just disabled
             href:
-              (supervisors && !supervisor) || (recipients && !recipient) || (own && !personal) ||
+              never ||
+              (supervisors && !supervisor) ||
+              (recipients && !recipient) ||
+              (own && !personal) ||
               (notHr && hr)
                 ? null
                 : undefined,
