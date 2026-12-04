@@ -88,7 +88,8 @@ def test_nothing_free_text_or_per_person_reaches_the_overview(engine):
         db.add(
             TeamNote(
                 team_id=uuid.UUID(team_id),
-                text="Offsite in Lisbon, ask Dana about it",
+                category="offsite",
+                memo="Offsite in Lisbon, ask Dana about it",
                 starts_on=WEEK.start,
                 ends_on=WEEK.end,
                 created_at=NOW,
@@ -98,7 +99,7 @@ def test_nothing_free_text_or_per_person_reaches_the_overview(engine):
     with session_scope(engine) as db:
         team = team_of(db, team_id)
         report = db.scalar(select(TeamReport).where(TeamReport.team_id == team.id))
-        assert "Lisbon" in json.dumps(report.body)  # the stored sentence carries the note
+        assert "Lisbon" not in json.dumps(report.body)  # the memo is never written into it
         text = json.dumps(view.overview(db, team, None, TODAY))
         record = view.finding_evidence(
             db, team, str(report.id), report.body["priorities"][0]["evidence_id"]

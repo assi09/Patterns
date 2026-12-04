@@ -220,28 +220,37 @@ def test_what_past_notes_were_followed_by_and_which_are_coming_up(engine):
     team_id = make_team(engine, effects=(Step("sleep_minutes", release, -75.0),))
     with session_scope(engine) as db:
         team = db.get(Team, uuid.UUID(team_id))
-        for text, start in (
-            ("Release 1.0", release),
-            ("Offsite", TODAY - timedelta(days=70)),  # nothing happened after it
-            ("Release 2.0", TODAY + timedelta(days=10)),
-            ("Planning week", TODAY + timedelta(days=60)),  # too far ahead to count
+        for category, start in (
+            ("launch", release),
+            ("offsite", TODAY - timedelta(days=70)),  # nothing happened after it
+            ("launch", TODAY + timedelta(days=10)),
+            ("workshop", TODAY + timedelta(days=60)),  # too far ahead to count
         ):
-            db.add(TeamNote(team_id=team.id, text=text, starts_on=start, created_at=NOW))
+            db.add(
+                TeamNote(
+                    team_id=team.id,
+                    category=category,
+                    starts_on=start,
+                    memo=f"Private words {category}",
+                    created_at=NOW,
+                )
+            )
         db.flush()
         box = TeamTools(db, team, TODAY, NOW)
         found = box.run("note_aftermath", {})
-        assert [n["note"] for n in found["coming_up"]] == ["Release 2.0"]
-        after = {p["note"]["note"]: p["team_after"] for p in found["past"]}
-        sleep_after_release = next(e for e in after["Release 1.0"] if e["metric"] == SLEEP)
+        coming = TODAY + timedelta(days=10)
+        assert [n["note"] for n in found["coming_up"]] == [f"Launch, {coming:%b} {coming.day}"]
+        assert "Private words" not in str(found)  # the memo is never read here
+        after = {p["note"]["category"]: p["team_after"] for p in found["past"]}
+        sleep_after_release = next(e for e in after["launch"] if e["metric"] == SLEEP)
         record = box.evidence[sleep_after_release["evidence_id"]]
         assert "p_value_adjusted" in record.stats  # corrected with the other tests
         assert _team_change_moved(record) and record.stats["median_change"] < 0
-        sleep_after_offsite = next(e for e in after["Offsite"] if e["metric"] == SLEEP)
+        sleep_after_offsite = next(e for e in after["offsite"] if e["metric"] == SLEEP)
         assert not _team_change_moved(box.evidence[sleep_after_offsite["evidence_id"]])
 
 
-def _crunch_team(engine, moved: bool) -> str:
-
+def _crunch_team(engine, moved: bool, past="launch", coming=("launch",)) -> str:
     release = TODAY - timedelta(days=40)
     effects = (
         (
@@ -254,71 +263,63 @@ def _crunch_team(engine, moved: bool) -> str:
     team_id = make_team(engine, effects=effects)
     with session_scope(engine) as db:
         team = db.get(Team, uuid.UUID(team_id))
-        db.add(TeamNote(team_id=team.id, text="Release 1.0", starts_on=release, created_at=NOW))
-        db.add(
-            TeamNote(
-                team_id=team.id,
-                text="Release 2.0",
-                starts_on=TODAY + timedelta(days=10),
-                created_at=NOW,
+        db.add(TeamNote(team_id=team.id, category=past, starts_on=release, created_at=NOW))
+        for i, category in enumerate(coming):
+            db.add(
+                TeamNote(
+                    team_id=team.id,
+                    category=category,
+                    starts_on=TODAY + timedelta(days=10 + 6 * i),
+                    created_at=NOW,
+                )
             )
-        )
     return team_id
 
 
-@pytest.mark.parametrize("judged_alike", [True, False])
-def test_a_coming_note_is_warned_about_from_what_a_past_one_was_followed_by(engine, judged_alike):
-    team_id = _crunch_team(engine, moved=True)
-    alike = ScriptedLLM.say("yes" if judged_alike else "no")
-    found, llm = run(engine, team_id, [alike])
+@pytest.mark.parametrize(
+    ("past", "coming", "warned"),
+    [
+        ("launch", "launch", True),
+        ("launch", "deadline", False),  # another type: not alike
+        ("other", "other", False),  # two "other" events need not be alike
+    ],
+)
+def test_a_coming_event_is_warned_about_from_a_past_one_of_its_type(engine, past, coming, warned):
+    # Matched by type in code (#246): no model reads the events' words, or is asked about them.
+    team_id = _crunch_team(engine, moved=True, past=past, coming=(coming,))
+    found, llm = run(engine, team_id, [])
     with session_scope(engine) as db:
         briefing = db.scalar(select(TeamReport)).body.get("briefing")
     assert found is not None
+    assert not any("Coming:" in str(r["messages"]) for r in llm.requests)
     summary = briefing["summary"]
-    asked = llm.requests[-1]["messages"][1]["content"]
-    assert "Release 2.0" in asked and "Release 1.0" in asked  # only the notes, nothing else
-    if judged_alike:
-        assert "Release 2.0 is on" in summary and "time asleep changed by a median -" in summary
+    if warned:
+        when = TODAY + timedelta(days=10)
+        assert f"Launch on {when:%a %b} {when.day}. In the two weeks after the launch on" in summary
+        assert "time asleep changed by a median -" in summary
         assert any(item["kind"] == "ahead" for item in briefing["items"])
     else:
-        assert "Release 2.0" not in summary
+        assert not any(item["kind"] == "ahead" for item in briefing["items"])
 
 
-def test_no_warning_and_no_question_when_nothing_followed_the_past_note(engine):
+def test_no_warning_when_nothing_followed_the_past_event(engine):
     team_id = _crunch_team(engine, moved=False)
-    found, llm = run(engine, team_id, [])
-    assert found is not None and "Release 2.0" not in found.text
-    assert not any("Coming:" in str(r["messages"]) for r in llm.requests)
+    found, _ = run(engine, team_id, [])
+    assert found is not None and "Launch on" not in found.text
 
 
-def test_note_matcher_outage_leaves_the_weekly_report_readable(engine):
-    team_id = _crunch_team(engine, moved=True)
-    found, llm = run(engine, team_id, [])
-    assert found and "Release 2.0" not in found.text
-    assert any("Coming:" in str(r["messages"]) for r in llm.requests)
-
-
-def test_completed_event_warning_survives_a_later_matcher_outage(engine):
-    team_id = _crunch_team(engine, moved=True)
-    with session_scope(engine) as db:
-        db.add(
-            TeamNote(
-                team_id=uuid.UUID(team_id),
-                text="Another release",
-                starts_on=TODAY + timedelta(days=16),
-                created_at=NOW,
-            )
-        )
-    found, _ = run(engine, team_id, [ScriptedLLM.say("yes")])
+def test_each_coming_event_of_the_type_gets_its_warning_with_its_evidence(engine):
+    team_id = _crunch_team(engine, moved=True, coming=("launch", "launch"))
+    found, _ = run(engine, team_id, [])
     assert found is not None
     with session_scope(engine) as db:
         report = db.scalar(select(TeamReport))
         warnings = [item for item in report.body["briefing"]["items"] if item["kind"] == "ahead"]
-        assert len(warnings) == 1
-        cited = [report.evidence[key] for key in warnings[0]["evidence_ids"]]
-        assert sum(e["tool"] == "team_note" for e in cited) == 2
-        assert any(e["tool"] == "team_change" for e in cited)
-        assert any(step.get("error") == "LLMError" for step in found.trace)
+        assert len(warnings) == 2
+        for warning in warnings:
+            cited = [report.evidence[key] for key in warning["evidence_ids"]]
+            assert sum(e["tool"] == "team_note" for e in cited) == 2
+            assert any(e["tool"] == "team_change" for e in cited)
 
 
 @pytest.mark.parametrize(
@@ -426,7 +427,7 @@ def test_fixed_brief_does_not_ask_a_model_to_match_events(engine):
     found, llm = run(engine, team_id, [], legacy=False)
     assert found.stop == "fixed_metrics"
     assert not llm.requests
-    assert "Release 2.0" not in found.text
+    assert "Launch on" not in found.text
 
 
 def test_fixed_brief_withholds_breathing_at_four_people_without_recovery_fallback(engine):

@@ -11,7 +11,7 @@ from app.api.errors import ApiError
 from app.db.daily import save_daily
 from app.db.models import HarnessSubmission, Team, TeamNote, User
 from app.sync.calendar import HARNESS_SOURCE, METRICS
-from app.teams import agent as team_agent
+from app.teams.event_schema import TeamEventIn, held_event
 
 
 def pending(db: Session, user: User) -> list[HarnessSubmission]:
@@ -61,25 +61,23 @@ def approve(db: Session, user: User, submission_id: str, now: datetime) -> Harne
         if "event_change" in row.payload:
             from app.teams.event_changes import EventChange, apply
 
+            change = dict(row.payload["event_change"])
+            if change.get("replacement") is not None:
+                change["replacement"] = held_event(change["replacement"])
             try:
-                apply(db, team, EventChange.model_validate(row.payload["event_change"]), now)
+                apply(db, team, EventChange.model_validate(change), now)
             except ValueError as exc:
                 raise ApiError(409, "event_changed", str(exc)) from None
             row.status, row.decided_at = "approved", now
             return row
-        from app.harness.tools import TeamEventIn
-
+        # Held before 2026-12-04, a submission may carry a free title: it is not kept (#246).
         try:
-            event = TeamEventIn.model_validate(row.payload).model_dump(mode="json")
+            event = TeamEventIn.model_validate(held_event(row.payload)).model_dump(mode="json")
         except ValueError:
             raise ApiError(422, "invalid_event", "This event payload is no longer valid.") from None
-        # The same screen as a note written in the app: the team agent's model reads notes.
-        if problem := team_agent._unsafe(event["title"], note=True):
-            raise ApiError(422, "unsafe_note", f"Not saved: {problem}")
         db.add(
             TeamNote(
                 team_id=team.id,
-                text=event["title"][:300],
                 starts_on=date.fromisoformat(event["starts_on"]),
                 ends_on=date.fromisoformat(event["ends_on"]) if event.get("ends_on") else None,
                 category=event.get("category"),

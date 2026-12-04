@@ -63,7 +63,8 @@ nothing stored specifically for Thursday night."*
       determine how much the action contributed".
 
     The live scores stand as recorded, the rebound caveat as a known limitation. 84/84 covers
-    the MCP scenarios tested; it does not close the note screen's gaps (#246).
+    the MCP scenarios tested; it did not close the note screen's gaps (#246, fixed on 2026-12-04
+    by making an event a type and dates: [teams.md](teams.md#team-events-a-type-dates-and-a-private-memo-2026-12-04)).
   - **Before merging:** the `expo-doctor` warning, checked on `main` and against Expo Go.
 
 ## Step 0: can the outcome be trusted? (done)
@@ -167,7 +168,7 @@ Those get the available observation with its limits, not a comparison.
 
 | Record | What it is | Example | Stored in (today) |
 |---|---|---|---|
-| **Event** | Something that happened or is scheduled. It can exist on its own | A deadline on Friday | `TeamNote`: free text (up to 300 characters) and optional dates. Made in the app, or through MCP by `send_team_event` (held, screened, approved in the app) |
+| **Event** | Something that happened or is scheduled. It can exist on its own | A deadline on Friday | `TeamNote`: a type, a start date and an optional end date, and the supervisor's private memo (read by nothing but their screen). Made in the app, or through MCP by `send_team_event` (type and dates only; held, approved in the app) |
 | **Team action** | A deliberate choice: proposed, approved or declined, then reported tried or untried | Keep Thursday evening free before the deadline | `TeamAction`: playbook change or custom, metric, dates, `proposed` → `approved` / `declined`, approval notifies members |
 | **Evidence** | An observation about a stated metric and period, with coverage, comparison dates where they apply, and where it came from | A weekly sleep finding covering that week; Thursday night's sleep | Report records (weekly change, four-week scan, change results), opened by `team_finding_evidence`. **No day-level team figure exists** |
 
@@ -183,7 +184,7 @@ Those get the available observation with its limits, not a comparison.
 
 | Record | Added | Why |
 |---|---|---|
-| Event (`team_notes`) | `category`: optional, one of deadline, launch, travel, holiday, reorganisation, onboarding, other; unset when no category was given | Through MCP an event is returned as its category and dates only. Its text is free and stays in the app (#246). An event saved without a category can still be found by date |
+| Event (`team_notes`) | `category`: required since 2026-12-04, one of deadline, launch, travel, holiday, reorganisation, onboarding, offsite, workshop, other; unset only on older notes | Every reader outside the supervisor's screen gets the category and dates, and wording written from them. The memo stays in the app (#246). An older note without a category reads "Team event" and can still be found by date |
 | Team action (`team_actions`) | `request_id`, unique per team, so a retry returns the same record; `recorded_via`, the assistant connection that recorded it, if any; `implementation`: `tried`, `not_tried` or unset (= unknown), with when and by whom; `event_id` and `finding` (report id and evidence id) for explicit links; `tracking`: optional, see below | The decision sequence: proposed, approved or declined, then implementation as reported. Approval and dates passing never imply "tried" |
 
 Recurring events are saved as separate dated occurrences in this milestone; no recurrence rule.

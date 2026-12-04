@@ -351,11 +351,12 @@ export function httpClient(baseUrl: string, fallback: ApiClient): ApiClient {
       ),
     getTeamNotes: (teamId) =>
       request<TeamNote[]>(baseUrl, `/teams/${encodeURIComponent(teamId)}/notes`),
-    addTeamNote: (teamId, text, startsOn, endsOn) =>
+    addTeamNote: (teamId, event) =>
       post<TeamNote>(baseUrl, `/teams/${encodeURIComponent(teamId)}/notes`, {
-        text,
-        startsOn: startsOn ?? null,
-        endsOn: endsOn ?? null,
+        category: event.category,
+        startsOn: event.startsOn,
+        endsOn: event.endsOn ?? null,
+        memo: event.memo ?? null,
       }),
     deleteTeamNote: (teamId, noteId) =>
       request<void>(

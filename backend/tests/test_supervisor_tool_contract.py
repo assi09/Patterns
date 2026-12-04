@@ -35,7 +35,7 @@ def test_future_revision_mismatch_does_not_claim_an_edit_or_create_a_submission(
     with session_scope(engine) as db:
         team = db.get(Team, uuid.UUID(team_id))
         boss = db.get(User, team.supervisor_id)
-        event = TeamNote(team_id=team.id, text="Generated launch", starts_on=TODAY)
+        event = TeamNote(team_id=team.id, memo="Generated launch", starts_on=TODAY)
         db.add(event)
         db.flush()
         event_id = event.id

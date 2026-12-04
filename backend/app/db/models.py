@@ -687,9 +687,10 @@ class TeamEvent(Base):
 
 TEAM_ACTION_KINDS = ("challenge", "message")
 TEAM_ACTION_STATUSES = ("proposed", "approved", "declined")
-# A team event's optional category (docs/change-memory.md): unset when none was given; "other"
-# for a known event that fits none. Assistants find past events by it; an event's text stays in
-# the app.
+# A team event's type (docs/change-memory.md), from a fixed menu; "other" for a team event that
+# fits none. Unset only on notes written before types were required. Everything said about an
+# event outside the supervisor's own screen is written from its type and dates
+# (app/teams/event_schema.py).
 EVENT_CATEGORIES = (
     "deadline",
     "launch",
@@ -697,6 +698,8 @@ EVENT_CATEGORIES = (
     "holiday",
     "reorganisation",
     "onboarding",
+    "offsite",
+    "workshop",
     "other",
 )
 # What the supervisor reported about a confirmed change; unset means unknown.
@@ -707,8 +710,9 @@ COMPARISONS = ("before_the_change", "observation_only")
 
 
 class TeamNote(Base):
-    """Something the supervisor told the team agent about the team's work: a deadline, a release,
-    an offsite. It explains timing; it never holds anything about a member."""
+    """A dated team event the supervisor recorded: a deadline, a launch, an offsite. It explains
+    timing. Its type and dates are what every reader gets; the memo is the supervisor's own,
+    shown only on their screen and read by nothing else (#246)."""
 
     __tablename__ = "team_notes"
     __table_args__ = (
@@ -722,10 +726,12 @@ class TeamNote(Base):
     team_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("teams.id", ondelete="CASCADE"), index=True
     )
-    text: Mapped[str] = mapped_column(String(300))
+    memo: Mapped[str | None] = mapped_column(String(300), default=None)
     starts_on: Mapped[date | None] = mapped_column(Date, default=None)
     ends_on: Mapped[date | None] = mapped_column(Date, default=None)
     category: Mapped[str | None] = mapped_column(String(16), default=None)
+    # Written before 2026-12-04 as free text: its words were moved to the memo, unread since.
+    legacy: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     # The supervisor's message it was made from, if any: deleting the note forgets that too.
     source_message_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, default=None)
     lifecycle: Mapped[str] = mapped_column(String(16), default="active", server_default="active")

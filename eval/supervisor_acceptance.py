@@ -181,7 +181,7 @@ def prepare(source):
             )
         note = TeamNote(
             team_id=team.id,
-            text="Generated acceptance launch",
+            memo="Generated acceptance launch",
             category="launch",
             starts_on=today + timedelta(days=5 if fresh else 4),
             created_at=now,

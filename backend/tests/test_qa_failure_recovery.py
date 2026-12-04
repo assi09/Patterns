@@ -34,7 +34,7 @@ class MailSink:
 def test_storage_failure_rolls_back_a_note_and_allows_a_safe_retry(engine, client):
     team_id = make_team(engine)
     headers = signed_in(client, engine, "boss@example.com")
-    body = {"text": "Synthetic release", "startsOn": NOW.date().isoformat()}
+    body = {"category": "launch", "startsOn": NOW.date().isoformat(), "memo": "Synthetic release"}
 
     def fail_insert(_connection, _cursor, statement, _parameters, _context, _many):
         if statement.lstrip().upper().startswith("INSERT INTO TEAM_NOTES"):

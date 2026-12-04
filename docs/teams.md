@@ -414,6 +414,39 @@ supervisor's own "email me" setting, as before. `PUT /teams/{id}/emails`; migrat
 `tests/test_teams.py`, `tests/test_team_email.py`, `tests/test_team_alerts.py` and
 `tests/test_disconnects.py`.
 
+### Team events: a type, dates and a private memo (2026-12-04)
+
+A team event (a deadline, a launch, an offsite) lets a change in the figures be read against what
+was happening. It used to be free text (up to 300 characters), read by the team agent's model,
+written into the weekly report and its email ("It lined up with your note: …") and screened by
+word lists. Those let "Sara has a cold" and "Half the team has the flu" through (#246); a check
+against the team's member list (#271) would have told the supervisor who joined, which members
+are promised they will not see. So no text is judged any more: an event is
+
+- a **type** from a fixed menu: deadline, launch, travel, holiday (team-wide: a public holiday or
+  an office closure, never one person's leave), reorganisation, onboarding, offsite, workshop,
+  other;
+- a **start date**, an optional end date, and its state (active or cancelled);
+- an optional **memo**, the supervisor's own, shown on their screen and read by nothing else.
+
+Every other reader gets wording the server writes from the type and dates
+(`app/teams/event_schema.py`), such as "Team offsite, Dec 1 to 2": the team agent, the weekly
+report and its email, MCP (`team_events`, `team_history`, `team_case`) and the briefing's
+heads-up, which now matches a coming event with a past one by type in code, without a model call
+("other" matches nothing). An assistant sends a type and dates only (`send_team_event`; any other
+field is refused). Whether an event is kept depends on its fields alone, never on who is in the
+team.
+
+Notes written before this keep their dates and type and are marked older; their words became the
+memo. A submission held with a free title is approved without it. Nothing was deleted.
+
+**Tested** (`tests/test_event_privacy.py`): words are stored in every place they can still be (a
+memo, an older note, an old revision snapshot, a held title), and no reader returns them: the
+report, the email, the agent's tools, the heads-up, and every MCP tool that takes a team,
+including any added later. The test fails when a reader is made to print the memo (checked by
+planting it in the report and in the agent's notes). The same event with a memo naming a member,
+a stranger or someone who left gets the same answer.
+
 ### What deserves an alert (2026-11-12)
 
 Being real is not enough: in a large team a change of minutes is significant and still not worth a
@@ -479,8 +512,8 @@ from its link with mood.
 
 ## The supervisor’s weekly briefing
 
-The Team tab shows a standalone briefing each week. Supervisors enter events under Team notes
-and can supply an event date directly. The personal agent still supports conversations.
+The Team tab shows a standalone briefing each week. Supervisors record dated team events under
+Actions (below). The personal agent still supports conversations.
 
 Code computes and ranks the weekly changes. With several qualifying findings, the model can
 choose up to three for the briefing. The highest-priority finding always leads. Every displayed

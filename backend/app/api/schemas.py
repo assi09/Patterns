@@ -3,8 +3,10 @@
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from pydantic.alias_generators import to_camel
+
+from app.teams.event_schema import MEMO_LENGTH, EventType, plain_memo
 
 
 class ApiModel(BaseModel):
@@ -746,24 +748,38 @@ class TeamPlay(ApiModel):
     days: int
 
 
-EventCategory = Literal[
-    "deadline", "launch", "travel", "holiday", "reorganisation", "onboarding", "other"
-]
+EventCategory = EventType
 
 
 class TeamNoteIn(ApiModel):
-    text: str = Field(min_length=1, max_length=300)
-    starts_on: date | None = None
+    """A team event: its type and dates. The memo is the supervisor's own: shown on their screen,
+    read by nothing else (#246)."""
+
+    category: EventCategory
+    starts_on: date
     ends_on: date | None = None
-    category: EventCategory | None = None  # optional; "other" for a known event that fits none
+    memo: str | None = Field(None, max_length=MEMO_LENGTH)
+
+    @field_validator("memo")
+    @classmethod
+    def _plain(cls, value: str | None) -> str | None:
+        return plain_memo(value)
+
+    @model_validator(mode="after")
+    def _in_order(self) -> "TeamNoteIn":
+        if self.ends_on is not None and self.ends_on < self.starts_on:
+            raise ValueError("The event ends before it starts.")
+        return self
 
 
 class TeamNote(ApiModel):
     id: str
-    text: str
+    label: str  # written from the type and dates, the words every other reader gets
+    category: EventCategory | None = None  # unset only on an older note
     starts_on: date | None = None
     ends_on: date | None = None
-    category: EventCategory | None = None
+    memo: str | None = None
+    older: bool = False  # written as free text before 2026-12-04; its words are the memo
     created_at: datetime
 
 

@@ -406,7 +406,7 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
 
     @server.tool(
         description="Supervisor-only saved team events: stable IDs, category, dates, state "
-        "and revision number; no free-text titles. Includes cancelled events. Use the "
+        "and revision number; no typed words. Includes cancelled events. Use the "
         "revision when requesting a change; archived events are omitted."
     )
     def team_events(team_id: TeamId) -> dict:
@@ -415,7 +415,7 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
     @server.tool(
         description="Request an edit, cancellation, reschedule or removal of a saved team "
         "event. Requires its stable ID and current revision. Edits/reschedules require a "
-        "complete replacement (title, dates, category), never guessed dates. Held for "
+        "complete replacement (category and dates), never guessed dates. Held for "
         "confirmation in the app. A revision mismatch proves no edit history: the supplied "
         "revision might never have existed. Read team_events for current state; do not retry "
         "a different revision without authorization. Removal archives and preserves history."
@@ -459,9 +459,10 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         )
 
     @server.tool(
-        description="Send a team event (a launch, a deadline) for your team's notes: a short "
-        "title, dates and an optional category (deadline, launch, travel, holiday, "
-        "reorganisation, onboarding, other). Held until you approve it in the Patterns app."
+        description="Send a team event for your team's notes: its category (deadline, launch, "
+        "travel, holiday, reorganisation, onboarding, offsite, workshop, other) and dates, "
+        "nothing typed; Patterns writes its wording. holiday is a team-wide day off, never one "
+        "person's leave. Held until you approve it in the Patterns app."
     )
     def send_team_event(team_id: TeamId, event: TeamEventIn) -> dict:
         return use(
@@ -478,12 +479,13 @@ def build(sessions: Sessions, public_url: str, timezone: str = "UTC") -> MCPServ
         "unknown; tracked or not; any outcome), each with records the supervisor linked, records "
         "nearby only by date (not a link, not a cause), and how much evidence exists for its "
         "dates. Filters, all optional: start, end (dates), category (deadline, launch, travel, "
-        "holiday, reorganisation, onboarding, other), play, metric, as_of (what was known that "
-        "day). Every filter given must hold. At most 20 cases a page: when `more` is above 0, "
-        "call again with only team_id and the returned next_cursor to get the rest of the same "
-        "lookup (same filters, same as_of); the last page has next_cursor null. Facts only: it "
-        "never ranks, recommends or says a change worked. The metric filter and tracked flag refer "
-        "to legacy single-metric tracking; fixed_followup gives the new observation dates."
+        "holiday, reorganisation, onboarding, offsite, workshop, other), play, metric, as_of "
+        "(what was known that day). Every filter given must hold. At most 20 cases a page: when "
+        "`more` is above 0, call again with only team_id and the returned next_cursor to get the "
+        "rest of the same lookup (same filters, same as_of); the last page has next_cursor null. "
+        "Facts only: it never ranks, recommends or says a change worked. The metric filter and "
+        "tracked flag refer to legacy single-metric tracking; fixed_followup gives the new "
+        "observation dates."
     )
     def team_history(
         team_id: TeamId,

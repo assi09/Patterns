@@ -389,7 +389,6 @@ Raised in the code with a fixed status and code (the message varies by case).
 | 422 | `invalid_survey` |
 | 422 | `invalid_timezone` |
 | 422 | `unsafe_change` |
-| 422 | `unsafe_note` |
 | 422 | `weak_password` |
 | 429 | `app_daily_limit` |
 | 429 | `daily_limit` |
@@ -1700,20 +1699,24 @@ Every explorer metric of one team week, or the week's state when there are none.
 | Field | Type | Required | Limits |
 |---|---|---|---|
 | `id` | string | yes |  |
-| `text` | string | yes |  |
+| `label` | string | yes |  |
+| `category` | `deadline` \| `launch` \| `travel` \| `holiday` \| `reorganisation` \| `onboarding` \| `offsite` \| `workshop` \| `other` or null |  |  |
 | `startsOn` | string (date) or null |  |  |
 | `endsOn` | string (date) or null |  |  |
-| `category` | `deadline` \| `launch` \| `travel` \| `holiday` \| `reorganisation` \| `onboarding` \| `other` or null |  |  |
+| `memo` | string or null |  |  |
+| `older` | boolean |  | default `False` |
 | `createdAt` | string (date-time) | yes |  |
 
 ### TeamNoteIn
 
+A team event: its type and dates. The memo is the supervisor's own: shown on their screen, read by nothing else (#246).
+
 | Field | Type | Required | Limits |
 |---|---|---|---|
-| `text` | string | yes | min length 1, max length 300 |
-| `startsOn` | string (date) or null |  |  |
+| `category` | `deadline` \| `launch` \| `travel` \| `holiday` \| `reorganisation` \| `onboarding` \| `offsite` \| `workshop` \| `other` | yes |  |
+| `startsOn` | string (date) | yes |  |
 | `endsOn` | string (date) or null |  |  |
-| `category` | `deadline` \| `launch` \| `travel` \| `holiday` \| `reorganisation` \| `onboarding` \| `other` or null |  |  |
+| `memo` | string or null |  |  |
 
 ### TeamObserved
 

@@ -816,17 +816,39 @@ export interface PlanChange {
   days?: number; // 7 to 28
 }
 
-/** Something the supervisor told the agent about the team's work, such as a deadline. */
+/** A team event's type, from a fixed menu; "holiday" is a team-wide day off. */
 export type EventCategory =
-  'deadline' | 'launch' | 'travel' | 'holiday' | 'reorganisation' | 'onboarding' | 'other';
+  | 'deadline'
+  | 'launch'
+  | 'travel'
+  | 'holiday'
+  | 'reorganisation'
+  | 'onboarding'
+  | 'offsite'
+  | 'workshop'
+  | 'other';
 
+/**
+ * A dated team event. Everything outside the supervisor's own screen (the team agent, the
+ * Monday report and its email, assistants through MCP) gets only `label`, written by the server
+ * from the type and dates. The memo is the supervisor's: shown here, read by nothing else.
+ */
 export interface TeamNote {
   id: string;
-  text: string;
+  label: string;
+  category: EventCategory | null; // null only on a note written before types
   startsOn: ISODate | null;
   endsOn: ISODate | null;
-  category?: EventCategory | null;
+  memo: string | null;
+  older: boolean; // written as free text before 2026-12-04; its words are now the memo
   createdAt: ISODateTime;
+}
+
+export interface TeamNoteIn {
+  category: EventCategory;
+  startsOn: ISODate;
+  endsOn?: ISODate | null;
+  memo?: string | null;
 }
 
 /** A change in a team aggregate, raised once; ended when it no longer holds. */
@@ -1172,12 +1194,7 @@ export interface ApiClient {
     rating: Rating | null,
   ): Promise<TeamChatMessage>;
   getTeamNotes(teamId: string): Promise<TeamNote[]>;
-  addTeamNote(
-    teamId: string,
-    text: string,
-    startsOn?: ISODate | null,
-    endsOn?: ISODate | null,
-  ): Promise<TeamNote>;
+  addTeamNote(teamId: string, event: TeamNoteIn): Promise<TeamNote>;
   deleteTeamNote(teamId: string, noteId: string): Promise<void>;
   getTeamAlerts(teamId: string): Promise<TeamAlert[]>; // newest first
   getTeamActions(teamId: string): Promise<TeamAction[]>; // newest first

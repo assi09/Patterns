@@ -126,7 +126,7 @@ def main() -> None:
         def note(t, category, start, end, made, text):
             n = TeamNote(
                 team_id=t.id,
-                text=text,
+                memo=text,
                 starts_on=start,
                 ends_on=end,
                 category=category,

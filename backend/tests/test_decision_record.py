@@ -141,7 +141,7 @@ def test_links_are_only_to_the_teams_own_event_and_finding(engine):
     team_id = reported(engine)
     with session_scope(engine) as db:
         team = team_of(db, team_id)
-        event = TeamNote(team_id=team.id, text="Release", starts_on=TODAY, category="deadline")
+        event = TeamNote(team_id=team.id, memo="Release", starts_on=TODAY, category="deadline")
         db.add(event)
         db.flush()
         overview = view.overview(db, team, WEEK.start, TODAY)
@@ -333,7 +333,7 @@ def test_an_event_category_survives_approval(engine):
     team_id = make_team(engine)
     with session_scope(engine) as db:
         boss_user = boss(db)
-        event = tools.TeamEventIn(title="Release", starts_on=TODAY, category="deadline")
+        event = tools.TeamEventIn(starts_on=TODAY, category="deadline")
         held = tools.send_team_event(db, boss_user, team_id, event, TOKEN, NOW)
         from app.harness import approvals
 

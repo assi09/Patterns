@@ -30,7 +30,6 @@ from app.db.models import (
 from app.reminders import store
 from app.reminders.schedule import zone
 from app.sync import calendar
-from app.teams import agent as team_agent
 from app.teams import explorer, playbook, pulse, reports, view, wellbeing
 from app.teams import memberships as teams
 from app.teams import observed as observed_text
@@ -442,12 +441,9 @@ def send_calendar_days(
 def send_team_event(
     db: Session, user: User, team_id: str, event: TeamEventIn, token_id, now: datetime
 ) -> dict:
-    """A team event for the supervisor's notes; held for them to approve."""
+    """A team event for the supervisor's notes, as its type and dates; held for them to approve.
+    Nothing typed is sent, so nothing is screened, and the team's members play no part (#246)."""
     team = _supervised(db, user, team_id)
-    # Screened like a note written in the app (the team agent's model reads notes), so an
-    # instruction, a person singled out or someone's health is refused before it is even held.
-    if problem := team_agent._unsafe(event.title, note=True):
-        raise HarnessError(f"Not sent: {problem}")
     _in_range(event.starts_on, now.date())
     if event.ends_on is not None:
         _in_range(event.ends_on, now.date())
@@ -847,7 +843,8 @@ def team_events(db: Session, user: User, team_id: str) -> dict:
             }
             for n in rows
         ],
-        "note": "Free-text titles and notes are not returned. Dates are context, not causes.",
+        "note": "An event is its type and dates; the supervisor's memo stays in the app. Dates "
+        "are context, not causes.",
     }
 
 
@@ -868,8 +865,6 @@ def change_team_event(
             event = TeamEventIn.model_validate(change.replacement)
             if event.ends_on and event.ends_on < event.starts_on:
                 raise ValueError("The event ends before it starts.")
-            if problem := team_agent._unsafe(event.title, note=True):
-                raise ValueError(f"Not sent: {problem}")
             _in_range(event.starts_on, now.date())
             if event.ends_on:
                 _in_range(event.ends_on, now.date())

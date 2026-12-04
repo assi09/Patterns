@@ -23,7 +23,7 @@ def test_distinct_pending_edits_cannot_overwrite_a_newer_revision(engine):
         db.add(boss)
         db.flush()
         team = memberships.create_team(db, boss, "Synthetic team", None, NOW)
-        note = TeamNote(team_id=team.id, text="Synthetic launch", starts_on=NOW.date())
+        note = TeamNote(team_id=team.id, memo="Synthetic launch", starts_on=NOW.date())
         db.add(note)
         db.flush()
         rows = [
