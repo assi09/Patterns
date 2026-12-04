@@ -5,6 +5,7 @@ import { Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useConnectRequest, useDecideConnectRequest } from '@/api/hooks';
+import { BrandLogo } from '@/components/BrandLogo';
 import { AuthForm } from '@/components/AuthForm';
 import { Text } from '@/components/Text';
 import { Button } from '@/components/ui';
@@ -146,6 +147,7 @@ function Frame({ children }: { children?: React.ReactNode }) {
       contentContainerStyle={[styles.frame, { paddingTop: insets.top + spacing.xl }]}
     >
       <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <BrandLogo height={28} />
         {children}
       </View>
     </ScrollView>

@@ -17,6 +17,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ApiError } from '@/api/http';
+import { BrandLogo } from '@/components/BrandLogo';
 import { PressableScale } from '@/components/PressableScale';
 import { Text } from '@/components/Text';
 import { useSession } from '@/lib/session';
@@ -141,6 +142,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const form = (
     <View style={styles.form}>
       <View style={styles.heading}>
+        <BrandLogo height={36} />
         <Text variant="display" style={styles.title}>
           {copy.title}
         </Text>
