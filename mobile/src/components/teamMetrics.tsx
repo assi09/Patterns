@@ -296,6 +296,7 @@ export function TeamMetricView({ record }: { record: TeamMetricEvidence }) {
         <Section title="How this was worked out">
           <View style={styles.explain}>
             <Text>{record.measured}</Text>
+            {record.usualMeans ? <Text>{record.usualMeans}</Text> : null}
             {record.derivation ? <Text>{record.derivation}</Text> : null}
             <Text color="muted">{record.method}</Text>
             {record.zeroAndMissing ? <Text color="muted">{record.zeroAndMissing}</Text> : null}

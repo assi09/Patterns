@@ -307,8 +307,13 @@ function Focus({
         ) : null}
       </Text>
       <Text variant="caption" color="muted">
-        against each person&apos;s own previous 28 days
+        against each person&apos;s own {datesText(data.baseline)}, the 28 days before
       </Text>
+      {row.usual ? (
+        <Text variant="caption" color="muted">
+          usual {row.usual.text}
+        </Text>
+      ) : null}
       <View style={styles.facts}>
         {moved ? <DeltaChip text={moved} direction={record?.mostMoved} /> : null}
         <DeltaChip
@@ -397,6 +402,11 @@ function MetricCell({
           </Text>
         ) : null}
       </Text>
+      {figure && row.usual ? (
+        <Text variant="caption" color="muted" numberOfLines={1}>
+          usual {row.usual.text}
+        </Text>
+      ) : null}
       <View style={styles.cellFoot}>
         <Text variant="caption" color="faint" numberOfLines={1} style={{ flexShrink: 1 }}>
           {figure ? `${row.contributors} people` : rowDetail(row, minimum)}

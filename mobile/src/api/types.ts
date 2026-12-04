@@ -910,6 +910,10 @@ export interface TeamFindingEvidence {
   baselineLabel?: string | null;
   outcome?: ChangeResult['outcome'] | null;
   outcomeLabel?: string | null;
+  // The team's usual and this week's level, medians from the same people as the change.
+  usual?: ChangeFigure | null;
+  thisWeek?: ChangeFigure | null;
+  usualMeans?: string | null;
 }
 
 /**
@@ -930,6 +934,9 @@ export interface TeamMetricRow {
   evidenceId: string;
   contributors: number;
   change?: ChangeFigure | null; // the median of members' changes, only with a figure
+  // The team's usual and this week's level, medians from the same people as the change.
+  usual?: ChangeFigure | null;
+  thisWeek?: ChangeFigure | null;
   withheld?: string | null; // why there is no figure
 }
 
@@ -970,6 +977,10 @@ export interface TeamMetricEvidence {
   change?: ChangeFigure | null;
   mostMoved?: 'up' | 'down' | null; // which way most contributors moved; never the counts
   mostMeans?: string | null; // what "most" means, in words: a minimum, not the share that moved
+  // The team's usual and this week's level, medians from the same people as the change.
+  usual?: ChangeFigure | null;
+  thisWeek?: ChangeFigure | null;
+  usualMeans?: string | null;
   coverage?: { contributors: number; minimum: number; roster: number; withAnyData: number } | null;
   withheld?: string | null;
   measured?: string | null;

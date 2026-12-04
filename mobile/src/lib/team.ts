@@ -62,6 +62,8 @@ export interface ChangeRow {
   members: number;
   moved: MostMoved;
   median: number | null;
+  usual: number | null; // the team's usual level, stored units (backend analysis.team._levels)
+  thisWeek: number | null; // and this week's
   minimum?: number; // with too little data: how many people were needed
   evidenceId?: string; // the record behind it, opened from the report
 }
@@ -89,6 +91,8 @@ function changeRow(section: ReportSection, evidence: Evidence | undefined, minim
     members: number('members'),
     moved: mostMoved(stats.most_moved),
     median: typeof stats.median_change === 'number' ? stats.median_change : null,
+    usual: typeof stats.median_usual === 'number' ? stats.median_usual : null,
+    thisWeek: typeof stats.median_week === 'number' ? stats.median_week : null,
     ...(status === 'not_enough_data' && { minimum }),
     evidenceId: section.evidenceId,
   } satisfies ChangeRow;
@@ -340,4 +344,13 @@ export function hrDetail(team: Pick<SupervisedTeam, 'hrEmail' | 'hrInvited'>): s
   }
   // checkin-v4: the supervisor is never a recipient (docs/escalation.md).
   return 'Check-in alerts go to HR only, for people who turned them on; you are never told of one';
+}
+
+/**
+ * "usual 7 h 12 min": what a tile's change is measured from, the team's median of each person's
+ * own 28-day average. This week's median level is left to the evidence page, which explains why
+ * it need not equal the usual plus the median change. Nothing for a report made before levels.
+ */
+export function usualNote(row: Pick<ChangeRow, 'metric' | 'usual'>): string | undefined {
+  return row.usual === null ? undefined : `usual ${formatWithUnit(row.metric, row.usual)}`;
 }
