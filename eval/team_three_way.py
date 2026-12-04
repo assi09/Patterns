@@ -112,18 +112,53 @@ async def read() -> dict:
         async with ClientSession(s[0], s[1]) as session:
             await session.initialize()
             result = await session.call_tool("team_overview", {"team_id": T["team_a"]})
-            return json.loads(" ".join(getattr(c, "text", "") for c in result.content))
+            latest = json.loads(" ".join(getattr(c, "text", "") for c in result.content))
+            # The week asked by its date. Since 2026-11-27 the seed also stores a report for the
+            # dataset's last week, which a read without a week returns as the latest stored
+            # report; and the report is made today, so an as_of before today rightly finds none.
+            result = await session.call_tool(
+                "team_overview", {"team_id": T["team_a"], "week": WEEK.start.isoformat()}
+            )
+            asked = json.loads(" ".join(getattr(c, "text", "") for c in result.content))
+            return latest, asked
 
 
-got = asyncio.run(read())
+got, asked = asyncio.run(read())
 server.should_exit = True
-weekly = got.get("weekly_report") or {}
+# Since the #246 fix MCP rebuilds each line from the computed fields rather than echo a stored
+# sentence, so the report and MCP are compared figure by figure (2026-12-04): the value to the
+# precision shown, the people counted, which way most moved, and changed, steady or withheld.
+selected = (asked.get("selection") or {}).get("selected_week") or {}
+check("MCP returns the report's week", selected.get("start") == WEEK.start.isoformat())
+rows = asked.get("this_week_vs_previous_four") or {}
+shown = {
+    r["metric"]: ("changed", r["change"]["value"], r["contributors"], r["most_moved"])
+    for r in rows.get("changed", [])
+} | {
+    r["metric"]: ("steady", r["change"]["value"], r["contributors"], r["most_moved"])
+    for r in rows.get("steady", [])
+} | {r["metric"]: ("withheld", None, r["contributors"], None) for r in rows.get("withheld_metrics", [])}
+
+
+def agrees(e) -> bool:
+    metric, got = e.metrics[0], shown.get(e.metrics[0])
+    if got is None:
+        return False
+    if not e.sufficient:
+        return got[0] == "withheld" and got[2] == e.stats["members"]
+    scale = 60.0 if metric == "bedtime_hour" else 1.0  # shown in minutes
+    within = 0.5 if metric == "bedtime_hour" else 0.05
+    return (
+        got[0] == ("changed" if metric in changed else "steady")
+        and abs(got[1] - e.stats["median_change"] * scale) <= within + 1e-9
+        and got[2] == e.stats["members"]
+        and got[3] == e.stats.get("most_moved")
+    )
+
+
 check(
-    "MCP returns the report's week", weekly.get("week_start") == WEEK.start.isoformat()
-)
-check(
-    "report and MCP agree, every figure line in order",
-    weekly.get("figures") == stored_order,
+    "dataset and MCP agree, figure by figure (value, people, band, state)",
+    len(shown) == len(stats.changes) and all(agrees(e) for e in stats.changes),
 )
 check(
     "dataset and MCP agree on the latest readings as of 2020-01-13",
