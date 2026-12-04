@@ -27,6 +27,15 @@ Fixed before any team, report or alert was looked at (2026-12-03):
   out. Nobody is in two teams. The sizes were first 4, 6, 13 and 20 (LifeSnaps) and 10 (PMData);
   only 30 LifeSnaps and 15 PMData people are covered in their chosen weeks, so they were set to
   4, 6, 8 and 12, and 15, before any team was made.
+- **Changed 2026-12-04, after the teams had been shown** (so not a rule fixed beforehand):
+  Fitbit records heart rate variability, breathing rate and skin temperature only on some
+  devices, so in a random cut most LifeSnaps teams fell below 5 people on them and the demo
+  never showed them. Now each LifeSnaps team says whether it needs those three night metrics
+  (`NIGHT`): such a team is cut first, from the covered people who have all three in the shown
+  week and the 28 days before (the app's own rule, `member_means`); the other teams are cut from
+  everyone left. The shuffle and `SEED` are unchanged. 16 of the 30 covered people have all
+  three, so the sizes are Elm 10 and Douglas 6 (all three), Birch 10 and Aspen 4 (any). Values
+  are still never changed and missing readings stay missing.
 - **Columns**: the metrics the app reads, as the datasets name them; no score is carried over
   (the app computes its own) and PMData's reported training load is left out.
 """
@@ -41,32 +50,40 @@ from pathlib import Path
 
 import pandas as pd
 import real_data
-from app.analysis.team import week_of
+from app.analysis.team import member_means, prepare, week_of
 from app.teams import explorer, reports, research
 from sick_alert_real import temperature_by_key
 
 SEED = 20261205
 OUT = Path("data/demo/research_bundle.json.gz")
-# (name, member email prefix, dataset, size), cut in this order from each dataset's shuffle.
+# (name, member email prefix, dataset, size, needs the night metrics), cut in this order from
+# each dataset's shuffle: the teams that need the night metrics first.
 TEAMS = [
-    ("Aspen (LifeSnaps research data)", "demo-aspen", "lifesnaps", 4),
-    ("Birch (LifeSnaps research data)", "demo-birch", "lifesnaps", 6),
-    ("Cedar (PMData research data)", "demo-cedar", "pmdata", 15),
-    ("Douglas (LifeSnaps research data)", "demo-douglas", "lifesnaps", 8),
-    ("Elm (LifeSnaps research data)", "demo-elm", "lifesnaps", 12),
+    ("Elm (LifeSnaps research data)", "demo-elm", "lifesnaps", 10, True),
+    ("Douglas (LifeSnaps research data)", "demo-douglas", "lifesnaps", 6, True),
+    ("Birch (LifeSnaps research data)", "demo-birch", "lifesnaps", 10, False),
+    ("Aspen (LifeSnaps research data)", "demo-aspen", "lifesnaps", 4, False),
+    ("Cedar (PMData research data)", "demo-cedar", "pmdata", 15, False),
 ]
+# Recorded only by some Fitbit devices: a team that needs them is made of people who have all three.
+NIGHT = ("hrv_ms", "respiratory_rate", "skin_temp_variation_c")
 WORN_MINUTES = 600
 MIN_WORN = 5
 MIN_NIGHTS = 14
 BEFORE, AFTER = 28, 6
 COMPUTED = {"strain", "stress_score", "recovery_score"}
-KEEP = ({m.key for m in explorer.CATALOG} - COMPUTED) | {"wear_minutes", "sedentary_minutes"}
+KEEP = ({m.key for m in explorer.CATALOG} - COMPUTED) | {
+    "wear_minutes",
+    "sedentary_minutes",
+}
 
 
 def covered(frame: pd.DataFrame, monday: date) -> bool:
     week = frame.loc[pd.Timestamp(monday) : pd.Timestamp(monday + timedelta(days=6))]
     before = frame.loc[
-        pd.Timestamp(monday - timedelta(days=BEFORE)) : pd.Timestamp(monday - timedelta(days=1))
+        pd.Timestamp(monday - timedelta(days=BEFORE)) : pd.Timestamp(
+            monday - timedelta(days=1)
+        )
     ]
     worn = int((week.get("wear_minutes", pd.Series(dtype=float)) >= WORN_MINUTES).sum())
     return worn >= MIN_WORN and int(before["sleep_minutes"].notna().sum()) >= MIN_NIGHTS
@@ -95,12 +112,28 @@ def moved(frame: pd.DataFrame, shift: timedelta, today: date) -> pd.DataFrame:
     frame = frame[frame.index < pd.Timestamp(today)]
     frame = frame.dropna(how="all")
     full = pd.date_range(frame.index.min(), frame.index.max(), freq="D")
-    return frame.reindex(full)  # one row per day, so the bundle stores a start and a length
+    return frame.reindex(
+        full
+    )  # one row per day, so the bundle stores a start and a length
+
+
+def has_night(frame: pd.DataFrame, last_week: date) -> bool:
+    """Whether a moved person has every night metric in the shown week and the 28 days before,
+    by the same rule the app's figures use."""
+    prepared = prepare(frame)
+    week = week_of(last_week)
+    return all(member_means(prepared, metric, week) is not None for metric in NIGHT)
 
 
 def member(frame: pd.DataFrame) -> dict:
-    values = {c: [None if pd.isna(v) else float(v) for v in frame[c]] for c in frame.columns}
-    return {"first": frame.index[0].date().isoformat(), "days": len(frame), "values": values}
+    values = {
+        c: [None if pd.isna(v) else float(v) for v in frame[c]] for c in frame.columns
+    }
+    return {
+        "first": frame.index[0].date().isoformat(),
+        "days": len(frame),
+        "values": values,
+    }
 
 
 def main() -> None:
@@ -120,10 +153,25 @@ def main() -> None:
         assert shift.days % 7 == 0 and week_of(monday + shift).start == last_week
         wanted = [t for t in TEAMS if t[2] == dataset]
         if sum(t[3] for t in wanted) > len(keys):
-            raise SystemExit(f"{dataset}: {len(keys)} covered, fewer than the teams need.")
+            raise SystemExit(
+                f"{dataset}: {len(keys)} covered, fewer than the teams need."
+            )
+        frames_of = {k: moved(people[k], shift, args.today) for k in keys}
+        left = list(keys)  # in shuffle order; nobody is in two teams
         at = 0
-        for name, prefix, _, size in wanted:
-            frames = [moved(people[k], shift, args.today) for k in keys[at : at + size]]
+        for name, prefix, _, size, night in wanted:
+            pool = (
+                [k for k in left if has_night(frames_of[k], last_week)]
+                if night
+                else left
+            )
+            if len(pool) < size:
+                raise SystemExit(
+                    f"{name}: {len(pool)} people qualify, fewer than {size}."
+                )
+            chosen = pool[:size]
+            left = [k for k in left if k not in chosen]
+            frames = [frames_of[k] for k in chosen]
             at += size
             teams.append(
                 {
