@@ -704,6 +704,17 @@ export interface TeamEmails {
   disconnects: boolean; // how many members stopped syncing, never who
 }
 
+/** A team whose HR contact the user is, for removing someone who left. */
+export interface HrTeam {
+  id: string;
+  name: string;
+}
+
+/** The answer to a removal: the same text whether or not the address was a member. */
+export interface RemovalReply {
+  message: string;
+}
+
 export interface TeamReportSummary {
   week: Window; // Monday to Sunday
   status: 'ready' | 'withheld'; // withheld: fewer people with data than the minimum
@@ -1129,6 +1140,8 @@ export interface ApiClient {
     email: string | null,
   ): Promise<{ email: string | null; invited: boolean }>; // supervisors: links an HR account, or emails an invitation
   setTeamEmails(teamId: string, emails: TeamEmails): Promise<SupervisedTeam>; // supervisors
+  removeTeamMember(teamId: string, email: string): Promise<RemovalReply>; // supervisor or HR
+  getHrTeams(): Promise<HrTeam[]>; // HR: the teams whose contact they are
   leaveTeam(teamId: string): Promise<void>;
   getTeams(): Promise<SupervisedTeam[]>; // supervisors only
   createTeam(name: string): Promise<SupervisedTeam>;

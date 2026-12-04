@@ -45,6 +45,7 @@ export const keys = {
   google: ['google', 'status'] as const,
   myTeams: ['me', 'teams'] as const,
   teams: ['teams'] as const,
+  hrTeams: ['hr', 'teams'] as const,
   myCheckins: ['me', 'checkins'] as const,
   checkins: ['checkins'] as const,
   calendar: ['calendar', 'status'] as const,
@@ -740,6 +741,20 @@ export function useSetTeamEmails() {
       api.setTeamEmails(teamId, emails),
     onSuccess: () => client.invalidateQueries({ queryKey: keys.teams }),
   });
+}
+
+/** Removes someone who left; the reply reads the same whether or not they were a member. */
+export function useRemoveTeamMember() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ teamId, email }: { teamId: string; email: string }) =>
+      api.removeTeamMember(teamId, email),
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.teams }),
+  });
+}
+
+export function useHrTeams(enabled = true) {
+  return useQuery({ queryKey: keys.hrTeams, queryFn: api.getHrTeams, enabled });
 }
 
 export function useLeaveTeam() {

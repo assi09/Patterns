@@ -70,6 +70,8 @@ import type {
   TeamMetrics,
   TeamFindingView,
   TeamReport,
+  HrTeam,
+  RemovalReply,
 } from './types';
 
 const DAYS = 28;
@@ -2467,6 +2469,24 @@ export const mockClient: ApiClient = {
       team.hrInvited = linked ? null : address;
       return { email: address, invited: !linked };
     }),
+  removeTeamMember: (teamId, email) =>
+    later<RemovalReply>(() => {
+      const team = supervisedTeams.find((t) => t.id === teamId);
+      if (!team) throw new ApiError('No such team.', 'not_found', 404);
+      const address = email.trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) {
+        throw new ApiError('Enter an email address.', 'invalid_email', 422);
+      }
+      // The mock keeps no roster of names, so like the backend it answers the same either way.
+      return { message: `If they were in ${team.name}, they are no longer counted from now on.` };
+    }),
+  getHrTeams: () =>
+    later<HrTeam[]>(() =>
+      supervisedTeams
+        .filter((t) => t.hrEmail)
+        .map((t) => ({ id: t.id, name: t.name }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    ),
   setTeamEmails: (teamId, emails) =>
     later(() => {
       const team = supervisedTeams.find((t) => t.id === teamId);
