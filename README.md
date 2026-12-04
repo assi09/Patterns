@@ -143,9 +143,19 @@ current checkout. Each case gets a temporary SQLite database and a separate resu
 ```
 
 `-n auto` runs the backend tests in parallel on every core. The 3,499 tests take about 33 minutes
-one at a time. To test only the team product, leave out the 1,662 tests of the retired individual
-app: `pytest -q -n auto -m "not personal"`. CI still runs every test. How the two sets were chosen
-and how long each takes are in [docs/testing.md](docs/testing.md).
+one at a time and about 15 minutes on 4 cores. CI runs every one on every pull request, split
+across four runners (about 7 minutes); each run is listed under the repository's Actions tab.
+
+For a quicker local check (about 9.5 minutes on 4 cores, less with more cores), run the team
+product's tests without the 29 statistical tests that repeat a check over many random seeds:
+
+```bash
+(source .venv/bin/activate && cd backend && pytest -q -n auto -m "not slow and not personal")
+```
+
+An agent whose commands are stopped after a few minutes can run the suite in four parts, one
+after another: `FA_TEST_SHARD=1/4 pytest -q -n auto`, then `2/4`, `3/4` and `4/4`. How the sets
+were chosen and how long each takes are in [docs/testing.md](docs/testing.md).
 
 **4. The evaluation.** The current results, each with the revision it was measured on, are in
 [docs/current.md](docs/current.md). Methods and the command behind each result are in

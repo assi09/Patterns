@@ -105,6 +105,9 @@ cd backend && ruff check . && ruff format --check . && pytest -q -n auto
 - Tests listed in `backend/tests/legacy_tests.txt` cover only the retired individual app (marked
   `personal`); CI runs them all the same. A new test is the team product's: do not add it there
   ([docs/testing.md](docs/testing.md)).
+- Tests listed in `backend/tests/slow_tests.txt` (marked `slow`) are the team's many-seed
+  statistical tests; CI runs them too. `pytest -q -n auto -m "not slow and not personal"` is a
+  quicker local check, not a replacement for the full run before a merge.
 - Statistical tests must not depend on one lucky seed: assert properties over many seeds
   (false-positive rate near alpha, unbiased estimates, interval coverage, power).
 - When ingestion changes, also run it on the real local export (`Takeout/`, if present) and check

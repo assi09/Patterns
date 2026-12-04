@@ -12,8 +12,14 @@ From `backend/`, with the virtual environment active:
 |---|---|---|
 | Everything, as CI runs it | `pytest -q -n auto` | 3,499 |
 | The team product only | `pytest -q -n auto -m "not personal"` | 1,837 |
+| **Quick check**: the team product without its many-seed statistical tests | `pytest -q -n auto -m "not slow and not personal"` | 1,803 |
 | The retired individual app only | `pytest -q -n auto -m personal` | 1,662 |
+| The many-seed statistical tests only | `pytest -q -n auto -m slow` | 34 |
 | One CI shard (1 to 4) | `FA_TEST_SHARD=1/4 pytest -q -n auto` | about a quarter of the time |
+
+The marks combine with a shard: `FA_TEST_SHARD=1/4 pytest -q -n auto -m "not slow"`. An agent
+whose commands are stopped after a few minutes can run the four shards one after another; each
+is about a quarter of the run.
 
 `-n auto` (pytest-xdist, in `backend[dev]`) starts one worker per core. Tests can run side by
 side because each builds its own SQLite database, and each Postgres test creates and drops its
@@ -26,6 +32,19 @@ own database. The Postgres tests run only when `FA_TEST_POSTGRES_URL` is set, as
 | Everything, one test at a time (before) | CI, 1 core | 33 min 30 s (run 47363251129) |
 | Everything, in parallel | CI, 4 cores | 20 min 10 s (run 47381041325) |
 | Everything, 4 shards in parallel (now) | CI, 4 runners × 4 cores | 7 min 1 s from start to the `backend` check (run 47390539013): shards 3 min 16 s to 5 min 41 s, 3,499 passed, coverage 95% |
+
+Without coverage or Postgres, as on a reader's own machine (run 47425932361, one 4-core runner
+per row, main at `13cbfa9`; installing `backend[dev]` took 25 to 28 s):
+
+| Set | Passed | Skipped (Postgres) | Time |
+|---|---|---|---|
+| Everything | 3,483 | 16 | 15 min 10 s |
+| The team product only | 1,821 | 16 | 17 min 19 s |
+| Quick check (`not slow and not personal`) | 1,787 | 16 | 9 min 34 s |
+
+Each row is one run on a different runner, and runners vary: the team set took longer than
+everything here, though it is a subset. A machine with more cores is faster in proportion; the
+tests use one worker per core.
 
 The two slowest tests are team tests that must stay: a team where nothing changed rarely shows a
 lasting change (`test_team_scan.py`, about 4 minutes on CI), and calm people almost never raise
@@ -63,6 +82,17 @@ So the team run covers every line of team and shared code that the full suite co
 that is not listed counts as the team product's, so a new test is never left out. When every test
 file is collected and the list names a test that no longer exists, pytest stops with an error, so
 the list cannot go stale silently.
+
+## Which tests are slow
+
+`backend/tests/slow_tests.txt` lists 29 team test functions (34 cases) that repeat a check over
+20 to 600 random seeds or made-up teams, to show a rate: false alarms stay rare when nothing
+changed, and planted changes are usually found. They were chosen on 2026-12-04 from CI run
+47381041325: team test functions (not in `legacy_tests.txt`) that loop over at least 20 seeds
+and took at least 3 s. Together they took 866 s of the suite's 3,862 s. No test about security,
+privacy, sign-in or isolation is listed. They run in CI like every other test; the mark only
+lets a quick local check skip them. A stale entry stops pytest with an error, as for the legacy
+list.
 
 ## CI
 
