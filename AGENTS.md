@@ -98,10 +98,13 @@ Run what applies, from the repository root unless noted.
 
 ```bash
 source .venv/bin/activate          # python3 -m venv .venv && pip install -e "backend[dev]" first time
-cd backend && ruff check . && ruff format --check . && pytest -q
+cd backend && ruff check . && ruff format --check . && pytest -q -n auto
 ```
 
 - New behavior gets tests, including the unhappy paths (bad input, missing data, malformed files).
+- Tests listed in `backend/tests/legacy_tests.txt` cover only the retired individual app (marked
+  `personal`); CI runs them all the same. A new test is the team product's: do not add it there
+  ([docs/testing.md](docs/testing.md)).
 - Statistical tests must not depend on one lucky seed: assert properties over many seeds
   (false-positive rate near alpha, unbiased estimates, interval coverage, power).
 - When ingestion changes, also run it on the real local export (`Takeout/`, if present) and check
