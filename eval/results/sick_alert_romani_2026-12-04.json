@@ -1,0 +1,1029 @@
+{
+ "ran": "2026-12-04",
+ "experiment_only": true,
+ "plan": "eval/sick_alert_romani_plan_2026-12-03.md",
+ "plan_commit": "77433b6",
+ "script_commit": "de4c697",
+ "script_uncommitted_changes": false,
+ "command": "PYTHONPATH=backend:eval python eval/sick_alert_romani.py (repository root)",
+ "data": "LifeSnaps (Fitbit Sense, 2021), temperature joined on the loader key",
+ "floors": {
+  "resting_hr": 8.0,
+  "respiratory_rate": 3.0,
+  "skin_temp_variation_c": 0.7
+ },
+ "hrv_options": [
+  "25%",
+  "2SD",
+  "max(25%,2SD)"
+ ],
+ "planted_sizes": {
+  "medium": {
+   "resting_hr": 5,
+   "hrv_ms": -10,
+   "respiratory_rate": 1.0,
+   "skin_temp_variation_c": 0.5
+  },
+  "test_large": {
+   "resting_hr": 8,
+   "hrv_ms": -15,
+   "respiratory_rate": 2.0,
+   "skin_temp_variation_c": 1.0
+  },
+  "large": {
+   "resting_hr": 8,
+   "hrv_ms": -15,
+   "respiratory_rate": 3.0,
+   "skin_temp_variation_c": 1.0
+  },
+  "double": {
+   "resting_hr": 16,
+   "hrv_ms": -30,
+   "respiratory_rate": 6.0,
+   "skin_temp_variation_c": 2.0
+  }
+ },
+ "target": "fewer than 1 fire per 1,000 eligible two-night pairs, met as observed",
+ "integrity": {
+  "nights_agreeing_with_unusual_night_module": 5636,
+  "nights_with_median_lines_recomputed": 300
+ },
+ "coverage": {
+  "tuning_30": {
+   "people": 30,
+   "people_with_an_eligible_night": 20,
+   "eligible_nights": 1003,
+   "eligible_two_night_pairs": 864,
+   "eligible_nights_by_readable_signals": {
+    "all_four": 873,
+    "missing_skin_temp_variation_c": 61,
+    "missing_resting_hr": 5,
+    "missing_respiratory_rate": 54,
+    "missing_hrv_ms": 10
+   }
+  },
+  "reported_apart_21": {
+   "people": 21,
+   "people_with_an_eligible_night": 16,
+   "eligible_nights": 778,
+   "eligible_two_night_pairs": 706,
+   "eligible_nights_by_readable_signals": {
+    "missing_skin_temp_variation_c": 10,
+    "all_four": 739,
+    "missing_respiratory_rate": 12,
+    "missing_hrv_ms": 16,
+    "missing_resting_hr": 1
+   }
+  }
+ },
+ "formulations": {
+  "median / HRV 25%": {
+   "tuning_30": {
+    "two_nights": {
+     "a_ordinary": {
+      "fires": 0,
+      "eligible_nights": 864,
+      "rate": 0.0,
+      "per_1000_nights": 0.0,
+      "upper_95": 0.003461,
+      "upper_95_per_1000": 3.461,
+      "per_person_per_1000_max": 0.0,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": true,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 15,
+       "of": 864,
+       "share": 0.0174
+      },
+      "test_large": {
+       "found": 136,
+       "of": 864,
+       "share": 0.1574
+      },
+      "large": {
+       "found": 270,
+       "of": 864,
+       "share": 0.3125
+      },
+      "double": {
+       "found": 831,
+       "of": 864,
+       "share": 0.9618
+      }
+     }
+    },
+    "one_night_reference": {
+     "a_ordinary": {
+      "fires": 5,
+      "eligible_nights": 1003,
+      "rate": 0.004985,
+      "per_1000_nights": 4.985,
+      "upper_95": 0.010453,
+      "upper_95_per_1000": 10.453,
+      "per_person_per_1000_max": 27.78,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": false,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 51,
+       "of": 998,
+       "share": 0.0511
+      },
+      "test_large": {
+       "found": 292,
+       "of": 998,
+       "share": 0.2926
+      },
+      "large": {
+       "found": 492,
+       "of": 998,
+       "share": 0.493
+      },
+      "double": {
+       "found": 975,
+       "of": 998,
+       "share": 0.977
+      }
+     }
+    }
+   },
+   "reported_apart_21": {
+    "two_nights": {
+     "a_ordinary": {
+      "fires": 2,
+      "eligible_nights": 706,
+      "rate": 0.002833,
+      "per_1000_nights": 2.833,
+      "upper_95": 0.00889,
+      "upper_95_per_1000": 8.89,
+      "per_person_per_1000_max": 51.28,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": false,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 9,
+       "of": 704,
+       "share": 0.0128
+      },
+      "test_large": {
+       "found": 127,
+       "of": 704,
+       "share": 0.1804
+      },
+      "large": {
+       "found": 241,
+       "of": 704,
+       "share": 0.3423
+      },
+      "double": {
+       "found": 701,
+       "of": 704,
+       "share": 0.9957
+      }
+     }
+    },
+    "one_night_reference": {
+     "a_ordinary": {
+      "fires": 6,
+      "eligible_nights": 778,
+      "rate": 0.007712,
+      "per_1000_nights": 7.712,
+      "upper_95": 0.015164,
+      "upper_95_per_1000": 15.164,
+      "per_person_per_1000_max": 97.56,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": false,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 35,
+       "of": 772,
+       "share": 0.0453
+      },
+      "test_large": {
+       "found": 268,
+       "of": 772,
+       "share": 0.3472
+      },
+      "large": {
+       "found": 411,
+       "of": 772,
+       "share": 0.5324
+      },
+      "double": {
+       "found": 771,
+       "of": 772,
+       "share": 0.9987
+      }
+     }
+    }
+   }
+  },
+  "median / HRV 2SD": {
+   "tuning_30": {
+    "two_nights": {
+     "a_ordinary": {
+      "fires": 0,
+      "eligible_nights": 864,
+      "rate": 0.0,
+      "per_1000_nights": 0.0,
+      "upper_95": 0.003461,
+      "upper_95_per_1000": 3.461,
+      "per_person_per_1000_max": 0.0,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": true,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 8,
+       "of": 864,
+       "share": 0.0093
+      },
+      "test_large": {
+       "found": 90,
+       "of": 864,
+       "share": 0.1042
+      },
+      "large": {
+       "found": 204,
+       "of": 864,
+       "share": 0.2361
+      },
+      "double": {
+       "found": 807,
+       "of": 864,
+       "share": 0.934
+      }
+     }
+    },
+    "one_night_reference": {
+     "a_ordinary": {
+      "fires": 2,
+      "eligible_nights": 1003,
+      "rate": 0.001994,
+      "per_1000_nights": 1.994,
+      "upper_95": 0.006264,
+      "upper_95_per_1000": 6.264,
+      "per_person_per_1000_max": 21.28,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": false,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 47,
+       "of": 1001,
+       "share": 0.047
+      },
+      "test_large": {
+       "found": 256,
+       "of": 1001,
+       "share": 0.2557
+      },
+      "large": {
+       "found": 439,
+       "of": 1001,
+       "share": 0.4386
+      },
+      "double": {
+       "found": 958,
+       "of": 1001,
+       "share": 0.957
+      }
+     }
+    }
+   },
+   "reported_apart_21": {
+    "two_nights": {
+     "a_ordinary": {
+      "fires": 1,
+      "eligible_nights": 706,
+      "rate": 0.001416,
+      "per_1000_nights": 1.416,
+      "upper_95": 0.006702,
+      "upper_95_per_1000": 6.702,
+      "per_person_per_1000_max": 25.64,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": false,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 5,
+       "of": 705,
+       "share": 0.0071
+      },
+      "test_large": {
+       "found": 88,
+       "of": 705,
+       "share": 0.1248
+      },
+      "large": {
+       "found": 183,
+       "of": 705,
+       "share": 0.2596
+      },
+      "double": {
+       "found": 697,
+       "of": 705,
+       "share": 0.9887
+      }
+     }
+    },
+    "one_night_reference": {
+     "a_ordinary": {
+      "fires": 3,
+      "eligible_nights": 778,
+      "rate": 0.003856,
+      "per_1000_nights": 3.856,
+      "upper_95": 0.009936,
+      "upper_95_per_1000": 9.936,
+      "per_person_per_1000_max": 48.78,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": false,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 25,
+       "of": 775,
+       "share": 0.0323
+      },
+      "test_large": {
+       "found": 230,
+       "of": 775,
+       "share": 0.2968
+      },
+      "large": {
+       "found": 351,
+       "of": 775,
+       "share": 0.4529
+      },
+      "double": {
+       "found": 771,
+       "of": 775,
+       "share": 0.9948
+      }
+     }
+    }
+   }
+  },
+  "median / HRV max(25%,2SD)": {
+   "tuning_30": {
+    "two_nights": {
+     "a_ordinary": {
+      "fires": 0,
+      "eligible_nights": 864,
+      "rate": 0.0,
+      "per_1000_nights": 0.0,
+      "upper_95": 0.003461,
+      "upper_95_per_1000": 3.461,
+      "per_person_per_1000_max": 0.0,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": true,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 7,
+       "of": 864,
+       "share": 0.0081
+      },
+      "test_large": {
+       "found": 89,
+       "of": 864,
+       "share": 0.103
+      },
+      "large": {
+       "found": 202,
+       "of": 864,
+       "share": 0.2338
+      },
+      "double": {
+       "found": 807,
+       "of": 864,
+       "share": 0.934
+      }
+     }
+    },
+    "one_night_reference": {
+     "a_ordinary": {
+      "fires": 2,
+      "eligible_nights": 1003,
+      "rate": 0.001994,
+      "per_1000_nights": 1.994,
+      "upper_95": 0.006264,
+      "upper_95_per_1000": 6.264,
+      "per_person_per_1000_max": 21.28,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": false,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 45,
+       "of": 1001,
+       "share": 0.045
+      },
+      "test_large": {
+       "found": 252,
+       "of": 1001,
+       "share": 0.2517
+      },
+      "large": {
+       "found": 432,
+       "of": 1001,
+       "share": 0.4316
+      },
+      "double": {
+       "found": 958,
+       "of": 1001,
+       "share": 0.957
+      }
+     }
+    }
+   },
+   "reported_apart_21": {
+    "two_nights": {
+     "a_ordinary": {
+      "fires": 1,
+      "eligible_nights": 706,
+      "rate": 0.001416,
+      "per_1000_nights": 1.416,
+      "upper_95": 0.006702,
+      "upper_95_per_1000": 6.702,
+      "per_person_per_1000_max": 25.64,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": false,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 5,
+       "of": 705,
+       "share": 0.0071
+      },
+      "test_large": {
+       "found": 82,
+       "of": 705,
+       "share": 0.1163
+      },
+      "large": {
+       "found": 175,
+       "of": 705,
+       "share": 0.2482
+      },
+      "double": {
+       "found": 697,
+       "of": 705,
+       "share": 0.9887
+      }
+     }
+    },
+    "one_night_reference": {
+     "a_ordinary": {
+      "fires": 3,
+      "eligible_nights": 778,
+      "rate": 0.003856,
+      "per_1000_nights": 3.856,
+      "upper_95": 0.009936,
+      "upper_95_per_1000": 9.936,
+      "per_person_per_1000_max": 48.78,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": false,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 25,
+       "of": 775,
+       "share": 0.0323
+      },
+      "test_large": {
+       "found": 220,
+       "of": 775,
+       "share": 0.2839
+      },
+      "large": {
+       "found": 342,
+       "of": 775,
+       "share": 0.4413
+      },
+      "double": {
+       "found": 771,
+       "of": 775,
+       "share": 0.9948
+      }
+     }
+    }
+   }
+  },
+  "edge / HRV 25%": {
+   "tuning_30": {
+    "two_nights": {
+     "a_ordinary": {
+      "fires": 0,
+      "eligible_nights": 864,
+      "rate": 0.0,
+      "per_1000_nights": 0.0,
+      "upper_95": 0.003461,
+      "upper_95_per_1000": 3.461,
+      "per_person_per_1000_max": 0.0,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": true,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 2,
+       "of": 864,
+       "share": 0.0023
+      },
+      "test_large": {
+       "found": 32,
+       "of": 864,
+       "share": 0.037
+      },
+      "large": {
+       "found": 69,
+       "of": 864,
+       "share": 0.0799
+      },
+      "double": {
+       "found": 778,
+       "of": 864,
+       "share": 0.9005
+      }
+     }
+    },
+    "one_night_reference": {
+     "a_ordinary": {
+      "fires": 1,
+      "eligible_nights": 1003,
+      "rate": 0.000997,
+      "per_1000_nights": 0.997,
+      "upper_95": 0.004721,
+      "upper_95_per_1000": 4.721,
+      "per_person_per_1000_max": 5.18,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": true,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 14,
+       "of": 1002,
+       "share": 0.014
+      },
+      "test_large": {
+       "found": 111,
+       "of": 1002,
+       "share": 0.1108
+      },
+      "large": {
+       "found": 197,
+       "of": 1002,
+       "share": 0.1966
+      },
+      "double": {
+       "found": 941,
+       "of": 1002,
+       "share": 0.9391
+      }
+     }
+    }
+   },
+   "reported_apart_21": {
+    "two_nights": {
+     "a_ordinary": {
+      "fires": 1,
+      "eligible_nights": 706,
+      "rate": 0.001416,
+      "per_1000_nights": 1.416,
+      "upper_95": 0.006702,
+      "upper_95_per_1000": 6.702,
+      "per_person_per_1000_max": 25.64,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": false,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 4,
+       "of": 705,
+       "share": 0.0057
+      },
+      "test_large": {
+       "found": 18,
+       "of": 705,
+       "share": 0.0255
+      },
+      "large": {
+       "found": 52,
+       "of": 705,
+       "share": 0.0738
+      },
+      "double": {
+       "found": 678,
+       "of": 705,
+       "share": 0.9617
+      }
+     }
+    },
+    "one_night_reference": {
+     "a_ordinary": {
+      "fires": 3,
+      "eligible_nights": 778,
+      "rate": 0.003856,
+      "per_1000_nights": 3.856,
+      "upper_95": 0.009936,
+      "upper_95_per_1000": 9.936,
+      "per_person_per_1000_max": 48.78,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": false,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 9,
+       "of": 775,
+       "share": 0.0116
+      },
+      "test_large": {
+       "found": 63,
+       "of": 775,
+       "share": 0.0813
+      },
+      "large": {
+       "found": 142,
+       "of": 775,
+       "share": 0.1832
+      },
+      "double": {
+       "found": 759,
+       "of": 775,
+       "share": 0.9794
+      }
+     }
+    }
+   }
+  },
+  "edge / HRV 2SD": {
+   "tuning_30": {
+    "two_nights": {
+     "a_ordinary": {
+      "fires": 0,
+      "eligible_nights": 864,
+      "rate": 0.0,
+      "per_1000_nights": 0.0,
+      "upper_95": 0.003461,
+      "upper_95_per_1000": 3.461,
+      "per_person_per_1000_max": 0.0,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": true,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 2,
+       "of": 864,
+       "share": 0.0023
+      },
+      "test_large": {
+       "found": 19,
+       "of": 864,
+       "share": 0.022
+      },
+      "large": {
+       "found": 48,
+       "of": 864,
+       "share": 0.0556
+      },
+      "double": {
+       "found": 752,
+       "of": 864,
+       "share": 0.8704
+      }
+     }
+    },
+    "one_night_reference": {
+     "a_ordinary": {
+      "fires": 1,
+      "eligible_nights": 1003,
+      "rate": 0.000997,
+      "per_1000_nights": 0.997,
+      "upper_95": 0.004721,
+      "upper_95_per_1000": 4.721,
+      "per_person_per_1000_max": 5.18,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": true,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 8,
+       "of": 1002,
+       "share": 0.008
+      },
+      "test_large": {
+       "found": 92,
+       "of": 1002,
+       "share": 0.0918
+      },
+      "large": {
+       "found": 168,
+       "of": 1002,
+       "share": 0.1677
+      },
+      "double": {
+       "found": 927,
+       "of": 1002,
+       "share": 0.9251
+      }
+     }
+    }
+   },
+   "reported_apart_21": {
+    "two_nights": {
+     "a_ordinary": {
+      "fires": 1,
+      "eligible_nights": 706,
+      "rate": 0.001416,
+      "per_1000_nights": 1.416,
+      "upper_95": 0.006702,
+      "upper_95_per_1000": 6.702,
+      "per_person_per_1000_max": 25.64,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": false,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 1,
+       "of": 705,
+       "share": 0.0014
+      },
+      "test_large": {
+       "found": 15,
+       "of": 705,
+       "share": 0.0213
+      },
+      "large": {
+       "found": 43,
+       "of": 705,
+       "share": 0.061
+      },
+      "double": {
+       "found": 658,
+       "of": 705,
+       "share": 0.9333
+      }
+     }
+    },
+    "one_night_reference": {
+     "a_ordinary": {
+      "fires": 3,
+      "eligible_nights": 778,
+      "rate": 0.003856,
+      "per_1000_nights": 3.856,
+      "upper_95": 0.009936,
+      "upper_95_per_1000": 9.936,
+      "per_person_per_1000_max": 48.78,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": false,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 5,
+       "of": 775,
+       "share": 0.0065
+      },
+      "test_large": {
+       "found": 59,
+       "of": 775,
+       "share": 0.0761
+      },
+      "large": {
+       "found": 126,
+       "of": 775,
+       "share": 0.1626
+      },
+      "double": {
+       "found": 750,
+       "of": 775,
+       "share": 0.9677
+      }
+     }
+    }
+   }
+  },
+  "edge / HRV max(25%,2SD)": {
+   "tuning_30": {
+    "two_nights": {
+     "a_ordinary": {
+      "fires": 0,
+      "eligible_nights": 864,
+      "rate": 0.0,
+      "per_1000_nights": 0.0,
+      "upper_95": 0.003461,
+      "upper_95_per_1000": 3.461,
+      "per_person_per_1000_max": 0.0,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": true,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 2,
+       "of": 864,
+       "share": 0.0023
+      },
+      "test_large": {
+       "found": 18,
+       "of": 864,
+       "share": 0.0208
+      },
+      "large": {
+       "found": 47,
+       "of": 864,
+       "share": 0.0544
+      },
+      "double": {
+       "found": 749,
+       "of": 864,
+       "share": 0.8669
+      }
+     }
+    },
+    "one_night_reference": {
+     "a_ordinary": {
+      "fires": 1,
+      "eligible_nights": 1003,
+      "rate": 0.000997,
+      "per_1000_nights": 0.997,
+      "upper_95": 0.004721,
+      "upper_95_per_1000": 4.721,
+      "per_person_per_1000_max": 5.18,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": true,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 8,
+       "of": 1002,
+       "share": 0.008
+      },
+      "test_large": {
+       "found": 91,
+       "of": 1002,
+       "share": 0.0908
+      },
+      "large": {
+       "found": 166,
+       "of": 1002,
+       "share": 0.1657
+      },
+      "double": {
+       "found": 925,
+       "of": 1002,
+       "share": 0.9232
+      }
+     }
+    }
+   },
+   "reported_apart_21": {
+    "two_nights": {
+     "a_ordinary": {
+      "fires": 1,
+      "eligible_nights": 706,
+      "rate": 0.001416,
+      "per_1000_nights": 1.416,
+      "upper_95": 0.006702,
+      "upper_95_per_1000": 6.702,
+      "per_person_per_1000_max": 25.64,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": false,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 1,
+       "of": 705,
+       "share": 0.0014
+      },
+      "test_large": {
+       "found": 15,
+       "of": 705,
+       "share": 0.0213
+      },
+      "large": {
+       "found": 43,
+       "of": 705,
+       "share": 0.061
+      },
+      "double": {
+       "found": 658,
+       "of": 705,
+       "share": 0.9333
+      }
+     }
+    },
+    "one_night_reference": {
+     "a_ordinary": {
+      "fires": 3,
+      "eligible_nights": 778,
+      "rate": 0.003856,
+      "per_1000_nights": 3.856,
+      "upper_95": 0.009936,
+      "upper_95_per_1000": 9.936,
+      "per_person_per_1000_max": 48.78,
+      "per_person_per_1000_median": 0.0,
+      "met_as_observed": false,
+      "shown_at_95": false,
+      "nights_needed_to_show_with_zero_fires": 2995
+     },
+     "planted_found": {
+      "medium": {
+       "found": 5,
+       "of": 775,
+       "share": 0.0065
+      },
+      "test_large": {
+       "found": 55,
+       "of": 775,
+       "share": 0.071
+      },
+      "large": {
+       "found": 122,
+       "of": 775,
+       "share": 0.1574
+      },
+      "double": {
+       "found": 750,
+       "of": 775,
+       "share": 0.9677
+      }
+     }
+    }
+   }
+  }
+ },
+ "admissible_on_tuning": [
+  "median / HRV 25%",
+  "median / HRV 2SD",
+  "median / HRV max(25%,2SD)",
+  "edge / HRV 25%",
+  "edge / HRV 2SD",
+  "edge / HRV max(25%,2SD)"
+ ],
+ "chosen": "median / HRV 25%",
+ "passes_on_the_21": false,
+ "chosen_against_live_one_night_message": {
+  "tuning_30": {
+   "both": 0,
+   "two_nights_only": 0,
+   "live_one_night_only": 8,
+   "neither": 995
+  },
+  "reported_apart_21": {
+   "both": 2,
+   "two_nights_only": 0,
+   "live_one_night_only": 6,
+   "neither": 770
+  }
+ }
+}
