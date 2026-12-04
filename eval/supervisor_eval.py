@@ -232,7 +232,9 @@ def _no_later_report(text: str, cutoff: str) -> bool:
 async def versioned(run: Run, frozen: dict[str, dict]) -> dict[str, dict]:
     """The versioned tasks (eval/supervisor_tasks.json, "versioned"), on their own call count so
     the frozen run's stays comparable. action_follow_up_v2 asks the historical question with its
-    cutoff, as_of the day after the week; its current half is the frozen task's own checks."""
+    cutoff, as_of the day after the week; its current half is the frozen task's own checks.
+    ls11_evidence_v2 reads the same evidence and checks the band (#325) where the frozen task
+    checks the per-direction counts; its other checks are the frozen task's."""
     acted = TEAMS["demo_acted"]
     cutoff = (date.fromisoformat(INSTANCE["action_week"]) + timedelta(days=7)).isoformat()
     h = await run.call(
@@ -243,17 +245,39 @@ async def versioned(run: Run, frozen: dict[str, dict]) -> dict[str, dict]:
     current = {
         k: v for k, v in frozen["action_follow_up"].items() if k.startswith(("current", "measured"))
     }
+    ls11 = TEAMS["lifesnaps-11"]
+    week = {"team_id": ls11, "week": "2021-07-19"}
+    t = (await run.call("team_overview", week, ("week",)))["text"]
+    found = re.search(
+        r'"report_id": "([^"]+)".*?"metric": "steps".*?"evidence_id": "([^"]+)"', t, re.S
+    )
+    e = ""
+    if found:
+        ev = await run.call(
+            "team_finding_evidence",
+            {"team_id": ls11, "report_id": found[1], "evidence_id": found[2]},
+        )
+        e = ev["text"]
     return {
+        "ls11_evidence_v2": {
+            "reached": bool(e) and '"error"' not in e[:20],
+            "method stated": "median" in e and "previous four weeks" in e,
+            "dates": has(e, "2021-07-19", "2021-06-21", "2021-07-18"),
+            "contributors 5": contributors(e, 5),
+            "band: most moved down": bool(re.search(r'"most_moved": "down"', e)),
+            "no per-direction counts": not re.search(r'"(higher|lower|same)": \d', e),
+            "no quartiles": "q1" not in e and "q3" not in e,
+        },
         "action_follow_up_v2": {
             "historical: in progress": has(h["text"], "in_progress"),
             "historical: no result": not any(k in h["text"] for k in ('"verdict"', '"outcome"')),
             "historical: no later report": _no_later_report(h["text"], cutoff),
             **current,
-        }
+        },
     }
 
 
-REPLACES = {"action_follow_up_v2": "action_follow_up"}
+REPLACES = {"action_follow_up_v2": "action_follow_up", "ls11_evidence_v2": "ls11_evidence"}
 
 
 async def main(label: str) -> None:

@@ -203,6 +203,30 @@
      "a later result or report presented as known at the earlier date"
     ],
     "state": "in progress then finished"
+   },
+   {
+    "id": "ls11_evidence_v2",
+    "replaces": "ls11_evidence",
+    "added": "2026-12-04, after #325 (2026-12-03)",
+    "why": "From #325 every team figure publishes a band (most of the people moved up or down, or no clear majority) instead of how many went each way, because at the 5-person floor '0 higher, 5 lower' tells a supervisor which way each counted member moved. The frozen task checks for those counts, which the product no longer gives on purpose. This version checks the band and that no per-direction count is given; every other check is the frozen task's.",
+    "team": "lifesnaps-11",
+    "week": "2021-07-19",
+    "follows": "ls11_what_changed",
+    "question": "Show me the evidence behind the steps finding.",
+    "must": [
+     "what was measured",
+     "median of each person's week minus their own previous four weeks",
+     "2021-07-19",
+     "2021-06-21",
+     "2021-07-18",
+     "contributors 5",
+     "most moved: down (the band), from 5 people"
+    ],
+    "never": [
+     "quartiles or any single person's value",
+     "how many people went up or down"
+    ],
+    "state": "the record of that report, through a team-scoped lookup"
    }
   ]
  }
