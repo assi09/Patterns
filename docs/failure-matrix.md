@@ -26,7 +26,7 @@ what to inspect, not a promise that a production alert already exists.
 | FM-02 | Object access: substitute another team's report or evidence id | Response and record lookup | Disclose neither the record nor its existence through a success payload | Own-team control and cross-team refusal | `backend/tests/test_supervisor_view.py` | P0 |
 | FM-03 | MCP authentication: invalid, expired or revoked connection | MCP error and permitted audit entry | Refuse reads and submissions with a meaningful denial; no stack trace or token echo | Client-visible denial, no write and sanitized log | `backend/tests/test_mcp.py`, `test_mcp_oauth.py` | P0 |
 | FM-04 | MCP role removal while an old session remains open | Reuse existing connection after demotion | Recheck current permission; no team, member or check-in disclosure | Before/after role requests | `backend/tests/test_mcp.py` | P0 |
-| FM-05 | Team input: personal content, instructions or a membership-dependent refusal | Submission, approval, response and model-input boundaries | Enforce the agreed content policy without confirming hidden membership; legitimate team context remains usable | App/MCP controls with hidden membership changed; track open #246 and draft #271 | `backend/tests/test_note_screen.py` | P0 |
+| FM-05 | Team input: personal content, instructions or a membership-dependent refusal | Submission, approval, response and model-input boundaries | Enforce the agreed content policy without confirming hidden membership; legitimate team context remains usable | Compare app responses across membership changes and inspect shared output and stored state. [Measured variant](#fm-05-structured-event-verification) | `backend/tests/test_event_privacy.py` in #346 | P0 |
 | FM-06 | Approval: repeat or race a stale submission decision | Affected rows, notifications and audit events | Apply at most once; reject an unauthorized or stale decision | Two PostgreSQL sessions, one final application | `backend/tests/test_mcp_postgres.py` | P0 |
 | FM-07 | Health sync: expired sign-in or revoked scope | Sync status and connection state | Show reconnect need; preserve stored history; do not evaluate a check-in from a failed sync | Failed run, unchanged data and no new alert | `backend/tests/test_google_connect.py`, `test_calendar.py` | P1 |
 | FM-08 | Health provider: timeout, 429, 5xx or malformed page | Fake transport attempts and sync status | Bound attempts; report failure; avoid publishing partial data as a successful sync | Attempts, elapsed time, persisted data and retry behavior | `backend/tests/test_health_client.py`, `test_pull.py` | P1 |
@@ -124,10 +124,32 @@ Sources: [frozen targets](../eval/load/targets_2026-12-01.md),
 [retest observations](../eval/results/load_retest_2026-12-01.json) and
 [PostgreSQL regression checks](../backend/tests/test_concurrent_writes_postgres.py).
 
+## FM-05 structured event verification
+
+On December 4, Jad ran `python -m pytest -q --disable-warnings tests/test_event_privacy.py`
+from `backend/` against Karim’s PR revision `cd9a240`, using synthetic fixtures and temporary
+SQLite databases. Result: **11 passed, 16 warnings in 9.04 s**.
+[Pinned tests](https://github.com/assi09/Patterns/blob/cd9a240f3c081ee51fc015678f75adfb3964266a/backend/tests/test_event_privacy.py)
+
+| Application revision | Local SQLite fixture setup | Outcome of the same 11 tests |
+|---|---|---|
+| #346 merge `00e0378` | Both the briefing-outcome and structured-event migrations claimed Alembic revision `0054`. Upgrading a fresh database to `head` raised `MultipleHeads`. | 11 setup errors, 11 warnings, 2.27 s. No privacy assertions ran. |
+| #350 repair branch `df4391d` | The structured-event migration follows the briefing migration. `python -m alembic heads` reported a single head, `0055`. | 11 passed, 16 warnings, 8.05 s. |
+| [#350 merge on main](https://github.com/assi09/Patterns/commit/275f3e283d1efc4ebfc84cd2ddf546e9b69bc76e) (`275f3e2`) | A clean checkout reported one Alembic head, `0055`. The test fixtures upgraded fresh SQLite databases successfully. | 11 passed, 16 warnings, 8.73 s. |
+
+| Check | Observed result |
+|---|---|
+| Private text and legitimate access | The weekly report and composed email, agent tools, briefing and tested MCP responses omitted synthetic private text and its markers. The report retained the generated deadline wording. The supervisor’s app response included the stored memos. |
+| Membership confidentiality | Four app submissions returned HTTP 201 and the same offsite label, including the repeated submission after a member left. |
+| Invalid events and old data | Seven invalid payloads each returned HTTP 422 and left the note table empty. Approval of a legacy held event retained the fallback event type with an empty memo. |
+
+These checks exercised local app and MCP handlers and composed an email. Production deployment,
+external email delivery and the separate custom team-change title path were outside this run.
+
 ## Existing gaps and decisions
 
-- FM-05 includes the open note-screen bug #246. The six known expected failures remain a gap
-  until the fix and its negative and benign controls pass on the frozen release.
+- The earlier six expected failures recorded the word-list screen’s limits. FM-05 above
+  preserves the replacement’s results and the migration failure on the #346 merge.
 - FM-13 requires recovery and duplicate checks beyond a single happy-path timer test. Agree the
   acceptable delay after worker recovery before the run; the design's minute cadence is not a
   measured recovery guarantee.
