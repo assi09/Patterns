@@ -199,12 +199,19 @@ Two services in the `patterns` project, both from this repository, each with a v
    | Waiting for approval | an account waiting over 2 h | someone is stuck at the door |
    | Weekly run not finished | the due week's scheduled run never started, crashed or is still running, for 15 min, from the first week a `--scheduled` run was recorded for | the Monday job did not do its work, whatever reports exist |
    | Weekly reports missing | a team that existed at the due run has no report and no finished run recorded it as paused, for 15 min | a team got no report; withheld and paused teams do not count |
-   | Weekly emails not sent | a due report is still not emailed after 1 h | a supervisor did not get the Monday email |
-   | Check-in alerts overdue | an alert waits 10 min past its hour, for 5 min | an alert that should have reached its recipients (HR; also the supervisor under `checkin-v3`) has not |
+   | Weekly emails not sent | a due report is still not emailed after 1 h; demo teams' reports, built with `--no-email` on purpose, do not count | a supervisor did not get the Monday email |
+   | Monday briefings missing | a ready report of the due week has no briefing, for 1 h | the supervisor sees the figures without the five-metric summary |
+   | Assistant calls failing | more than 3 failed MCP calls in an hour (refused calls do not count) | a supervisor's Claude, ChatGPT or Codex cannot read the team figures |
+   | Check-in alerts overdue | an alert waits 10 min past its hour, for 5 min | an alert that should have reached the team's HR contact has not (the supervisor never receives one since `checkin-v4`) |
 
-   The last four were added 2026-11-29, and `backend/tests/test_team_monitoring.py` checks the
-   numbers they read. Grafana loads them on its next deploy, from the image; that deploy is a
-   production change of its own.
+   Check-in alerts overdue and the three weekly alerts before it were added 2026-11-29, and
+   `backend/tests/test_team_monitoring.py` checks the numbers they read. On 2026-12-04, Monday
+   briefings missing and Assistant calls failing were added, and the email count left demo teams
+   out. The same day, "Answers failing" was found counting every code-made Monday briefing as a
+   failed answer since 2026-12-01: its kind, `fixed_metrics`, was missing from the outcome map.
+   Migration 0054 corrected the stored outcomes, and a test now checks every kind of briefing.
+   Grafana loads the rules from the image on its next deploy, which is a production change of its
+   own.
 
    Checked 2026-11-18: the first 11 load in Grafana 10.4 from the file, and each query runs on the live
    Prometheus (none firing: API and database up, no errors, 0.5% of the overall budget).
