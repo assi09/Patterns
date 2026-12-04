@@ -89,7 +89,7 @@ write failure; P1 means resolve or explicitly restrict the affected feature befo
   Karim closed #271 and implemented structured event fields in #346. Shared readers use the
   server’s event label. The supervisor can still store and read a private memo in the app.
   [Decision and rationale](team-note-policy-proposal.md#december-4-decision)
-- On the tested PR revision, synthetic memo and historical text stayed out of the checked
+- On the tested implementation and repair branches, synthetic memo and historical text stayed out of the checked
   report, email, agent, briefing and MCP outputs. Old revision text can remain in storage.
   Custom team-change titles have a separate briefing path that still needs review. The
   [FM-05 results](failure-matrix.md#fm-05-structured-event-verification) identify the tested scope.

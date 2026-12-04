@@ -102,6 +102,11 @@ from `backend/` against Karim’s PR revision `cd9a240`, using synthetic fixture
 SQLite databases. Result: **11 passed, 16 warnings in 9.04 s**.
 [Pinned tests](https://github.com/assi09/Patterns/blob/cd9a240f3c081ee51fc015678f75adfb3964266a/backend/tests/test_event_privacy.py)
 
+| Application revision | Local SQLite fixture setup | Outcome of the same 11 tests |
+|---|---|---|
+| #346 merge `00e0378` | Both the briefing-outcome and structured-event migrations claimed Alembic revision `0054`. Upgrading a fresh database to `head` raised `MultipleHeads`. | 11 setup errors, 11 warnings, 2.27 s. No privacy assertions ran. |
+| #350 repair branch `df4391d` | The structured-event migration follows the briefing migration. `python -m alembic heads` reported a single head, `0055`. | 11 passed, 16 warnings, 8.05 s. |
+
 | Check | Observed result |
 |---|---|
 | Private text and legitimate access | The weekly report and composed email, agent tools, briefing and tested MCP responses omitted synthetic private text and its markers. The report retained the generated deadline wording. The supervisor’s app response included the stored memos. |
@@ -113,8 +118,8 @@ external email delivery and the separate custom team-change title path were outs
 
 ## Existing gaps and decisions
 
-- The earlier six expected failures recorded the word-list screen’s limits. The FM-05 run
-  above measures the replacement on its PR revision. Record the revision used for final QA.
+- The earlier six expected failures recorded the word-list screen’s limits. FM-05 above
+  preserves the replacement’s results and the migration failure on the #346 merge.
 - FM-13 requires recovery and duplicate checks beyond a single happy-path timer test. Agree the
   acceptable delay after worker recovery before the run; the design's minute cadence is not a
   measured recovery guarantee.
