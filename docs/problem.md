@@ -169,12 +169,16 @@ had a choice to make ([architecture.md](architecture.md#where-the-agent-decides-
   plain LLMs struggle with the numerical reasoning wearable data needs. Tool use and code
   generation are what made the answers accurate [19].
 - **Our results show it holds.**
-  - Independent recomputation agreed with the app on **5,440 of 5,440** metric-weeks in each of
+  - Independent recomputation agreed with the app on **6,080 of 6,080** metric-weeks in each of
     two arms.
-  - The app and MCP agreed on **7,680 of 7,680** figures.
-  - The weekly report passed **11,620 checks** through MCP with 0 failures.
-  - In 370 held-out answers by Claude through MCP, **0 figures were invented**.
-  - All of these are in [current.md](current.md).
+  - The app and MCP agreed on **8,320 of 8,320** figures.
+  - The weekly report passed **12,067 checks** through MCP with 0 failures.
+  - Claude answered **741 of 743** held-out questions through MCP correctly. Both failures were
+    the assistant computing its own probability ("about 38%"), not a figure from Patterns; after
+    the fix it did so in 0 of 86 retest answers, and the golden set's 200 held-out answers were
+    all grounded in Patterns' figures.
+  - All of these are in [current.md](current.md) with their revisions; the first three were rerun
+    on the ten-metric release on 2026-12-04.
 - **Earlier evidence from the retired individual app.** Our own held-out benchmark on real
   people's data, from that app, scored code at **99.7%**, our agent at 97.0% and a plain chatbot
   at 69.1% ([current.md](current.md)).
