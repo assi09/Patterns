@@ -53,7 +53,10 @@ TEAM_EVENTS = (
     "levels_unshared",
     "agreement_v2",  # existing member accepted daily and weekly aggregates
     "levels_viewed",  # the supervisor opened a report's named levels
+    "removed",  # the supervisor or HR ended the membership of someone who left
 )
+# Who may end someone else's membership: the team's supervisor or its HR contact.
+REMOVED_BY_ROLES = ("supervisor", "hr")
 REMINDER_STATUSES = ("proposed", "active", "paused", "declined", "cancelled", "done")
 REMINDER_SOURCES = ("person", "agent")
 DELIVERY_CHANNELS = ("email", "in_app")
@@ -628,6 +631,12 @@ class TeamMembership(Base):
     checkin_changed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), default=None
     )
+    # Set when the supervisor or HR ended this membership for someone who left (left_at is then
+    # the same moment); unset when the person left themselves. Never shown to the supervisor.
+    removed_by_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), default=None
+    )
+    removed_by_role: Mapped[str | None] = mapped_column(String(16), default=None)
 
 
 class DemoTeam(Base):

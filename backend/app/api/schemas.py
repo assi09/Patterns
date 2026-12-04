@@ -304,6 +304,25 @@ class NewTeam(ApiModel):
     report_email: str | None = Field(default=None, max_length=320)
 
 
+class RemoveMember(ApiModel):
+    """The email of someone who left the team, as the supervisor or HR knows it."""
+
+    email: str = Field(min_length=3, max_length=320)
+
+
+class RemovalReply(ApiModel):
+    """The same text whether or not the address was a member (docs/teams.md)."""
+
+    message: str
+
+
+class HrTeam(ApiModel):
+    """A team whose HR contact the user is: its name only."""
+
+    id: str
+    name: str
+
+
 class TeamEmails(ApiModel):
     """Which of a team's emails go out, and where. Off stops only the email: the report stays in
     the app, and alerts and the count still reach the supervisor's inbox."""

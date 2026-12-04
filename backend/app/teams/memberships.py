@@ -8,6 +8,7 @@ Every change is written to `team_events`. Nothing here reads anyone's health dat
 import secrets
 import uuid
 from datetime import datetime
+from html import escape
 
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
@@ -16,6 +17,7 @@ from app.analysis.team import MIN_MEMBERS as TEAM_MINIMUM
 from app.api.errors import ApiError
 from app.auth.accounts import AuthError, normalize_email
 from app.db.models import Team, TeamEvent, TeamMembership, User
+from app.email import Email
 
 MIN_MEMBERS = TEAM_MINIMUM  # no team figure is built from fewer people
 # Codes avoid letters and digits that read alike (0/O, 1/I/L), so they can be read out loud.
@@ -250,6 +252,12 @@ def own_membership(db: Session, user: User, team_id: str) -> tuple[TeamMembershi
 
 def leave(db: Session, user: User, team_id: str, now: datetime) -> None:
     membership, team = own_membership(db, user, team_id)
+    _end(db, membership, team, user, now)
+    _event(db, team, user, "left", now)
+
+
+def _end(db: Session, membership: TeamMembership, team: Team, actor: User, now: datetime) -> None:
+    """Ends a membership now: every consent with it, and the person's waiting check-in alerts."""
     membership.left_at = now
     membership.share_levels = False
     membership.levels_changed_at = now
@@ -257,8 +265,74 @@ def leave(db: Session, user: User, team_id: str, now: datetime) -> None:
     membership.checkin_changed_at = now
     from app.teams.checkin import withdraw_waiting  # here: check-ins build on memberships
 
-    withdraw_waiting(db, team.id, user.id, user.id, now)  # at once, not when the hour ends
-    _event(db, team, user, "left", now)
+    # at once, not when the hour ends
+    withdraw_waiting(db, team.id, membership.user_id, actor.id, now)
+
+
+# The reply to every removal, whether or not the address was a member: the supervisor must not
+# learn who joined (CONSENT_TEXT), so an unknown address, a non-member and someone who already
+# left all read the same.
+REMOVAL_REPLY = "If they were in {team}, they are no longer counted from now on."
+
+
+def remover_role(team: Team, user: User) -> str | None:
+    """The role in which this user may remove members of this team, if any."""
+    if team.supervisor_id == user.id:
+        return "supervisor"
+    if team.hr_id is not None and team.hr_id == user.id:
+        return "hr"
+    return None
+
+
+def removable_team(db: Session, user: User, team_id: str) -> tuple[Team, str]:
+    """The team, for its supervisor or HR contact; anyone else's is as unknown as a missing one."""
+    team = _team(db, team_id)
+    role = remover_role(team, user) if team else None
+    if team is None or role is None:
+        raise ApiError(404, "not_found", "No such team.")
+    return team, role
+
+
+def remove(
+    db: Session, team: Team, actor: User, role: str, email: str, now: datetime
+) -> User | None:
+    """Ends the membership of someone who left, by their email. Returns the person removed, or
+    None when the address is not a current member; callers answer both the same (REMOVAL_REPLY).
+
+    Their account and their own data stay theirs; published reports stay as they are and later
+    weeks leave them out (the roster is taken at each report's cutoff).
+    """
+    try:
+        address = normalize_email(email)
+    except AuthError:
+        raise ApiError(422, "invalid_email", "Enter an email address.") from None
+    person = db.scalar(select(User).where(User.email == address))
+    membership = _active(db, team, person) if person is not None else None
+    if membership is None:
+        return None
+    _end(db, membership, team, actor, now)
+    membership.removed_by_id = actor.id
+    membership.removed_by_role = role
+    _event(db, team, person, "removed", now)
+    return person
+
+
+def removed_email(team: Team, role: str, to: str, app_url: str) -> Email:
+    """What the person removed is told: by whom (a role, never a name), that their own data stays
+    theirs, and how to come back if it was a mistake."""
+    who = "its supervisor" if role == "supervisor" else "its HR contact"
+    link = app_url.rstrip("/")
+    text = (
+        f"You were removed from the team {team.name} in Patterns by {who}, usually because you "
+        "left the team or the organisation.\n\n"
+        "From now on your data is left out of the team's figures. Figures already published "
+        "stay as they were, and none of them ever showed your own values. Your account and "
+        "your own data stay yours: nothing was deleted.\n\n"
+        "If this was a mistake, ask for the team's code and join again in Settings"
+        + (f": {link}" if link else ".")
+    )
+    html = "".join(f"<p>{escape(p)}</p>" for p in text.split("\n\n"))
+    return Email(to=to, subject=f"You were removed from {team.name}", text=text, html=html)
 
 
 def share_levels(

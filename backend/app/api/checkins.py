@@ -6,19 +6,25 @@
   Someone else's alert answers like one that does not exist. Since checkin-v4 a supervisor
   receives none and sees none (Dr. Romani's review, 2026-12-03).
 - The supervisor: names the team's HR contact.
+- The supervisor or HR: removes someone who left, by email, with the same reply whether or not
+  the address was a member (docs/teams.md, "Someone who left").
 
 Everything here is code; no model is involved.
 """
 
+import logging
+from datetime import timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
+from sqlalchemy import select
 
 from app import email as mail
 from app.api import schemas
 from app.api.auth import Db, Now, approved_user
 from app.api.errors import ApiError
 from app.api.teams import Supervisor, _membership
+from app.auth.accounts import LoginThrottle
 from app.config import settings
 from app.db.models import CheckinAlert, Team, User
 from app.email import Mailer
@@ -28,6 +34,9 @@ from app.teams import memberships as teams
 
 router = APIRouter(tags=["checkins"])
 Person = Annotated[User, Depends(approved_user)]
+log = logging.getLogger(__name__)
+# Every removal request counts, found or not, so addresses cannot be tried one after another.
+removal_throttle = LoginThrottle(max_failures=10, window=timedelta(days=1))
 
 
 def get_mailer() -> Mailer:
@@ -169,3 +178,38 @@ def set_hr(
     team = teams.supervised_team(db, user, team_id)
     email, invited = hr.set_contact(db, team, user, body.email, clock, mailer, settings.app_url)
     return schemas.TeamHr(email=email, invited=invited)
+
+
+# The supervisor or HR: someone who left
+
+
+@router.get("/hr/teams", response_model=list[schemas.HrTeam])
+def hr_teams(db: Db, user: Person) -> list[schemas.HrTeam]:
+    """The teams whose HR contact this user is, by name, for removing someone who left."""
+    rows = db.scalars(select(Team).where(Team.hr_id == user.id).order_by(Team.name))
+    return [schemas.HrTeam(id=str(team.id), name=team.name) for team in rows]
+
+
+@router.post("/teams/{team_id}/removals", response_model=schemas.RemovalReply, status_code=202)
+def remove_member(
+    team_id: str,
+    body: schemas.RemoveMember,
+    db: Db,
+    clock: Now,
+    user: Person,
+    mailer: Annotated[Mailer, Depends(get_mailer)],
+) -> schemas.RemovalReply:
+    """Ends the membership of someone who left. The reply is the same whether or not the address
+    was a member, and so is its status; only the person removed is emailed."""
+    team, role = teams.removable_team(db, user, team_id)
+    key = f"{user.id}:{team.id}"
+    removal_throttle.check(key, clock)
+    removal_throttle.failed(key, clock)  # counts every request
+    person = teams.remove(db, team, user, role, body.email, clock)
+    if person is not None:
+        db.commit()  # removed even if the email cannot go out
+        try:
+            mailer.send(teams.removed_email(team, role, person.email, settings.app_url))
+        except Exception:  # noqa: BLE001 - a failure must not answer differently
+            log.warning("removal email not sent", exc_info=False)
+    return schemas.RemovalReply(message=teams.REMOVAL_REPLY.format(team=team.name))
