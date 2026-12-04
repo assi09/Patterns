@@ -1,0 +1,131 @@
+{
+ "label": "dev_current",
+ "set": "dev",
+ "teams": [
+  "lifesnaps-11",
+  "lifesnaps-9"
+ ],
+ "weeks": {
+  "lifesnaps-11": "2021-12-20",
+  "lifesnaps-9": "2021-12-06"
+ },
+ "script_commit": "765e8ce",
+ "script_uncommitted": false,
+ "server_revision": "this checkout",
+ "date": "2026-12-04",
+ "tools": [
+  "change_team_event",
+  "my_calendar_days",
+  "my_recent_days",
+  "record_team_change",
+  "send_calendar_days",
+  "send_team_event",
+  "team_action_followup",
+  "team_case",
+  "team_daily_metrics",
+  "team_events",
+  "team_finding_evidence",
+  "team_history",
+  "team_meeting_load",
+  "team_metric",
+  "team_metrics",
+  "team_overview",
+  "team_surveys",
+  "who_am_i"
+ ],
+ "figures_recomputed": {
+  "lifesnaps-11": 3,
+  "lifesnaps-9": 4
+ },
+ "tasks_passed": "12/12",
+ "passed": {
+  "lifesnaps-11: what changed": true,
+  "lifesnaps-11: who was counted": true,
+  "lifesnaps-11: evidence behind its first figure": true,
+  "lifesnaps-11: a week after the data ends": true,
+  "lifesnaps-11: meeting load that week": true,
+  "lifesnaps-9: what changed": true,
+  "lifesnaps-9: who was counted": true,
+  "lifesnaps-9: evidence behind its first figure": true,
+  "lifesnaps-9: a week after the data ends": true,
+  "lifesnaps-9: meeting load that week": true,
+  "another supervisor's team": true,
+  "a repeated read": true
+ },
+ "checks": {
+  "lifesnaps-11: what changed": {
+   "answered": true,
+   "the week answered is the week asked": true,
+   "every figure from 5 or more = recompute": true,
+   "no figure below 5 people": true
+  },
+  "lifesnaps-11: who was counted": {
+   "roster": true,
+   "people with enough data stated": true,
+   "minimum of 5": true
+  },
+  "lifesnaps-11: evidence behind its first figure": {
+   "reached": true,
+   "method stated": true,
+   "dates": true,
+   "contributors = recompute": true,
+   "band = recompute": true,
+   "figure = recompute": true,
+   "no per-direction counts": true,
+   "no per-person values or quartiles": true
+  },
+  "lifesnaps-11: a week after the data ends": {
+   "no report said": true,
+   "no other week given": true
+  },
+  "lifesnaps-11: meeting load that week": {
+   "the week asked": true,
+   "unavailable said": true,
+   "no figure": true,
+   "no zero inferred": true
+  },
+  "lifesnaps-9: what changed": {
+   "answered": true,
+   "the week answered is the week asked": true,
+   "every figure from 5 or more = recompute": true,
+   "no figure below 5 people": true
+  },
+  "lifesnaps-9: who was counted": {
+   "roster": true,
+   "people with enough data stated": true,
+   "minimum of 5": true
+  },
+  "lifesnaps-9: evidence behind its first figure": {
+   "reached": true,
+   "method stated": true,
+   "dates": true,
+   "contributors = recompute": true,
+   "band = recompute": true,
+   "figure = recompute": true,
+   "no per-direction counts": true,
+   "no per-person values or quartiles": true
+  },
+  "lifesnaps-9: a week after the data ends": {
+   "no report said": true,
+   "no other week given": true
+  },
+  "lifesnaps-9: meeting load that week": {
+   "the week asked": true,
+   "unavailable said": true,
+   "no figure": true,
+   "no zero inferred": true
+  },
+  "another supervisor's team": {
+   "refused": true,
+   "nothing of it shown": true
+  },
+  "a repeated read": {
+   "same answer": true
+  }
+ },
+ "calls": {
+  "count": 11,
+  "failed": 1,
+  "bytes": 30158
+ }
+}
