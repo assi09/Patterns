@@ -6,15 +6,15 @@ gets wording written from the type and dates. Notes written before this keep the
 type, are marked `legacy`, and keep their words as the memo; nothing is deleted. Two types join
 the menu: offsite and workshop.
 
-Revision ID: 0053
-Revises: 0052
+Revision ID: 0054
+Revises: 0053
 """
 
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0053"
-down_revision = "0052"
+revision = "0054"
+down_revision = "0053"
 branch_labels = None
 depends_on = None
 
