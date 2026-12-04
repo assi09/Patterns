@@ -45,6 +45,7 @@ from sqlalchemy.orm import Session
 
 BURST = 10
 REPEATS = 5
+RECIPIENTS = 1  # the team's HR contact (checkin-v4); the seed gives team A one
 
 
 def request(api: str, method: str, path: str, token: str, body=None, accept=None):
@@ -101,12 +102,30 @@ def summary(results) -> dict:
     }
 
 
+def free_slot(db, team_id: str) -> tuple[str, date]:
+    """A play and week with no change on record for the team, by the product's own rule
+    (`playbook.same_change`), within the 60 days a change may start in. Since 319ae02 the same
+    change asked for again returns the one on record, so the first runner's fixed slot made
+    repeats 2-5 approve an already approved change."""
+    from app.teams import playbook  # noqa: PLC0415 (only this check needs it)
+
+    team = db.get(Team, uuid.UUID(team_id))
+    for offset in range(53, 0, -1):
+        start = date.today() + timedelta(days=offset)
+        for play in playbook.PLAY:
+            if play == playbook.CUSTOM:
+                continue
+            if playbook.same_change(db, team, play, None, start, start + timedelta(days=6)) is None:
+                return play, start
+    raise SystemExit("no free slot for a burst change")
+
+
 def approve_burst(api, db, secrets, boss_token) -> dict:
     team = secrets["teams"]["A"]
-    start = date.today() + timedelta(days=50)
+    play, start = free_slot(db, team)
     change = {
         "request_id": f"burst-{uuid.uuid4().hex[:16]}",
-        "play": "meeting_free_day",
+        "play": play,
         "starts_on": start.isoformat(),
         "ends_on": (start + timedelta(days=6)).isoformat(),
     }
@@ -211,7 +230,9 @@ def send_now_burst(api, db, secrets, alert_row, member_token) -> dict:
         and ok[409] == BURST - 1
         and alert.status == "sent"
         and sent == 1
-        and len(marks) == 2
+        # Since checkin-v4 (#329) the alert goes to the team's HR contact only; it went to the
+        # supervisor and HR when this runner was written (2026-12-01).
+        and len(marks) == RECIPIENTS
         and all(v == 1 for v in per_person.values())
         and inbox == len(marks)
     )

@@ -977,6 +977,69 @@ further here.
 Results: `eval/results/load_retest_2026-12-01.json`.
 
 
+### Run again on the ten-metric release (2026-12-04)
+
+**Setup.** The same frozen targets, workload and laptop, on mains power. The API ran the release:
+`e648435`, the app code deployed as `eefbd64`, whose weekly reports carry ten metrics, breathing
+rate included. Each run had a fresh disposable database seeded by `eval/load/seed.py`. LOAD-03 used
+its third Dec 1 run's setup from the start: one token per simulated user, HR polling every 3–4 s.
+
+**The first run, with the runner as written on 2026-12-01: 3 of 5 stages pass.** LOAD-01, 02 and
+05 pass. LOAD-03 and 04 fail as scored, each on behaviour the product gained after the runner was
+written:
+- **LOAD-03: 105 unexpected replies (5.1%; target under 1%).** Every one was a write the product
+  refuses on purpose since `319ae02` (2026-12-03): the writer draws plays and dates at random, and
+  a change overlapping one on record is refused (409 `duplicate_change`, or the MCP tool's
+  "already on record"); approving the change returned for a repeat gives 409 `already_decided`.
+  Reads had 0 unexpected replies, the API logged no 5xx and there was no leak. All 14 check-ins
+  were seen by HR within 57 s, each delivered once.
+- **LOAD-04: approve 1/5 and send-now 0/5, but no duplicate in any burst.** Each approve repeat
+  submitted the same change, which since `319ae02` returns the one already on record, so repeats
+  2–5 approved an already approved change: ten 409s, nobody told again. Send-now delivered each
+  alert exactly once (one 200, nine 409s, one "sent", one mark, one inbox message). The runner
+  expected 2 marks, as when the supervisor also received alerts; since checkin-v4 (#329) the HR
+  contact is the only recipient.
+
+**The runner, brought up to date (`6433386`).**
+- The overlap rule's refusals of a write count as denials, which is what the targets call a 409
+  where the request should be refused. Nothing else is reclassified.
+- Each approve burst takes a play and week with nothing on record, found by the product's own
+  rule.
+- Send-now expects one recipient.
+
+The first run is kept as scored (`eval/results/load_2026-12-04_run1.json`).
+
+**The second run, on a fresh database: 5 of 5 stages pass.**
+
+| Stage | Requests | p95 | Unexpected | Leaks | Target | Dec 1 (nine metrics) | Result |
+|---|---|---|---|---|---|---|---|
+| LOAD-01 baseline | 113 | 606 ms | 0 | 0 | sets the baseline | 552 ms | **pass** |
+| LOAD-02 reads, 5 then 10 users | 1,787 (93 probes denied) | 967 ms | 0 | 0 | p95 < 2 s, < 1% unexpected | 1,185 ms | **pass** |
+| LOAD-03 mixed, writes and check-ins | 2,063 (185 denied: 78 probes, 107 overlap refusals) | 734 ms | 0 | 0 | 14 check-ins seen within 120 s, each once | 717 ms | **pass**: 14/14 once, within 62 s |
+| LOAD-04 bursts, 10 at once × 5 | 150 | n/a | 0 (no 5xx) | 0 | one valid state, no duplicate | 15/15 after the fix | **pass**: 15/15 |
+| LOAD-05 recovery | 107 | 584 ms | 0 | 0 | p95 ≤ 1.5 × LOAD-01 (908 ms) | 868 ms after the fix (limit 828) | **pass** |
+
+- **The laptop slept during the second run, and LOAD-04 and 05 were run again.** On mains power it
+  went to sleep at 22:13:31, after LOAD-03's five minutes, and stayed asleep or in a brief dark
+  wake until 22:21:24 (`pmset -g log`). LOAD-05 got 18 s and 20 requests. LOAD-04 and 05 were run
+  again on the same database at 22:22–22:24, with `caffeinate` keeping the machine awake and no
+  sleep in the log. The first attempt is kept in the results file: LOAD-04 15/15 there too.
+- **The ten-metric report reads as fast as the nine-metric one.** The full weekly report read,
+  timed in-process (median of 10, three times), took 530–537 ms on mains power with team A at 25
+  recorded changes. On 2026-12-01 it took 556 ms on the fresh database and 826–833 ms once team A
+  had 506 changes. The 868 ms LOAD-05 of the Dec 1 retest is therefore the data growth recorded
+  then. The overlap rule now keeps a team from piling up hundreds of overlapping changes, so the
+  same growth does not recur in this test.
+- **The slowest read is still the full report:** p95 2.0 s at 10 users in LOAD-02 and 1.4 s in
+  LOAD-03, as on Dec 1. LOAD-02's target is for all reads together.
+
+Results: `eval/results/load_2026-12-04.json` (second run, with the sleep and the timings) and
+`load_2026-12-04_run1.json`.
+
+**Limits.** These are the Dec 1 limits: one laptop runs client and server, so times are relative,
+not Railway's capacity; one worker; 10 users and 5 minutes at most. Two other local API processes
+(ports 8001 and 8041, not part of the test) were idle on the machine throughout.
+
 ## Supervisor acceptance after tool-clarity fixes, 2026-12-03
 
 The [completed report](supervisor-acceptance-final-2026-12-03.md) applies the seven supervisor
