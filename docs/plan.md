@@ -30,7 +30,7 @@ Each item is its own small PR, per [AGENTS.md](../AGENTS.md).
 | Agree the final version with Jad | proposed: `488cebc`, the deployed app code; every matrix row and threat has a result on it. Left: an independent rerun of [technical-report.md section 5](technical-report.md#5-rerunning-the-main-result-and-a-failure-case) on it (criterion 13) |
 | ~~Final technical report~~ | [technical-report.md](technical-report.md), final on `488cebc` (2026-12-04): remeasured results, errors grouped by consequence, how to rerun the main result and a failure case |
 | Demo script with failure cases, final rehearsal on production, the presentation, a `v1.0-demo` tag | The captioned demo video is done ([docs/demo/patterns-demo.mp4](demo/patterns-demo.mp4), #351); team events are a type and dates since #346 (#246); left: rehearsal on production, the tag, refreshing the demo weeks the night before |
-| Load test on the ten-metric app | not rerun (2026-12-01 results are for nine metrics); only on mains power, never on battery ([rerun](rerun-2026-12-04.md#what-these-runs-do-not-show)) |
+| ~~Load test on the ten-metric app~~ | done 2026-12-04 on `e648435`, mains power: 5/5 with the runner updated, 3/5 as first written ([evaluation.md](evaluation.md#run-again-on-the-ten-metric-release-2026-12-04)) |
 
 **Only if there is time:** a live Claude run through MCP against production (Codex ran once on
 2026-11-27); write down why the live wear time is longer than Fitbit's; the briefing's
