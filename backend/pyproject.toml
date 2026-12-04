@@ -11,6 +11,9 @@ dependencies = [
     "alembic>=1.20",
     "cryptography>=44",
     "fastapi>=0.115",
+    # 1.46.0 (2026-12-04) changed get_logger(); FastAPI 0.165's telemetry still calls the old form,
+    # so every request fails. Lift once FastAPI follows.
+    "opentelemetry-api<1.46",
     "google-auth-oauthlib>=1.5",
     "httpx2>=2.14",
     "mcp>=2.3,<3",  # the MCP server for harnesses (docs/mcp.md)
