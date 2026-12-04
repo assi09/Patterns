@@ -491,7 +491,10 @@ def check_items(items: list[dict], report, emails: set[str], week: date) -> dict
     other = 0
     for at, item in enumerate(items):
         cited = [evidence[k] for k in item.get("evidence_ids", []) if k in evidence]
-        if item["kind"] == "section":
+        # The fixed five-slot brief (2026-12-01) labels a changed slot "change" but cites the
+        # week's section record, which has no week-by-week rows: it is graded as that section.
+        weekly = bool(cited) and "weeks" in cited[0].get("stats", {})
+        if item["kind"] == "section" or (item["kind"] == "change" and cited and not weekly):
             claims = _section_claims(item, cited[0], week) if cited else {}
         elif item["kind"] == "change":
             claims = _change_claims(item, cited[0], week) if cited else {}
