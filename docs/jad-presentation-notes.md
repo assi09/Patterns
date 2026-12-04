@@ -67,7 +67,7 @@ before and after a membership change must produce the same outcome in the app an
 "The local load retest passed all 15 contention bursts. Recovery still missed its target:
 868 milliseconds at the 95th percentile, above the 828-millisecond limit. Before sign-off
 we need a frozen release and its results. A friend reported that the normal and withheld reports both behaved as expected.
-I still need to confirm who ran the walkthrough, on which machine and when. The doctors have given meeting feedback. Independent ratings
+The walkthrough used my classmate's MacBook. The message gives the report week but omits the run date. The doctors have given meeting feedback. Independent ratings
 are pending."
 
 Use the [measured load results](failure-matrix.md#measured-contention-and-recovery-variants),
@@ -83,7 +83,7 @@ Use the [measured load results](failure-matrix.md#measured-contention-and-recove
 | Does 185/185 mean every answer is acceptable? | It is the original evaluation's score on its frozen checks and local instance. The two-export review shows why broader conclusion/evidence requirements need separate assessment |
 | Did the trace review recompute the research data? | No. It compared the sanitized question, tool payload and answer; the original exporter attributes its expected values to recomputation |
 | Have we shown a real false-positive rate or medical usefulness? | No. Unlabelled ordinary weeks and planted changes do not establish a real-world false-positive rate, and engineering tests do not establish medical usefulness |
-| Did someone else reproduce the README? | The [peer record](peer-report-rerun.md#independent-result) includes both report fixtures, restart and MCP. The operator, machine and run date still need confirmation. |
+| Did someone else reproduce the README? | The [peer record](peer-report-rerun.md#independent-result) includes both report fixtures, restart and MCP. Jad sent the guide and received the results from his classmate's MacBook. The write-up omits the run date and gives no breakdown of human and tool actions. |
 | Did the load profile pass? | The local contention retest passed. Recovery missed its target. Final-candidate measurements are pending. |
 
 ## Presenter preparation record

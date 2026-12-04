@@ -85,10 +85,11 @@ was open on the date of this run.
 
 ## Independent result
 
-Jad received the following account from a friend. It describes a fresh clone at
-`17ce958` on macOS 27.2.1 arm64 with Docker 29.9.3 and Compose 5.7.0, using Docker only.
-The source for this entry is the forwarded message. The run date, who operated the check
-and whose Mac “your Mac” refers to still need confirmation for independent-review credit.
+Jad sent the guide to a classmate, who returned the results below. Jad confirmed the
+MacBook belonged to that classmate. The forwarded write-up describes a Docker-only run
+from a fresh clone at `17ce958` on macOS 27.2.1 arm64 with Docker 29.9.3 and Compose 5.7.0.
+The write-up does not give the execution date or distinguish steps performed by the
+classmate from any performed by tooling. November 23 is the synthetic report week.
 
 | Check | Reported observation | Matches expectation? |
 |---|---|---|
