@@ -10,7 +10,7 @@ orange and warm white. Over photography, the wordmark is white with the brighter
 mark and a dark backing for contrast. All wordmarks have transparent backgrounds.
 
 App, adaptive Android, favicon and home-screen PNGs use the symbol alone with platform
-safe padding. Adaptive Android artwork is sized to 50% of its canvas width, keeping
-the entire mark inside the central circular safe area. The monochrome mask is a
-transparent single-color silhouette.
-Feature icons (for example daily pulse and heart metrics) are not brand marks.
+safe padding. Adaptive Android artwork is sized to 46% of its canvas width, keeping
+the entire mark inside the documented 66 dp circular safe zone on a 108 dp layer
+([Android adaptive icons](https://developer.android.com/develop/ui/compose/system/icon_design_adaptive)).
+The monochrome mask is a transparent single-color silhouette. Feature icons (for example daily pulse and heart metrics) are not brand marks.
