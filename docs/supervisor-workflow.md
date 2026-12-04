@@ -12,8 +12,8 @@ answer/privacy contract. The assistant acceptance runs retain their pre-band rev
 historical records below describe what was measured then; current responses expose only the
 majority direction. Integration verification is recorded in the contract follow-up.
 
-**Doctor-review compatibility (2026-12-03):** #329's `checkin-v4` implementation is integrated
-in this candidate, not deployed. Individual biometric alerts go to the employee first and the
+**Doctor-review compatibility (2026-12-03):** #329's `checkin-v4` implementation has been live
+since 2026-12-03 (with #332's two-night alert). Individual biometric alerts go to the employee first and the
 team's HR contact after the person's hour, never to the supervisor or their assistant. Email,
 inbox, app access and reminders use the same HR-only recipient rule, with no supervisor fallback
 when HR is absent. Historical supervisor deliveries confer no current access or reminders.

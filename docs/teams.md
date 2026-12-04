@@ -17,8 +17,8 @@
 - daily team figures, today included ([team-metrics.md](team-metrics.md)), and since
   2026-12-01 a briefing with five fixed metric slots ([fixed-five-brief.md](fixed-five-brief.md));
 - weekly WHO-5 averages and action follow-ups, since 2026-12-02 ([who5.md](who5.md));
-- the MCP server ([mcp.md](mcp.md)) and check-in alerts, rule `checkin-v3` live; `checkin-v4`
-  (2026-12-03, not deployed) sends them to HR only, never to the supervisor
+- the MCP server ([mcp.md](mcp.md)) and check-in alerts, rule `checkin-v4` with the two-night alert,
+  live since 2026-12-03, sends them to HR only, never to the supervisor
   ([escalation.md](escalation.md)).
 
 Results with their revisions are in [current.md](current.md); what is left in [plan.md](plan.md).

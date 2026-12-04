@@ -120,7 +120,7 @@ day is never read as a drop. The same figures and evidence ids as the app's dail
 ([team-metrics.md](team-metrics.md#5-daily-figures-including-today-2026-11-30)). The server's
 instructions say the same.
 
-**Since `checkin-v4` (2026-12-03, not yet deployed) no check-in alert reaches a supervisor or
+**Since `checkin-v4` (live since 2026-12-03) no check-in alert reaches a supervisor or
 their assistant.** Dr. Romani's review: alerts go to the employee and HR only, and supervisors
 see only team-level aggregates. `team_checkin_alerts` is removed from the tool list; cached
 calls are rejected as an unknown tool. Earlier consent never restores access. The legacy
