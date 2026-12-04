@@ -56,6 +56,28 @@ own_tokens = {
 }
 
 
+# Refusals the product makes on purpose since 319ae02 (2026-12-03): a change overlapping one already
+# on record is refused, and asking for the same change again returns the one on record, which may
+# already be decided. The writers draw plays and dates at random, so they meet these; under the
+# targets a 409 where the request should be refused is a denial, not an unexpected error. The first
+# run of 2026-12-04 counted them as unexpected (kept in its results).
+RULE_CODES = {"duplicate_change", "already_decided"}
+RULE_TOOL_TEXT = "This change is already on record for this team"
+
+
+def refused_by_rule(status, parsed) -> bool:
+    if not isinstance(parsed, dict):
+        return False
+    error = parsed.get("error")
+    if status == 409 and isinstance(error, dict) and error.get("code") in RULE_CODES:
+        return True
+    result = parsed.get("result")
+    if status == 200 and isinstance(result, dict) and result.get("isError"):
+        content = result.get("content") or [{}]
+        return RULE_TOOL_TEXT in str(content[0].get("text", ""))
+    return False
+
+
 def token(side: str) -> str:
     return next(own_tokens[side]) if OWN_TOKENS else SECRETS["tokens"][side]
 
@@ -123,6 +145,8 @@ class Session(HttpUser):
                 parsed = None
             if status in expect:
                 outcome = check(r.text, parsed) if check else "ok"
+            if outcome == "unexpected" and kind == "write" and refused_by_rule(status, parsed):
+                outcome = "denied"
             if outcome in ("ok", "denied"):
                 r.success()
             else:
