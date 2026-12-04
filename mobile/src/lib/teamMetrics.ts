@@ -60,6 +60,10 @@ export function visibleCategories(
 export function metricFigures(record: TeamMetricEvidence): { label: string; value: string }[] {
   const out: { label: string; value: string }[] = [];
   if (record.change) out.push({ label: 'Median change', value: record.change.text });
+  if (record.change && record.usual && record.thisWeek) {
+    out.push({ label: `Usual (${datesText(record.baseline)})`, value: record.usual.text });
+    out.push({ label: `This week (${datesText(record.week)})`, value: record.thisWeek.text });
+  }
   if (record.coverage) {
     out.push({
       label: 'People counted',

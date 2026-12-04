@@ -25,6 +25,8 @@ from app.analysis.team import (
     BREADTH,
     MIN_MEMBERS,
     SUSTAINED_WEEKS,
+    USUAL_MEANS,
+    level_figure,
     majority,
     team_info,
     week_of,
@@ -584,6 +586,11 @@ def evidence_of(report: TeamReport, evidence_id: str) -> dict:
                 "outcome_label": outcome.OUTCOMES[found],
             }
             out["limitations"] += [outcome.CONTRIBUTION, outcome.REBOUND]
+        if "median_usual" in stats:
+            # The team's usual and this week's level, from the same people (analysis.team._levels).
+            out["usual"] = level_figure(metric, stats["median_usual"])
+            out["this_week"] = level_figure(metric, stats["median_week"])
+            out["usual_means"] = USUAL_MEANS
         figure = _bounded_change(record)
         if figure is None:
             out["withheld"] = (

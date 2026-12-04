@@ -54,8 +54,9 @@ import {
   movedLabel,
   shortChange,
   teamStatus,
+  usualNote,
 } from '@/lib/team';
-import { teamEvidenceHref } from '@/lib/teamEvidence';
+import { comparedWith, teamEvidenceHref } from '@/lib/teamEvidence';
 import { fonts, useColors } from '@/theme';
 
 const TREND_WEEKS = 8;
@@ -135,6 +136,11 @@ function Overview({ team }: { team: SupervisedTeam }) {
   return (
     <>
       {head}
+      {report && report.status === 'ready' && comparedWith(report) ? (
+        <Text variant="caption" color="muted">
+          {comparedWith(report)}
+        </Text>
+      ) : null}
       <Tiles team={team} report={report} series={series} weeks={shown} />
       <PanelRow weights={[1.7, 1]}>
         <Briefing team={team} report={report} latest={latest} />
@@ -213,6 +219,7 @@ function Tiles({
             value={figure}
             unit={rest.join(' ') || undefined}
             chip={chip}
+            note={counted ? usualNote(row) : undefined}
             trend={reportTrend(weeks, series, metric)}
             dark={solid}
             footer={row?.evidenceId ? `${row.members} people` : 'vs. own usual'}

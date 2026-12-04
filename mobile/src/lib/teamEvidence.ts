@@ -1,4 +1,4 @@
-import type { TeamFindingEvidence, TeamFindingView, Window } from '@/api/types';
+import type { TeamFindingEvidence, TeamFindingView, TeamReport, Window } from '@/api/types';
 import { shortDate } from '@/lib/format';
 import { movedLabel } from '@/lib/team';
 
@@ -40,6 +40,10 @@ export function evidenceFigures(record: TeamFindingEvidence): { label: string; v
   // A change's result is a difference from its reference days, as its outcome card says.
   const named = record.outcome ? 'Median difference' : 'Median change';
   if (change) out.push({ label: named, value: change.text });
+  if (change && record.usual && record.thisWeek) {
+    out.push({ label: `Usual (${datesText(record.baseline)})`, value: record.usual.text });
+    out.push({ label: `This week (${datesText(record.target)})`, value: record.thisWeek.text });
+  }
   if (change) {
     // Which way most of them moved, never the counts (backend analysis.team.most_moved).
     const moved = record.result ? record.result.mostMoved : latest?.mostMoved;
@@ -61,4 +65,15 @@ export function comparisonText(record: TeamFindingEvidence): string {
   const scanned = record.scanned ? ` (scanned ${datesText(record.scanned)})` : '';
   const meaning = record.baselineLabel ? ` (${record.baselineLabel})` : '';
   return `${datesText(record.target)}, compared with ${datesText(record.baseline)}${meaning}${scanned}`;
+}
+
+/** "Each figure: the week against each person's own Oct 26 to Nov 22", from the report's record. */
+export function comparedWith(report: TeamReport): string | undefined {
+  for (const section of report.sections) {
+    const windows = report.evidence[section.evidenceId]?.windows;
+    if (windows && windows.length > 1) {
+      return `Each figure: ${datesText(windows[0])}, against each person\u2019s own ${datesText(windows[1])} (the 28 days before)`;
+    }
+  }
+  return undefined;
 }

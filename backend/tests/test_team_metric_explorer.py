@@ -334,6 +334,21 @@ def test_hand_calculated_figures_for_sleep_movement_and_heart(teams, engine):
     assert "Unavailable" in rows["resting_hr"]["withheld"]
 
 
+def test_each_figure_says_what_it_is_compared_with(teams, engine):
+    """Beside each change, the team's usual and this week's level: bedtime 23:00 every night
+    reads 23:00 both, and a withheld or missing metric has neither."""
+    a, b, _ = teams
+    rows = rows_of(explorer_view(engine, a))
+    bedtime = rows["bedtime_hour"]
+    assert (bedtime["usual"]["text"], bedtime["this_week"]["text"]) == ("23:00", "23:00")
+    sleep = rows["sleep_minutes"]
+    assert sleep["this_week"]["value"] < sleep["usual"]["value"]  # the week fell by an hour
+    assert " h " in sleep["usual"]["text"]
+    assert "usual" not in rows["resting_hr"] and "this_week" not in rows["resting_hr"]
+    rem_b = rows_of(explorer_view(engine, b))["rem_sleep_minutes"]
+    assert "usual" not in rem_b and "this_week" not in rem_b
+
+
 def test_five_qualifying_members_give_a_figure_and_four_withhold_it(teams, engine):
     a, b, _ = teams
     rem_a = rows_of(explorer_view(engine, a))["rem_sleep_minutes"]
