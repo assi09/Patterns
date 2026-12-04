@@ -86,14 +86,24 @@ DOMAIN = "research.example.org"
 BASELINE_DAYS = 28
 SCORES = ("recovery_score", "strain", "stress_score")
 ZONES = tuple(f"hr_zone_{z}_minutes" for z in ("light", "moderate", "vigorous", "peak"))
-NEVER_ZERO = ("steps", "sleep_minutes", "time_in_bed", "hrv_ms", "resting_hr")
+NEVER_ZERO = (
+    "steps",
+    "sleep_minutes",
+    "time_in_bed",
+    "hrv_ms",
+    "resting_hr",
+    "respiratory_rate",
+)
 # What the evidence may hold: the median and which way most moved, nothing per person, and since
-# 2026-12-03 no counts of who went which way (app.analysis.team.most_moved).
+# 2026-12-03 no counts of who went which way (app.analysis.team.most_moved). Since 2026-12-04
+# (#343) also the team's median week and usual level beside the change, from 5 or more.
 STATS_KEYS = {
     "members",
     "minimum_members",
     "descriptive",
     "median_change",
+    "median_week",
+    "median_usual",
     "most_moved",
     "most_share",
 }
@@ -129,6 +139,7 @@ def ls_source() -> dict[str, dict[date, dict[str, float]]]:
         "calories": ("calories", 1.0),
         "resting_hr": ("resting_hr", 1.0),
         "rmssd": ("hrv_ms", 1.0),
+        "full_sleep_breathing_rate": ("respiratory_rate", 1.0),
         "lightly_active_minutes": ("lightly_active_minutes", 1.0),
         "moderately_active_minutes": ("moderately_active_minutes", 1.0),
         "very_active_minutes": ("very_active_minutes", 1.0),
@@ -551,6 +562,12 @@ def run_arm(arm: str, data: dict, spec: dict, teams: dict, source: dict) -> dict
                     set(record["stats"]) <= STATS_KEYS,
                     (case_id, key),
                 )
+                if {"median_week", "median_usual"} & set(record["stats"]):
+                    checks.check(
+                        "team medians only from 5 or more",
+                        (record["stats"].get("members") or 0) >= 5,
+                        (case_id, key),
+                    )
             for metric, row in rows.items():
                 a, m = app["metrics"][metric], mcp["metrics"][metric]
                 checks.check(

@@ -79,6 +79,7 @@ REPORTABLE = (
     "active_zone_minutes",
     "resting_hr",
     "hrv_ms",
+    "respiratory_rate",
     "recovery_score",
     "strain",
     "stress_score",
