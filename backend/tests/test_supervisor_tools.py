@@ -58,7 +58,7 @@ def test_event_change_is_pending_preserves_id_and_history_and_rejects_conflicts(
         boss = db.get(User, team.supervisor_id)
         note = TeamNote(
             team_id=team.id,
-            text="Synthetic launch",
+            memo="Synthetic launch",
             starts_on=TODAY,
             category="launch",
             created_at=NOW,
@@ -71,7 +71,6 @@ def test_event_change_is_pending_preserves_id_and_history_and_rejects_conflicts(
             revision=0,
             operation="reschedule",
             replacement={
-                "title": "Synthetic release",
                 "starts_on": str(TODAY + timedelta(days=2)),
                 "category": "launch",
             },
@@ -81,6 +80,8 @@ def test_event_change_is_pending_preserves_id_and_history_and_rejects_conflicts(
         approvals.approve(db, boss, receipt["submission_id"], NOW)
         assert note.id == original_id and note.starts_on == TODAY + timedelta(days=2)
         assert note.revisions[0]["starts_on"] == str(TODAY)
+        # The memo is the supervisor's: an assistant's edit keeps it and never copies it.
+        assert note.memo == "Synthetic launch" and "Synthetic" not in str(note.revisions)
         with pytest.raises(tools.HarnessError):
             tools.change_team_event(db, boss, team_id, change, None, NOW)
         cancel = event_changes.EventChange(event_id=str(note.id), revision=1, operation="cancel")
@@ -100,9 +101,43 @@ def test_event_change_is_pending_preserves_id_and_history_and_rejects_conflicts(
             tools.change_team_event(db, db.get(User, people[0]), team_id, removal, None, NOW)
 
 
+def test_an_edit_held_with_a_title_is_approved_without_it(engine):
+    # Held before types were required: the replacement's free title is dropped on approval.
+    from app.db.models import HarnessSubmission
+
+    team_id, _ = team_of(engine, 1)
+    with session_scope(engine) as db:
+        team = db.get(Team, uuid.UUID(team_id))
+        boss = db.get(User, team.supervisor_id)
+        note = TeamNote(team_id=team.id, category="launch", starts_on=TODAY, created_at=NOW)
+        db.add(note)
+        db.flush()
+        replacement = {"title": "Sara's leave", "starts_on": str(TODAY + timedelta(days=1))}
+        change = {
+            "event_id": str(note.id),
+            "revision": 0,
+            "operation": "reschedule",
+            "replacement": replacement,
+        }
+        row = HarnessSubmission(
+            user_id=boss.id, team_id=team.id, kind="team_event", payload={"event_change": change}
+        )
+        db.add(row)
+        db.flush()
+        approvals.approve(db, boss, str(row.id), NOW)
+        assert (note.category, note.starts_on, note.memo) == ("other", TODAY + timedelta(1), None)
+        assert "Sara" not in str(note.revisions)
+
+
 @pytest.mark.parametrize(
     "replacement",
-    [None, {"title": "x", "starts_on": "2026-12-03", "ends_on": "2026-12-01"}, {"title": "x"}],
+    [
+        None,
+        {"category": "launch", "starts_on": "2026-12-03", "ends_on": "2026-12-01"},
+        {"category": "launch"},
+        {"starts_on": "2026-12-03"},
+        {"category": "launch", "starts_on": "2026-12-03", "title": "x"},
+    ],
 )
 def test_event_replacement_must_be_complete_and_ordered(replacement):
     with pytest.raises(ValidationError):
@@ -115,7 +150,7 @@ def test_history_dates_do_not_rewrite_the_past(engine):
     team_id, _ = team_of(engine, 1)
     with session_scope(engine) as db:
         team = db.get(Team, uuid.UUID(team_id))
-        note = TeamNote(team_id=team.id, text="Made-up launch", starts_on=TODAY, created_at=NOW)
+        note = TeamNote(team_id=team.id, memo="Made-up launch", starts_on=TODAY, created_at=NOW)
         db.add(note)
         db.flush()
         event_changes.apply(
@@ -126,7 +161,7 @@ def test_history_dates_do_not_rewrite_the_past(engine):
                 revision=0,
                 operation="reschedule",
                 replacement={
-                    "title": "Made-up launch",
+                    "category": "launch",
                     "starts_on": str(TODAY + timedelta(days=4)),
                 },
             ),

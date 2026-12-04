@@ -19,7 +19,7 @@ from app.api.auth import Db, Now, approved_user
 from app.api.errors import ApiError
 from app.auth.accounts import LoginThrottle
 from app.config import settings
-from app.db.models import Team, TeamEvent, TeamMembership, TeamReport, User
+from app.db.models import EVENT_CATEGORIES, Team, TeamEvent, TeamMembership, TeamReport, User
 from app.db.models import TeamAction as TeamActionRow
 from app.db.models import TeamAlert as TeamAlertRow
 from app.db.models import TeamChatMessage as TeamChatMessageRow
@@ -32,6 +32,7 @@ from app.teams import checkin, explorer, hr, playbook, pulse, reports, view, wel
 from app.teams import memberships as teams
 from app.teams import observed as observed_text
 from app.teams.briefing import displayed_briefing
+from app.teams.event_schema import event_label
 
 router = APIRouter(tags=["teams"])
 # Wrong codes count like wrong passwords, so codes cannot be guessed one after another.
@@ -414,12 +415,15 @@ def _action(row: TeamActionRow, result: dict | None = None) -> schemas.TeamActio
 
 
 def _note(row: TeamNoteRow) -> schemas.TeamNote:
+    category = row.category if row.category in EVENT_CATEGORIES else None
     return schemas.TeamNote(
         id=str(row.id),
-        text=row.text,
+        label=event_label(row.category, row.starts_on, row.ends_on, row.lifecycle),
+        category=category,
         starts_on=row.starts_on,
         ends_on=row.ends_on,
-        category=row.category,
+        memo=row.memo,
+        older=row.legacy,
         created_at=row.created_at,
     )
 
@@ -458,12 +462,12 @@ def list_notes(team_id: str, db: Db, user: Supervisor) -> list[schemas.TeamNote]
 def add_note(
     team_id: str, body: schemas.TeamNoteIn, db: Db, clock: Now, user: Supervisor
 ) -> schemas.TeamNote:
+    # Nothing typed is judged and nothing about the team's members decides it: the fields are
+    # checked by their schema, and the memo is read by nothing but the supervisor's screen.
     team = teams.supervised_team(db, user, team_id)
-    if problem := team_agent._unsafe(body.text, note=True):
-        raise ApiError(422, "unsafe_note", f"Not saved: {problem}")
     note = TeamNoteRow(
         team_id=team.id,
-        text=body.text.strip(),
+        memo=body.memo,
         starts_on=body.starts_on,
         ends_on=body.ends_on,
         category=body.category,

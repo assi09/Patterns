@@ -54,7 +54,7 @@ with Session(engine) as db:
     today = now.date()
 
     def note(team, text, category):
-        n = TeamNote(team_id=team.id, text=text, starts_on=today, ends_on=today, category=category)
+        n = TeamNote(team_id=team.id, memo=text, starts_on=today, ends_on=today, category=category)
         db.add(n)
         db.flush()
         return n

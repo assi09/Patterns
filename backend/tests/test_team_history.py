@@ -28,7 +28,7 @@ SECRET = "Dana's migraine week"  # free text that must never leave through MCP
 def event(db, team, start, end=None, category="deadline", text=SECRET, made=NOW):
     note = TeamNote(
         team_id=team.id,
-        text=text,
+        memo=text,
         starts_on=start,
         ends_on=end,
         category=category,

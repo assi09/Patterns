@@ -391,7 +391,8 @@ def test_a_lasting_concern_leads_with_the_note_it_lined_up_with(engine):
         db.add(
             TeamNote(
                 team_id=team_id,
-                text="Release crunch",
+                category="deadline",
+                memo="Release crunch",
                 starts_on=began - timedelta(days=3),
                 created_at=NOW,
             )
@@ -404,7 +405,9 @@ def test_a_lasting_concern_leads_with_the_note_it_lined_up_with(engine):
         "lasting",
     )
     assert first["text"].startswith("Time asleep has been lower for 3 weeks running")
-    assert "lined up with your note: Release crunch" in first["text"]
+    noted = began - timedelta(days=3)
+    assert f"lined up with your note: Team deadline, {noted:%b} {noted.day}." in first["text"]
+    assert "crunch" not in json.dumps(report.body)
     assert report.headline.startswith("Needs attention: Time asleep has been lower")
     assert first["evidence_id"] in report.evidence
 

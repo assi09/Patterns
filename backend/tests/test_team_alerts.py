@@ -312,21 +312,26 @@ def test_an_alert_names_the_note_it_lined_up_with(engine, team_id, monkeypatch):
         db.add(
             TeamNote(
                 team_id=team_id,
-                text="Release deadline",
+                category="deadline",
+                memo="Release crunch, Sara out",
                 starts_on=END - timedelta(days=9),
                 created_at=NOW,
             )
         )
         db.add(
             TeamNote(
-                team_id=team_id, text="Offsite", starts_on=END - timedelta(days=40), created_at=NOW
+                team_id=team_id,
+                category="offsite",
+                starts_on=END - timedelta(days=40),
+                created_at=NOW,
             )
         )
     found = TeamAlerts([raised()], {("sleep_minutes", "down")})
     assert check(engine, team_id, monkeypatch, found) == ["sleep_minutes"]
     with session_scope(engine) as db:
         text = db.scalar(select(TeamAlert.text))
-    assert "lined up with your note: Release deadline" in text and "Offsite" not in text
+    assert "lined up with your note: Team deadline, " in text and "offsite" not in text
+    assert "Sara" not in text and "crunch" not in text  # the memo stays with the supervisor
 
 
 def test_with_its_email_off_an_alert_still_reaches_the_inbox(engine, team_id):

@@ -30,6 +30,7 @@ from app.analysis.team import (
 )
 from app.db.daily import load_daily
 from app.db.models import Team, TeamAction, TeamAlert, TeamMembership, TeamNote, TeamReport, User
+from app.teams.event_schema import event_label
 from app.teams.memberships import active_members, overlap_problem
 
 SOURCE = "google_health"  # team reports read each member's live data only
@@ -126,7 +127,9 @@ def lined_up(db: Session, team: Team, window: Window) -> str:
     ]
     if not notes:
         return ""
-    said = "; ".join(f"{n.text[:80]} ({n.starts_on:%b %-d})" for n in notes[:2])
+    # Written from each event's type and dates: the report is emailed and read through MCP, and a
+    # memo is the supervisor's own (#246).
+    said = "; ".join(event_label(n.category, n.starts_on, n.ends_on) for n in notes[:2])
     return f" It lined up with your note: {said}."
 
 

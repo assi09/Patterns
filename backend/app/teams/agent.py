@@ -39,6 +39,7 @@ from app.analysis.team import (
 )
 from app.db.chat import add_trace
 from app.db.models import (
+    EVENT_CATEGORIES,
     Team,
     TeamAction,
     TeamAlert,
@@ -47,6 +48,7 @@ from app.db.models import (
     TeamNote,
     User,
 )
+from app.teams.event_schema import event_label
 from app.teams.memberships import overlap_problem
 from app.teams.narrative import INDIVIDUAL
 from app.teams.pulse import pulse_evidence
@@ -297,10 +299,14 @@ def tools() -> list[dict]:
         _tool("team_notes", "What the supervisor told you about the team's work, with dates."),
         _tool(
             "save_team_note",
-            "Remember an event the supervisor mentions (a deadline, release, offsite, travel), "
-            "with its dates if given. About the team's work only, never about one person.",
-            {"text": {"type": "string", "maxLength": 300}, "starts_on": day, "ends_on": day},
-            ("text",),
+            "Remember a team event the supervisor mentions, as its type and dates: nothing typed "
+            'is kept. "holiday" is a team-wide day off; "other" for a team event that fits none.',
+            {
+                "category": {"type": "string", "enum": list(EVENT_CATEGORIES)},
+                "starts_on": day,
+                "ends_on": day,
+            },
+            ("category", "starts_on"),
         ),
         _tool(
             "propose_team_action",
@@ -417,14 +423,17 @@ class TeamTools:
         if name == "team_notes":
             return {"notes": self._keep([_note_evidence(n) for n in notes_of(self.db, self.team)])}
         if name == "save_team_note":
-            text = str(arguments.get("text", "")).strip()[:300]
-            if problem := _unsafe(text, note=True):
-                return {"error": f"Not saved: {problem}"}
+            category, starts_on = arguments.get("category"), _day(arguments.get("starts_on"))
+            ends_on = _day(arguments.get("ends_on"))
+            if category not in EVENT_CATEGORIES or starts_on is None:
+                return {"error": "Not saved: a team event is one of the types, with its dates."}
+            if ends_on is not None and ends_on < starts_on:
+                return {"error": "Not saved: the event ends before it starts."}
             note = TeamNote(
                 team_id=self.team.id,
-                text=text,
-                starts_on=_day(arguments.get("starts_on")),
-                ends_on=_day(arguments.get("ends_on")),
+                category=category,
+                starts_on=starts_on,
+                ends_on=ends_on,
                 created_at=self.now,
             )
             self.db.add(note)
@@ -629,7 +638,11 @@ def _note_evidence(note: TeamNote) -> Evidence:
         windows=windows,
         n=0,
         sufficient=True,
-        stats={"note": note.text},
+        # Written from the fields: the memo is never read here (#246).
+        stats={
+            "note": event_label(note.category, note.starts_on, note.ends_on, note.lifecycle),
+            "category": note.category if note.category in EVENT_CATEGORIES else "other",
+        },
     )
 
 
@@ -749,11 +762,11 @@ def history_of(db: Session, team: Team, limit: int = HISTORY) -> list[TeamChatMe
     return list(reversed(rows))
 
 
-NOTE_PROMPT = """The supervisor told you something about their team. If it is an event or plan \
-about the team's work worth remembering (a deadline, a release, an offsite, travel, a schedule \
-change), call save_team_note once: a short neutral note in their words, with its dates in \
-starts_on and ends_on as YYYY-MM-DD, not in the text. Do not save it if they ask you not to, \
-or if it is about one person or anyone's health. Otherwise reply in one short sentence."""
+NOTE_PROMPT = """The supervisor told you something about their team. If it is a team event \
+worth remembering (a deadline, a launch, an offsite, a workshop, travel, a team holiday), call \
+save_team_note once with its type and its dates as YYYY-MM-DD; nothing they typed is kept. Do \
+not save it if they ask you not to, or if it is about one person. Otherwise reply in one short \
+sentence."""
 
 
 def _note(llm: LLM, box: "TeamTools", told: str, today: date) -> TeamReply:
@@ -790,18 +803,8 @@ def _note(llm: LLM, box: "TeamTools", told: str, today: date) -> TeamReply:
             reply.text, reply.stop = f"I won't keep that as a note: {why}", "not_saved"
         else:
             note = box.notes[-1]
-            when = (
-                f" ({note.starts_on:%b %-d}"
-                + (
-                    f" to {note.ends_on:%b %-d}"
-                    if note.ends_on and note.ends_on != note.starts_on
-                    else ""
-                )
-                + ")"
-                if note.starts_on
-                else ""
-            )
-            reply.text = f"Noted: {note.text}{when}. I'll line it up with the team's data."
+            said = event_label(note.category, note.starts_on, note.ends_on)
+            reply.text = f"Noted: {said}. I'll line it up with the team's data."
             reply.notes = list(box.notes)
     return reply
 

@@ -56,13 +56,10 @@ def find(db: Session, team: Team, event_id: str, lock: bool = False) -> TeamNote
 
 
 def apply(db: Session, team: Team, change: EventChange, now: datetime) -> None:
-    from app.teams.agent import _unsafe
-
     note = find(db, team, change.event_id, lock=True)
     if len(note.revisions) != change.revision:
         raise ValueError("The event changed since this request. Reload and submit a new request.")
     snapshot = {
-        "text": note.text,
         "starts_on": str(note.starts_on) if note.starts_on else None,
         "ends_on": str(note.ends_on) if note.ends_on else None,
         "category": note.category,
@@ -71,10 +68,9 @@ def apply(db: Session, team: Team, change: EventChange, now: datetime) -> None:
         "changed_at": now.isoformat(),
     }
     if change.replacement:
+        # The fields only: a memo is the supervisor's, kept as it is (#246).
         event = change.replacement.model_dump(mode="json")
-        if problem := _unsafe(event["title"], note=True):
-            raise ValueError(f"Not saved: {problem}")
-        note.text, note.category = event["title"], event.get("category")
+        note.category = event["category"]
         note.starts_on = date.fromisoformat(event["starts_on"])
         note.ends_on = date.fromisoformat(event["ends_on"]) if event.get("ends_on") else None
         note.lifecycle = "active"
@@ -91,7 +87,6 @@ def as_known(note: TeamNote, day: date) -> SimpleNamespace:
         "id": note.id,
         "team_id": note.team_id,
         "created_at": note.created_at,
-        "text": note.text,
         "category": note.category,
         "starts_on": note.starts_on,
         "ends_on": note.ends_on,
@@ -100,7 +95,7 @@ def as_known(note: TeamNote, day: date) -> SimpleNamespace:
     }
     for index, revision in enumerate(note.revisions):
         if datetime.fromisoformat(revision["changed_at"]).date() > day:
-            fields.update({k: revision[k] for k in ("text", "category", "lifecycle")})
+            fields.update({k: revision[k] for k in ("category", "lifecycle")})
             fields["starts_on"] = (
                 date.fromisoformat(revision["starts_on"]) if revision["starts_on"] else None
             )
