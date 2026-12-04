@@ -37,6 +37,11 @@ only ([docs/escalation.md](docs/escalation.md#8-the-one-night-message-is-a-diffe
 The briefing uses five fixed metric slots without model selection. The old highlight/event
 selection path is retained for historical tests and a planned comparison, not production.
 
+**Demo video** (4 min 42 s, silent, captioned): [docs/demo/patterns-demo.mp4](docs/demo/patterns-demo.mp4).
+It shows the app, then Claude Code and Codex reading the same figures over MCP, then the monitoring
+and deployment, all on production on 2026-12-04. The teams are real people from two public research
+datasets (LifeSnaps and PMData, CC BY 4.0), grouped for the demo; the Fir team is made-up data.
+
 The product became team-first on 2026-11-25 ([docs/pivot.md](docs/pivot.md)). The earlier
 individual app (a chat about one's own data) is kept behind `FA_PERSONAL_FEATURES` (off) and
 tagged `v0.9-personal`. What is true now, with every result: [docs/current.md](docs/current.md).
