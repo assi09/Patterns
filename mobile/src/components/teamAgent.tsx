@@ -3,95 +3,123 @@ import { type StyleProp, StyleSheet, TextInput, View, type ViewStyle } from 'rea
 
 import { ApiError } from '@/api/http';
 import { useAddTeamNote, useDeleteTeamNote, useTeamNotes } from '@/api/hooks';
+import type { EventCategory } from '@/api/types';
 import { Row, Section } from '@/components/list';
 import { Text } from '@/components/Text';
-import { Button } from '@/components/ui';
+import { Button, Chip } from '@/components/ui';
+import { EVENT_TYPES, isIsoDate } from '@/lib/events';
 import { fonts, radius, spacing, useColors } from '@/theme';
 
-
-/** What the supervisor told the agent about the team's work, so changes can be lined up with it. */
-export function NotesSection({
-  teamId,
-  style,
-}: {
-  teamId: string;
-  style?: StyleProp<ViewStyle>;
-}) {
+/**
+ * The team's dated events, so a change in the figures can be read against them. An event is a
+ * type and dates; everything outside this screen gets wording the server writes from those
+ * (#246). The memo is the supervisor's own: shown here, read by nothing else.
+ */
+export function NotesSection({ teamId, style }: { teamId: string; style?: StyleProp<ViewStyle> }) {
   const colors = useColors();
   const notes = useTeamNotes(teamId);
   const add = useAddTeamNote(teamId);
   const remove = useDeleteTeamNote(teamId);
-  const [text, setText] = useState('');
-  const [date, setDate] = useState('');
-  const parsed = new Date(date + 'T00:00:00Z');
-  const validDate =
-    !date || (!Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date);
+  const [category, setCategory] = useState<EventCategory | null>(null);
+  const [start, setStart] = useState('');
+  const [end, setEnd] = useState('');
+  const [memo, setMemo] = useState('');
+  const startOk = isIsoDate(start);
+  const endOk = !end || (isIsoDate(end) && end >= start);
+  const ready = category !== null && startOk && endOk && !add.isPending;
   const save = () => {
-    if (!text.trim() || !validDate || add.isPending) return;
+    if (!ready || category === null) return;
     add.mutate(
-      { text: text.trim(), date: date || undefined },
+      { category, startsOn: start, endsOn: end || null, memo: memo.trim() || null },
       {
         onSuccess: () => {
-          setText('');
-          setDate('');
+          setCategory(null);
+          setStart('');
+          setEnd('');
+          setMemo('');
         },
       },
     );
   };
+  const field = [
+    styles.input,
+    { backgroundColor: colors.surface, borderColor: colors.border, color: colors.text },
+  ];
   return (
     <Section
       style={style}
-      title="Team notes"
-      footer="Add an event date to compare past releases or deadlines with upcoming ones. Keep notes about the whole team."
+      footer="The team agent, the Monday report and assistants see only each event's type and dates. A memo stays on this screen: only you see it."
     >
       {(notes.data ?? []).map((note) => (
         <Row
           key={note.id}
-          icon="bookmark-outline"
-          title={note.text}
-          detail={
-            note.startsOn
-              ? `${note.startsOn}${note.endsOn && note.endsOn !== note.startsOn ? ` to ${note.endsOn}` : ''}`
-              : undefined
-          }
+          icon="calendar-outline"
+          title={note.label}
+          detail={note.memo ? `${note.older ? 'Older note · ' : 'Memo · '}${note.memo}` : undefined}
           value="Remove"
           onPress={() => remove.mutate(note.id)}
-          accessibilityLabel={`Remove note: ${note.text}`}
+          accessibilityLabel={`Remove event: ${note.label}`}
         />
       ))}
-      <View style={styles.field}>
-        <TextInput
-          value={text}
-          onChangeText={setText}
-          placeholder="e.g. Product release"
-          placeholderTextColor={colors.faint}
-          maxLength={300}
-          onSubmitEditing={save}
-          accessibilityLabel="New team note"
-          style={[
-            styles.input,
-            { backgroundColor: colors.surface, borderColor: colors.border, color: colors.text },
-          ]}
-        />
+      <View style={styles.form}>
+        <Text variant="caption" color="muted">
+          Type
+        </Text>
+        <View style={styles.chips} accessibilityLabel="Event type">
+          {EVENT_TYPES.map((type) => (
+            <Chip
+              key={type.key}
+              label={type.name}
+              selected={category === type.key}
+              onPress={() => setCategory(category === type.key ? null : type.key)}
+            />
+          ))}
+        </View>
+        <View style={styles.dates}>
+          <TextInput
+            value={start}
+            onChangeText={setStart}
+            maxLength={10}
+            accessibilityLabel="Starts on, YYYY-MM-DD"
+            placeholder="YYYY-MM-DD"
+            placeholderTextColor={colors.faint}
+            style={field}
+          />
+          <TextInput
+            value={end}
+            onChangeText={setEnd}
+            maxLength={10}
+            accessibilityLabel="Ends on, YYYY-MM-DD, optional"
+            placeholder="End (optional)"
+            placeholderTextColor={colors.faint}
+            style={field}
+          />
+        </View>
+        <View style={styles.dates}>
+          <TextInput
+            value={memo}
+            onChangeText={setMemo}
+            maxLength={300}
+            accessibilityLabel="Private memo, optional: only you see it"
+            placeholder="Private memo (optional)"
+            placeholderTextColor={colors.faint}
+            onSubmitEditing={save}
+            style={field}
+          />
+          <Button label="Add" disabled={!ready} onPress={save} />
+        </View>
+        {start && !startOk ? (
+          <Text variant="caption" color="danger">
+            Enter the start as YYYY-MM-DD.
+          </Text>
+        ) : null}
+        {end && !endOk ? (
+          <Text variant="caption" color="danger">
+            Enter the end as YYYY-MM-DD, on or after the start.
+          </Text>
+        ) : null}
+        {add.error ? <ErrorLine error={add.error} /> : null}
       </View>
-      <View style={styles.field}>
-        <TextInput
-          value={date}
-          onChangeText={setDate}
-          maxLength={10}
-          accessibilityLabel="Event date, YYYY-MM-DD"
-          placeholder="Event date · YYYY-MM-DD"
-          placeholderTextColor={colors.faint}
-          onSubmitEditing={save}
-          style={[
-            styles.input,
-            { backgroundColor: colors.surface, borderColor: colors.border, color: colors.text },
-          ]}
-        />
-        <Button label="Add" disabled={!validDate || !text.trim() || add.isPending} onPress={save} />
-      </View>
-      {!validDate ? <Text color="danger">Enter a valid date as YYYY-MM-DD.</Text> : null}
-      {add.error ? <ErrorLine error={add.error} /> : null}
     </Section>
   );
 }
@@ -106,14 +134,12 @@ function ErrorLine({ error }: { error: Error }) {
 }
 
 const styles = StyleSheet.create({
-  field: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.md,
-  },
+  form: { gap: spacing.sm, paddingVertical: spacing.md },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  dates: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   input: {
     flex: 1,
+    minWidth: 0, // two fields share a row on a phone
     borderWidth: 1,
     borderRadius: radius.md,
     paddingHorizontal: 16,

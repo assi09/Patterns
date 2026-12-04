@@ -12,6 +12,7 @@ import { ApiError } from './http';
 import { api } from './index';
 import type {
   TeamEmails,
+  TeamNoteIn,
   Account,
   AlarmSettings,
   CheckinOutcome,
@@ -888,8 +889,7 @@ export function useTeamNotes(teamId: string) {
 export function useAddTeamNote(teamId: string) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ text, date }: { text: string; date?: string }) =>
-      api.addTeamNote(teamId, text, date),
+    mutationFn: (event: TeamNoteIn) => api.addTeamNote(teamId, event),
     onSuccess: () => client.invalidateQueries({ queryKey: [...keys.teams, teamId, 'notes'] }),
   });
 }

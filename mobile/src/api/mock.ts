@@ -2,6 +2,7 @@
 import { logSignature, validateLog } from '@/lib/actionLog';
 import { expertForMetric } from '@/lib/experts';
 import { shortDate } from '@/lib/format';
+import { EVENT_TYPES, eventLabel, isIsoDate } from '@/lib/events';
 import { majorityText } from '@/lib/team';
 import { describeSchedule, nextDue, validTime } from '@/lib/reminders';
 
@@ -2181,21 +2182,25 @@ export const mockClient: ApiClient = {
       ownTeam(teamId);
       return teamNotes.get(teamId) ?? [];
     }),
-  addTeamNote: (teamId, text, startsOn, endsOn) =>
+  addTeamNote: (teamId, event) =>
     later(() => {
       ownTeam(teamId);
-      if (ABOUT_A_PERSON.test(text) || /\b(sick|ill|unwell)\b/i.test(text)) {
-        throw new ApiError(
-          'Not saved: it would single out a person; keep it about the whole team.',
-          'unsafe_note',
-          422,
-        );
+      // As the backend: the fields are checked, never the memo's words (#246).
+      if (!EVENT_TYPES.some((t) => t.key === event.category) || !isIsoDate(event.startsOn)) {
+        throw new ApiError('A team event needs its type and its date.', 'invalid_event', 422);
       }
+      if (event.endsOn && (!isIsoDate(event.endsOn) || event.endsOn < event.startsOn)) {
+        throw new ApiError('The event ends before it starts.', 'invalid_event', 422);
+      }
+      const memo = (event.memo ?? '').split(/\s+/).filter(Boolean).join(' ');
       const note: TeamNote = {
         id: `${teamId}-note${(teamNotes.get(teamId)?.length ?? 0) + 1}-${Date.now()}`,
-        text: text.trim(),
-        startsOn: startsOn ?? null,
-        endsOn: endsOn ?? null,
+        label: eventLabel(event.category, event.startsOn, event.endsOn),
+        category: event.category,
+        startsOn: event.startsOn,
+        endsOn: event.endsOn ?? null,
+        memo: memo || null,
+        older: false,
         createdAt: new Date().toISOString(),
       };
       teamNotes.set(teamId, [...(teamNotes.get(teamId) ?? []), note]);

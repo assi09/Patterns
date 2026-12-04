@@ -483,11 +483,31 @@ describe('the team agent in the mock', () => {
     );
   });
 
-  it('keeps notes about the team and refuses ones about a person', async () => {
+  it('keeps a team event as its type and dates, with the memo for the supervisor only', async () => {
     const id = await teamId();
-    const note = await mockClient.addTeamNote(id, 'Release deadline', '2026-11-03');
+    const note = await mockClient.addTeamNote(id, {
+      category: 'offsite',
+      startsOn: '2026-11-30',
+      endsOn: '2026-12-02',
+      memo: '  Lake  house ',
+    });
+    expect(note.label).toBe('Team offsite, Nov 30 to Dec 2');
+    expect(note.memo).toBe('Lake house');
     expect((await mockClient.getTeamNotes(id)).map((n) => n.id)).toContain(note.id);
-    await expect(mockClient.addTeamNote(id, 'She is off sick')).rejects.toThrow(/Not saved/);
+    // The fields are checked, never the memo's words: what it says decides nothing.
+    const said = await mockClient.addTeamNote(id, {
+      category: 'deadline',
+      startsOn: '2026-11-03',
+      memo: 'Sara has a cold',
+    });
+    expect(said.label).toBe('Team deadline, Nov 3');
+    await expect(
+      mockClient.addTeamNote(id, {
+        category: 'deadline',
+        startsOn: '2026-11-05',
+        endsOn: '2026-11-03',
+      }),
+    ).rejects.toThrow(/ends before/);
     await mockClient.deleteTeamNote(id, note.id);
     expect((await mockClient.getTeamNotes(id)).map((n) => n.id)).not.toContain(note.id);
   });

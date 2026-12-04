@@ -41,11 +41,11 @@ function Actions({ team }: { team: SupervisedTeam }) {
       <TeamBoard teamId={team.id} briefing={latest.data?.briefing} planning={planning} />
       <View style={{ gap: spacing.sm }}>
         <Text variant="label" color="muted" accessibilityRole="header">
-          Notes and events
+          Team events
         </Text>
         <Text color="muted">
           What happened in the team, a deadline or an offsite, so a change in the figures can be
-          read against it. Assistants connected through MCP see these too.
+          read against it. Choose its type and dates; Patterns words it the same way everywhere.
         </Text>
       </View>
       <NotesSection teamId={team.id} style={card} />
