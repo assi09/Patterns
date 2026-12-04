@@ -532,6 +532,10 @@ class TeamFindingEvidence(ApiModel):
     baseline_label: str | None = None
     outcome: Literal["above", "below", "no_clear_difference", "insufficient_data"] | None = None
     outcome_label: str | None = None
+    # The team's usual and this week's level, from the same people as the change.
+    usual: ChangeFigure | None = None
+    this_week: ChangeFigure | None = None
+    usual_means: str | None = None
 
 
 ExplorerState = Literal[
@@ -550,6 +554,8 @@ class TeamMetricRow(ApiModel):
     evidence_id: str
     contributors: int
     change: ChangeFigure | None = None
+    usual: ChangeFigure | None = None  # the team's usual level, the median of people's own
+    this_week: ChangeFigure | None = None  # and the median of their week averages
     withheld: str | None = None
 
 
@@ -606,6 +612,9 @@ class TeamMetricEvidence(ApiModel):
     change: ChangeFigure | None = None
     most_moved: Literal["up", "down"] | None = None
     most_means: str | None = None  # "most" in words: a minimum, not the share that moved
+    usual: ChangeFigure | None = None
+    this_week: ChangeFigure | None = None
+    usual_means: str | None = None
     coverage: TeamMetricCoverage | None = None
     withheld: str | None = None
     measured: str | None = None

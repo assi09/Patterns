@@ -32,8 +32,10 @@ from app.analysis.team import (
     BASELINE_DAYS,
     MIN_BASELINE_DAYS,
     MIN_MEMBERS,
+    USUAL_MEANS,
     baseline_of,
-    member_raw_change,
+    level_figure,
+    member_means,
     most_means,
     prepare,
     team_metric_change,
@@ -288,9 +290,13 @@ def compute(frames: list, week: Window) -> dict[str, Evidence]:
     prepared = [prepare(frame) for frame in frames]
     out = {}
     for metric in CATALOG:
-        changes = [member_raw_change(frame, metric.key, week) for frame in prepared]
+        levels = [
+            found
+            for frame in prepared
+            if (found := member_means(frame, metric.key, week)) is not None
+        ]
         out[metric.key] = team_metric_change(
-            [c for c in changes if c is not None], metric.key, week
+            [week_mean - usual for usual, week_mean in levels], metric.key, week, levels
         )
     return out
 
@@ -418,7 +424,19 @@ def _row(metric: ExplorerMetric, record: dict) -> dict:
     }
     if record["sufficient"]:
         out["change"] = _change(metric, record["stats"]["median_change"])
+        out |= _usual_and_week(metric.key, record["stats"])
     return out
+
+
+def _usual_and_week(metric: str, stats: dict) -> dict:
+    """The team's usual and this week's level, when the stored figures carry them (weeks stored
+    before 2026-12-04 do not, and are never recomputed)."""
+    if "median_usual" not in stats:
+        return {}
+    return {
+        "usual": level_figure(metric, stats["median_usual"]),
+        "this_week": level_figure(metric, stats["median_week"]),
+    }
 
 
 def _unavailable_then(week: Window, as_of: date) -> dict:
@@ -549,7 +567,9 @@ def metric_view(
             "change": _change(info, stats["median_change"]),
             "most_moved": stats["most_moved"],
             "most_means": most_means(stats["most_share"]),
-        }
+        } | _usual_and_week(metric, stats)
+        if "usual" in out:
+            out["usual_means"] = USUAL_MEANS
     return out
 
 
