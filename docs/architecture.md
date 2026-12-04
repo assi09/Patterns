@@ -114,7 +114,7 @@ consent, tested on real weeks and reproduced. A learned model decides only where
 
 | Model decides | Deterministic code | Human authority |
 |---|---|---|
-| **The outside assistant through MCP:** which of the 18 tools to call, with which metric, week or day; when to ask for clarification; when to decline; how to word the answer. **Offline only:** the load label from ticket text (not in the app) | sync, team statistics and the k = 5 floor, change calls, the explorer's figures, the five fixed briefing slots, the calendar line, the coach's checks, the check-in rule, note screening, authorization | a member's consents and sending or stopping a check-in; the supervisor starting a team change and confirming a recorded decision in the app; approving send-ins; HR checking in with the person |
+| **The outside assistant through MCP:** which of the 18 tools to call, with which metric, week or day; when to ask for clarification; when to decline; how to word the answer. **Offline only:** the load label from ticket text (not in the app) | sync, team statistics and the k = 5 floor, change calls, the explorer's figures, the five fixed briefing slots, the calendar line, the coach's checks, the check-in rule, the wording of team events, authorization | a member's consents and sending or stopping a check-in; the supervisor starting a team change and confirming a recorded decision in the app; approving send-ins; HR checking in with the person |
 
 #### 1. MCP: most of the agentic part
 

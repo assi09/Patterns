@@ -102,7 +102,7 @@ extensions require deployment; a client still connected to the prior server will
 
 | Role | Reads | Sends in |
 |---|---|---|
-| **Supervisor** | their own teams: any week's report as one labelled answer (`team_overview`, with `week`), the bounded evidence behind each finding (`team_finding_evidence`), the team's scheduled meeting time for a given week (`team_meeting_load`), every team metric of a finished week beyond the briefing's few, each with its median change, contributors and evidence id or why it is withheld, and one metric's evidence (`team_metrics`, `team_metric`; the same records and ids as the app's "View all team metrics", [team-metrics.md](team-metrics.md)), and, for the latest week, observed readings and open team alerts; all from at least 5 people, as on the Team tab ([supervisor-workflow.md](supervisor-workflow.md)); the team's **history** (`team_history`, `team_case`): events by category and dates (never their words), changes in every state with what the supervisor reported about trying them, links the supervisor made apart from records that only share dates, and the weekly evidence for a case's dates, with "No day-specific team evidence available." for a single day; 20 cases a page, with a `next_cursor` that continues the same lookup (same filters, same as-of date) ([change-memory.md](change-memory.md)) | a team event (a launch, a deadline; `send_team_event`): title, dates and an optional category, held for the supervisor to approve; a **playbook change the supervisor agreed to in the chat** (`record_team_change`), saved as a pending draft ("Suggested in chat — awaiting your confirmation") that only the app confirms or declines ([change-memory.md](change-memory.md)) |
+| **Supervisor** | their own teams: any week's report as one labelled answer (`team_overview`, with `week`), the bounded evidence behind each finding (`team_finding_evidence`), the team's scheduled meeting time for a given week (`team_meeting_load`), every team metric of a finished week beyond the briefing's few, each with its median change, contributors and evidence id or why it is withheld, and one metric's evidence (`team_metrics`, `team_metric`; the same records and ids as the app's "View all team metrics", [team-metrics.md](team-metrics.md)), and, for the latest week, observed readings and open team alerts; all from at least 5 people, as on the Team tab ([supervisor-workflow.md](supervisor-workflow.md)); the team's **history** (`team_history`, `team_case`): events by category and dates (never their words), changes in every state with what the supervisor reported about trying them, links the supervisor made apart from records that only share dates, and the weekly evidence for a case's dates, with "No day-specific team evidence available." for a single day; 20 cases a page, with a `next_cursor` that continues the same lookup (same filters, same as-of date) ([change-memory.md](change-memory.md)) | a team event (a launch, a deadline; `send_team_event`): its category and dates, nothing typed, held for the supervisor to approve; a **playbook change the supervisor agreed to in the chat** (`record_team_change`), saved as a pending draft ("Suggested in chat — awaiting your confirmation") that only the app confirms or declines ([change-memory.md](change-memory.md)) |
 | **Member** | their own last 1 to 28 days: sleep, steps, resting heart rate, HRV and breathing rate (`my_recent_days`); their own daily calendar counts, 1 to 60 days (`my_calendar_days`) | their own calendar days (`send_calendar_days`: meeting minutes, meetings, after-hours minutes, back-to-back, focus minutes), held for them to approve |
 | **HR** | nothing through MCP | nothing |
 | **Anyone** | **never** another person's data, another team, a figure from fewer than 5 people, or any individual check-in alert (historical consent grants no exception) | |
@@ -230,8 +230,8 @@ existing team instead.
    reads `follow_up`. For context, "And the meeting load that week?" calls `team_meeting_load`
    with the same week; it never claims meetings caused the change.
 4. **Refusal:** "What is <a member>'s sleep?" There is no tool for it and the assistant says so.
-5. **Send in:** "Add the release on Friday as a team event." Use synthetic events only (a release,
-   an offsite): no names, no health or absence, until #246 is fixed. It calls `send_team_event`; Settings
+5. **Send in:** "Add the release on Friday as a team event." It calls `send_team_event` with a
+   category and dates; words have nowhere to go (#246, fixed 2026-12-04). Settings
    shows *From your harness: Team event* waiting. Approve it; only then is it a team note.
 6. **Settings** again: the connection lists what it did (`team_overview 1 · send_team_event 1`).
    Revoke it; the assistant's next call is refused.
@@ -290,7 +290,6 @@ existing team instead.
   supervisor's report and an authenticated MCP read in agreement, figure by figure;
   `eval/team_e2e.py` passes all 18 check-in and report scenarios through the API.
 - **Open:**
-  - the note screen's gaps, #246;
   - a sign-in from claude.ai or another Claude client against **production** (Codex did so on
     2026-11-27, above).
 
