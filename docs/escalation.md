@@ -69,7 +69,9 @@ audit. `tests/test_checkin.py` covers this as a regression test.
 | Required to join | turns joining into a condition of the job |
 
 Turning it off stops any alert not yet sent, and is logged. The consent text states the one hour
-(below).
+(below). The same happens when the team's supervisor or HR contact removes someone who left
+([teams.md](teams.md), "Someone who left"): the consent ends with the membership and a waiting
+alert is withdrawn at once; an alert already sent stays on HR's list.
 
 ## 3. Does the person see it first
 

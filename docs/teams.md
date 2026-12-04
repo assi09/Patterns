@@ -79,6 +79,40 @@ supervisor opens named levels will be logged there too, with the report screens.
 texts are versioned in `backend/app/teams/memberships.py`; each membership records the versions
 the person agreed to.
 
+### Someone who left (2026-12-04)
+
+A member who leaves the organisation may never open the app again, so the team's supervisor or
+its HR contact can end the membership: **Someone who left** in Settings, under each team (the
+supervisor), or at the bottom of Check-ins (HR, one row per team whose contact they are). They type
+the email the person used for Patterns and confirm.
+
+- **The reply never says who joined.** The consent tells members that the supervisor "will not
+  see whether you joined", so an unknown address, someone outside the team, someone who already
+  left and a member all get the same status (202) and the same text: "If they were in <team>, they
+  are no longer counted from now on." A malformed address is refused (422); a team the user is
+  neither supervisor nor HR contact of answers like one that does not exist (404). Requests are
+  capped at 10 per person and team per day, found or not, so addresses cannot be tried in bulk.
+- **What it does to a member:** the same as leaving: the membership ends now (`left_at`), named
+  levels and check-in alerts switch off, and a waiting check-in alert is withdrawn at once.
+  Published reports keep their aggregates; later weeks leave the person out, since each report's
+  roster is taken at its cutoff; the not-syncing count no longer includes them. The membership
+  records who ended it and in which role (`removed_by_id`, `removed_by_role`, migration 0053) and
+  `team_events` gets a `removed` event. A check-in alert already sent stays on HR's list.
+- **What it never does:** delete the person's account or their own data. They are emailed that
+  they were removed by "its supervisor" or "its HR contact" (a role, never a name), that their own
+  data stays theirs and nothing was deleted, and that they can join again with the team's code if
+  it was a mistake. If the email cannot be sent the removal still stands, and the reply is the same.
+- **What a remover can still infer:** the member count in Settings drops by one when a removed
+  address was a member, as it rises when someone joins; so a supervisor who removes an address can
+  tell whether it was in the team. The person removed is always told, which makes trying it on
+  someone who has not left visible to them. Ending membership is meant for someone the
+  organisation knows has left.
+
+There is no standard offboarding checklist for workplace wearable data. The points this follows
+are that participation stays voluntary, that identities stay with the people allowed to see them,
+and that the person's own data is not kept or removed for them by the organisation: membership
+ends, the data stays under the person's control. Tests: `tests/test_member_removal.py`.
+
 ## The API (built)
 
 | Who | Endpoint | What |
@@ -90,6 +124,8 @@ the person agreed to.
 | Member | `GET /me/teams` | the person's teams, with whether their levels are shared |
 | Member | `POST /me/teams/{id}/levels` `{share, consentVersion}` | the second consent; turning it on needs the current levels text's version |
 | Member | `POST /me/teams/{id}/leave` | leaves, which also turns sharing off |
+| Supervisor or HR | `POST /teams/{id}/removals` `{email}` | ends the membership of someone who left; the same reply whether or not the address was a member (below) |
+| HR | `GET /hr/teams` | the names of the teams whose HR contact they are |
 
 Another supervisor's team answers like one that does not exist. Wrong codes count like wrong
 passwords: 10 in 15 minutes and the person must wait, so codes cannot be guessed. A supervisor
