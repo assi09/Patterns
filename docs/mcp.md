@@ -14,6 +14,35 @@ sees more than the app would show the same person.
 
 ## Connecting
 
+### Try a local read with the synthetic team
+
+Follow the [README quickstart](../README.md#quickstart) through the synthetic team's weekly
+report. In the local web app, sign in as that team's supervisor. In Settings, open
+**Claude, Codex and other harnesses**, name a test token and press **Make a token**.
+From the repository root, run:
+
+```bash
+.venv/bin/python scripts/qa_demo_mcp.py
+```
+
+For the Docker-only setup, use the API container's installed SDK instead:
+
+```bash
+docker compose cp scripts/qa_demo_mcp.py api:/tmp/qa_demo_mcp.py
+docker compose exec api python /tmp/qa_demo_mcp.py
+```
+
+Paste the local test token at the hidden prompt. The script connects to
+`http://localhost:8000/mcp/`, lists the tools, checks the supervisor role with `who_am_i`,
+and reads the synthetic team's report with `team_overview`. Expect `PASS` and the same
+week as the Team tab. To check the dates automatically, open the latest report on the Team
+tab and append `--expect-week YYYY-MM-DD` to the Python command, using that report's
+start date. A mismatch prints both weeks and exits with status 1.
+Revoke the test token in Settings when finished. The SDK talks
+directly to the local API and needs no model subscription.
+
+### Connect an assistant
+
 The server's address is `https://<api>/mcp/` (Settings shows it with a copy button). There are
 two ways in, and both lead to the same kind of connection: listed in Settings with what it did in
 the last 24 hours, revocable there, and reaching exactly what the person may see.

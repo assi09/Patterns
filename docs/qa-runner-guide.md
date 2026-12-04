@@ -21,6 +21,9 @@ assessment before being applied to old scores. None of these documents runs the 
 
 ## Fault regressions
 
+For the two-case weekly report comparison and the independent README walkthrough, use the
+[fresh-clone peer check](peer-report-rerun.md), which pins its own application revision.
+
 Install the backend development dependencies in a Python 3.12+ virtual environment, as in the
 [README](../README.md), then run from the repository root:
 
