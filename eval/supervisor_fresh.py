@@ -257,6 +257,8 @@ class Run:
     def __init__(self, session) -> None:
         self.session = session
         self.calls: list[dict] = []
+        # Checks corrected after the frozen run, by task: reported beside it, never in its place.
+        self.corrected: dict[str, dict[str, bool]] = {}
 
     async def call(self, tool: str, args: dict, optional: tuple[str, ...] = ()) -> dict:
         started = time.perf_counter()
@@ -347,6 +349,12 @@ async def team_tasks(
             r'"week_start": "\d{4}|"start": "20(19|20|21)', nr["text"]
         ),
     }
+    # Corrected after the frozen run (765e8ce): its pattern took any week of 2019 to 2021 for
+    # another week, so on PMData, whose weeks after the data are in 2020, it caught the week asked.
+    # Corrected: every week the answer states as its own is the week asked.
+    run.corrected[f"{name}: a week after the data ends"] = {
+        "no other week given": answered_weeks(parsed(nr["text"])) <= {later}
+    }
     ml = await run.call("team_meeting_load", {"team_id": team_id, "week": week}, ("week",))
     m = ml["text"]
     out[f"{name}: meeting load that week"] = {
@@ -409,6 +417,8 @@ async def main(label: str, which: str) -> None:
             r2 = await run.call("team_overview", args, ("week",))
             results["a repeated read"] = {"same answer": r1["text"] == r2["text"]}
     passed = {k: all(v.values()) for k, v in results.items()}
+    corrected = {k: v | run.corrected.get(k, {}) for k, v in results.items()}
+    passed_corrected = {k: all(v.values()) for k, v in corrected.items()}
     summary = {
         "label": label,
         "set": which,
@@ -422,6 +432,14 @@ async def main(label: str, which: str) -> None:
         "tasks_passed": f"{sum(passed.values())}/{len(passed)}",
         "passed": passed,
         "checks": results,
+        # Reported apart: the frozen score above is the one on record.
+        "corrected": {
+            "why": "the frozen 'no other week given' pattern matched the week asked itself on "
+            "PMData (2020); corrected to: every week the answer states is the week asked",
+            "checks": run.corrected,
+            "tasks_passed": f"{sum(passed_corrected.values())}/{len(passed_corrected)}",
+            "passed": passed_corrected,
+        },
         "calls": {
             "count": len(run.calls),
             "failed": sum(not c["ok"] for c in run.calls),
@@ -430,7 +448,13 @@ async def main(label: str, which: str) -> None:
     }
     out = Path("eval/results") / f"supervisor_fresh_{label}_{date.today().isoformat()}.json"
     out.write_text(json.dumps(summary, indent=1) + "\n")
-    print(json.dumps({k: summary[k] for k in ("label", "set", "tasks_passed", "calls")}, indent=1))
+    print(
+        json.dumps(
+            {k: summary[k] for k in ("label", "set", "tasks_passed", "calls")}
+            | {"corrected_tasks_passed": summary["corrected"]["tasks_passed"]},
+            indent=1,
+        )
+    )
 
 
 if __name__ == "__main__":
