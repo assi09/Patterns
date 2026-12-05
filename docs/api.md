@@ -52,7 +52,7 @@ After five failed log-ins for an email within 15 minutes, log-ins for it answer
 Every error has one shape, whatever raised it:
 
 ```json
-{"error": {"code": "daily_limit", "message": "You've reached today's limit for questions. Try again tomorrow."}}
+{"error": {"code": "not_connected", "message": "Connect Google Health first."}}
 ```
 
 `code` is stable and meant for the app's logic; `message` is safe to show to the person as is.
@@ -68,17 +68,12 @@ Besides the codes listed under [Error codes](#error-codes):
 
 ## Conventions
 
-- **JSON in camelCase** (`evidenceIds`, `conversationId`), as `types.ts` expects.
+- **JSON in camelCase** (`evidenceIds`, `teamId`), as `types.ts` expects.
 - **Days** are `YYYY-MM-DD` in the person's own time zone (`PUT /me/timezone`); timestamps are
   ISO 8601 with an offset.
-- **Evidence.** Every number in an answer cites an `Evidence` record (`evidenceIds` on a chat
-  message); `GET /evidence/{evidence_id}` returns the statistic, its windows and its test.
-- **Spending caps.** `POST /chat` answers `429 daily_limit` once the person's model spending for
-  the day reaches `FA_CHAT_DAILY_CAP_PER_USER_USD`, and `429 app_daily_limit` once everyone's
-  together reaches `FA_CHAT_DAILY_CAP_TOTAL_USD` ([costs.md](costs.md)).
-- **Writes to Google** happen only through `POST /actions/{action_id}/confirm` on a draft the
-  person reviewed, and only with `FA_GOOGLE_WRITES_ENABLED=true` and the write scope granted
-  ([agent-actions.md](legacy/agent-actions.md)).
+- **Evidence.** Every figure in a team report cites an `Evidence` record (`evidenceIds`);
+  `GET /teams/{team_id}/reports/{week}/evidence/{evidence_id}` returns the statistic, its windows
+  and its test, for that team's supervisor only.
 
 ## Routes not in the schema
 
@@ -91,48 +86,33 @@ Besides the codes listed under [Error codes](#error-codes):
 | `GET /.well-known/oauth-protected-resource/mcp`, `GET /.well-known/oauth-authorization-server` | OAuth discovery for the MCP server: which address it is and where an assistant signs in |
 | `POST /register`, `GET`/`POST /authorize`, `POST /token`, `POST /revoke` | the OAuth flow itself: an assistant registers, the person approves it in the app, and it gets an expiring, refreshable token ([mcp.md](mcp.md#connecting)) |
 
-### In the schema, but turned off
+### Turned off, and left out of this page
 
 The individual side (Ask, findings, reminders, smart alarms, memory, logging) is off since
-2026-11-25 ([pivot.md](pivot.md)). Its routes stay in the schema below and in the code, tested,
+2026-11-25 ([pivot.md](pivot.md)). Its routes stay in the code, tested, and in `/openapi.json`,
 but while `FA_PERSONAL_FEATURES` is off (as on the deployed server) they answer
 `404 not_found` ("This part of the app is turned off.") before any sign-in is asked for
 (`app/api/features.py`). That is 30 operations under `/actions`, `/alarms`, `/alarm-settings`,
 `/chat`, `/conversations`, `/memory`, `/reminders` and `/reports/latest`. The smoke test checks
-that the deployed server keeps them off.
+that the deployed server keeps them off. The generated sections below leave them out, with the
+schemas only they use and the error codes only the individual side's modules raise
+(`app/api/reference.py`).
+
+A few routes from the individual app answer without that switch, each for the caller's own data
+only, and are listed below: `/days/*`, `GET`/`PUT /checkins/{day}`, `GET /metrics/{metric}` and
+`GET /evidence/{evidence_id}`. No screen of the team app calls them.
 
 <!-- generated: start (python -m app.api.reference) -->
 
 ## Endpoints
 
-128 operations, grouped by area.
+98 operations, grouped by area.
 
 ### meta
 
 | Method | Path | Access | Parameters | Body | Returns | Notes |
 |---|---|---|---|---|---|---|
 | `GET` | `/health` | public |  |  | map[string, string] |  |
-
-### actions
-
-| Method | Path | Access | Parameters | Body | Returns | Notes |
-|---|---|---|---|---|---|---|
-| `GET` | `/actions` | approved |  |  | list[[Action](#action)] |  |
-| `GET` | `/actions/{action_id}` | approved | `action_id` |  | [Action](#action) |  |
-| `POST` | `/actions` | approved |  | [NewDraft](#newdraft) | 201: [Action](#action) |  |
-| `POST` | `/actions/{action_id}/revise` | approved | `action_id` | [RevisedDraft](#reviseddraft) | [Action](#action) |  |
-| `POST` | `/actions/{action_id}/cancel` | approved | `action_id` | [Version](#version) | [Action](#action) |  |
-| `POST` | `/actions/{action_id}/confirm` | approved | `action_id` | [Version](#version) | [Action](#action) |  |
-| `POST` | `/actions/{action_id}/undo` | approved | `action_id` | [Version](#version) | [Action](#action) |  |
-
-### alarms
-
-| Method | Path | Access | Parameters | Body | Returns | Notes |
-|---|---|---|---|---|---|---|
-| `GET` | `/alarms` | approved |  |  | list[[AlarmOut](#alarmout)] | The latest alarms that reached the person, newest first. |
-| `POST` | `/alarms/{alarm_id}/feedback` | approved | `alarm_id` | [Feedback](#feedback) | [AlarmOut](#alarmout) |  |
-| `GET` | `/alarm-settings` | approved |  |  | [AlarmSettings](#alarmsettings) |  |
-| `PUT` | `/alarm-settings` | approved |  | [AlarmSettings](#alarmsettings) | [AlarmSettings](#alarmsettings) |  |
 
 ### auth
 
@@ -154,18 +134,6 @@ that the deployed server keeps them off.
 | `POST` | `/calendar/disconnect` | approved |  |  | [CalendarStatus](#calendarstatus) | Forgets the calendar sign-in only; Google Health is left alone. The days already synced stay, as for Google Health. |
 | `GET` | `/me/calendar` | approved |  |  | list[[CalendarDay](#calendarday)] | The person's own daily counts: the last four weeks and what is planned ahead. |
 | `GET` | `/teams/{team_id}/calendar` | supervisor | `team_id`, `week`? |  | [TeamCalendar](#teamcalendar) | The team's meeting load for a Monday-to-Sunday week (the last full one by default). |
-
-### chat
-
-| Method | Path | Access | Parameters | Body | Returns | Notes |
-|---|---|---|---|---|---|---|
-| `GET` | `/chat` | approved | `conversation`? |  | list[[ChatMessage](#chatmessage)] | A conversation's messages; without `conversation`, the most recently used one. |
-| `GET` | `/conversations` | approved |  |  | list[[Conversation](#conversation)] |  |
-| `POST` | `/conversations` | approved |  |  | 201: [Conversation](#conversation) |  |
-| `PATCH` | `/conversations/{conversation_id}` | approved | `conversation_id` | [ConversationUpdate](#conversationupdate) | [Conversation](#conversation) | Renames or pins a conversation; pinned ones are listed first. |
-| `PUT` | `/chat/{message_id}/rating` | approved | `message_id` | [RatingIn](#ratingin) | [ChatMessage](#chatmessage) | The person's thumbs up or down on one of their answers, counted in the pilot report. |
-| `DELETE` | `/conversations/{conversation_id}` | approved | `conversation_id` |  | 204, no body | Deletes the conversation, its messages and its episode; facts and findings stay. |
-| `POST` | `/chat` | approved |  | [Question](#question) | list[[ChatMessage](#chatmessage)] |  |
 
 ### checkins
 
@@ -218,18 +186,6 @@ that the deployed server keeps them off.
 | `POST` | `/notifications/{notification_id}/read` | approved | `notification_id` |  | [NotificationOut](#notificationout) |  |
 | `POST` | `/notifications/read-all` | approved |  |  | 204, no body |  |
 
-### memory
-
-| Method | Path | Access | Parameters | Body | Returns | Notes |
-|---|---|---|---|---|---|---|
-| `GET` | `/memory` | approved |  |  | [MemoryOut](#memoryout) |  |
-| `POST` | `/memory/facts/{fact_id}/decision` | approved | `fact_id` | [Decision](#decision) | [FactOut](#factout) |  |
-| `PATCH` | `/memory/facts/{fact_id}` | approved | `fact_id` | [Wording](#wording) | [FactOut](#factout) |  |
-| `POST` | `/memory/interests` | approved |  | [Opened](#opened) | 204, no body | The person opened a metric's page; anything else is ignored. |
-| `DELETE` | `/memory/interests/{topic}` | approved | `topic` |  | 204, no body |  |
-| `DELETE` | `/memory/episodes/{episode_id}` | approved | `episode_id` |  | 204, no body |  |
-| `DELETE` | `/memory/facts/{fact_id}` | approved | `fact_id` |  | 204, no body |  |
-
 ### feedback
 
 | Method | Path | Access | Parameters | Body | Returns | Notes |
@@ -247,10 +203,6 @@ that the deployed server keeps them off.
 
 | Method | Path | Access | Parameters | Body | Returns | Notes |
 |---|---|---|---|---|---|---|
-| `GET` | `/reminders` | approved |  |  | list[[ReminderOut](#reminderout)] |  |
-| `POST` | `/reminders` | approved |  | [NewReminder](#newreminder) | 201: [ReminderOut](#reminderout) |  |
-| `PATCH` | `/reminders/{reminder_id}` | approved | `reminder_id` | [ReminderChange](#reminderchange) | [ReminderOut](#reminderout) |  |
-| `DELETE` | `/reminders/{reminder_id}` | approved | `reminder_id` |  | 204, no body |  |
 | `GET` | `/notification-settings` | approved |  |  | [NotificationSettings](#notificationsettings) |  |
 | `PUT` | `/notification-settings` | approved |  | [NotificationSettings](#notificationsettings) | [NotificationSettings](#notificationsettings) |  |
 | `GET` | `/me/unusual-night` | approved |  |  | [UnusualNight](#unusualnight) |  |
@@ -261,7 +213,6 @@ that the deployed server keeps them off.
 
 | Method | Path | Access | Parameters | Body | Returns | Notes |
 |---|---|---|---|---|---|---|
-| `GET` | `/reports/latest` | approved |  |  | [Report](#report) |  |
 | `GET` | `/evidence/{evidence_id}` | approved | `evidence_id` |  | [Evidence](#evidence) |  |
 
 ### teams
@@ -340,7 +291,6 @@ Raised in the code with a fixed status and code (the message varies by case).
 | 403 | `not_approved` |
 | 403 | `not_supervisor` |
 | 403 | `survey_unavailable` |
-| 403 | `write_scope_needed` |
 | 404 | `no_data` |
 | 404 | `not_found` |
 | 404 | `not_member` |
@@ -349,11 +299,9 @@ Raised in the code with a fixed status and code (the message varies by case).
 | 409 | `already_decided` |
 | 409 | `already_member` |
 | 409 | `already_sent` |
-| 409 | `busy` |
 | 409 | `changed_meanwhile` |
 | 409 | `consent_changed` |
 | 409 | `duplicate_change` |
-| 409 | `duplicate_log` |
 | 409 | `email_taken` |
 | 409 | `event_changed` |
 | 409 | `not_approved` |
@@ -361,14 +309,10 @@ Raised in the code with a fixed status and code (the message varies by case).
 | 409 | `not_connected` |
 | 409 | `not_hr` |
 | 409 | `not_in_team` |
-| 409 | `not_logged` |
 | 409 | `not_started` |
 | 409 | `not_supervisor` |
 | 409 | `own_team` |
 | 409 | `paused` |
-| 409 | `reconnect_needed` |
-| 409 | `request_conflict` |
-| 409 | `stale_action` |
 | 409 | `too_many_tokens` |
 | 409 | `version_conflict` |
 | 409 | `week_not_over` |
@@ -382,7 +326,6 @@ Raised in the code with a fixed status and code (the message varies by case).
 | 422 | `invalid_email` |
 | 422 | `invalid_event` |
 | 422 | `invalid_feedback` |
-| 422 | `invalid_log` |
 | 422 | `invalid_pulse` |
 | 422 | `invalid_reminder` |
 | 422 | `invalid_request` |
@@ -390,14 +333,9 @@ Raised in the code with a fixed status and code (the message varies by case).
 | 422 | `invalid_timezone` |
 | 422 | `unsafe_change` |
 | 422 | `weak_password` |
-| 429 | `app_daily_limit` |
-| 429 | `daily_limit` |
 | 429 | `too_many_attempts` |
 | 502 | `email_failed` |
-| 503 | `agent_unavailable` |
 | 503 | `google_unavailable` |
-| 503 | `writes_disabled` |
-| 504 | `still_answering` |
 
 ## Schemas
 
@@ -421,19 +359,6 @@ A field not marked required may be left out.
 | `isAdmin` | boolean | yes |  |
 | `role` | `member` \| `supervisor` \| `hr` |  | default `member` |
 | `personalFeatures` | boolean |  | default `False` |
-
-### Action
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `id` | string | yes |  |
-| `version` | integer | yes |  |
-| `status` | `draft` \| `executing` \| `succeeded` \| `failed` \| `unknown` \| `cancelled` \| `undoing` \| `undone` | yes |  |
-| `log` | any | yes |  |
-| `error` | string or null | yes |  |
-| `pendingOperation` | `create` \| `delete` or null | yes |  |
-| `createdAt` | string | yes |  |
-| `updatedAt` | string | yes |  |
 
 ### ActionFeedbackAnswer
 
@@ -466,32 +391,6 @@ A field not marked required may be left out.
 | `helpfulness` | [Evidence](#evidence) or null | yes |  |
 | `note` | string or null |  |  |
 
-### AlarmOut
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `id` | string | yes |  |
-| `kind` | `day` \| `streak` \| `finding` \| `data` | yes |  |
-| `metric` | string or null | yes |  |
-| `day` | string (date) | yes |  |
-| `title` | string | yes |  |
-| `body` | string | yes |  |
-| `link` | string | yes |  |
-| `evidenceIds` | list[string] | yes |  |
-| `status` | `pending` \| `sent` \| `suppressed` \| `expired` | yes |  |
-| `reason` | string or null | yes |  |
-| `feedback` | `useful` \| `not_useful` or null | yes |  |
-| `createdAt` | string (date-time) | yes |  |
-| `sentAt` | string (date-time) or null | yes |  |
-
-### AlarmSettings
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `enabled` | boolean | yes |  |
-| `mutedKinds` | list[`day` \| `streak` \| `finding` \| `data`] |  |  |
-| `sensitivity` | `fewer` \| `normal` \| `more` | yes |  |
-
 ### Approval
 
 | Field | Type | Required | Limits |
@@ -512,14 +411,6 @@ A field not marked required may be left out.
 |---|---|---|---|
 | `enabled` | boolean | yes |  |
 | `consentVersion` | string or null |  |  |
-
-### AttachmentIn
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `kind` | `finding` \| `metric` | yes |  |
-| `id` | string or null |  |  |
-| `metric` | string or null |  |  |
 
 ### Body_sync_now_google_sync_post
 
@@ -579,26 +470,6 @@ What followed an ended change: the team's metric during it against its reference
 | `verdict` | `better` \| `worse` \| `changed` \| `no_change` \| `unclear` | yes |  |
 | `text` | string | yes |  |
 | `evidence` | [Evidence](#evidence) | yes |  |
-
-### ChatMessage
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `id` | string | yes |  |
-| `role` | `user` \| `assistant` | yes |  |
-| `text` | string | yes |  |
-| `sources` | list[[SourceLink](#sourcelink)] or null |  |  |
-| `evidenceIds` | list[string] | yes |  |
-| `actionIds` | list[string] or null |  |  |
-| `reminderIds` | list[string] or null |  |  |
-| `attachment` | object or null |  |  |
-| `answeredBy` | string or null |  |  |
-| `routed` | boolean or null |  |  |
-| `consulted` | list[string] or null |  |  |
-| `refused` | boolean or null |  |  |
-| `conversationId` | string or null |  |  |
-| `rating` | `up` \| `down` or null |  |  |
-| `createdAt` | string (date-time) | yes |  |
 
 ### CheckIn
 
@@ -669,34 +540,6 @@ One signal behind a person's own check-in alert; shown to that person only.
 | Field | Type | Required | Limits |
 |---|---|---|---|
 | `url` | string | yes |  |
-
-### ContextQuestion
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `id` | string | yes |  |
-| `prompt` | string | yes |  |
-| `date` | string (date) | yes |  |
-| `options` | list[string] | yes |  |
-| `answer` | string or null | yes |  |
-
-### Conversation
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `id` | string | yes |  |
-| `title` | string | yes |  |
-| `pinned` | boolean | yes |  |
-| `messages` | integer | yes |  |
-| `createdAt` | string (date-time) | yes |  |
-| `updatedAt` | string (date-time) | yes |  |
-
-### ConversationUpdate
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `title` | string or null |  |  |
-| `pinned` | boolean or null |  |  |
 
 ### Credentials
 
@@ -769,20 +612,6 @@ One signal behind a person's own check-in alert; shown to that person only.
 | `available` | boolean | yes |  |
 | `workouts` | list[[Workout](#workout)] | yes |  |
 
-### Decision
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `keep` | boolean | yes |  |
-
-### EpisodeOut
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `id` | string | yes |  |
-| `day` | string (date) | yes |  |
-| `text` | string | yes |  |
-
 ### Evidence
 
 | Field | Type | Required | Limits |
@@ -810,26 +639,6 @@ One signal behind a person's own check-in alert; shown to that person only.
 | `change` | [ChangeFigure](#changefigure) | yes |  |
 | `mostMoved` | `up` \| `down` or null |  |  |
 | `pValue` | number or null |  |  |
-
-### FactOut
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `id` | string | yes |  |
-| `kind` | string | yes |  |
-| `text` | string | yes |  |
-| `status` | string | yes |  |
-| `action` | `keep` \| `forget` |  | default `keep` |
-| `forgets` | string or null |  |  |
-| `start` | string (date) or null | yes |  |
-| `end` | string (date) or null | yes |  |
-| `createdAt` | string (date-time) | yes |  |
-
-### Feedback
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `useful` | boolean | yes |  |
 
 ### FeedbackIn
 
@@ -862,36 +671,6 @@ The admin's view: who wrote it, so the team can follow up.
 | `createdAt` | string (date-time) | yes |  |
 | `quoted` | string or null |  |  |
 | `email` | string | yes |  |
-
-### Finding
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `id` | string | yes |  |
-| `title` | string | yes |  |
-| `summary` | string | yes |  |
-| `metric` | string | yes |  |
-| `unit` | string | yes |  |
-| `direction` | `up` \| `down` \| `none` | yes |  |
-| `change` | string | yes |  |
-| `series` | list[[Point](#point)] | yes |  |
-| `highlight` | [Window](#window) or null | yes |  |
-| `evidenceIds` | list[string] | yes |  |
-
-### FoodLog
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `kind` | `food` |  | default `food` |
-| `foodName` | string | yes | min length 1, max length 160 |
-| `consumedAt` | string (date-time) | yes |  |
-| `mealType` | `BREAKFAST` \| `LUNCH` \| `DINNER` \| `SNACK` | yes |  |
-| `energyKcal` | number or null |  |  |
-| `proteinG` | number or null |  |  |
-| `carbohydrateG` | number or null |  |  |
-| `fatG` | number or null |  |  |
-| `provenance` | `user_entered` \| `estimated` |  | default `user_entered` |
-| `estimateSource` | string or null |  |  |
 
 ### GenerateReport
 
@@ -932,13 +711,6 @@ A team whose HR contact the user is: its name only.
 | `items` | list[[NotificationOut](#notificationout)] | yes |  |
 | `unread` | integer | yes |  |
 
-### InterestOut
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `topic` | string | yes |  |
-| `label` | string | yes |  |
-
 ### InvestigationFinding
 
 | Field | Type | Required | Limits |
@@ -976,22 +748,6 @@ A team whose HR contact the user is: its name only.
 | `outcome` | `checked_in` \| `not_needed` | yes |  |
 | `note` | string or null |  |  |
 
-### Measured
-
-What the tracker recorded during the workout. Only the server fills this in.
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `status` | `measured` \| `no_data` \| `unavailable` | yes |  |
-| `steps` | integer or null |  |  |
-| `distanceKm` | number or null |  |  |
-| `caloriesKcal` | number or null |  |  |
-| `averageHeartRate` | integer or null |  |  |
-| `zoneSeconds` | [ZoneSeconds](#zoneseconds) or null |  |  |
-| `activeZoneMinutes` | integer or null |  |  |
-| `swimLengths` | integer or null |  |  |
-| `overlaps` | list[[Overlap](#overlap)] |  | max items 20 |
-
 ### Membership
 
 | Field | Type | Required | Limits |
@@ -1009,16 +765,6 @@ What the tracker recorded during the workout. Only the server fills this in.
 | `checkinRuleChanged` | boolean |  | default `False` |
 | `checkinConsent` | string |  | default `` |
 | `checkinConsentVersion` | string |  | default `` |
-
-### MemoryOut
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `waiting` | list[[FactOut](#factout)] | yes |  |
-| `kept` | list[[FactOut](#factout)] | yes |  |
-| `noticed` | list[[FactOut](#factout)] | yes |  |
-| `interests` | list[[InterestOut](#interestout)] | yes |  |
-| `episodes` | list[[EpisodeOut](#episodeout)] | yes |  |
 
 ### MetricCoverage
 
@@ -1044,22 +790,6 @@ What the tracker recorded during the workout. Only the server fills this in.
 | `kind` | `change` \| `no_change` \| `pattern` | yes |  |
 | `metric` | string | yes |  |
 | `evidenceIds` | list[string] | yes |  |
-
-### NewDraft
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `requestKey` | string (uuid) | yes |  |
-| `log` | any | yes |  |
-
-### NewReminder
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `title` | string | yes | min length 1, max length 80 |
-| `message` | string |  | max length 280, default `` |
-| `schedule` | any | yes |  |
-| `channels` | list[`email` \| `in_app`] |  | min items 1 |
 
 ### NewTeam
 
@@ -1108,30 +838,6 @@ The night ending on a day, stage by stage, as the tracker scored it.
 | `quietHours` | [QuietHours](#quiethours) or null | yes |  |
 | `maxPerDay` | integer | yes | ≥ 1.0, ≤ 10.0 |
 | `email` | boolean | yes |  |
-
-### Once
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `kind` | `once` | yes |  |
-| `date` | string (date) | yes |  |
-| `time` | string (time) | yes |  |
-
-### Opened
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `topic` | string | yes | min length 1, max length 64 |
-
-### Overlap
-
-An exercise already recorded over part of the workout, by the tracker or another app.
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `exerciseType` | string | yes |  |
-| `startTime` | string (date-time) | yes |  |
-| `endTime` | string (date-time) | yes |  |
 
 ### OwnCheckin
 
@@ -1182,17 +888,6 @@ The nightly team question for the signed-in person.
 | `respondents` | integer | yes |  |
 | `mean` | number or null |  |  |
 
-### Question
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `text` | string | yes | min length 1, max length 2000 |
-| `expert` | `auto` \| `sleep` \| `recovery` \| `activity` \| `nutrition` |  | default `auto` |
-| `depth` | `quick` \| `deep` |  | default `quick` |
-| `attachment` | [AttachmentIn](#attachmentin) or null |  |  |
-| `conversationId` | string (uuid) or null |  |  |
-| `replaces` | string (uuid) or null |  |  |
-
 ### QuietHours
 
 | Field | Type | Required | Limits |
@@ -1229,36 +924,6 @@ A sent alert as HR sees it: who, which team, when; never why.
 | `score` | number | yes |  |
 | `parts` | map[string, number] | yes |  |
 
-### ReminderChange
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `version` | integer | yes | ≥ 1.0 |
-| `status` | `active` \| `paused` \| `declined` or null |  |  |
-| `title` | string or null |  |  |
-| `message` | string or null |  |  |
-| `schedule` | any or null |  |  |
-| `channels` | list[`email` \| `in_app`] or null |  |  |
-
-### ReminderOut
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `id` | string | yes |  |
-| `title` | string | yes |  |
-| `message` | string | yes |  |
-| `schedule` | any | yes |  |
-| `scheduleText` | string | yes |  |
-| `timezone` | string | yes |  |
-| `channels` | list[`email` \| `in_app`] | yes |  |
-| `status` | `proposed` \| `active` \| `paused` \| `declined` \| `done` | yes |  |
-| `source` | `person` \| `agent` | yes |  |
-| `reason` | string or null | yes |  |
-| `evidenceId` | string or null | yes |  |
-| `nextDueAt` | string (date-time) or null | yes |  |
-| `version` | integer | yes |  |
-| `createdAt` | string (date-time) | yes |  |
-
 ### RemovalReply
 
 The same text whether or not the address was a member (docs/teams.md).
@@ -1274,18 +939,6 @@ The email of someone who left the team, as the supervisor or HR knows it.
 | Field | Type | Required | Limits |
 |---|---|---|---|
 | `email` | string | yes | min length 3, max length 320 |
-
-### Report
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `id` | string | yes |  |
-| `period` | [Window](#window) | yes |  |
-| `createdAt` | string (date-time) | yes |  |
-| `headline` | string | yes |  |
-| `findings` | list[[Finding](#finding)] | yes |  |
-| `questions` | list[[ContextQuestion](#contextquestion)] | yes |  |
-| `evidence` | map[string, [Evidence](#evidence)] | yes |  |
 
 ### ReportFinding
 
@@ -1309,13 +962,6 @@ What the week's report leads with: a worthwhile team change, in reading order.
 | `status` | `changed` \| `steady` \| `not_enough_data` or null |  |  |
 | `text` | string | yes |  |
 | `evidenceId` | string | yes |  |
-
-### RevisedDraft
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `version` | integer | yes | ≥ 1.0 |
-| `log` | any | yes |  |
 
 ### ScanWeekView
 
@@ -1364,14 +1010,6 @@ One member who chose to share, with their week against their own usual.
 | `start` | string (date-time) | yes |  |
 | `end` | string (date-time) | yes |  |
 | `stage` | `awake` \| `light` \| `deep` \| `rem` \| `asleep` \| `restless` | yes |  |
-
-### SourceLink
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `title` | string | yes |  |
-| `source` | string | yes |  |
-| `url` | string | yes |  |
 
 ### Strain
 
@@ -1892,20 +1530,6 @@ The one-night message to the person only (app/teams/unusual_night.py); off by de
 | `high` | number | yes |  |
 | `days` | integer | yes |  |
 
-### Version
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `version` | integer | yes | ≥ 1.0 |
-
-### Weekly
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `kind` | `weekly` | yes |  |
-| `time` | string (time) | yes |  |
-| `weekdays` | list[integer] | yes | min items 1, max items 7 |
-
 ### Who5Aggregate
 
 | Field | Type | Required | Limits |
@@ -1947,12 +1571,6 @@ The one-night message to the person only (app/teams/unusual_night.py); off by de
 | `start` | string (date) | yes |  |
 | `end` | string (date) | yes |  |
 
-### Wording
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `text` | string | yes | min length 1, max length 120 |
-
 ### Workout
 
 | Field | Type | Required | Limits |
@@ -1970,29 +1588,5 @@ The one-night message to the person only (app/teams/unusual_night.py); off by de
 | `activeZoneMinutes` | integer or null |  |  |
 | `zoneSeconds` | map[string, number] or null |  |  |
 | `source` | string or null |  |  |
-
-### WorkoutLog
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `kind` | `workout` |  | default `workout` |
-| `exerciseType` | `AEROBIC_WORKOUT` \| `ARCHERY` \| `ASSAULT_BIKE` \| `BACKPACKING` \| `BADMINTON` \| `BALLET` \| `BALLROOM_DANCE` \| `BARRE_CLASS` \| `BASEBALL` \| `BASKETBALL` \| `BIKING` \| `BILLIARDS` \| `BODY_WEIGHT` \| `BOOTCAMP` \| `BOWLING` \| `BOXING` \| `BREAKDANCING` \| `CALISTHENICS` \| `CANOEING` \| `CARDIO_SCULPT` \| `CARDIO_WORKOUT` \| `CARPENTRY` \| `CHEERLEADING` \| `CIRCUIT_TRAINING` \| `CLEANING` \| `CLIMBING` \| `CORE_TRAINING` \| `CRICKET` \| `CROQUET` \| `CROSS_COUNTRY_SKI` \| `CROSS_TRAINING` \| `CROSSFIT` \| `CURLING` \| `DANCING` \| `DIVING` \| `ELECTRIC_BIKE` \| `ELECTRIC_SCOOTER` \| `ELLIPTICAL` \| `EQUESTRIAN_SPORTS` \| `EXERCISE_CLASS` \| `FENCING` \| `FIELD_HOCKEY` \| `FISHING` \| `FITNESS_GAMING` \| `FOILING` \| `FOOTBALL_AMERICAN` \| `FOOTBALL_AUSTRALIAN` \| `FREE_WEIGHTS` \| `FRISBEE_PLAYING_GENERAL` \| `FUNCTIONAL_STRENGTH_TRAINING` \| `GARDENING` \| `GOLF` \| `GYMNASTICS` \| `HANDBALL` \| `HAND_CYCLING` \| `HIIT` \| `HIKING` \| `HIP_HOP` \| `HOCKEY` \| `HOEING` \| `HOUSEHOLD_CHORES` \| `HUNTING` \| `ICE_SKATING` \| `INCLINE_RUN` \| `INCLINE_WALK` \| `INDOOR_CLIMBING` \| `INTERVAL_WORKOUT` \| `JAZZ_DANCE` \| `JIU_JITSU` \| `JUMPING_ROPE` \| `KARATE` \| `KAYAKING` \| `KICKBOXING` \| `KITESURFING` \| `LACROSSE` \| `MARTIAL_ARTS` \| `MEDITATE` \| `MODERN_DANCE` \| `MOTOCROSS` \| `MOTORCYCLE` \| `MOUNTAIN_BIKE` \| `MOWING_LAWN` \| `MUAY_THAI` \| `MULTISPORT` \| `MUSICAL_PERFORMANCE` \| `NORDIC_WALKING` \| `ORIENTEERING` \| `OTHER` \| `OUTDOOR_BIKE` \| `OUTDOOR_WORKOUT` \| `PADDLEBOARDING` \| `PADEL` \| `PAINTING` \| `PARAGLIDING` \| `PARKOUR` \| `PICKELBALL` \| `PILATES` \| `POLO` \| `POWERLIFTING` \| `POWER_WALKING` \| `RACKET_SPORTS` \| `RACQUETBALL` \| `RESISTANCE_BANDS` \| `ROCK_CLIMBING` \| `ROLLERBLADING` \| `ROLLER_SKATING` \| `ROWING` \| `ROWING_MACHINE` \| `RUCKING` \| `RUGBY` \| `RUNNING` \| `SAILING` \| `SCOOTERING` \| `SCUBA_DIVING` \| `SHOOTING` \| `SHOVELING` \| `SKATEBOARDING` \| `SKATING` \| `SKIING` \| `SKYDIVING` \| `SNORKELING` \| `SNOWBOARDING` \| `SNOWMOBILING` \| `SNOWSHOEING` \| `SNOW_SPORT` \| `SOCCER` \| `SOFTBALL` \| `SPEED_SKATING` \| `SPINNING` \| `SPORT` \| `SQUASH` \| `STAIRCLIMBER` \| `STATIONARY_BIKE` \| `STEP_TRAINING` \| `STRENGTH_TRAINING` \| `STRETCHING` \| `STROLLER_WALK` \| `SURFING` \| `SWIMMING` \| `SWIMMING_OPEN_WATER` \| `SWIMMING_POOL` \| `SYNCHRONIZED_SWIMMING` \| `TABATA_WORKOUT` \| `TABLE_TENNIS` \| `TAEKWONDO` \| `TAI_CHI` \| `TANGO` \| `TENNIS` \| `TRACK_AND_FIELD` \| `TRAIL_RUN` \| `TRAMPOLINE` \| `TREADMILL` \| `TREADMILL_WALK` \| `TRX` \| `ULTIMATE_FRISBEE` \| `UNICYCLING` \| `VOLLEYBALL` \| `VOLLEYBALL_BEACH` \| `WAKEBOARDING` \| `WALKING` \| `WALK_WITH_WEIGHTS` \| `WATER_AEROBICS` \| `WATER_JOGGING` \| `WATER_POLO` \| `WATER_SKIING` \| `WATER_SPORT` \| `WATER_VOLLEYBALL` \| `WEEDING` \| `WEIGHTLIFTING` \| `WEIGHT_MACHINES` \| `WEIGHTS` \| `WHEELCHAIR` \| `WINDSURFING` \| `WORKOUT` \| `WRESTLING` \| `YOGA` \| `YOGA_BIKRAM` \| `YOGA_HATHA` \| `YOGA_POWER` \| `YOGA_VINYASA` \| `ZUMBA` | yes |  |
-| `startTime` | string (date-time) | yes |  |
-| `endTime` | string (date-time) | yes |  |
-| `activeSeconds` | integer | yes |  |
-| `distanceKm` | number or null |  |  |
-| `provenance` | `user_entered` |  | default `user_entered` |
-| `measured` | [Measured](#measured) or null |  |  |
-
-### ZoneSeconds
-
-Seconds in each of Fitbit's heart-rate zones.
-
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `light` | number |  | ≥ 0.0, default `0` |
-| `moderate` | number |  | ≥ 0.0, default `0` |
-| `vigorous` | number |  | ≥ 0.0, default `0` |
-| `peak` | number |  | ≥ 0.0, default `0` |
 
 <!-- generated: end -->

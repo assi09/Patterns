@@ -30,9 +30,15 @@ _ACCESS = [
 ]
 _PLAIN = {"string": "string", "integer": "integer", "number": "number", "boolean": "boolean"}
 
+# The individual side, off since 2026-11-25 (docs/pivot.md): its routes stay in the code and in
+# /openapi.json but answer 404 while FA_PERSONAL_FEATURES is off, so this page leaves them out,
+# with the schemas only they use and the error codes only its modules raise.
+PERSONAL_DEPENDENCY = "personal_features"
+PERSONAL_MODULES = ("api/chat.py", "api/memory.py", "api/actions.py", "api/alarms.py")
+PERSONAL_PACKAGES = ("agent/", "actions/", "alarms/")
 
-def access(route: APIRoute) -> str:
-    """The access level a route needs, read from its dependency tree."""
+
+def _dependencies(route: APIRoute) -> set[str]:
     names: set[str] = set()
     stack = list(route.dependant.dependencies)
     while stack:
@@ -40,6 +46,17 @@ def access(route: APIRoute) -> str:
         if dependency.call is not None:
             names.add(getattr(dependency.call, "__name__", ""))
         stack.extend(dependency.dependencies)
+    return names
+
+
+def personal(route: APIRoute) -> bool:
+    """Whether the route belongs to the individual side, which is turned off."""
+    return PERSONAL_DEPENDENCY in _dependencies(route)
+
+
+def access(route: APIRoute) -> str:
+    """The access level a route needs, read from its dependency tree."""
+    names = _dependencies(route)
     for name, level in _ACCESS:
         if name in names:
             return level
@@ -144,9 +161,47 @@ def _routes(routes: Iterable[Any]) -> Iterable[APIRoute]:
             yield from _routes(route.original_router.routes)
 
 
+def documented(app: FastAPI) -> list[APIRoute]:
+    """The routes this page lists: every route in the schema but the individual side's."""
+    return [route for route in _routes(app.routes) if not personal(route)]
+
+
+def _operations(app: FastAPI, spec: dict[str, Any]) -> list[dict[str, Any]]:
+    return [
+        spec["paths"][route.path_format][method.lower()]
+        for route in documented(app)
+        for method in route.methods - {"HEAD", "OPTIONS"}
+    ]
+
+
+def _refs(node: Any, found: set[str]) -> set[str]:
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key == "$ref" and isinstance(value, str):
+                found.add(value.rsplit("/", 1)[-1])
+            else:
+                _refs(value, found)
+    elif isinstance(node, list):
+        for value in node:
+            _refs(value, found)
+    return found
+
+
+def used_schemas(app: FastAPI, spec: dict[str, Any]) -> set[str]:
+    """The schemas a documented route uses, directly or through another schema."""
+    components = spec["components"]["schemas"]
+    used = _refs(_operations(app, spec), set())
+    todo = list(used)
+    while todo:
+        new = _refs(components.get(todo.pop(), {}), set()) - used
+        used |= new
+        todo += new
+    return used
+
+
 def endpoints(app: FastAPI, spec: dict[str, Any]) -> list[str]:
     by_tag: dict[str, list[str]] = {}
-    for route in _routes(app.routes):
+    for route in documented(app):
         tag = (route.tags or ["other"])[0]
         for method in sorted(route.methods - {"HEAD", "OPTIONS"}):
             operation = spec["paths"][route.path_format][method.lower()]
@@ -172,13 +227,13 @@ def endpoints(app: FastAPI, spec: dict[str, Any]) -> list[str]:
     return lines
 
 
-def schemas(spec: dict[str, Any]) -> list[str]:
+def schemas(spec: dict[str, Any], used: set[str]) -> list[str]:
     skip = {"HTTPValidationError", "ValidationError"}
     lines = ["## Schemas", ""]
     lines.append("Field names are as sent on the wire (camelCase where the app expects it).")
     lines += ["A field not marked required may be left out.", ""]
     for name, schema in sorted(spec["components"]["schemas"].items()):
-        if name in skip:
+        if name in skip or name not in used:
             continue
         lines += [f"### {name}", ""]
         if schema.get("description"):
@@ -199,9 +254,13 @@ def schemas(spec: dict[str, Any]) -> list[str]:
 
 
 def error_codes(root: Path = APP_DIR) -> list[tuple[int, str]]:
-    """Every `ApiError(status, code, …)` and `AuthError(status, code, …)` with literal values."""
+    """Every `ApiError(status, code, …)` and `AuthError(status, code, …)` with literal values,
+    outside the individual side's own modules."""
     found: set[tuple[int, str]] = set()
     for path in sorted(root.rglob("*.py")):
+        relative = path.relative_to(root).as_posix()
+        if relative in PERSONAL_MODULES or relative.startswith(PERSONAL_PACKAGES):
+            continue
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             if not isinstance(node, ast.Call) or len(node.args) < 2:
@@ -230,7 +289,8 @@ def errors() -> list[str]:
 
 def generated(app: FastAPI) -> str:
     spec = app.openapi()
-    lines = [START, ""] + endpoints(app, spec) + errors() + schemas(spec) + [END]
+    lines = [START, ""] + endpoints(app, spec) + errors() + schemas(spec, used_schemas(app, spec))
+    lines.append(END)
     return "\n".join(lines)
 
 

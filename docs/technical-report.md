@@ -370,8 +370,8 @@ git checkout 488cebc
 python3 -m venv .venv && source .venv/bin/activate && pip install -e "backend[dev]"
 ```
 
-**1. The test suite and every Failure Matrix row (no data needed).** Expect **3,527 tests, all
-passing** (3,499 on `488cebc`, plus the investigation agent's 28), with `FA_TEST_POSTGRES_URL` pointing at a disposable PostgreSQL 16 (the race tests create
+**1. The test suite and every Failure Matrix row (no data needed).** Expect **3,530 tests, all
+passing** (3,499 on `488cebc`; 3,530 on 2026-12-05 with the investigation agent's tests), with `FA_TEST_POSTGRES_URL` pointing at a disposable PostgreSQL 16 (the race tests create
 their own databases there) and `FA_SENTRY_DSN` unset; without the PostgreSQL address, its 16 tests
 are skipped instead of run. Then every row of `eval/release_rows.py` should show no failure.
 Measured on 2026-12-04 (Python 3.13.1, macOS arm64, 14 min): 3,498 passed and 1 failed,
@@ -425,5 +425,5 @@ restart, and the classmate's reports both fixtures passing
 Before 2026-11-25 Patterns was a chat about one's own data (router, experts, verifier, memory,
 logging), evaluated on public data (PHIA held out: 97.0% against a single agent's 92.3%). It is off
 behind `FA_PERSONAL_FEATURES` and kept with its tests; its results, as measured, are in
-[legacy/current-individual.md](legacy/current-individual.md#the-individual-side-benchmarks-and-component-tests-retired-as-measured)
+[legacy/current-individual.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/current-individual.md#the-individual-side-benchmarks-and-component-tests-retired-as-measured)
 and [evaluation.md](evaluation.md).

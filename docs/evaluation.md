@@ -7,7 +7,7 @@
 First run on 2026-11-10, with later dated notes. Costs are in [costs.md](costs.md), the running
 history in [experiments.md](experiments.md). Every script is in `eval/`, every result in `eval/results/`.
 
-**Version note, November 19.** The benchmark results below belong to their recorded revisions. The [PR #195 audit](experiments.md#agent-reliability-from-november-17-to-19) independently checked new synthetic conversations and a small PHIA regression sample on `84db5f5`. The later [reader replay](legacy/reader-replay-2026-11-19.md) measures interpretation on previously exposed questions.
+**Version note, November 19.** The benchmark results below belong to their recorded revisions. The [PR #195 audit](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/experiments.md#agent-reliability-from-november-17-to-19) independently checked new synthetic conversations and a small PHIA regression sample on `84db5f5`. The later [reader replay](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/reader-replay-2026-11-19.md) measures interpretation on previously exposed questions.
 
 ## The team product's evaluation (since 2026-11-25)
 
@@ -31,7 +31,7 @@ where stated), is in these places; headline numbers with their revisions are in
 | Rehearsal of the supervisor screen and MCP | [rehearsal-2026-11-26.md](rehearsal-2026-11-26.md) |
 | Designed extension, offline only (not in the app): a weekly load label from TAWOS tickets and a "decrease" suggestion | [extensions/load-label.md](extensions/load-label.md) |
 
-The individual chat's evaluation (retired on 2026-11-25), as reported at the time, is in [legacy/evaluation-individual.md](legacy/evaluation-individual.md).
+The individual chat's evaluation (retired on 2026-11-25), as reported at the time, is in [legacy/evaluation-individual.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/evaluation-individual.md).
 
 ## The Monday investigation agent (2026-12-05)
 
@@ -44,7 +44,7 @@ out 8/9, then 12/12 on fresh seeds after the fixes. Method, tuning history and l
 
 ## The check-in rule on real people (2026-11-26)
 
-The test defined in [the plan of 2026-11-25](legacy/plan-individual-history.md) ("What the real-data run can and cannot measure"), on
+The test defined in [the plan of 2026-11-25](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/plan-individual-history.md) ("What the real-data run can and cannot measure"), on
 `checkin-v1`, unchanged. Run at `6c2b235` with `PYTHONPATH=backend:eval python
 eval/checkin_real.py` from the repository root; counts in
 `eval/results/checkin_real_2026-11-26.json`. The counting rules are in the script: a check every 7
