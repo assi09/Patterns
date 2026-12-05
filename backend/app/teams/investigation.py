@@ -129,6 +129,7 @@ class InvestigationTools(TeamTools):
         super().__init__(db, team, today, now)
         self.report = report
         self._lasting: set[str] | None = None
+        self._results: dict[str, dict] | None = None
 
     def lasting(self) -> set[str]:
         """Metrics whose change held over the four-week scan, by code: the only ones the playbook
@@ -151,7 +152,38 @@ class InvestigationTools(TeamTools):
             return {"calendar": rows, "clearly_moved": [LOAD[m][0] for m in coach.moved(load)]}
         if name == "change_options":
             return self._options(str(arguments.get("metric", "")))
+        if name == "action_result":
+            return self._result_with_verdict(str(arguments.get("action_id", "")))
         return super().run(name, arguments)
+
+    def _result_with_verdict(self, action_id: str) -> dict:
+        """An ended change's result with code's own reading of it, the one `change_options` uses:
+        read from the raw record alone, the model took a change followed by a better week for one
+        that did not count (found tuning on the golden set)."""
+        if self._results is None:
+            self._results = playbook.results_of(self.db, self.team, self.today)
+        found = self._results.get(action_id)
+        if found is None:
+            return super().run("action_result", {"action_id": action_id})
+        action = next(
+            a for a in playbook.ended(self.db, self.team, self.today) if str(a.id) == action_id
+        )
+        worked = found["verdict"] == WORKED
+        return {
+            "change": action.title,
+            "result": self._keep([found["evidence"]]),
+            "followed_by": FOLLOWED[found["verdict"]],
+            "said": found["text"],
+            "suggest_again": worked,
+            "note": (
+                f'Name "{action.title}" by its title. '
+                + (
+                    "It may be named as worth considering again, citing this result."
+                    if worked
+                    else "Do not suggest it again."
+                )
+            ),
+        }
 
     def _options(self, metric: str) -> dict:
         if metric not in TEAM_METRICS:
@@ -166,27 +198,114 @@ class InvestigationTools(TeamTools):
             for a in playbook._history(self.db, self.team)
             if a.status in playbook.LIVE and a.ends_on and a.ends_on >= self.today
         }
-        plays = playbook.plays_for(metric)
-        if not plays:
-            return {"error": f"The playbook has no change for {team_info(metric).label}."}
+        tried = self._tried(metric)
+        last = {}  # each playbook change's latest result here, newest first in `tried`
+        for action, result in tried:
+            if action.play in playbook.PLAY:
+                last.setdefault(action.play, result)
         records = [
-            Evidence(
-                tool="team_play",
-                metrics=(metric,),
-                windows=(),
-                n=0,
-                sufficient=True,
-                stats={
+            _option(
+                metric,
+                {
                     "play_id": play.id,
                     "title": play.title,
                     "asks": play.body,
+                    "from": "the playbook",
                     "calendar_signals": [LOAD[m][0] for m, _ in play.triggers],
                     "running_now": play.id in running,
+                    **_tried_here(last.get(play.id)),
                 },
             )
-            for play in plays
+            for play in playbook.plays_for(metric)
         ]
-        return {"options": self._keep(records)}
+        # The team's own changes (not from the playbook) on this metric, each once, newest first:
+        # one that was followed by a better week may be suggested again; any other may not.
+        seen: set[str] = set()
+        for action, result in tried:
+            name = action.title.strip().lower()
+            if action.play in playbook.PLAY or name in seen:
+                continue
+            seen.add(name)
+            records.append(
+                _option(
+                    metric,
+                    {
+                        "play_id": playbook.CUSTOM,
+                        "title": action.title,
+                        "asks": action.body,
+                        "from": "the team's own past change",
+                        "running_now": False,
+                        **_tried_here(result, own=True),
+                    },
+                )
+            )
+        if not records:
+            return {"error": f"The playbook has no change for {team_info(metric).label}."}
+        results = [result["evidence"] for _, result in tried]
+        return {
+            "options": self._keep(records),
+            "past_results": self._keep(results),
+            "note": SUGGEST_NOTE,
+        }
+
+    def _tried(self, metric: str) -> list[tuple]:
+        """The team's ended changes on this metric and what was measured during each, newest
+        first, by the playbook's own measure (the change's days against the 28 days before)."""
+        if self._results is None:
+            self._results = playbook.results_of(self.db, self.team, self.today)
+        ended = {str(a.id): a for a in playbook.ended(self.db, self.team, self.today)}
+        found = [(ended[i], r) for i, r in self._results.items() if i in ended]
+        found = [(a, r) for a, r in found if a.metric == metric]
+        return sorted(found, key=lambda pair: pair[0].ends_on, reverse=True)
+
+
+# What the model is told with the options; code enforces it (`_not_suggestable`).
+SUGGEST_NOTE = (
+    "Only an option with suggest_again true may be named as worth considering. One from the "
+    "team's own past change was followed by a better week here: say it is the team's own change "
+    "and cite its option and its past_results record. Never suggest one marked false."
+)
+WORKED = "better"
+FOLLOWED = {  # app.teams.playbook.verdict, in words the model reads
+    "better": "a better week for this metric: it counts as worked",
+    "worse": "a worse week for this metric",
+    "changed": "a change in this metric",
+    "no_change": "no clear change in this metric",
+    "unclear": "too few people with data to tell",
+}  # app.teams.playbook.verdict: the metric moved its good way during the change
+
+
+def _tried_here(result: dict | None, own: bool = False) -> dict:
+    """What came of the change the last time this team ran it. A playbook change stays
+    suggestable unless it was followed by no change or a worse week here; the team's own change,
+    with no published source behind it, only when it was followed by a better week."""
+    if result is None:
+        return {"tried_here": None, "suggest_again": not own}
+    return {
+        "tried_here": {
+            "result": result["verdict"],
+            "said": result["text"],
+            "result_evidence_id": result["evidence"].id,
+        },
+        "suggest_again": result["verdict"] == WORKED
+        if own
+        else result["verdict"] not in ("worse", "no_change"),
+    }
+
+
+def _option(metric: str, stats: dict) -> Evidence:
+    return Evidence(
+        tool="team_play", metrics=(metric,), windows=(), n=0, sufficient=True, stats=stats
+    )
+
+
+def _not_suggestable(claim: TeamClaim, evidence: dict[str, Evidence]) -> bool:
+    """An action claim citing an option marked not to suggest again: dropped, whatever it says."""
+    return claim.kind == "action" and any(
+        evidence[k].tool == "team_play" and evidence[k].stats.get("suggest_again") is False
+        for k in claim.evidence_ids
+        if k in evidence
+    )
 
 
 def investigate(
@@ -222,7 +341,23 @@ def investigate(
         leave_out=LEFT_OUT,
         extra_tools=extra_tools(),
     )
-    reply.claims = [c for c in reply.claims if not EMPTY.search(c.text)][:MAX_FINDINGS]
+    reply.claims = [
+        c
+        for c in reply.claims
+        if not EMPTY.search(c.text) and not _not_suggestable(c, box.evidence)
+    ][:MAX_FINDINGS]
+    for claim in reply.claims:  # a suggestion is about the metric of the change it cites
+        if claim.kind == "action" and not claim.metric:
+            claim.metric = next(
+                (
+                    box.evidence[k].metrics[0]
+                    for k in claim.evidence_ids
+                    if k in box.evidence
+                    and box.evidence[k].tool == "team_play"
+                    and box.evidence[k].metrics
+                ),
+                None,
+            )
     shown = reply.stop in SHOWN and bool(reply.claims)
     if shown:
         reply.text = backed_summary(reply.text, reply.claims)
