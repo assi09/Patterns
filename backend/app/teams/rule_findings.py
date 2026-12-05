@@ -6,8 +6,8 @@ written for, where the agent passed 39 of 46 and 30 of 45, its misses being answ
 checker blocked or a planted change left out. So code decides what the supervisor is told; the
 agent may only word the summary over these findings (`investigation.investigate`).
 
-In this order, keeping the first three: the largest change that held over four weeks (else the
-week's largest change), sized against each member's own usual spread; the calendar when it
+In this order, keeping the first three: the largest change in the four-week scan, lasting or new
+(else the week's largest change), sized against each member's own usual spread; the calendar when it
 clearly moved; the first change the playbook may suggest for the lasting change (the team's own
 past change first); and what followed the team's latest ended change. With none of these, "no
 team change". The order was fixed before the held-out run; the sizing was added after it, when
@@ -38,6 +38,15 @@ def _size(record) -> float:
     return -abs(record.stats.get("median_standardized_change") or 0.0)
 
 
+def _change_text(record, label: str, way: str) -> str:
+    """The four-week scan's change, worded as its evidence says: weeks in a row when it lasted,
+    new when only the latest week moved (it was once called "held over four weeks" either way)."""
+    running = record.stats.get("weeks_running") or 0
+    if record.stats.get("status") == "lasting" and running >= 2:
+        return f"{label} went {way} and has stayed {way} {running} weeks in a row."
+    return f"{label} went {way} this week, a new change: the week before had none."
+
+
 def findings(box: InvestigationTools) -> list[TeamClaim]:
     """At most three findings, each citing the evidence its tool kept in `box.evidence`."""
 
@@ -61,7 +70,7 @@ def findings(box: InvestigationTools) -> list[TeamClaim]:
         label = team_info(metric).label
         found.append(
             TeamClaim(
-                text=f"{label} went {way} and the change held over the last four weeks."
+                text=_change_text(record, label, way)
                 if held
                 else f"{label} went {way} this week and counted as a team change.",
                 kind="change",

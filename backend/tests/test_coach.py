@@ -81,8 +81,8 @@ def test_a_busy_week_beside_a_wellbeing_change_is_said_as_the_same_week(engine):
         stats = evidence[key]["stats"]
         metric = evidence[key]["metrics"][0]
         assert coach.amount(metric, stats["median_change"]) in line["text"]
-        assert stats["most_moved"] == coach.WATCHED[metric]  # said only when most moved that way
-        assert f"(most of {stats['members']}" in line["text"]
+        assert stats["most_moved"] == coach.WATCHED[metric]  # said only when half or more moved
+        assert f"(at least half of {stats['members']}" in line["text"]
     assert not re.search(r"\(\d+ of \d+", line["text"])  # never a count of who moved
 
 

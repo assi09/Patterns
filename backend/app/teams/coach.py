@@ -96,7 +96,7 @@ def _part(evidence: Evidence, first: bool) -> str:
     people = " people" if first else ""
     return (
         f"{LOAD[metric][0].lower()} {way} {amount(metric, stats['median_change'])} "
-        f"(most of {stats['members']}{people})"
+        f"(at least half of {stats['members']}{people})"  # the bar is LOAD_BREADTH, half
     )
 
 
