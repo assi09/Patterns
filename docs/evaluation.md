@@ -31,6 +31,26 @@ where stated), is in these places; headline numbers with their revisions are in
 | Rehearsal of the supervisor screen and MCP | [rehearsal-2026-11-26.md](rehearsal-2026-11-26.md) |
 | Designed extension, offline only (not in the app): a weekly load label from TAWOS tickets and a "decrease" suggestion | [extensions/load-label.md](extensions/load-label.md) |
 
+### Held out and against a baseline, feature by feature
+
+The same discipline was used across the product, not only for the latest work: what counts as a
+pass was fixed before the run, the cases were kept apart from the ones used to tune, a simpler
+design was run on the same cases where one exists, and a failed or adjusted result was kept and
+labelled.
+
+| Feature | Fixed before any run | Held out, or against a baseline | Result |
+|---|---|---|---|
+| Real-data teams (2026-11-26) | rules, seed and a SHA-256 of the team assignment (`eval/varied_teams_spec.json`); `run` refuses on any mismatch | four teams reserved for held-out use before anything was tuned on the rest | the base for every real-data result below |
+| Check-in rule (2026-11-26) | candidates chosen on PMData and 30 LifeSnaps people | the other 21 LifeSnaps people | [checkin results](#the-check-in-rule-on-real-people-2026-11-26) |
+| One-night message (2026-12-01) | two plans committed before the script (`eval/plan_alerts_2026-12-01.md`, `..._v2_...`) | held-out people | the first plan **failed** and is reported as failed; a later join bug was rerun with the plan unchanged and the old files kept as superseded |
+| A real assistant through MCP, batches 1–4 (2026-11-29, 30) | teams split before the run | held-out teams | 741/743 |
+| Golden set, batch 5 (2026-12-01) | 250 questions, the held-out 200 frozen by hash before any model call | held out | 194/200 as frozen (200/200 after a grader correction, both kept) |
+| MCP against the raw export (2026-12-03) | plans for arms A, B and B2 committed before their runs (`eval/plan_mcp_baseline_*`) | same held-out questions, Claude with the raw export and Python | Patterns 186/186; raw export 139, 183, 184 |
+| Leak test (2026-12-03) | plans before and after the fix (`eval/plan_mcp_leak_*`) | the raw export | 3/42 against 4/42, reported as **not shown better**; after the fix 0/18 |
+| Supervisor tasks (2026-12-03, 04) | the first 11 tasks labelled development | fresh tasks on held-out teams, against the baseline | 20/22 against 4/22 |
+| Load-label extension (2026-12-02) | plan committed first (`eval/load_label_plan_2026-12-02.md`); split by person | 152 people in a golden set frozen by hash before any model call (80 for tuning) | [load-label.md](extensions/load-label.md) |
+| Investigation (2026-12-05) | golden cases frozen by code before each run; a fresh seed set for each held-out round; the rule template committed before its run (`c69e4ee`) | held-out teams and seeds; the fixed briefing and the rule template | 27/34, 12/12, 12/15; rule template 46/46 against the agent's 39/46. Not held out: the later rule adjustments (load cases, size ranking), labelled as such |
+
 The individual chat's evaluation (retired on 2026-11-25), as reported at the time, is in [legacy/evaluation-individual.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/evaluation-individual.md).
 
 ## The Monday investigation agent (2026-12-05)
