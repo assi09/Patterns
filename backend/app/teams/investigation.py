@@ -1,0 +1,317 @@
+"""The Monday investigation agent: after code has made a team's weekly report, an agent looks into
+it on its own and writes what it found beside the fixed briefing (docs/investigation-agent.md).
+
+Nobody asks it anything. It reads the week, decides what to look at next with read-only tools
+(the weeks around it, the team calendar, changes the team ran and what followed them, the
+supervisor's dated notes, the team's own answers to the nightly question, the playbook), and
+hands in one to three findings. Code computes every figure; the agent chooses where to look and
+says what lined up, citing evidence ids. Every finding is checked against the evidence it cites,
+as the team agent's claims are (app.teams.agent.check_answer): sent back once, then dropped. It
+may name a playbook change worth considering, in words only: nothing is created, and a change is
+still started by the supervisor ("No automatic scheduling proposals", docs/supervisor-workflow.md).
+
+It cannot write: saving notes, proposing actions and the alert list are not offered. It never sees
+a member, a check-in or anyone's value, only team figures from at least five people. A model
+error, the budget or a finding that fails twice leaves the code-only briefing as it was.
+"""
+
+import re
+import time
+from datetime import date, datetime
+
+from sqlalchemy.orm import Session
+
+from app.agent.llm import LLM, Budget
+from app.agent.trace import team_trace
+from app.analysis.evidence import Evidence
+from app.analysis.team import TEAM_METRICS, team_info, team_scan
+from app.analysis.team_calendar import LOAD
+from app.db.chat import add_trace
+from app.db.models import Team, TeamChatMessage, TeamReport
+from app.teams import coach, playbook
+from app.teams.agent import TeamClaim, TeamReply, TeamTools, _team_change_moved, _tool, run_agent
+from app.teams.memberships import overlap_problem
+
+KEY = "investigation"  # where the result is kept in the report's body
+ROUNDS = 10  # model turns: enough to look in several places and hand in, with one repair
+MAX_TOOL_CALLS = 12
+MAX_FINDINGS = 3
+# Writes and the alert list are not offered: the investigation reads, and alerts stay with their
+# own rules (an alert about one member is HR's, never a supervisor's or a model's).
+LEFT_OUT = ("save_team_note", "propose_team_action", "team_alerts")
+SHOWN = ("answered", "answered_in_part")
+# How a summary names each metric, to keep it to what the checked claims say (`backed_summary`).
+MENTIONS = {
+    "sleep_minutes": r"\b(?:sleep|slept|asleep)\b",
+    "bedtime_hour": r"\bbedtimes?\b",
+    "steps": r"\bsteps?\b",
+    "active_zone_minutes": r"\bactive (?:zone )?minutes\b",
+    "resting_hr": r"\bresting heart",
+    "hrv_ms": r"\bhrv\b|\bheart rate variability\b",
+    "respiratory_rate": r"\bbreathing\b",
+    "recovery_score": r"\brecovery\b",
+    "strain": r"\bstrain\b",
+    "stress_score": r"\bstress\b",
+}
+# A finding that only says some data was missing tells the supervisor nothing: it is dropped.
+EMPTY = re.compile(
+    r"\b(?:no|not enough|too (?:little|few|thin)|unavailable|not available|were not usable|"
+    r"could not be)\b[^.]*\b(?:calendar|pulse|answers?|responses?|respondents?|notes?|data|"
+    r"actions?|demand)\b",
+    re.IGNORECASE,
+)
+MOVED = re.compile(
+    r"\b(?:fell|fall(?:en|ing|s)?|drop\w*|rose|ris(?:e|en|es|ing)|jump\w*|climb\w*|declin\w*|"
+    r"increas\w*|decreas\w*|lower|higher|up|down|improv\w*|wors\w*|lasting|sustained|held|"
+    r"running|straight|lift\w*|gain\w*|soften\w*|uptick|dip\w*|slipp\w*|moved?)\b",
+    re.IGNORECASE,
+)
+
+SYSTEM = """You are the team's Monday investigator. Code has just made the weekly report of a \
+team's Fitbit data. Nobody has asked you anything: look into the week on your own and tell the \
+supervisor what is worth knowing that the five fixed figures do not already say: what lined up \
+with a change, whether a change the team ran was followed by a better week, what is coming up \
+that moved the team before, and which playbook change fits a lasting change.
+
+You see only team figures: each member compared with their own usual, pooled, from at least five \
+people. Never mention, guess at or rank any individual, and never say anything medical. "Physical \
+stress signs" is a score from heart rate and sleep, never how anyone feels.
+
+How to work, in this order, stopping when you have enough:
+1. team_week (no argument) for the report's week, and team_overview for what held over four weeks.
+2. Where something moved, look for what lined up with it: team_calendar for the same week's \
+meetings; team_actions and action_result for a change the team ran and what followed it; \
+note_aftermath for the supervisor's dated notes (a deadline, a release) and what followed similar \
+ones before; team_pulse for how demanding the team said its days were.
+3. Only if a change held for two or more weeks, change_options for that metric: the playbook's \
+changes for it. You may name one as worth considering, by its title only; nothing is started.
+Call the tools you need together in one turn where you can. Then call answer_team once: a \
+summary of two or three plain sentences that leads with what the supervisor could watch or do, \
+and one to three claims, each citing the evidence ids it rests on.
+
+Make every finding useful. Do not report what is missing or unavailable (no calendars, no \
+answers, no notes) as a finding: such findings are dropped. If the data is thin, say so once, \
+briefly, in the summary. If the week was steady and nothing lined up, one finding saying so is \
+enough. Cite evidence ids exactly as the tools returned them in "evidence_id".
+
+Claims: kind "change" (with metric and direction "up" or "down") only for a team_change or \
+team_scan record marked counts_as_a_change or lasting/new; "no_change" for one that is not; \
+"value" for a calendar or pulse figure (metric may be empty); "note" for a dated note; "action" \
+for a change the team ran (cite the team_action record) or a playbook change worth considering \
+(cite its team_play record). Say "lined up with"; never write "because", "due to", "caused" \
+or "led to", even about the data. Quote only numbers from the evidence you cite, rounded as a \
+person would say them (whole steps, whole minutes), with no times of day."""
+
+
+def extra_tools() -> tuple[dict, ...]:
+    metric = {"type": "string", "enum": list(TEAM_METRICS)}
+    return (
+        _tool(
+            "team_calendar",
+            "The team's calendar in the report's week against its 28 days before: time in "
+            "meetings, meetings after hours, back-to-back meetings, meetings and focus time, from "
+            "at least five calendars, and which of them clearly moved.",
+        ),
+        _tool(
+            "change_options",
+            "The playbook's team changes for one metric: title, what it asks, the calendar "
+            "signal that points to it, and whether the team has one running now.",
+            {"metric": metric},
+            ("metric",),
+        ),
+    )
+
+
+class InvestigationTools(TeamTools):
+    """The team agent's read-only tools for the report's week, plus the calendar and playbook."""
+
+    def __init__(self, db: Session, team: Team, report: TeamReport, today: date, now: datetime):
+        super().__init__(db, team, today, now)
+        self.report = report
+        self._lasting: set[str] | None = None
+
+    def lasting(self) -> set[str]:
+        """Metrics whose change held over the four-week scan, by code: the only ones the playbook
+        may be asked about, so a change is never suggested for a week that only wobbled."""
+        if self._lasting is None:
+            scan = team_scan(self.frames, self.week)
+            self._lasting = {e.metrics[0] for e in scan.metrics if _team_change_moved(e)}
+        return self._lasting
+
+    def run(self, name: str, arguments: dict) -> dict:
+        if name in LEFT_OUT:
+            return {"error": f"{name} is not available to the investigation."}
+        if name == "team_calendar":
+            load = coach.week_load(self.db, self.team, coach.report_week(self.report))
+            if not any(e.sufficient for e in load):
+                return {"error": "Fewer than five members have a connected calendar that week."}
+            rows = self._keep(load)
+            for row, record in zip(rows, load, strict=True):
+                row["metric"] = LOAD[record.metrics[0]][0]  # as the calendar names it
+            return {"calendar": rows, "clearly_moved": [LOAD[m][0] for m in coach.moved(load)]}
+        if name == "change_options":
+            return self._options(str(arguments.get("metric", "")))
+        return super().run(name, arguments)
+
+    def _options(self, metric: str) -> dict:
+        if metric not in TEAM_METRICS:
+            return {"error": f"Unknown metric {metric!r}."}
+        if metric not in self.lasting():
+            return {
+                "error": f"{team_info(metric).label} has no lasting or new team change over the "
+                "last four weeks, so no change is suggested for it."
+            }
+        running = {
+            a.play
+            for a in playbook._history(self.db, self.team)
+            if a.status in playbook.LIVE and a.ends_on and a.ends_on >= self.today
+        }
+        plays = playbook.plays_for(metric)
+        if not plays:
+            return {"error": f"The playbook has no change for {team_info(metric).label}."}
+        records = [
+            Evidence(
+                tool="team_play",
+                metrics=(metric,),
+                windows=(),
+                n=0,
+                sufficient=True,
+                stats={
+                    "play_id": play.id,
+                    "title": play.title,
+                    "asks": play.body,
+                    "calendar_signals": [LOAD[m][0] for m, _ in play.triggers],
+                    "running_now": play.id in running,
+                },
+            )
+            for play in plays
+        ]
+        return {"options": self._keep(records)}
+
+
+def investigate(
+    llm: LLM,
+    db: Session,
+    team: Team,
+    report: TeamReport,
+    today: date,
+    now: datetime,
+    cap: float,
+) -> TeamReply | None:
+    """Look into a ready report once and keep what checked out in `report.body["investigation"]`.
+
+    `today` is the day after the report's week, as for the briefing. Returns None when there is
+    nothing to do: a withheld report, two teams too alike, or an investigation already kept."""
+    if report.status != "ready" or KEY in (report.body or {}) or overlap_problem(db, team):
+        return None
+    started = time.monotonic()
+    box = InvestigationTools(db, team, report, today, now)
+    task = (
+        f"Today is {today:%A %d %b %Y}. The team is {team.name!r}; its report covers "
+        f"{report.week_start:%d %b} to {coach.report_week(report).end:%d %b %Y}. Investigate it."
+    )
+    budget = Budget(max_calls=ROUNDS + 1, max_tool_calls=MAX_TOOL_CALLS, max_cost_usd=cap)
+    reply = run_agent(
+        llm,
+        box,
+        task,
+        heard="",
+        budget=budget,
+        system=SYSTEM,
+        rounds=ROUNDS,
+        leave_out=LEFT_OUT,
+        extra_tools=extra_tools(),
+    )
+    reply.claims = [c for c in reply.claims if not EMPTY.search(c.text)][:MAX_FINDINGS]
+    shown = reply.stop in SHOWN and bool(reply.claims)
+    if shown:
+        reply.text = backed_summary(reply.text, reply.claims)
+    cited = {key for c in reply.claims for key in c.evidence_ids} if shown else set()
+    model = next((s["model"] for s in reply.trace if s.get("model")), None)
+    report.evidence = {
+        **report.evidence,
+        **{key: box.evidence[key].model_dump(mode="json") for key in cited},
+    }
+    report.cost_usd = round((report.cost_usd or 0) + reply.cost_usd, 6)
+    report.body = {
+        **report.body,
+        KEY: {
+            "shown": shown,
+            "summary": reply.text if shown else None,
+            "findings": [
+                {
+                    "text": c.text,
+                    "kind": c.kind,
+                    "metric": c.metric,
+                    "direction": c.direction,
+                    "evidence_ids": list(c.evidence_ids),
+                }
+                for c in reply.claims
+            ]
+            if shown
+            else [],
+            "stop": reply.stop,
+            "looked_at": sorted({s["tool"] for s in reply.trace if s.get("tool")}),
+            "tool_calls": sum(1 for s in reply.trace if s.get("tool")),
+            "model": model,
+            "cost_usd": round(reply.cost_usd, 6),
+            "made_at": now.isoformat(),
+        },
+    }
+    # The trace goes where the team agent's go, so AgentOps counts it (docs/monitoring.md).
+    message = TeamChatMessage(
+        team_id=team.id,
+        role="agent",
+        text=(reply.text if shown else "No checked finding this week.")[:2000],
+        evidence=[box.evidence[key].model_dump(mode="json") for key in sorted(cited)],
+        cost_usd=round(reply.cost_usd, 6),
+        created_at=now,
+    )
+    db.add(message)
+    db.flush()
+    add_trace(
+        db,
+        team_trace(reply.stop, reply.trace, reply.cost_usd, time.monotonic() - started),
+        team_message_id=message.id,
+    )
+    return reply
+
+
+def backed_summary(summary: str, claims: list[TeamClaim]) -> str:
+    """The summary without any sentence that says a metric moved when no checked change or action
+    claim is about that metric: the claims are checked against evidence, the summary's wording
+    only for numbers, so this keeps it to what they say. With nothing left, the first claim."""
+    backed = {c.metric for c in claims if c.kind in ("change", "action") and c.metric}
+    kept = [
+        sentence
+        for sentence in re.split(r"(?<=[.!?])\s+", summary.strip())
+        if not (
+            MOVED.search(sentence)
+            and any(
+                re.search(pattern, sentence, re.IGNORECASE) and metric not in backed
+                for metric, pattern in MENTIONS.items()
+            )
+        )
+    ]
+    return " ".join(kept) or claims[0].text
+
+
+def shown(report: TeamReport | None, made_by: date | None = None) -> dict | None:
+    """What the app and MCP show: the checked findings, labelled as the agent's, or None.
+
+    Kept apart from the fixed briefing, which is code's alone. `made_by` hides an investigation
+    made after that day, for answers as of a past date."""
+    if report is None or report.status != "ready":
+        return None
+    kept = (report.body or {}).get(KEY) or {}
+    if not kept.get("shown"):
+        return None
+    if made_by is not None and datetime.fromisoformat(kept["made_at"]).date() > made_by:
+        return None
+    return {
+        "written_by": "the investigation agent; every finding checked against its evidence",
+        "summary": kept["summary"],
+        "findings": kept["findings"],
+        "looked_at": kept.get("looked_at", []),
+        "made_at": kept["made_at"],
+    }
