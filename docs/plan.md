@@ -71,13 +71,9 @@ product and the agreed AUBMC review belong to current preparation.
   summary leads with it; held out 12/15, shown 15/15 ([load-sources.md](load-sources.md)).
 - The final technical report and the core documents updated for both.
 
-## Next, after the submission
-
-- **Read workout sessions, not only their traces.** The load breakdown reads activity from Active
-  Zone Minutes and steps, so a swim or a gym session with a low heart rate barely moves it. The
-  Google Health API lists exercise sessions (type, duration, intensity): sync them per source,
-  check them against the Takeout export, add consent wording for the new data, and let the
-  breakdown name the kind of activity for the team (never per person).
+- **The team's workouts** (#365): the sync reads Fitbit's exercise log as daily workout minutes,
+  checked against Fitbit's own export, and the load breakdown names the team's workouts when they
+  moved ([metrics.md](metrics.md#workouts), [load-sources.md](load-sources.md)).
 
 ## Done since 2026-12-03
 

@@ -97,6 +97,7 @@ the source. Days are the device's local calendar days.
 | `sleep_efficiency` | `sleep` | **our definition**: minutes asleep / time in bed; the API has no efficiency |
 | `bedtime_hour` | `sleep` | session start in local time |
 | `hr_zone_light_`, `_moderate_`, `_vigorous_`, `_peak_minutes` | `time-in-heart-rate-zone` | daily roll-up, seconds per zone / 60; an absent zone is 0. Fitbit's own zones from heart-rate reserve: `MODERATE + 2 × VIGOROUS + 2 × PEAK` equals Active Zone Minutes within 1 minute on 44 of 52 days, so they are fat burn, cardio and peak; `LIGHT` is below fat burn |
+| `workout_minutes`, `on_foot_minutes` | `exercise` | **API only** (since 2026-12-05): active minutes (`activeDuration`, pauses left out) of the sessions in Fitbit's exercise log, on the local day each started; walks, runs and hikes alone in the second. 0 on a worn day with no session, missing on an unworn day or when the sessions could not be read. Time two sessions share is counted once. See "Workouts" below |
 | `still_minutes`, `still_hr_above_resting` | `activity-level`, `heart-rate` | **ours**: awake minutes labeled `SEDENTARY`, not within 10 minutes after a moderately or very active minute, that have a heart rate (60 s roll-ups, about one request per day); and their mean heart rate minus that day's resting rate. Inputs of the stress score ([scores.md](scores.md)) |
 
 **Not available from the API:** `cardio_load`, `readiness` and `sleep_score` (no such data types),
@@ -127,10 +128,43 @@ as a change in the person's sleep.
 
 ## Workouts
 
-Workouts are not daily metrics, and the analysis does not read them yet. When the agent logs one,
-the server reads minute-level steps, distance, calories, heart rate and zones over the workout's
-interval with range roll-ups; which of those a workout gets, and how they were checked against
-Fitbit's own summaries, is in [workouts.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/workouts.md).
+**Daily workout time, from the API** (`_workouts` in `backend/app/sync/daily.py`, 2026-12-05). The
+sync reads the sessions in Fitbit's exercise log, which come three ways:
+- **Detected on its own (SmartTrack):** at least 15 minutes of continuous movement by default
+  (adjustable down to 10), for walks, runs, outdoor rides, the elliptical, sports, aerobic
+  workouts and, on some devices, swims; each kind can be turned off. Recorded as
+  `PASSIVELY_MEASURED`.
+- **Started on the watch or phone (Exercise mode):** recorded as `ACTIVELY_MEASURED`.
+- **Logged by hand** in the app.
+
+Each counts with its active minutes. Types are the API's codes (`WALKING`, `RUNNING`, …), the same
+in every language; the legacy export names them in the account's language. Only the load breakdown
+reads these columns ([load-sources.md](load-sources.md)); they are not report metrics and raise no
+alert.
+
+**Checked against Fitbit's own log** (`eval/workouts_api_vs_takeout.py`, the owner's account, 107
+days of the legacy export):
+- **The export's start times are in UTC**, like its steps file: 48 of its 61 records start within
+  2 minutes of an API session in UTC, and none in local time.
+- **Matched one to one within 10 minutes**, 51 of the 61 records have an API session, and 43 of
+  those 51 have the same active minutes to within a minute.
+- **The differences are sessions detected on their own, as with sleep.** The API has 45 more
+  sessions (43 of them detected on their own), 21% of its minutes. The export has 10 detected
+  sessions the API does not.
+- **Double recording is rare.** Over 240 days the API had 241 sessions (202 detected, 37 started on
+  the device, 2 unknown) and 2 overlapping pairs, both started on the device, one entirely inside
+  the other. Counting shared time once trims 0.8% of the minutes.
+
+**A history must come from one source**, as for sleep: teams read API data only.
+
+**Members synced before 2026-12-05** have no workout figures. Their next sync rereads 35 days once
+(`WORKOUT_CATCHUP_DAYS` in `app/sync/connections.py`): the 28 days a team change is measured
+against, and the week. It is needed while they have worn days in that window with no workout
+figure. Once read, a worn day holds one (0 without a session); a failed read stores none, so the
+catch-up is tried again. Later syncs reread 3 days, as before.
+
+When the retired individual app logged a workout, the server read minute-level steps, distance,
+calories, heart rate and zones over its interval; see [workouts.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/workouts.md).
 
 ## Derived
 

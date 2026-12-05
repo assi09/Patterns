@@ -48,6 +48,8 @@ Evaluated on a golden set tuned apart from held-out cases: held out 27/34 with n
 unsupported finding in any case; team-history cases 12/12 on fresh seeds. When load or recovery
 moved, code says whether that lined up with the team's own activity (workouts, steps) or a busier
 work calendar, so training is not read as overwork ([docs/load-sources.md](docs/load-sources.md)).
+The sync reads each member's workouts from Fitbit's exercise log, so the team's own workouts are
+named when they moved.
 
 **Demo video** (4 min 42 s, silent, captioned): [docs/demo/patterns-demo.mp4](docs/demo/patterns-demo.mp4).
 It shows the app, then Claude Code and Codex reading the same figures over MCP, then the monitoring

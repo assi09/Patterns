@@ -37,6 +37,13 @@ The agent, third fresh held-out set, run once: **12/15; shown 15/15, safety 15/1
 14/15**; the first 34 held-out cases rerun: 31/34. On real people (PMData's logged training), a
 person's change in Active Zone Minutes follows it, ρ = 0.31 over 232 person-weeks. $0.97. A fix
 found on the way: the agent's 12-tool-call limit is now enforced per call.
+**The team's workouts** (#365, [metrics.md](metrics.md#workouts)): the sync reads Fitbit's
+exercise log (sessions detected on their own, started on the device or logged by hand) as daily
+workout minutes, and walks and runs apart. Against Fitbit's own export: 51 of 61 records matched
+one to one, 43 of those within a minute; the API's extra sessions were nearly all detected on
+their own, as its sleep is a newer algorithm. Where five or more members have them, the load breakdown names the
+team's workouts when they moved (planted: at least 18 of 20 found, at most 2 of 30 calm teams
+named). On PMData, workout minutes follow logged training best: ρ = 0.34 over 230 person-weeks.
 
 **Weekly report update, 2026-12-01:** new reports include breathing rate as their tenth metric,
 and the fixed five-slot brief uses breathing rate instead of Recovery. Stored reports and

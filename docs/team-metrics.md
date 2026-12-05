@@ -78,7 +78,9 @@ metric is in the explorer's first version.
 **Synced but used only as an input or a quality signal** (not shipped):
 
 - `wear_minutes`, from `activity-level` intervals;
-- `still_minutes` and `still_hr_above_resting`, inputs of the stress score.
+- `still_minutes` and `still_hr_above_resting`, inputs of the stress score;
+- `workout_minutes` and `on_foot_minutes`, from Fitbit's exercise log (since #365), read only by the
+  load breakdown ([load-sources.md](load-sources.md)), not explorer or report metrics.
 
 ### Excluded, with the reason
 
@@ -86,8 +88,9 @@ metric is in the explorer's first version.
 |---|---|
 | `cardio_load`, `readiness`, `sleep_score`, `sedentary_minutes` | not in the API (`NOT_IN_API`); Takeout only |
 | Fitbit's own sleep efficiency | Takeout only; the live figure is Patterns' own |
-| Nutrition, water, weight, logged food and workouts | manual logs, not live device data; workouts are not daily metrics |
-| SpO2, intraday heart rate as a metric, `sedentary-period`, floors, exercise sessions | advertised by Google but not ingested by the production sync (no new endpoints in this PR) |
+| Nutrition, water, weight and logged food | manual logs, not live device data |
+| Workouts as an explorer metric | synced since #365 ([metrics.md](metrics.md#workouts)), but read only by the load breakdown |
+| SpO2, intraday heart rate as a metric, `sedentary-period`, floors | advertised by Google but not ingested by the production sync |
 
 ### Gaps, flagged separately
 

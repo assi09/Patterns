@@ -59,6 +59,8 @@ through MCP, and people keep every action:
   or recovery moved, code says whether that lined up with the team's own activity (workouts,
   steps), a busier work calendar, both or neither, so training is not read as overwork
   ([load-sources.md](load-sources.md)); fresh held-out cases 12/15, shown 15/15, safety 15/15.
+  Since #365 it reads the team's workouts from Fitbit's exercise log, synced and checked against
+  Fitbit's own export ([metrics.md](metrics.md#workouts)).
 - **Through MCP, the supervisor's own assistant.** It picks the tool, metric, week or day, and
   decides when to clarify or decline, across 40 question types. Simpler designs on the same 186
   held-out questions: Claude with the raw export scored 139 (data only), 183 and 184 (with
@@ -365,7 +367,8 @@ Also, as of the release:
   (2026-12-05), with Monday's scheduled run the first automatic one. Whether load lined up with
   the team's own activity or its work was tested on the work side only with planted calendars (no
   public dataset has wearables, logged training and work calendars for the same people), and
-  activity is read from Active Zone Minutes and steps, not from workout sessions.
+  workouts are read from Fitbit's exercise log only (a session SmartTrack did not detect and no one
+  started on the device is not in it).
 - **No clinical validity**: no night or week in the data is labelled ill or stressed, so the alerts
   are measured as firing rates and planted-change detection, not as true and false alarms.
 
