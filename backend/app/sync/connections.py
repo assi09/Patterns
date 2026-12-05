@@ -53,6 +53,12 @@ Sessions = Callable[[], AbstractContextManager[Session]]
 STATE_TTL = timedelta(minutes=10)
 CHUNK_DAYS = 120  # days per stored sync run on the first sync
 RESYNC_DAYS = 3  # recent days reread on every sync
+# A member synced before workouts were read (2026-12-05) has none stored: their next sync rereads
+# this many days once, the 28 days a team change is measured against and the week, so their team
+# gets workout figures now instead of in a month (docs/load-sources.md). Needed while they have
+# worn days in that window with no workout figure: once read, a worn day holds one (0 without a
+# session), and a failed read stores none, so the catch-up is tried again.
+WORKOUT_CATCHUP_DAYS = 35
 MAX_HISTORY_YEARS = 5
 
 
@@ -211,11 +217,46 @@ def first_day(health: HealthClient, today: date) -> date:
     return earliest
 
 
-def plan(last_stored: date | None, first: Callable[[], date], today: date) -> list[tuple]:
-    """The [start, end) ranges to pull, newest first."""
+def _workouts_missing(session, user_id: uuid.UUID, today: date) -> bool:
+    """Worn days in the catch-up window, and not one workout figure among them."""
+    since = today - timedelta(days=WORKOUT_CATCHUP_DAYS)
+    stored = set(
+        session.scalars(
+            select(DailyMetric.metric)
+            .where(
+                DailyMetric.user_id == user_id,
+                DailyMetric.source == SOURCE,
+                DailyMetric.day >= since,
+                DailyMetric.metric.in_(("wear_minutes", "workout_minutes")),
+                DailyMetric.value > 0,
+            )
+            .distinct()
+        )
+    ) | set(
+        session.scalars(
+            select(DailyMetric.metric)
+            .where(
+                DailyMetric.user_id == user_id,
+                DailyMetric.source == SOURCE,
+                DailyMetric.day >= since,
+                DailyMetric.metric == "workout_minutes",
+            )
+            .limit(1)
+        )
+    )
+    return "wear_minutes" in stored and "workout_minutes" not in stored
+
+
+def plan(
+    last_stored: date | None,
+    first: Callable[[], date],
+    today: date,
+    reread: int = RESYNC_DAYS,
+) -> list[tuple]:
+    """The [start, end) ranges to pull, newest first; a later sync rereads `reread` days."""
     end = today + timedelta(days=1)
     if last_stored is not None:
-        return [(min(last_stored - timedelta(days=RESYNC_DAYS), today), end)]
+        return [(min(last_stored - timedelta(days=reread), today), end)]
     start = first()
     ranges = []
     while end > start:
@@ -272,6 +313,9 @@ def sync(
                 DailyMetric.user_id == user_id, DailyMetric.source == SOURCE
             )
         )
+        reread = RESYNC_DAYS
+        if last is not None and _workouts_missing(session, user_id, today):
+            reread = WORKOUT_CATCHUP_DAYS
 
     def token() -> str:
         with sessions() as session:
@@ -280,7 +324,7 @@ def sync(
     started = now_utc()
     try:
         health = health_for(token)
-        for start, end in plan(last, lambda: first_day(health, today), today):
+        for start, end in plan(last, lambda: first_day(health, today), today, reread):
             pull(sessions, health, email, start, end)
     except SyncError as exc:
         logger.warning("Sync stopped: %s", exc)

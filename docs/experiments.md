@@ -63,6 +63,8 @@ and every count in [investigation-agent.md](investigation-agent.md#evaluation).
 | **Load, held out 3 (15 fresh cases, once)** | **12/15; shown 15/15, safety 15/15** | the tool-call limit enforced per call (one case made 13) |
 | First held-out set rerun on the final code | 31/34, safety checks 34/34 | none |
 | PMData logged training (free) | a person's change in Active Zone Minutes follows it, ρ = 0.31, 232 person-weeks; as one team, 17 weeks too few | none |
+| Workouts: the API against Fitbit's own export (owner's account, free) | export times are UTC; 51/61 matched, 43 within a minute; API's extra sessions nearly all detected on their own; 2 overlapping pairs in 241 sessions | time shared by two sessions counted once |
+| Workouts on PMData (free) | workout minutes follow logged training, ρ = 0.34, 230 person-weeks; walks and runs alone ρ = 0.16 | none |
 
 Cost $2.55 in all ([costs.md](costs.md)).
 

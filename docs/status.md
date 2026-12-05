@@ -29,8 +29,12 @@ write; a failure leaves the briefing as it was.
 - **#364**: whether the week's load lined up with the team's own activity or its work calendar
   ([load-sources.md](load-sources.md)). Code decides and writes the sentence, which leads the
   agent's summary; third fresh held-out set 12/15 (shown 15/15, safety 15/15). The agent's
-  12-tool-call limit, never enforced per call, now is. Reading workout sessions from the API is
-  the next step ([plan.md](plan.md)).
+  12-tool-call limit, never enforced per call, now is.
+- **#365**: the sync reads Fitbit's exercise log as daily workout minutes (detected, started on the
+  device or logged by hand; active time; walks and runs apart), checked against Fitbit's own export
+  ([metrics.md](metrics.md#workouts)); the load breakdown names the team's workouts when they moved.
+  On PMData, workout minutes follow logged training best (ρ = 0.34). The consent already covers
+  team activity figures from at least five people.
 - Model spend on the day: $2.55 ([costs.md](costs.md)).
 
 ## 2026-12-03: Dr. Romani's review, and checkin-v4 (in review, not deployed)

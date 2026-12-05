@@ -21,7 +21,7 @@ recovery figures (strain, physical stress signs, HRV, resting heart rate, recove
 
 | Code's answer | When |
 |---|---|
-| `activity` | the team's own activity clearly moved (Active Zone Minutes, steps), its work calendar did not |
+| `activity` | the team's own activity clearly moved (its workouts, or else Active Zone Minutes and steps), its work calendar did not |
 | `work` | its work calendar was clearly busier (more time in meetings, after hours or back to back, or less focus time), its own activity did not move |
 | `both` | both clearly moved |
 | `neither` | neither clearly moved; something else lined up, or nothing seen |
@@ -41,6 +41,29 @@ Nothing is learned and nothing new is thresholded.
 busier work calendar (more time in meetings and more meetings after hours); its own activity was
 steady." It says "lined up with", never "because". Two things moving in the same week is not a
 cause, and the sentence does not claim one.
+
+## The team's workouts (added later on 2026-12-05)
+
+Since the sync reads Fitbit's exercise log ([metrics.md](metrics.md#workouts)), each member has
+`workout_minutes` (the active minutes of every session: detected on its own, started on the device
+or logged by hand) and `on_foot_minutes` (walks, runs and hikes alone) a day. Where at least five
+members have them, code tests the team's change in each, as the report tests its own metrics:
+- **The test:** each member's week against their 28 days before, tested across members and
+  corrected for the two tests.
+- **Big and broad:** the typical member moved at least 10 minutes a day, a quarter of their own
+  spread, and most members moved that way.
+
+Members synced before workouts were read catch up 35 days on their next sync
+([metrics.md](metrics.md#workouts)), so their team gets workout figures at once. When workouts
+moved, the sentence names them ("lined up with a rise in its own workouts, including
+walks and runs") instead of their traces in Active Zone Minutes and steps. With fewer than five
+members' workouts, it reads Active Zone Minutes and steps as before.
+
+Limits:
+- **A member with no workout at all in the 28 days before is not counted** (no spread to scale
+  by). A team starting to train from nothing shows through Active Zone Minutes and steps instead.
+- **Only Fitbit's exercise log is read.** A session too short or too still for SmartTrack (a gym
+  session not started on the device) is not in it.
 
 ## How the investigation agent uses it
 
@@ -100,13 +123,34 @@ The 3 misses on held out 3:
 
 **Cost.** $0.97 in all; about 8 tool calls and $0.009 a case.
 
+**The team's workouts, planted** (`test_load_sources.py`):
+- **A week of more workouts:** named as the team's own workouts in at least 18 of 20 teams, and
+  never put down to work.
+- **Workouts as usual with a busier calendar:** workouts named in at most 2 of 30 teams, and the
+  week put down to the calendar in at least 27.
+- **Fewer than five members with workouts:** no workout figure; Active Zone Minutes and steps as
+  before.
+
+The agent was not rerun for workouts: the change is in code's sentence, which the agent shows as
+written, and the guards already cover "workouts" and "walks".
+
 **On real people** (`eval/load_sources_real.py`, free). PMData's 16 participants logged every
 training session with its effort and minutes, which the app never reads: an outside check.
-- **The inputs follow real training.** Per person-week, a person's change in Active Zone Minutes
-  against their own previous four weeks follows their logged training, Spearman ρ = 0.31 (232
-  pairs, p = 1.6 × 10⁻⁶). Steps: ρ = 0.25 (p = 1.2 × 10⁻⁴).
+- **The inputs follow real training, workouts best.** Per person-week, against the person's own
+  previous four weeks, the change follows their logged training:
+
+  | Input | Spearman ρ | Pairs | p |
+  |---|---|---|---|
+  | Workout minutes (their Fitbit exercise log, as the sync stores it) | 0.34 | 230 | 1.9 × 10⁻⁷ |
+  | Active Zone Minutes | 0.31 | 232 | 1.6 × 10⁻⁶ |
+  | Steps | 0.25 | 230 | 1.2 × 10⁻⁴ |
+  | Walks and runs alone | 0.16 | 230 | 0.02 |
+
+  Walks and runs are weaker, as expected: people logged their sport training, not their walks.
 - **As one team of 16 over 17 weeks, the rule is conservative.** A load or recovery figure moved
-  for the team in 1 week, and code found the team's activity had dropped that week. The team's
+  for the team in 1 week, and code found the team's activity had dropped that week. A team workout
+  figure existed in all 17 weeks; workouts were named in none (they did not clearly move in the
+  one week that needed explaining). The team's
   weekly activity change follows logged training too weakly to show in 17 weeks (Active Zone
   Minutes ρ = 0.27, p = 0.30; steps ρ ≈ 0).
 
@@ -115,7 +159,7 @@ training session with its effort and minutes, which the app never reads: an outs
 - **Not a cause.** "Lined up with" is all it says.
 - **The work side was tested only on planted calendars.** No public dataset has wearables, logged
   training and work calendars for the same people; the calendar line has the same limit.
-- **Activity is read from Active Zone Minutes and steps, not from workout sessions.** A swim or a
-  gym session with a low heart rate may barely move them. Reading the sessions themselves (type,
-  duration, intensity) is the next step ([plan.md](plan.md)).
-- **It names no person and no sport.** Team figures from at least five people only.
+- **Workouts are Fitbit's exercise log only**, and a member with no workout in the 28 days before
+  is not counted; see above.
+- **It names no person and no single sport.** "Walks and runs" is the most it says, from at least
+  five people's figures.

@@ -15,8 +15,10 @@ from datetime import date, datetime, timedelta
 
 import pandas as pd
 
+from app.actions.exercises import ON_FOOT
 from app.ingest.takeout import DailyData
 from app.sync.client import HealthClient
+from app.sync.google_auth import ReconnectNeeded, SyncError
 
 logger = logging.getLogger(__name__)
 
@@ -332,6 +334,92 @@ def _sleep(health: HealthClient, start: date, end: date) -> pd.DataFrame:
     return pd.DataFrame.from_dict(rows, orient="index")
 
 
+# Workout time a day, from the exercise sessions in Fitbit's exercise log (docs/load-sources.md):
+# those it detected on its own (SmartTrack: 15 minutes or more of continuous movement; recorded as
+# PASSIVELY_MEASURED), those started on the device (ACTIVELY_MEASURED), and those logged by hand.
+# All of them, and walks, runs and hikes alone. Types are the API's codes, the same in every
+# language (the legacy export names them in the account's language). API only: the Takeout
+# ingestion has no such columns.
+WORKOUT_COLUMNS = ("workout_minutes", "on_foot_minutes")
+
+
+@dataclass(frozen=True)
+class Session:
+    start: datetime  # UTC
+    end: datetime
+    active_minutes: float  # without pauses, as Fitbit counts it
+    on_foot: bool
+
+
+def _counted(sessions: list[Session]) -> list[tuple[Session, float]]:
+    """Each session with the minutes it adds: its active minutes, less the share of its time an
+    earlier session already covered, so a workout recorded twice is counted once (2 overlapping
+    pairs in 241 sessions over 240 days of the owner's account, one entirely inside the other)."""
+    counted, covered_until = [], None
+    for session in sorted(sessions, key=lambda s: (s.start, s.end)):
+        elapsed = (session.end - session.start).total_seconds()
+        overlap = 0.0
+        if covered_until is not None and session.start < covered_until:
+            overlap = (min(session.end, covered_until) - session.start).total_seconds()
+        share = 1 - overlap / elapsed if elapsed > 0 else 1.0
+        counted.append((session, session.active_minutes * max(share, 0.0)))
+        covered_until = max(covered_until or session.end, session.end)
+    return counted
+
+
+def _workouts(health: HealthClient, start: date, end: date) -> pd.DataFrame | None:
+    """Active minutes of exercise per local day, counted on the day the session started.
+
+    None when the sessions could not be read, so a failure is never stored as days without a
+    workout and never stops the rest of the sync; a lost sign-in still does."""
+    field = "exercise.interval.civil_start_time"  # local time, without an offset
+    query = f'{field} >= "{start}T00:00:00" AND {field} < "{end}T00:00:00"'
+    sessions: list[tuple[date, Session]] = []
+    try:
+        for point in health.list_points("exercise", filter=query):
+            exercise = point.get("exercise", {})
+            interval = exercise.get("interval", {})
+            minutes = (_seconds(exercise.get("activeDuration")) or 0) / 60
+            if not interval.get("startTime") or not interval.get("endTime") or minutes <= 0:
+                continue
+            day = _local(interval["startTime"], interval.get("startUtcOffset")).date()
+            if not start <= day < end:
+                continue
+            utc = (
+                pd.Timestamp(interval[key])
+                .tz_convert("UTC")
+                .tz_localize(None)
+                .floor("s")
+                .to_pydatetime()
+                for key in ("startTime", "endTime")
+            )
+            session = Session(*utc, minutes, exercise.get("exerciseType") in ON_FOOT)
+            sessions.append((day, session))
+    except ReconnectNeeded:
+        raise
+    except (SyncError, KeyError, ValueError, TypeError) as error:
+        logger.warning("Workouts not read: %s", type(error).__name__)
+        return None
+    day_of = {id(session): day for day, session in sessions}
+    days: dict[date, dict[str, float]] = {}
+    for session, minutes in _counted([session for _, session in sessions]):
+        row = days.setdefault(day_of[id(session)], dict.fromkeys(WORKOUT_COLUMNS, 0.0))
+        row["workout_minutes"] += minutes
+        if session.on_foot:
+            row["on_foot_minutes"] += minutes
+    return pd.DataFrame.from_dict(days, orient="index", columns=list(WORKOUT_COLUMNS))
+
+
+def _no_workout_is_zero(frame: pd.DataFrame) -> pd.DataFrame:
+    """A worn day with no session had no workout: 0, not missing. An unworn day stays missing."""
+    worn = frame["wear_minutes"].fillna(0) > 0 if "wear_minutes" in frame else False
+    for column in WORKOUT_COLUMNS:
+        if column not in frame:
+            frame[column] = float("nan")
+        frame.loc[worn & frame[column].isna(), column] = 0.0
+    return frame
+
+
 def load_daily(health: HealthClient, start: date, end: date) -> DailyData:
     """The daily table for local days in [start, end), read from the Google Health API."""
     levels = _activity_levels(health, start, end)
@@ -348,9 +436,14 @@ def load_daily(health: HealthClient, start: date, end: date) -> DailyData:
         _sleep(health, start, end),
         still[(still.index >= start) & (still.index < end)],
     ]
+    workouts = _workouts(health, start, end)
+    if workouts is not None:
+        columns.append(workouts)
     frame = pd.concat(columns, axis=1)
     frame.index = pd.DatetimeIndex(pd.to_datetime(frame.index), name="date")
     full_range = pd.date_range(start, end - timedelta(days=1), freq="D", name="date")
     frame = frame.reindex(full_range)
+    if workouts is not None:
+        frame = _no_workout_is_zero(frame)
     empty = [column for column in frame.columns if frame[column].isna().all()]
     return DailyData(frame=frame, missing=[*NOT_IN_API, *empty])

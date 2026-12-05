@@ -23,10 +23,38 @@ from app.analysis.evidence import Window
 from app.analysis.team import team_statistics
 from app.teams import load_sources
 from app.teams.agent import _direction, _team_change_moved
-from real_data import MIN_DAYS, load_pmdata, training_load
+from real_data import MIN_DAYS, PMDATA, load_pmdata, training_load
 
 OUT = Path(f"eval/results/load_sources_real_{date.today():%Y-%m-%d}.json")
 HISTORY = 28
+
+
+# Fitbit's activity type ids for walks, runs and hikes (the export's names follow the account's
+# language; the ids do not).
+ON_FOOT_IDS = {90013, 90009, 90012}
+
+
+def with_workouts(person: str, frame: pd.DataFrame) -> pd.DataFrame:
+    """The person's Fitbit exercise log as the sync stores it (app.sync.daily._workouts): active
+    minutes a day by start day, 0 on a day with steps and no session. PMData's start times carry no
+    offset and are taken as the day written."""
+    path = PMDATA / person / "fitbit" / "exercise.json"
+    frame = frame.copy()
+    if not path.exists():
+        return frame
+    minutes: dict[pd.Timestamp, float] = {}
+    on_foot: dict[pd.Timestamp, float] = {}
+    for row in json.loads(path.read_text()):
+        day = pd.Timestamp(row["startTime"][:10])
+        active = (row.get("activeDuration") or 0) / 60000
+        minutes[day] = minutes.get(day, 0.0) + active
+        if row.get("activityTypeId") in ON_FOOT_IDS:
+            on_foot[day] = on_foot.get(day, 0.0) + active
+    worn = frame["steps"].notna()
+    for column, values in (("workout_minutes", minutes), ("on_foot_minutes", on_foot)):
+        series = pd.Series(values, dtype=float).reindex(frame.index)
+        frame[column] = series.where(series.notna(), np.where(worn, 0.0, np.nan))
+    return frame
 
 
 def logged_change(load: pd.Series, week: Window) -> float | None:
@@ -54,7 +82,11 @@ def own_change(frame: pd.DataFrame, metric: str, week: Window) -> float | None:
 
 
 def main() -> None:
-    people = {p: f for p, f in load_pmdata().items() if f["steps"].notna().sum() >= MIN_DAYS}
+    people = {
+        p: with_workouts(p, f)
+        for p, f in load_pmdata().items()
+        if f["steps"].notna().sum() >= MIN_DAYS
+    }
     logs = {p: training_load(p) for p in people}
     first = min(f.index.min() for f in people.values()).date() + timedelta(days=HISTORY)
     last = max(f.index.max() for f in people.values()).date()
@@ -66,15 +98,16 @@ def main() -> None:
         stats = team_statistics(list(people.values()), week)
         if not stats.changes:
             continue  # fewer than five members with data that week
-        record = load_sources.breakdown(stats.changes, [], week)
+        workouts = load_sources.workout_changes(list(people.values()), week)
+        record = load_sources.breakdown(stats.changes, [], week, workouts)
         rose = any(
             e.metrics[0] in load_sources.ACTIVITY and _team_change_moved(e) and _direction(e) == "up"
             for e in stats.changes
         )
         change = {
             e.metrics[0]: e.stats.get("median_change")
-            for e in stats.changes
-            if e.metrics and e.metrics[0] in load_sources.ACTIVITY
+            for e in [*stats.changes, *workouts]
+            if e.metrics and e.metrics[0] in (*load_sources.ACTIVITY, *load_sources.WORKOUTS)
         }
         logged = [c for p in people if (c := logged_change(logs[p], week)) is not None]
         weeks.append(
@@ -85,7 +118,12 @@ def main() -> None:
                 "members": record.n,
                 "logged_median": float(np.median(logged)) if len(logged) >= 5 else None,
                 "activity": record.stats["own_activity"],
-                **{f"{m}_change": change.get(m) for m in load_sources.ACTIVITY},
+                **{
+                    f"{m}_change": change.get(m)
+                    for m in (*load_sources.ACTIVITY, *load_sources.WORKOUTS)
+                },
+                "workouts_read": record.stats["workouts_read"],
+                "workouts_named": "own workouts" in record.stats["sentence"],
             }
         )
     read = [w for w in weeks if w["logged_median"] is not None]
@@ -98,7 +136,7 @@ def main() -> None:
     )
     # Without the threshold: does the team's weekly change in activity follow what people logged?
     follows = {}
-    for metric in load_sources.ACTIVITY:
+    for metric in (*load_sources.ACTIVITY, *load_sources.WORKOUTS):
         pairs = [
             (w[f"{metric}_change"], w["logged_median"])
             for w in read
@@ -112,7 +150,7 @@ def main() -> None:
                 "p": round(float(rho.pvalue), 4),
             }
     # The same per person-week: the input itself, with many more pairs.
-    for metric in load_sources.ACTIVITY:
+    for metric in (*load_sources.ACTIVITY, *load_sources.WORKOUTS):
         pairs = []
         for p, frame in people.items():
             for w in weeks:
@@ -140,11 +178,14 @@ def main() -> None:
         "logged_change_median_otherwise": float(np.median(other)) if other else None,
         "mann_whitney_greater_p": float(test.pvalue) if test else None,
         "labels": labels,
+        "weeks_with_team_workout_figures": sum(w["workouts_read"] for w in weeks),
+        "weeks_workouts_named": sum(w["workouts_named"] for w in weeks),
         "activity_when_a_source_was_named": [w["activity"] for w in weeks if w["activity"]],
         "team_activity_change_follows_logged_training": follows,
         "note": "Logged training: effort x minutes (session RPE), team median of each person's "
         "week minus their weekly average of the four weeks before. One team, every PMData person "
-        "with 28+ days of steps; no calendars, so the work side is never read.",
+        "with 28+ days of steps; no calendars, so the work side is never read. Workouts: each "
+        "person's Fitbit exercise log (exercise.json), as the sync stores it.",
     }
     for w in weeks:
         w.pop("week")

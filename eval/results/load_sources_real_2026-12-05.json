@@ -1,5 +1,5 @@
 {
- "run": "2026-12-05T12:03:08+00:00",
+ "run": "2026-12-05T13:44:43+00:00",
  "people": 16,
  "weeks": 17,
  "weeks_with_logs": 17,
@@ -12,6 +12,8 @@
   "nothing_moved": 16,
   "activity_work_unknown": 1
  },
+ "weeks_with_team_workout_figures": 17,
+ "weeks_workouts_named": 0,
  "activity_when_a_source_was_named": [
   {
    "Active Zone Minutes": "down",
@@ -29,6 +31,16 @@
    "spearman_rho": -0.02,
    "p": 0.9403
   },
+  "workout_minutes": {
+   "weeks": 17,
+   "spearman_rho": 0.141,
+   "p": 0.5888
+  },
+  "on_foot_minutes": {
+   "weeks": 17,
+   "spearman_rho": 0.015,
+   "p": 0.9552
+  },
   "active_zone_minutes_per_person_week": {
    "pairs": 232,
    "spearman_rho": 0.309,
@@ -38,7 +50,17 @@
    "pairs": 230,
    "spearman_rho": 0.251,
    "p": 0.00012
+  },
+  "workout_minutes_per_person_week": {
+   "pairs": 230,
+   "spearman_rho": 0.335,
+   "p": 1.9e-07
+  },
+  "on_foot_minutes_per_person_week": {
+   "pairs": 230,
+   "spearman_rho": 0.156,
+   "p": 0.018
   }
  },
- "note": "Logged training: effort x minutes (session RPE), team median of each person's week minus their weekly average of the four weeks before. One team, every PMData person with 28+ days of steps; no calendars, so the work side is never read."
+ "note": "Logged training: effort x minutes (session RPE), team median of each person's week minus their weekly average of the four weeks before. One team, every PMData person with 28+ days of steps; no calendars, so the work side is never read. Workouts: each person's Fitbit exercise log (exercise.json), as the sync stores it."
 }

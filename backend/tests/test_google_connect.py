@@ -462,3 +462,52 @@ def test_a_sync_refused_before_any_day_is_shown_as_failed(engine, box):
         assert run.status == "failed" and "denied access" in run.error
         shown = connections.status(session, person_id)
     assert "denied access" in shown["last_error"]
+
+
+def test_a_member_synced_before_workouts_were_read_catches_up_once(engine):
+    """Worn days with no workout figure: the next sync rereads WORKOUT_CATCHUP_DAYS once; once a
+    worn day holds a figure (0 without a session), syncs reread RESYNC_DAYS again. A member who has
+    not worn the device has nothing to catch up."""
+    with session_scope(engine) as session:
+        worn = User(email="worn@example.org", status="approved")
+        unworn = User(email="unworn@example.org", status="approved")
+        session.add_all([worn, unworn])
+        session.flush()
+        for day in range(1, 11):
+            when = TODAY - timedelta(days=day)
+            session.add(
+                DailyMetric(
+                    user_id=worn.id,
+                    source="google_health",
+                    day=when,
+                    metric="wear_minutes",
+                    value=900.0,
+                )
+            )
+            session.add(
+                DailyMetric(
+                    user_id=unworn.id, source="google_health", day=when, metric="steps", value=10.0
+                )
+            )
+        session.flush()
+        worn_id, unworn_id = worn.id, unworn.id
+
+    with session_scope(engine) as session:
+        assert connections._workouts_missing(session, worn_id, TODAY) is True
+        assert connections._workouts_missing(session, unworn_id, TODAY) is False
+        session.add(
+            DailyMetric(
+                user_id=worn_id,
+                source="google_health",
+                day=TODAY - timedelta(days=1),
+                metric="workout_minutes",
+                value=0.0,
+            )
+        )
+    with session_scope(engine) as session:
+        assert connections._workouts_missing(session, worn_id, TODAY) is False
+
+    catch_up = plan(
+        date(2026, 10, 23), lambda: date(2026, 1, 1), TODAY, connections.WORKOUT_CATCHUP_DAYS
+    )
+    assert catch_up == [(date(2026, 9, 18), TODAY + timedelta(days=1))]

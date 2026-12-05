@@ -341,3 +341,99 @@ def test_queries_ask_for_the_right_dates(health):
 def test_value_key_matches_the_api_field_names():
     assert daily._value_key("daily-resting-heart-rate") == "dailyRestingHeartRate"
     assert daily._value_key("sleep") == "sleep"
+
+
+# Workouts: Fitbit's exercise log (docs/load-sources.md)
+
+
+def exercise(start: str, end: str, active_s: int, kind="WALKING", how="PASSIVELY_MEASURED"):
+    return {
+        "dataSource": {"recordingMethod": how},
+        "exercise": {
+            "interval": {
+                "startTime": start,
+                "startUtcOffset": "10800s",
+                "endTime": end,
+                "endUtcOffset": "10800s",
+            },
+            "exerciseType": kind,
+            "activeDuration": f"{active_s}s",
+        },
+    }
+
+
+def with_workouts(health: FakeHealth, *sessions) -> FakeHealth:
+    health.points["exercise"] = list(sessions)
+    return health
+
+
+def test_workout_minutes_are_active_time_on_the_local_day_the_session_started(health):
+    with_workouts(
+        health,
+        # 22:30 local on Jul 1 (UTC+3), detected on its own: a walk.
+        exercise("2026-07-01T19:30:00Z", "2026-07-01T20:10:00Z", 40 * 60),
+        # Started on the watch, 10 minutes paused: 50 active of 60.
+        exercise("2026-07-01T05:00:00Z", "2026-07-01T06:00:00Z", 50 * 60, "WEIGHTLIFTING", "A"),
+        # 01:00 local on Jul 2, though Jul 1 in UTC: Jul 2's.
+        exercise("2026-07-01T22:00:00Z", "2026-07-01T22:30:00Z", 30 * 60, "RUNNING"),
+    )
+    frame = load_daily(health, START, END).frame
+
+    assert day(frame, "2026-07-01")["workout_minutes"] == 90
+    assert day(frame, "2026-07-01")["on_foot_minutes"] == 40  # the walk, not the weights
+    assert day(frame, "2026-07-02")["workout_minutes"] == 30
+    assert day(frame, "2026-07-02")["on_foot_minutes"] == 30
+    asked = health.filters["exercise"]
+    assert 'exercise.interval.civil_start_time >= "2026-07-01T00:00:00"' in asked
+
+
+def test_a_worn_day_without_a_session_had_no_workout_and_an_unworn_day_is_unknown(health):
+    frame = load_daily(with_workouts(health), START, END).frame
+
+    assert day(frame, "2026-07-01")["workout_minutes"] == 0  # worn (45 min), no session
+    assert pd.isna(day(frame, "2026-07-03")["workout_minutes"])  # not worn
+    assert "workout_minutes" not in load_daily(health, START, END).missing
+
+
+def test_a_workout_recorded_twice_is_counted_once(health):
+    with_workouts(
+        health,
+        exercise("2026-07-01T05:00:00Z", "2026-07-01T06:00:00Z", 60 * 60, "WORKOUT", "A"),
+        # The same hour logged again inside it, and one half inside, half after.
+        exercise("2026-07-01T05:10:00Z", "2026-07-01T05:40:00Z", 30 * 60, "WEIGHTLIFTING", "A"),
+        exercise("2026-07-01T05:40:00Z", "2026-07-01T06:20:00Z", 40 * 60, "WORKOUT", "A"),
+    )
+    row = day(load_daily(health, START, END).frame, "2026-07-01")
+
+    assert row["workout_minutes"] == pytest.approx(60 + 0 + 20)
+
+
+def test_sessions_without_times_or_active_time_are_left_out(health):
+    broken = exercise("2026-07-01T05:00:00Z", "2026-07-01T06:00:00Z", 0)
+    no_end = exercise("2026-07-01T07:00:00Z", "2026-07-01T08:00:00Z", 600)
+    del no_end["exercise"]["interval"]["endTime"]
+    with_workouts(health, broken, no_end, {"exercise": {}})
+
+    assert day(load_daily(health, START, END).frame, "2026-07-01")["workout_minutes"] == 0
+
+
+def test_workouts_that_cannot_be_read_are_unknown_and_the_rest_still_syncs(health):
+    from app.sync.client import ApiError
+    from app.sync.google_auth import ReconnectNeeded
+
+    class Failing(FakeHealth):
+        def __init__(self, base, error):
+            self.__dict__.update(base.__dict__)
+            self.error = error
+
+        def list_points(self, data_type, filter=None, page_size=None):
+            if data_type == "exercise":
+                raise self.error
+            return super().list_points(data_type, filter, page_size)
+
+    data = load_daily(Failing(health, ApiError("exercise: 500")), START, END)
+
+    assert day(data.frame, "2026-07-01")["steps"] == 8000
+    assert "workout_minutes" not in data.frame  # never stored as days without a workout
+    with pytest.raises(ReconnectNeeded):  # a lost sign-in still stops the sync
+        load_daily(Failing(health, ReconnectNeeded("expired")), START, END)
