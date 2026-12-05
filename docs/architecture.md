@@ -132,7 +132,7 @@ over every action: the agents read and suggest, code checks, and a person decide
 
 #### 1. The investigation agent: Patterns' own agent
 
-**What it decides.** Which of its 9 read-only tools to call and in what order (6.4 calls a case on
+**What it decides.** Which of its 10 read-only tools to call and in what order (6.4 calls a case on
 average), what lined up with a change (the calendar, a past change, a dated note, the team's
 answers), whether a change held long enough to name a change worth considering, and which one,
 preferring what worked for this team before. **What code keeps:** every figure, whether a change

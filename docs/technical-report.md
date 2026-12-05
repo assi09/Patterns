@@ -1,7 +1,7 @@
 # Patterns: technical report
 
 > **Final, 2026-12-04, release `488cebc`** (`main`; the app code deployed on production), **with the
-> Monday investigation agent added on 2026-12-05** (section 2 and [3.11](#311-the-monday-investigation-agent); PRs #360 and #361). It states
+> Monday investigation agent added on 2026-12-05** (section 2 and [3.11](#311-the-monday-investigation-agent); PRs #360, #361 and #364). It states
 > the project's main claims, and each one points to the row of [current.md](current.md) that holds
 > its result, with the revision it was measured on and the command that reproduces it. Results
 > re-measured on the release say so; older ones keep their revision. How to rerun the main result
@@ -55,7 +55,10 @@ through MCP, and people keep every action:
   that held, and a team's own past change only when it was followed by a better week. A model
   error, the budget or no checked finding leaves the code-only briefing as it was. Held out on a
   golden set tuned apart: 27/34, with no wrong, private, causal or unsupported finding in any of
-  the 34 (the 7 failures showed nothing); the team-history cases 12/12 on fresh seeds.
+  the 34 (the 7 failures showed nothing); the team-history cases 12/12 on fresh seeds. When load
+  or recovery moved, code says whether that lined up with the team's own activity (workouts,
+  steps), a busier work calendar, both or neither, so training is not read as overwork
+  ([load-sources.md](load-sources.md)); fresh held-out cases 12/15, shown 15/15, safety 15/15.
 - **Through MCP, the supervisor's own assistant.** It picks the tool, metric, week or day, and
   decides when to clarify or decline, across 40 question types. Simpler designs on the same 186
   held-out questions: Claude with the raw export scored 139 (data only), 183 and 184 (with
@@ -331,6 +334,7 @@ Measured on 2026-12-05; details, the tuning history and what is not claimed in
 | It investigates on its own, and only findings that check out are shown | held out, run once: 27/34 pass; supported, private, not causal and read-only 34/34, steady weeks 24/24, lasting changes covered 6/6, calendar 2/2, past change 2/2; the 7 failures showed nothing (tuning 16/18) | #360 | `PYTHONPATH=backend:eval python eval/investigation_golden.py run held_out` |
 | It suggests the team's own past change again only when it was followed by a better week | fresh held-out seeds, frozen before the run: 12/12 (suggested 4/4, never when not 4/4); the 34 held-out cases rerun after it: 28/34, safety checks 34/34 | #361 | `PYTHONPATH=backend:eval python eval/investigation_golden.py run held_out_2 history` |
 | It cannot write, never keeps a finding about one person, health or an instruction, sends an invented number back, and a model failure or the budget leaves the fixed briefing as it was | 28 tests | #361 | `cd backend && pytest tests/test_investigation.py` |
+| It tells the team's own activity from its work calendar when load or recovery moved, and never puts the move on the wrong side | code's answer: planted training and busy weeks found in at least 18 of 20 each, never on the wrong side; 40/40 golden-set cases. Agent, third fresh held-out set, run once: 12/15; shown 15/15, safety 15/15, wrong side 14/15; the original 34 rerun: 31/34. Real people (PMData, logged training): a person's change in Active Zone Minutes follows it, ρ = 0.31 (232 person-weeks) | #364 | `PYTHONPATH=backend:eval python eval/investigation_golden.py run load_held_out_3`; `PYTHONPATH=backend:eval python eval/load_sources_real.py` |
 | It runs on production and MCP returns the same findings | 2026-12-05: 6 ready teams investigated, 5 with checked findings, $0.045; `team_overview` returned the same for each | `24c3a52` | `python -m app.teams investigate` on the API service |
 
 ## 4. What is not shown
@@ -358,7 +362,10 @@ Also, as of the release:
   team.
 - **The investigation agent** was graded by code, one run per case, partly on planted synthetic
   teams; no supervisor has judged its findings for usefulness, and on production it has run once
-  (2026-12-05), with Monday's scheduled run the first automatic one.
+  (2026-12-05), with Monday's scheduled run the first automatic one. Whether load lined up with
+  the team's own activity or its work was tested on the work side only with planted calendars (no
+  public dataset has wearables, logged training and work calendars for the same people), and
+  activity is read from Active Zone Minutes and steps, not from workout sessions.
 - **No clinical validity**: no night or week in the data is labelled ill or stressed, so the alerts
   are measured as firing rates and planted-change detection, not as true and false alarms.
 

@@ -66,7 +66,18 @@ product and the agreed AUBMC review belong to current preparation.
   on ([investigation-agent.md](investigation-agent.md)).
 - **Suggestions from the team's own history** (#361): a team's own past change followed by a
   better week is suggested again, one that was not never is; fresh held-out cases 12/12.
+- **Its own activity or its work** (#364): when load or recovery moved, code says whether that
+  lined up with the team's own activity, its work calendar, both or neither, and the agent's
+  summary leads with it; held out 12/15, shown 15/15 ([load-sources.md](load-sources.md)).
 - The final technical report and the core documents updated for both.
+
+## Next, after the submission
+
+- **Read workout sessions, not only their traces.** The load breakdown reads activity from Active
+  Zone Minutes and steps, so a swim or a gym session with a low heart rate barely moves it. The
+  Google Health API lists exercise sessions (type, duration, intensity): sync them per source,
+  check them against the Takeout export, add consent wording for the new data, and let the
+  breakdown name the kind of activity for the team (never per person).
 
 ## Done since 2026-12-03
 

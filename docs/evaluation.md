@@ -40,7 +40,11 @@ A golden set of 52 frozen cases (real LifeSnaps and PMData team-weeks, split by 
 before any run. Held out, run once after tuning: 27/34; supported, private, not causal and
 read-only 34/34; the 7 failures showed nothing. The team's-own-change cases, frozen apart: held
 out 8/9, then 12/12 on fresh seeds after the fixes. Method, tuning history and limits:
-[investigation-agent.md](investigation-agent.md#evaluation).
+[investigation-agent.md](investigation-agent.md#evaluation). What lined up with the load (the team's
+own activity or its work): code's answer 40/40 on frozen cases; the agent 12/15 on the third set of
+fresh held-out cases (shown 15/15, safety 15/15), and the original 34 rerun 31/34; a person's
+change in Active Zone Minutes follows PMData's logged training, ρ = 0.31
+([load-sources.md](load-sources.md#evaluation)).
 
 ## The check-in rule on real people (2026-11-26)
 

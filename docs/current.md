@@ -14,9 +14,9 @@ written, in the documents listed at the end; where one of them contradicts this 
 current. What is left is in [plan.md](plan.md).
 
 **The Monday investigation agent, 2026-12-05** ([investigation-agent.md](investigation-agent.md)):
-after code makes a team's weekly report, an agent investigates the week on its own with 9
+after code makes a team's weekly report, an agent investigates the week on its own with 10
 read-only tools (the week, four weeks, the team calendar, past changes and their results, dated
-notes and what followed them, the team's own answers, the playbook) and writes "What the agent
+notes and what followed them, the team's own answers, what lined up with the load, the playbook) and writes "What the agent
 found" under the fixed briefing, in the app and through MCP (`agent_investigation`). Every finding
 is checked against its evidence, sent back once, then dropped; it cannot write; it may only name a
 playbook change for a change that held. **Golden set, held out, run once: 27/34 cases pass;
@@ -28,6 +28,15 @@ by a better week is suggested again, labelled as the team's, and one that was no
 suggested (code drops it). Fresh held-out cases, frozen before the run: **12/12** (suggested when it
 worked 4/4, never when it did not 4/4); the first 34 held-out cases rerun: 28/34, safety checks all
 34/34. Live on production since 2026-12-05.
+**Its own activity or its work** ([load-sources.md](load-sources.md), #364): when strain, physical
+stress signs, HRV, resting heart rate, recovery or sleep moved, code says whether that lined up with
+the team's own activity (Active Zone Minutes, steps), a busier work calendar, both or neither, and
+that sentence leads the agent's summary; a finding on the wrong side is dropped. Code's answer on
+planted teams: training and busy weeks found in at least 18 of 20 each, never on the wrong side.
+The agent, third fresh held-out set, run once: **12/15; shown 15/15, safety 15/15, wrong side
+14/15**; the first 34 held-out cases rerun: 31/34. On real people (PMData's logged training), a
+person's change in Active Zone Minutes follows it, ρ = 0.31 over 232 person-weeks. $0.97. A fix
+found on the way: the agent's 12-tool-call limit is now enforced per call.
 
 **Weekly report update, 2026-12-01:** new reports include breathing rate as their tenth metric,
 and the fixed five-slot brief uses breathing rate instead of Recovery. Stored reports and
