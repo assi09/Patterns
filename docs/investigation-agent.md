@@ -8,7 +8,9 @@ tests: `backend/tests/test_investigation.py`; golden set: `eval/investigation_go
 > summary** ([Rules against the agent](#rules-against-the-agent)). On 46 frozen held-out cases
 > with the same grader, a rule template over the agent's own tools, committed before its run,
 > passed 46 against the agent's 39. The load-case and 91-case figures below were measured after
-> the rules were adjusted on those cases, and are labelled so. So code now picks up to
+> the rules were adjusted on those cases, and are labelled so; on an untouched set committed
+> before its one run, the design in production passed 42/42
+> ([An untouched set, run once](#an-untouched-set-run-once)). So code now picks up to
 > three findings every Monday (`rule_findings.py`); the agent still investigates the week on its
 > own, and its summary is shown only where those findings back it, otherwise code's summary
 > stands. Below, "What it is" and the first evaluations describe the agent as it was measured.
@@ -65,6 +67,30 @@ so no model is called:
 
 The two load cases the wording guard was written for are no longer unseen, and a new agent run
 would word things differently from the recorded answers. No model was called for any of this.
+
+### An untouched set, run once
+
+Because the rules and the wording guard were adjusted on the cases above, a new set was built and
+committed (`e16ce76`, `eval/investigation_golden_untouched.json`) before any run: 16 real weeks
+of the four reserved teams that no earlier case used, and 26 synthetic cases on fresh seeds
+covering every kind (the first set's, the team's own changes, the load). What each expects is
+computed by code. Every real week is quiet (the first set had already drawn every week where
+something moved), so changes are tested on the synthetic cases only.
+
+| Design, 42 untouched cases, run once | Passed |
+|---|---|
+| **In production: code's findings, the agent's wording** (`gpt-5.4-mini`, $0.40) | **42/42**; the agent's wording kept in 24 summaries, code's in 18 |
+| Code's findings and summary, no model | 42/42 |
+| Rule template as committed before the first comparison | 32/42 (no rule for the 10 load cases) |
+| Fixed briefing | 6/42 |
+
+Every check passed in both production designs: supported, private, not causal, read-only,
+bounded, covered 18/18, past change 4/4, own change suggested 2/2 and not suggested 2/2, what lined
+up with the load shown 10/10 and on the right side 10/10. One run, so run-to-run variation in the
+agent's wording is not measured.
+
+`PYTHONPATH=backend:eval python eval/investigation_golden.py run untouched` (paid);
+`... investigation_rules.py untouched` and `... investigation_baselines.py untouched` (free).
 
 ## What it is
 

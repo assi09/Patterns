@@ -19,7 +19,8 @@ committed before its run, passed 46/46 against the agent's 39/46; the agent neve
 finding, its misses being answers its checker refused. On the 45 load cases the committed
 template scored 0/45, then 45/45 with one rule added after seeing them (the agent 30/45), so those
 cases are no longer unseen for rules; the design now in use, replayed on all 91, passes 91/91, no
-model called
+model called. **On an untouched set of 42, committed before its one run (#369), the design in
+production passed 42/42** ($0.40)
 ([investigation-agent.md](investigation-agent.md#rules-against-the-agent)). The figures below
 describe the agent as first measured.
 

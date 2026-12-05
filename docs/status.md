@@ -41,7 +41,11 @@ write; a failure leaves the briefing as it was.
   change first, in members' own usual spread) every Monday, with or without a model key; the
   agent words the summary, kept only where they back it. The card reads "What stood out"
   ([investigation-agent.md](investigation-agent.md#rules-against-the-agent)). No model spend.
-- Model spend on the day: $2.55 ([costs.md](costs.md)).
+- **Untouched set** (#369): 42 cases no run had seen, committed (`e16ce76`) before one run of the
+  design in production: 42/42, the agent's wording kept in 24 summaries ($0.40). Code alone 42/42,
+  the committed rule template 32/42, the fixed briefing 6/42. The team assignment for the
+  real-data runs is rebuilt from the public datasets on a fresh clone (#368).
+- Model spend on the day: $2.95 ([costs.md](costs.md)).
 
 ## 2026-12-03: Dr. Romani's review, and checkin-v4 (in review, not deployed)
 

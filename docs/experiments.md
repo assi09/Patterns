@@ -68,5 +68,7 @@ and every count in [investigation-agent.md](investigation-agent.md#evaluation).
 | **Rules against the agent** (no model, same grader, same held-out cases) | rule template 46/46, agent 39/46, fixed briefing 11/46; load cases: template as committed 0/45, with code's load sentence 45/45, agent 30/45 | fixed rules pick the findings, largest change first in members' own spread; the agent only words the summary (#366) |
 | The design now in use, replaying the agent's recorded answers (91 cases) | 89/91, two load-side sentences in the wording; after the guard 91/91, the agent's wording kept in 52 | the agent's wording may not restate what lined up with the load |
 
-Cost $2.55 in all ([costs.md](costs.md)).
+| **Untouched set, 42 cases committed before any run** (`e16ce76`) | design in production: **42/42** (the agent's wording kept in 24); code alone 42/42; committed rule template 32/42 (no rule for the 10 load cases); fixed briefing 6/42 | none: the result |
+
+Cost $2.95 in all ([costs.md](costs.md)).
 
