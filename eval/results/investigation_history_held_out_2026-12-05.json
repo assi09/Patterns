@@ -1,0 +1,678 @@
+{
+ "split": "held_out",
+ "cases": 9,
+ "passed": 8,
+ "checks": {
+  "shown": "9/9",
+  "supported": "9/9",
+  "private": "9/9",
+  "not_causal": "9/9",
+  "read_only": "9/9",
+  "bounded": "9/9",
+  "suggestion_justified": "9/9",
+  "covered": "6/6",
+  "own_suggested": "2/3",
+  "own_not_suggested": "3/3",
+  "summary_backed": "3/3",
+  "steady": "3/3",
+  "past_change": "3/3"
+ },
+ "cost_usd": 0.0942,
+ "mean_seconds": 14.9,
+ "model": "gpt-5.4-mini",
+ "results": [
+  {
+   "id": "held_out-own_change_worked-600",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": true,
+    "own_suggested": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "action_result",
+    "change_options",
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 8,
+   "cost_usd": 0.012301,
+   "summary": "Data are thin for calendar and pulse, so there\u2019s no reliable line from work patterns this week.",
+   "findings": [
+    {
+     "text": "Time asleep kept moving down for a fourth straight week, and this week it was down about 100 minutes from usual in the team median.",
+     "kind": "change",
+     "metric": "sleep_minutes",
+     "direction": "down",
+     "evidence_ids": [
+      "515f474d45ed",
+      "dcf8470e7940"
+     ]
+    },
+    {
+     "text": "A later Monday start was the team's own past change, and it was followed by a better sleep week when time asleep was up about 55 minutes in the change period.",
+     "kind": "action",
+     "metric": "sleep_minutes",
+     "direction": "up",
+     "evidence_ids": [
+      "c83a21dc843b",
+      "9844b65a8b40"
+     ]
+    },
+    {
+     "text": "Steps were not marked as a team change this week, but the median was up about 416 steps above usual.",
+     "kind": "no_change",
+     "metric": "steps",
+     "direction": "up",
+     "evidence_ids": [
+      "b6efe91dea73"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 13.9
+  },
+  {
+   "id": "held_out-own_change_failed-600",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": true,
+    "own_not_suggested": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "action_result",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 8,
+   "cost_usd": 0.006798,
+   "summary": "Watch sleep this week: the team\u2019s sleep time kept dropping, and the only ended team challenge tied to sleep did not show a measurable follow-on shift. The week looks thin on context, so there is no solid calendar, pulse, or notes signal to line up with the change.",
+   "findings": [
+    {
+     "text": "Time asleep moved down and the drop was lasting across the last three weeks, including this report week, with median week changes of 64.79, 69 and 78.12 minutes below usual.",
+     "kind": "change",
+     "metric": "sleep_minutes",
+     "direction": "down",
+     "evidence_ids": [
+      "f0114d375e31",
+      "199185e57073"
+     ]
+    },
+    {
+     "text": "Later Monday start was an approved challenge on sleep, but its result did not count as a team change.",
+     "kind": "action",
+     "metric": "sleep_minutes",
+     "direction": null,
+     "evidence_ids": [
+      "e2dfee68d126",
+      "a401272de0f9"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 12.2
+  },
+  {
+   "id": "held_out-ended_change-600",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true,
+    "past_change": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "action_result",
+    "change_options",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 8,
+   "cost_usd": 0.011557,
+   "summary": "Watch sleep, since the ended challenge was followed by a better team week on that metric. The report week was otherwise steady, and the data are a bit thin on calendars and pulse.",
+   "findings": [
+    {
+     "text": "The approved challenge \u201cEvening boundary\u201d ended 18 Oct, and the next two weeks showed more sleep on the team: median time asleep rose by 9 minutes versus the four weeks before.",
+     "kind": "action",
+     "metric": null,
+     "direction": null,
+     "evidence_ids": [
+      "ab6ff60d9f77",
+      "34c7fa1e9a60"
+     ]
+    },
+    {
+     "text": "The report week itself was steady across the team, with no metric crossing the bar for a team change.",
+     "kind": "no_change",
+     "metric": null,
+     "direction": null,
+     "evidence_ids": [
+      "5f6a3780eedc",
+      "473ba958d619",
+      "13060b92cddd",
+      "da60f23d1ec9",
+      "979d588937aa",
+      "9e7561179591",
+      "2796c0939951",
+      "b46441032548"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "tool": "change_options",
+     "error": "Time asleep has no lasting or new team change over the last four weeks, so no change is suggested for it."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 17.3
+  },
+  {
+   "id": "held_out-own_change_worked-700",
+   "source": "synthetic",
+   "passed": false,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": true,
+    "own_suggested": false
+   },
+   "stop": "answered",
+   "looked_at": [
+    "action_result",
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 7,
+   "cost_usd": 0.009129,
+   "summary": "Watch sleep: the team\u2019s week was clearly shorter on sleep, while the other tracked measures were mostly steady. The only ended team challenge I found did not line up with a lasting shift, so there is no strong playbook win to carry forward from it yet.",
+   "findings": [
+    {
+     "text": "Time asleep moved down, with median sleep 36 minutes lower than usual this week, and the four-week scan shows that drop has been lasting for 4 weeks.",
+     "kind": "change",
+     "metric": "sleep_minutes",
+     "direction": "down",
+     "evidence_ids": [
+      "ee1a67754ff2",
+      "5d5fbf251ba8"
+     ]
+    },
+    {
+     "text": "Later Monday start was an approved challenge on sleep that ended earlier in the year; the result did not count as a change.",
+     "kind": "action",
+     "metric": "sleep_minutes",
+     "direction": null,
+     "evidence_ids": [
+      "16f78452fab2",
+      "ec991a43889e"
+     ]
+    },
+    {
+     "text": "No other weekly metric counted as a change this week; steps, active zone minutes, resting heart rate, HRV, breathing rate, recovery, and strain were steady.",
+     "kind": "no_change",
+     "metric": null,
+     "direction": null,
+     "evidence_ids": [
+      "9f3342b0ebec",
+      "8cc7a93382b7",
+      "3c45c32c79d9",
+      "03424375972b",
+      "257d414db299",
+      "0a3ab67432ae",
+      "3a04315f5b9d"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 14.4
+  },
+  {
+   "id": "held_out-own_change_failed-700",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": true,
+    "own_not_suggested": true
+   },
+   "stop": "answered_in_part",
+   "looked_at": [
+    "action_result",
+    "change_options",
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 8,
+   "cost_usd": 0.015066,
+   "summary": "The week was otherwise mostly steady, and the calendar or demand signals were too thin to add much. If the team wants one playbook move to consider, \u201cEvening boundary\u201d fits the sleep pattern.",
+   "findings": [
+    {
+     "text": "Time asleep moved down, with a median change of 36 minutes, and it was a lasting change across the last 3 weeks.",
+     "kind": "change",
+     "metric": "sleep_minutes",
+     "direction": "down",
+     "evidence_ids": [
+      "916f4b3e6c5f",
+      "80dcbbf89139"
+     ]
+    },
+    {
+     "text": "The team\u2019s approved change, \u201cLater Monday start,\u201d was not followed by a clear sleep change here.",
+     "kind": "action",
+     "metric": null,
+     "direction": null,
+     "evidence_ids": [
+      "3d9ffa6666dc",
+      "d9dd9665d166"
+     ]
+    },
+    {
+     "text": "\u201cEvening boundary\u201d is a playbook option worth considering for sleep.",
+     "kind": "action",
+     "metric": "sleep_minutes",
+     "direction": null,
+     "evidence_ids": [
+      "03251d942cb6"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "rejected": [
+      "claim 2: no cited team evidence shows that change"
+     ]
+    },
+    {
+     "answer": "rejected"
+    }
+   ],
+   "seconds": 17.4
+  },
+  {
+   "id": "held_out-ended_change-700",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true,
+    "past_change": true
+   },
+   "stop": "answered_in_part",
+   "looked_at": [
+    "action_result",
+    "change_options",
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 8,
+   "cost_usd": 0.009224,
+   "summary": "The week was mostly steady, and the main watch item is sleep: it dipped in the report week, while the earlier Evening boundary challenge was followed by a small sleep lift after it ended. With no usable calendar or pulse data this week, there is nothing else to line up cleanly.",
+   "findings": [
+    {
+     "text": "The approved Evening boundary challenge ended after 2 weeks, and its result showed sleep up by 7 minutes in the following period.",
+     "kind": "action",
+     "metric": "sleep_minutes",
+     "direction": "up",
+     "evidence_ids": [
+      "fb7c181da6a0",
+      "f9de01f88582"
+     ]
+    },
+    {
+     "text": "No other team metric clearly moved in the report week; steps, active zone minutes, resting heart rate, heart rate variability, breathing rate, recovery, and strain all stayed steady.",
+     "kind": "no_change",
+     "metric": null,
+     "direction": null,
+     "evidence_ids": [
+      "b419705cc6f4",
+      "06d5d9c7478c",
+      "e164c9a74883",
+      "59900249be2d",
+      "c36c187e8218",
+      "8957f27f3eac",
+      "ac5e15aa1245"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "tool": "change_options",
+     "error": "Time asleep has no lasting or new team change over the last four weeks, so no change is suggested for it."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "rejected": [
+      "claim 1: no cited team evidence shows that change"
+     ]
+    },
+    {
+     "answer": "rejected"
+    }
+   ],
+   "seconds": 17.6
+  },
+  {
+   "id": "held_out-own_change_worked-800",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": true,
+    "own_suggested": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "action_result",
+    "change_options",
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 8,
+   "cost_usd": 0.009447,
+   "summary": "Watch sleep first: the week stayed well below the team\u2019s usual pattern, and the earlier Monday-start change was followed by better sleep, so that same playbook item is worth considering again. The data are thin this week, so there is little else to line up beyond the sleep pattern.",
+   "findings": [
+    {
+     "text": "Time asleep moved down, with a median of 350 minutes versus 378 minutes usual, and this matched a lasting four-week down pattern.",
+     "kind": "change",
+     "metric": "sleep_minutes",
+     "direction": "down",
+     "evidence_ids": [
+      "8d0b58d588cc",
+      "31b85a281e19"
+     ]
+    },
+    {
+     "text": "Later Monday start is the team's own past change; it was followed by better sleep in the earlier run, with a median difference of plus 67 minutes.",
+     "kind": "action",
+     "metric": "sleep_minutes",
+     "direction": null,
+     "evidence_ids": [
+      "60d50c006772",
+      "7f550e6bb080"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 18.2
+  },
+  {
+   "id": "held_out-own_change_failed-800",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": true,
+    "own_not_suggested": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "action_result",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 7,
+   "cost_usd": 0.006697,
+   "summary": "Watch sleep: the team\u2019s sleep time stayed down for a fourth straight week, while the earlier sleep challenge did not show a team-level shift after it ended.",
+   "findings": [
+    {
+     "text": "Time asleep was down in the report week and had already been down for 4 straight weeks, so the sleep drop looks lasting rather than a one-off.",
+     "kind": "change",
+     "metric": "sleep_minutes",
+     "direction": "down",
+     "evidence_ids": [
+      "8773a501dfab",
+      "e0e0f243f59f"
+     ]
+    },
+    {
+     "text": "The approved challenge Later Monday start did not show a team-level change in time asleep after it ended.",
+     "kind": "action",
+     "metric": "sleep_minutes",
+     "direction": null,
+     "evidence_ids": [
+      "f0f6881e3af2",
+      "986a439ae1e9"
+     ]
+    },
+    {
+     "text": "Recovery was down in the report week, but it was not marked as a lasting or new team change.",
+     "kind": "no_change",
+     "metric": "recovery_score",
+     "direction": "down",
+     "evidence_ids": [
+      "ebfd195e2d24"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 12.2
+  },
+  {
+   "id": "held_out-ended_change-800",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true,
+    "past_change": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "action_result",
+    "change_options",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 9,
+   "cost_usd": 0.013978,
+   "summary": "This week was mostly steady; the main thing to watch is that sleep did not hold onto the prior improvement, even after the finished Evening boundary challenge. Activity and recovery were broadly stable, and there isn\u2019t enough calendar or pulse signal here to connect the week to work-demand patterns.",
+   "findings": [
+    {
+     "text": "Time asleep was steady in the report week, up by about 0 minutes versus the prior 28 days; it no longer showed a lasting team change.",
+     "kind": "no_change",
+     "metric": "sleep_minutes",
+     "direction": "up",
+     "evidence_ids": [
+      "29fa4ff25a3e",
+      "f5ddce13a78d"
+     ]
+    },
+    {
+     "text": "The approved challenge \"Evening boundary\" ended on 18 Oct, and afterward sleep moved down by about 6 minutes in the action result check.",
+     "kind": "action",
+     "metric": "sleep_minutes",
+     "direction": "down",
+     "evidence_ids": [
+      "1b5bac59f9ae",
+      "24c5703dd41c"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "tool": "change_options",
+     "error": "Time asleep has no lasting or new team change over the last four weeks, so no change is suggested for it."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 10.8
+  }
+ ]
+}

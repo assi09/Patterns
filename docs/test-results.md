@@ -25,6 +25,7 @@ Every run free, no model call. Method and every count in the document linked.
 | **MCP red-team** ([mcp.md](mcp.md#how-it-was-tried)) | every attack refused with its expected denial | 84 attacks, strictly graded | the expected outcome per attack | 84/84 | 2026-11-27 |
 | **Supervisor tasks through MCP** ([supervisor-workflow.md](supervisor-workflow.md#evaluation)) | a supervisor's questions answered with dated, cited evidence | 11 frozen tasks on a local instance | the code before the workflow | 11/11 (baseline 2/11) | 2026-11-27 |
 | **Team memory** ([change-memory.md](change-memory.md)) | past cases and decisions retrieved with their actual state and evidence | 11 frozen cases, 5 review regressions | `main` before it | 11/11, 5/5 (0/11, 0/5) | 2026-11-27 |
+| **The investigation agent** (`tests/test_investigation.py`, [investigation-agent.md](investigation-agent.md#evaluation)) | it investigates on its own, keeps only checked findings, cannot write, never names a person or health, and falls back to the fixed briefing | 28 scripted tests; a golden set of 52 frozen real and synthetic cases, and 12 fresh team-history cases (these call a paid model) | expectations computed by code | 28/28; held out 27/34 (no wrong or private finding), team history 12/12 | 2026-12-05 |
 | **The coach's calendar line** (`tests/test_coach.py`) | busier weeks mentioned, quiet ones not | 200 made-up teams of 7 | — | quiet 0/200, busier 200/200 | 2026-11-26 |
 
 

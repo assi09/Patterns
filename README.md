@@ -37,6 +37,16 @@ only ([docs/escalation.md](docs/escalation.md#8-the-one-night-message-is-a-diffe
 The briefing uses five fixed metric slots without model selection. The old highlight/event
 selection path is retained for historical tests and a planned comparison, not production.
 
+**The Monday investigation agent** ([docs/investigation-agent.md](docs/investigation-agent.md)):
+after code makes each team's report, an agent investigates the week on its own with read-only
+tools (the weeks around it, the team calendar, changes the team ran and what followed them, dated
+notes, the team's own answers, the playbook) and writes "What the agent found" under the briefing,
+in the app and through MCP (`agent_investigation`). Every finding is checked against the evidence
+it cites before it is shown; the agent cannot write anything, suggests a team's own past change
+again only when it was followed by a better week, and leaves every decision to the supervisor.
+Evaluated on a golden set tuned apart from held-out cases: held out 27/34 with no wrong, private or
+unsupported finding in any case; team-history cases 12/12 on fresh seeds.
+
 **Demo video** (4 min 42 s, silent, captioned): [docs/demo/patterns-demo.mp4](docs/demo/patterns-demo.mp4).
 It shows the app, then Claude Code and Codex reading the same figures over MCP, then the monitoring
 and deployment, all on production on 2026-12-04. The teams are real people from two public research
@@ -91,10 +101,13 @@ after the [Google sign-in setup](#google-health-sign-in-live-data)) or a Takeout
 python -m app.auth set-role you@example.com supervisor
 python -m app.teams demo-team --supervisor you@example.com --name "Demo team (synthetic data)" --lasting
 python -m app.teams weekly --agent --no-email  # last full week's report, metric figures and briefing
+python -m app.teams investigate                 # the investigation agent on each latest report (needs the model key)
 ```
 
 Sign in again and open the Team tab to see the weekly report, briefing and metric explorer.
-The fixed weekly briefing runs without an OpenAI key. The separate `--narrate` option requests
+The fixed weekly briefing runs without an OpenAI key; the investigation agent ("What the agent
+found") needs `FA_OPENAI_API_KEY` and `FA_TEAM_INVESTIGATION=true`, and without them the briefing
+stands alone. The separate `--narrate` option requests
 paid model-written report prose. To verify the same week through MCP, run the
 [local synthetic team check](docs/mcp.md#try-a-local-read-with-the-synthetic-team).
 
@@ -142,7 +155,7 @@ current checkout. Each case gets a temporary SQLite database and a separate resu
 (cd mobile && npm run lint && npm run typecheck && npm test && npx expo export --platform web)
 ```
 
-`-n auto` runs the backend tests in parallel on every core. The 3,499 tests take about 33 minutes
+`-n auto` runs the backend tests in parallel on every core. The 3,530 tests take about 33 minutes
 one at a time and about 15 minutes on 4 cores. CI runs every one on every pull request, split
 across four runners (about 7 minutes); each run is listed under the repository's Actions tab.
 

@@ -56,6 +56,7 @@ Google Health and Calendar sign-ins ──> https://<api>/google/callback
    | `FA_TOKEN_KEY` | a **new** key: `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"` |
    | `FA_GOOGLE_CLIENT_ID`, `FA_GOOGLE_CLIENT_SECRET` | the **Web application** client from step 2 |
    | `FA_OPENAI_API_KEY`, `FA_TYPESAFE_API_KEY` | as in `.env` |
+   | `FA_TEAM_INVESTIGATION` | `true` turns on the Monday investigation agent ([investigation-agent.md](investigation-agent.md)); also on the weekly job. Off, or without the key, the fixed briefing stands alone |
    | `FA_EMAIL_BACKEND` | `resend` |
    | `FA_EMAIL_API_KEY`, `FA_EMAIL_FROM` | as in `.env` |
    | `FA_PERSONAL_FEATURES` | leave unset (off): the individual side stays hidden since 2026-11-25 ([pivot.md](pivot.md)); `true` shows it again |
@@ -72,7 +73,10 @@ Google Health and Calendar sign-ins ──> https://<api>/google/callback
    and the run alert watches that week and every one after.
    Variables: besides the database and email ones, `FA_OPENAI_API_KEY` and `FA_LLM_SPEND_CAP_USD` as
    references to the `api` service's (`${{api.FA_OPENAI_API_KEY}}`), for the team agent's Monday
-   briefing. Without the key, `--agent` stops before making any report, and the run is recorded
+   briefing, and `FA_TEAM_INVESTIGATION=true` for the investigation agent, which then looks into
+   each ready report after its briefing (a failure there is logged and the run goes on). To
+   investigate reports already made, once: `python -m app.teams investigate` on the API service
+   (`railway ssh -s api`). Without the key, `--agent` stops before making any report, and the run is recorded
    as crashed (the *Weekly run not finished* and *Weekly reports missing* alerts fire); drop
    `--agent` to send the code-written report without a briefing.
    `FA_SENTRY_DSN` (`${{api.FA_SENTRY_DSN}}`) too, so a failed run reaches Sentry: the job is its

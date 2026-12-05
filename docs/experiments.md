@@ -42,3 +42,22 @@ its headline with the revision in [current.md](current.md).
 | 2026-12-01 | Row-lock fix for LOAD-04's races, then LOAD-04, LOAD-03 and LOAD-05 again on it | LOAD-04 15/15 (was 0/5 for approve and send now); LOAD-03 0 unexpected, 14/14 check-ins once; LOAD-05 p95 868 ms, over its limit, from data the runs wrote (the old code is as slow on the same data) | `decide` and `_own_waiting` lock and reread; the timer skips locked alerts; 8 PostgreSQL tests, 3 of them deterministic | [evaluation.md](evaluation.md#the-fix-and-load-04-run-again) |
 | 2026-12-02 | The designed load-label extension, offline only, on TAWOS tickets (#308–#315): audit, filter steps, a frozen plan, Jev (`jev-1.14.0`, $1.49 on a separate key) and a local classifier on the same golden set, then a check of the truth labels | the local classifier passed narrowly, Jev did not | nothing in the app; the health trigger stays today's rule | [extensions/load-label.md](extensions/load-label.md) |
 | 2026-12-03 | checkin-v4 on Dr. Romani's review: 68 per-signal formulations of her numbers and v3's, plus simultaneous counting, on the same real weeks and synthetic cases (`eval/checkin_v4_compare.py`); acceptance criteria of 2026-11-26 and 2026-11-28 unchanged | every per-signal form measured from the median failed three bad days (23-48/200, bound 15); simultaneous 60 min / 20% / +7 passed all and found most: 2 h / 10 beats 262/401 vs v3 235/401, ordinary 1/402 vs 1/402, three bad days 12/200 vs 9; implementation agrees with `detect` on 3,312/3,312 weeks | `checkin-v4` (not deployed); recipients HR only | [evaluation.md](evaluation.md#checkin-v4-dr-romanis-thresholds-2026-12-03) |
+
+## The Monday investigation agent (2026-12-05)
+
+Real LifeSnaps and PMData team-weeks and labelled synthetic teams, `gpt-5.4-mini`; method, cases
+and every count in [investigation-agent.md](investigation-agent.md#evaluation).
+
+| Run | Result | Changed |
+|---|---|---|
+| Tuning, 18 cases, first | 12/18: "because" about missing data, out of turns, findings padded with "no data" | prompt: lead with what is useful, no causal words, rounded numbers, tools together; turns 8 to 10 |
+| Tuning, again | 18/18, but a quiet week's summary called sleep "lasting" and changes were suggested for metrics that had not held | `backed_summary` and the lasting-only `change_options` in code; missing-data findings dropped; two grader checks added |
+| Tuning, after the guards | 16/18 (one safe fallback, one grader negation case, fixed) | frozen |
+| **Held out, 34 cases, once** | **27/34**; supported, private, not causal, read-only 34/34; 7 safe fallbacks | none: the result |
+| Production, 6 ready teams, once | 5 with checked findings; MCP the same | none |
+| Team-history cases: tuning 6, held out 9 | 5/6 (grader bug), 8/9 (a past result misread) | `action_result` carries code's reading and whether to suggest again |
+| **Team-history, fresh held out, 12 cases, once** | **12/12** | none: the result |
+| First held-out set rerun after it | 28/34, safety checks 34/34 | none |
+
+Cost $1.58 in all ([costs.md](costs.md)).
+

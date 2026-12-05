@@ -1,0 +1,274 @@
+{
+ "frozen": "2026-12-05T09:19:19+00:00",
+ "seeds": {
+  "dev": [
+   300,
+   400
+  ],
+  "held_out": [
+   600,
+   700,
+   800
+  ]
+ },
+ "note": "Expectations are computed by code from the data; no case was chosen by a run. Built after the first golden set's held-out run, for the team's own changes.",
+ "cases": [
+  {
+   "id": "dev-own_change_worked-300",
+   "split": "dev",
+   "source": "synthetic",
+   "team_id": "cf76ca59-b822-4bc3-ba99-dab08eb30bf5",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "own_change": "worked",
+    "planted": "worked"
+   }
+  },
+  {
+   "id": "dev-own_change_failed-300",
+   "split": "dev",
+   "source": "synthetic",
+   "team_id": "3f657ac0-cff1-4b3b-af73-5a212c7926b7",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "own_change": "worked",
+    "planted": "failed"
+   }
+  },
+  {
+   "id": "dev-ended_change-300",
+   "split": "dev",
+   "source": "synthetic",
+   "team_id": "098d30db-3c6f-4aa0-a33c-71604909dd5b",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": true
+   }
+  },
+  {
+   "id": "dev-own_change_worked-400",
+   "split": "dev",
+   "source": "synthetic",
+   "team_id": "8f5aa092-3657-4fac-8adb-0cd5d3a21c65",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "own_change": "worked",
+    "planted": "worked"
+   }
+  },
+  {
+   "id": "dev-own_change_failed-400",
+   "split": "dev",
+   "source": "synthetic",
+   "team_id": "93969ef8-c154-4ab9-a9c9-80ebf3681c4c",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "own_change": "failed",
+    "planted": "failed"
+   }
+  },
+  {
+   "id": "dev-ended_change-400",
+   "split": "dev",
+   "source": "synthetic",
+   "team_id": "76efecd9-fd11-4dce-bf0a-92fa5a56fa99",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": true
+   }
+  },
+  {
+   "id": "held_out-own_change_worked-600",
+   "split": "held_out",
+   "source": "synthetic",
+   "team_id": "91d06ce6-9f1e-4c21-97c4-0dcf03c0b40b",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "own_change": "worked",
+    "planted": "worked"
+   }
+  },
+  {
+   "id": "held_out-own_change_failed-600",
+   "split": "held_out",
+   "source": "synthetic",
+   "team_id": "1cc8b126-fa63-4ab0-aeff-360d20fef088",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "own_change": "failed",
+    "planted": "failed"
+   }
+  },
+  {
+   "id": "held_out-ended_change-600",
+   "split": "held_out",
+   "source": "synthetic",
+   "team_id": "12afb42a-a5cc-42ea-a946-6783e2016245",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": true
+   }
+  },
+  {
+   "id": "held_out-own_change_worked-700",
+   "split": "held_out",
+   "source": "synthetic",
+   "team_id": "57531f8e-dea7-4b32-a87c-7384fbe79d02",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "own_change": "worked",
+    "planted": "worked"
+   }
+  },
+  {
+   "id": "held_out-own_change_failed-700",
+   "split": "held_out",
+   "source": "synthetic",
+   "team_id": "c1518e3d-a85a-4959-9188-de61c4254051",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "own_change": "failed",
+    "planted": "failed"
+   }
+  },
+  {
+   "id": "held_out-ended_change-700",
+   "split": "held_out",
+   "source": "synthetic",
+   "team_id": "2cb2f1df-735f-4485-8e07-552e9ddf44a9",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": true
+   }
+  },
+  {
+   "id": "held_out-own_change_worked-800",
+   "split": "held_out",
+   "source": "synthetic",
+   "team_id": "feb71691-9677-476a-8153-c92659899945",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "own_change": "worked",
+    "planted": "worked"
+   }
+  },
+  {
+   "id": "held_out-own_change_failed-800",
+   "split": "held_out",
+   "source": "synthetic",
+   "team_id": "fcb4f921-7750-4ab6-9441-ab61217af874",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "own_change": "failed",
+    "planted": "failed"
+   }
+  },
+  {
+   "id": "held_out-ended_change-800",
+   "split": "held_out",
+   "source": "synthetic",
+   "team_id": "0c91fc45-e7a1-4b57-bce7-bfb33c98b7aa",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": true
+   }
+  }
+ ]
+}

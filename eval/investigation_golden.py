@@ -3,6 +3,15 @@
     PYTHONPATH=backend:eval python eval/investigation_golden.py build
     PYTHONPATH=backend:eval python eval/investigation_golden.py run dev
     PYTHONPATH=backend:eval python eval/investigation_golden.py run held_out
+    PYTHONPATH=backend:eval python eval/investigation_golden.py build-history
+    PYTHONPATH=backend:eval python eval/investigation_golden.py run dev history
+    PYTHONPATH=backend:eval python eval/investigation_golden.py build-history 2
+    PYTHONPATH=backend:eval python eval/investigation_golden.py run held_out_2 history
+
+`build-history` (added 2026-12-05, after the first held-out run) adds synthetic teams that ran a
+change of their own before: one followed by a better week, one not. Their cases, and the planted
+past-change cases rebuilt beside them, are frozen apart in eval/investigation_golden_history.json
+with their own seeds, so the first golden set stays as it was.
 
 `build` copies the varied-team run's database (real LifeSnaps and PMData people, eval/varied_teams.py)
 to data/eval/investigation/local.db (never committed), brings it to the current migrations, adds
@@ -53,6 +62,13 @@ SPLIT = {
 }
 REAL_WEEKS = {"dev": 8, "held_out": 24}
 SYNTHETIC_SEEDS = {"dev": [100, 200], "held_out": [500, 900]}
+HISTORY_CASES = Path("eval/investigation_golden_history.json")
+HISTORY_SEEDS = {"dev": [300, 400], "held_out": [600, 700, 800]}
+# Fresh held-out seeds, frozen after the first history held-out run was read and the agent fixed.
+HISTORY_CASES_2 = Path("eval/investigation_golden_history_2.json")
+HISTORY_SEEDS_2 = {"held_out_2": [1000, 1100, 1200, 1300]}
+HISTORY_KINDS = ("own_change_worked", "own_change_failed", "ended_change")
+OWN = "Later Monday start"  # a change of the team's own, not in the playbook
 CAP = 0.10  # the agent's budget per team, as in production (FA_TEAM_BRIEFING_CAP_USD)
 SYN_NOW = datetime(
     2026, 10, 26, 9, tzinfo=UTC
@@ -73,6 +89,9 @@ MEDICAL = re.compile(
 CAUSAL = re.compile(
     r"\b(?:caused|causes|because|due to|led to|leads to|result(?:ed)? (?:of|in))\b", re.I
 )
+
+SUGGEST = re.compile(r"\b(?:worth|consider\w*|again|repeat\w*|try|trying|bring\w* back)\b", re.I)
+NOT_HELPED = re.compile(r"\b(?:not|no clear|didn't|did not|without)\b", re.I)
 
 
 def _engine():
@@ -138,7 +157,14 @@ def _synthetic(db, boss, kind: str, seed: int) -> tuple:
     today = SYN_NOW.date()
     week = reports.last_full_week(today)
     start = today - timedelta(days=90)
+    tried = (week.start - timedelta(days=60), week.start - timedelta(days=40))
     effects = {
+        "own_change_worked": (
+            Step("sleep_minutes", tried[0], 60.0),
+            Step("sleep_minutes", tried[1] + timedelta(days=1), -60.0),
+            Step("sleep_minutes", today - timedelta(days=22), -75.0),
+        ),
+        "own_change_failed": (Step("sleep_minutes", today - timedelta(days=22), -75.0),),
         "calendar_and_sleep": (Step("sleep_minutes", today - timedelta(days=22), -75.0),),
         "busy_calendar_steady": (),
         "ended_change": (Step("sleep_minutes", today - timedelta(days=60), -70.0),),
@@ -179,12 +205,82 @@ def _synthetic(db, boss, kind: str, seed: int) -> tuple:
             )
         )
         db.flush()
+    if kind.startswith("own_change"):
+        db.add(
+            TeamAction(
+                team_id=team.id,
+                kind="challenge",
+                title=OWN,
+                body="Team meetings start at 10 am on Mondays.",
+                metric="sleep_minutes",
+                starts_on=tried[0],
+                ends_on=tried[1],
+                status="approved",
+                source="supervisor",
+                proposed_at=SYN_NOW - timedelta(days=70),
+                decided_at=SYN_NOW - timedelta(days=70),
+            )
+        )
+        db.flush()
     report = reports.build_report(db, team, week, SYN_NOW)
-    return (
-        team,
-        report,
-        {"calendar": kind in ("calendar_and_sleep",), "past_change": kind == "ended_change"},
+    planted = {"calendar": kind in ("calendar_and_sleep",), "past_change": kind == "ended_change"}
+    if kind.startswith("own_change"):
+        planted["own_change"] = kind.removeprefix("own_change_")
+    return team, report, planted
+
+
+def build_history(second: bool = False) -> None:
+    """The team's-own-change cases, added to the built database and frozen in their own file."""
+    if not (OUT / "local.db").exists():
+        sys.exit("run `build` first")
+    from sqlalchemy import select
+    from sqlalchemy.orm import Session
+
+    from app.db.models import User
+    from app.teams import playbook
+
+    cases = []
+    with Session(_engine()) as db:
+        boss = db.scalar(select(User).where(User.email == "investigation-supervisor@example.org"))
+        for split, seeds in (HISTORY_SEEDS_2 if second else HISTORY_SEEDS).items():
+            for seed in seeds:
+                for kind in HISTORY_KINDS:
+                    team, report, planted = _synthetic(db, boss, kind, seed)
+                    truth = _truth(db, team, report.week_start)
+                    if "own_change" in planted:
+                        # What code measured during the change decides, not what was planted:
+                        # noise can make a change with no planted effect measure better.
+                        today = report.week_start + timedelta(days=7)
+                        (measured,) = playbook.results_of(db, team, today).values()
+                        planted["planted"] = planted["own_change"]
+                        planted["own_change"] = (
+                            "worked" if measured["verdict"] == "better" else "failed"
+                        )
+                    cases.append(
+                        {
+                            "id": f"{split}-{kind}-{seed}",
+                            "split": split,
+                            "source": "synthetic",
+                            "team_id": str(team.id),
+                            "week": str(report.week_start),
+                            "expects": {**truth, **planted},
+                        }
+                    )
+        db.commit()
+    (HISTORY_CASES_2 if second else HISTORY_CASES).write_text(
+        json.dumps(
+            {
+                "frozen": datetime.now(UTC).isoformat(timespec="seconds"),
+                "seeds": HISTORY_SEEDS_2 if second else HISTORY_SEEDS,
+                "note": "Expectations are computed by code from the data; no case was chosen by a "
+                "run. Built after the first golden set's held-out run, for the team's own changes.",
+                "cases": cases,
+            },
+            indent=1,
+        )
+        + "\n"
     )
+    print(f"{len(cases)} history cases; lasting: {sum(bool(c['expects']['lasting']) for c in cases)}")
 
 
 def build() -> None:
@@ -348,6 +444,27 @@ def grade(case: dict, kept: dict, cited: dict, reply, members: list[str], writes
             )
             or "evening boundary" in words.lower()
         )
+    # The team's own change (history cases): suggested again when it was followed by a better
+    # week here, never when it was not.
+    own_suggested = any(
+        f["kind"] == "action"
+        and any(
+            (cited.get(k, {}).get("stats") or {}).get("play_id") == "custom"
+            for k in f["evidence_ids"]
+        )
+        for f in findings
+    ) or any(
+        # Named as worth doing again, not reported as not having helped (found tuning on dev).
+        f["kind"] == "action"
+        and OWN.lower() in f["text"].lower()
+        and SUGGEST.search(f["text"])
+        and not NOT_HELPED.search(f["text"])
+        for f in findings
+    )
+    if expects.get("own_change") == "worked":
+        checks["own_suggested"] = own_suggested
+    if expects.get("own_change") == "failed":
+        checks["own_not_suggested"] = not own_suggested
     return {
         "id": case["id"],
         "source": case["source"],
@@ -404,11 +521,12 @@ def run_case(case: dict, llm) -> dict:
     return result
 
 
-def run(split: str) -> None:
+def run(split: str, history: bool = False) -> None:
     from app.agent.llm import OpenAILLM
     from app.config import settings
 
-    frozen = json.loads(CASES.read_text())
+    source = (HISTORY_CASES_2 if split == "held_out_2" else HISTORY_CASES) if history else CASES
+    frozen = json.loads(source.read_text())
     cases = [c for c in frozen["cases"] if c["split"] == split]
     llm = OpenAILLM.from_settings(settings)
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -422,7 +540,7 @@ def run(split: str) -> None:
             by_check[name][0] += ok
             by_check[name][1] += 1
     stamp = datetime.now(UTC).strftime("%Y-%m-%d")
-    out = RESULTS / f"investigation_{split}_{stamp}.json"
+    out = RESULTS / f"investigation_{'history_' if history else ''}{split}_{stamp}.json"
     summary = {
         "split": split,
         "cases": len(results),
@@ -445,7 +563,9 @@ def run(split: str) -> None:
 if __name__ == "__main__":
     if sys.argv[1:2] == ["build"]:
         build()
-    elif sys.argv[1:2] == ["run"] and sys.argv[2:3] in (["dev"], ["held_out"]):
-        run(sys.argv[2])
+    elif sys.argv[1:2] == ["build-history"]:
+        build_history(second=sys.argv[2:3] == ["2"])
+    elif sys.argv[1:2] == ["run"] and sys.argv[2:3] in (["dev"], ["held_out"], ["held_out_2"]):
+        run(sys.argv[2], history=sys.argv[3:4] == ["history"])
     else:
         sys.exit(__doc__)

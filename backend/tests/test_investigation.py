@@ -329,6 +329,210 @@ def test_without_calendars_or_with_a_wrong_metric_the_tools_say_so(engine):
         assert "no lasting" in box.run("change_options", {"metric": "steps"})["error"]
 
 
+# The team's own past changes
+
+
+TRIED = (WEEK.start - timedelta(days=60), WEEK.start - timedelta(days=40))
+
+
+def ran_before(engine, team_id: str, title: str, play: str | None = None) -> None:
+    """An approved change on time asleep that ran over TRIED and has ended."""
+    with session_scope(engine) as db:
+        db.add(
+            TeamAction(
+                team_id=uuid.UUID(team_id),
+                kind="challenge",
+                title=title,
+                body="Team meetings start at 10 am on Mondays.",
+                metric="sleep_minutes",
+                starts_on=TRIED[0],
+                ends_on=TRIED[1],
+                status="approved",
+                source="supervisor",
+                play=play,
+                proposed_at=NOW - timedelta(days=70),
+                decided_at=NOW - timedelta(days=70),
+            )
+        )
+
+
+# Sleep up by an hour while the change ran, back after it, then down for the last three weeks.
+WORKED_HERE = (
+    Step("sleep_minutes", TRIED[0], 60.0),
+    Step("sleep_minutes", TRIED[1] + timedelta(days=1), -60.0),
+    *LATE,
+)
+
+
+def found_result_id(option: dict) -> str:
+    return option["stats"]["tried_here"]["result_evidence_id"]
+
+
+def options_for(engine, team_id: str, metric: str = "sleep_minutes") -> dict:
+    with session_scope(engine) as db:
+        team = db.get(Team, uuid.UUID(team_id))
+        box = investigation.InvestigationTools(db, team, report_of(db, team_id), TODAY, NOW)
+        return box.run("change_options", {"metric": metric})
+
+
+def test_a_change_the_team_ran_that_was_followed_by_a_better_week_is_offered_again(engine):
+    team_id = make_team(engine, effects=WORKED_HERE)
+    ran_before(engine, team_id, "Later Monday start")
+
+    found = options_for(engine, team_id)
+
+    own = next(o for o in found["options"] if o["title"] == "Later Monday start")
+    assert own["from"] == "the team's own past change"
+    assert own["play_id"] == "custom"
+    assert own["tried_here"]["result"] == "better"
+    assert own["suggest_again"] is True
+    result_ids = {r["evidence_id"] for r in found["past_results"]}
+    assert own["tried_here"]["result_evidence_id"] in result_ids
+    # The playbook's own changes for sleep are still there, never tried here.
+    boundary = next(o for o in found["options"] if o["play_id"] == "evening_boundary")
+    assert boundary["tried_here"] is None and boundary["suggest_again"] is True
+
+
+def test_a_change_the_team_ran_without_a_better_week_is_not_offered_again(engine):
+    team_id = make_team(engine)  # sleep steady while it ran, then down
+    ran_before(engine, team_id, "Later Monday start")
+    ran_before(engine, team_id, "Evening boundary", play="evening_boundary")
+
+    found = options_for(engine, team_id)
+
+    own = next(o for o in found["options"] if o["title"] == "Later Monday start")
+    assert own["tried_here"]["result"] == "no_change"
+    assert own["suggest_again"] is False
+    boundary = next(o for o in found["options"] if o["play_id"] == "evening_boundary")
+    assert boundary["tried_here"]["result"] == "no_change"
+    assert boundary["suggest_again"] is False
+    # Each change is listed once: the playbook change under the playbook, not again as the team's.
+    assert [o["title"] for o in found["options"]].count("Evening boundary") == 1
+
+
+def test_a_suggestion_of_a_change_marked_not_to_suggest_is_dropped_by_code(engine):
+    team_id = make_team(engine)
+    ran_before(engine, team_id, "Later Monday start")
+
+    def told(messages):
+        options = result(messages, "options")["options"]
+        own = next(o for o in options if o["title"] == "Later Monday start")
+        claims = [
+            {
+                "text": "The team's time asleep fell and stayed lower for weeks.",
+                "kind": "change",
+                "metric": "sleep_minutes",
+                "direction": "down",
+                "evidence_ids": [sleep_id(messages)],
+            },
+            {
+                "text": "Worth considering again: the team's Later Monday start.",
+                "kind": "action",
+                "metric": "sleep_minutes",
+                "evidence_ids": [own["evidence_id"]],
+            },
+        ]
+        return ScriptedLLM.call(ANSWER, summary="Time asleep is the thing to watch.", claims=claims)
+
+    reply, _ = run(engine, team_id, [*LOOK, call("change_options", metric="sleep_minutes"), told])
+
+    found, _ = kept(engine, team_id)
+    assert found["shown"], reply.trace
+    assert [f["kind"] for f in found["findings"]] == ["change"]
+
+
+def test_the_teams_own_change_that_worked_can_back_a_finding(engine):
+    team_id = make_team(engine, effects=WORKED_HERE)
+    ran_before(engine, team_id, "Later Monday start")
+
+    def told(messages):
+        found = result(messages, "options")
+        own = next(o for o in found["options"] if o["title"] == "Later Monday start")
+        claims = [
+            {
+                "text": "The team's time asleep fell and stayed lower for weeks.",
+                "kind": "change",
+                "metric": "sleep_minutes",
+                "direction": "down",
+                "evidence_ids": [sleep_id(messages)],
+            },
+            {
+                "text": "Worth considering again: the team's own Later Monday start, which was "
+                "followed by more time asleep when the team ran it.",
+                "kind": "action",
+                "metric": "sleep_minutes",
+                "evidence_ids": [own["evidence_id"], own["tried_here"]["result_evidence_id"]],
+            },
+        ]
+        return ScriptedLLM.call(ANSWER, summary="Time asleep is the thing to watch.", claims=claims)
+
+    reply, _ = run(engine, team_id, [*LOOK, call("change_options", metric="sleep_minutes"), told])
+
+    assert reply.stop == "answered", reply.trace
+    found, evidence = kept(engine, team_id)
+    assert [f["kind"] for f in found["findings"]] == ["change", "action"]
+    cited = [evidence[k] for k in found["findings"][1]["evidence_ids"]]
+    assert cited[0]["tool"] == "team_play" and cited[0]["stats"]["play_id"] == "custom"
+    assert cited[1]["id"] == found_result_id(cited[0])
+    with session_scope(engine) as db:  # suggesting it again starts nothing
+        assert db.scalar(select(func.count()).select_from(TeamAction)) == 1
+
+
+def test_a_past_changes_result_comes_with_codes_reading_of_it(engine):
+    team_id = make_team(engine, effects=WORKED_HERE)
+    ran_before(engine, team_id, "Later Monday start")
+    with session_scope(engine) as db:
+        team = db.get(Team, uuid.UUID(team_id))
+        box = investigation.InvestigationTools(db, team, report_of(db, team_id), TODAY, NOW)
+        action_id = str(db.scalar(select(TeamAction.id)))
+        found = box.run("action_result", {"action_id": action_id})
+        assert found["followed_by"].startswith("a better week")
+        assert found["result"][0]["evidence_id"] in box.evidence
+        assert "error" in box.run("action_result", {"action_id": str(uuid.uuid4())})
+
+
+def test_a_suggestion_without_a_metric_takes_the_one_of_the_change_it_cites(engine):
+    team_id = make_team(engine)
+
+    def told(messages):
+        options = result(messages, "options")["options"]
+        boundary = next(o for o in options if o["play_id"] == "evening_boundary")
+        claims = [
+            {
+                "text": "The team's time asleep fell and stayed lower for weeks.",
+                "kind": "change",
+                "metric": "sleep_minutes",
+                "direction": "down",
+                "evidence_ids": [sleep_id(messages)],
+            },
+            {
+                "text": "Worth considering: the Evening boundary change.",
+                "kind": "action",
+                "evidence_ids": [boundary["evidence_id"]],
+            },
+        ]
+        return ScriptedLLM.call(ANSWER, summary="Time asleep is the thing to watch.", claims=claims)
+
+    run(engine, team_id, [*LOOK, call("change_options", metric="sleep_minutes"), told])
+
+    found, _ = kept(engine, team_id)
+    assert found["findings"][1]["metric"] == "sleep_minutes"
+
+
+def test_a_metric_with_no_playbook_change_can_still_get_the_teams_own(engine, monkeypatch):
+    # Breathing rate has no playbook change; here sleep stands in for such a metric.
+    monkeypatch.setattr(investigation.playbook, "plays_for", lambda metric: [])
+    team_id = make_team(engine, effects=WORKED_HERE)
+
+    assert "no change" in options_for(engine, team_id)["error"]  # nothing to offer yet
+
+    ran_before(engine, team_id, "Later Monday start")
+    found = options_for(engine, team_id)
+
+    assert [o["title"] for o in found["options"]] == ["Later Monday start"]
+    assert found["options"][0]["suggest_again"] is True
+
+
 def test_the_summary_keeps_only_what_the_checked_claims_back():
     from app.teams.agent import TeamClaim
 

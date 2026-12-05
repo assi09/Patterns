@@ -125,7 +125,11 @@ dashboard's "The team agent" row.
 Refusals in the app need no metric of their own: `patterns_http_requests_total` counts them by
 route, a 403 for another team's or role's data and a 422 on `POST /teams/{team_id}/notes` for a
 note the screen refused (or one that was not valid). The team agent's chat answers it refused are
-`patterns_answers{outcome="refused"}`. Briefings come from each one's stored trace
+`patterns_answers{outcome="refused"}`. The Monday investigation agent
+([investigation-agent.md](investigation-agent.md)) stores its trace the same way, so its runs are
+counted in `patterns_answers` (`answered`, `answered_in_part`, or `failed` when nothing checked out)
+and in the agent totals (claims rejected, repair rounds, model and tool calls); they are not
+briefings and are left out of `patterns_team_briefings`. Briefings come from each one's stored trace
 (`answer_traces`), so a redeploy loses none; the briefings run on Mondays, hence four weeks.
 
 ## How it is protected

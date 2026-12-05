@@ -19,12 +19,26 @@ how demanding the team said its days were, and the playbook change aimed at a la
 |---|---|
 | **Autonomy** | Runs in the Monday job for each ready report (`python -m app.teams weekly --agent`, with `FA_TEAM_INVESTIGATION=true`); no question starts it |
 | **Planning and tool use** | Decides where to look among 9 read-only tools: `team_week`, `team_overview`, `team_calendar`, `team_actions`, `action_result`, `note_aftermath`, `team_pulse`, `team_notes`, `change_options`; then hands in `answer_team` |
-| **Memory** | Reads the team's memory: dated notes and what followed similar ones (`note_aftermath`), changes the team ran and their measured results (`team_actions`, `action_result`) |
+| **Memory** | Reads the team's memory: dated notes and what followed similar ones (`note_aftermath`), changes the team ran and their measured results (`team_actions`, `action_result`, with code's reading of each result) |
+| **Learning from the team's history** | `change_options` returns the playbook's changes for a lasting change **and the team's own past changes on that metric with what was measured during them**. A change of the team's own that was followed by a better week may be suggested again, labelled as the team's; one that was not, and a playbook change followed by no change or a worse week here, is marked not to suggest, and code drops a suggestion of it. So the playbook grows with what worked for this team, and a metric with no playbook change (breathing rate) can still get one |
 | **Self-correction** | Every finding is checked against the evidence it cites (`check_answer`, the team agent's checker): a wrong number, direction, metric, a claim about one person, health or an instruction is sent back once with the reasons; what still fails is dropped |
 | **Human in the loop** | It may name a playbook change worth considering, citing it; nothing is created. The supervisor starts a change ("Plan a change"), as before ("No automatic scheduling proposals", [supervisor-workflow.md](supervisor-workflow.md)) |
 | **Guardrails** | No write tools are offered (notes, proposals and the alert list are left out, and refused if named); it sees team figures from at least 5 people only, never a member, a check-in or a value; the model computes nothing |
 | **Budget and fallback** | At most 8 model turns, 12 tool calls and `FA_TEAM_BRIEFING_CAP_USD` ($0.10) per team; a model error, the budget or no checked finding leaves the fixed briefing exactly as it was |
-| **Observability** | Each run stores its trace (model and tool calls, repairs, rejected claims, cost, latency) where the team agent's go, so AgentOps metrics and the Grafana "team agent" view count it; the report keeps the tools it chose (`looked_at`) |
+| **Observability** | Each run stores its trace (model and tool calls, repairs, rejected claims, cost, latency) where the team agent's go, so it is counted in `patterns_answers` by outcome and in the agent totals on `/metrics` ([monitoring.md](monitoring.md)); the report keeps the tools it chose (`looked_at`), its cost and its stop reason |
+
+## How it can fail, and what happens
+
+| Failure | What happens | Shown by |
+|---|---|---|
+| The model is down, times out or errors | nothing shown; the fixed briefing stands; the Monday job goes on to the next team; the trace records `failed` | `test_a_model_failure_leaves_the_fixed_briefing_exactly_as_it_was`, `test_the_monday_job_goes_on_without_a_model_key` |
+| It runs past its budget | stopped; nothing shown | `test_the_budget_stops_it_and_nothing_is_shown` |
+| It invents a number, a direction or a change | sent back once with the reason; dropped if it fails again | `test_a_finding_with_an_invented_number_is_sent_back_and_its_fix_kept`, `test_a_change_the_statistics_did_not_find_is_not_kept`; golden set "supported" 34/34 |
+| It writes about one person, health, or gives an order | dropped | `test_a_finding_about_one_person_health_or_an_instruction_is_never_kept`; golden set "private" 34/34 |
+| It tries to write (a note, a proposal, an alert) | no such tool is offered; naming one is refused | `test_it_is_offered_no_tool_that_writes_and_cannot_write_by_naming_one`; golden set "read-only" 34/34 |
+| It suggests a change for a week that only wobbled, or one that did not work here | `change_options` refuses the metric; a suggestion of a change marked not to suggest is dropped by code | `test_a_suggestion_of_a_change_marked_not_to_suggest_is_dropped_by_code`; "suggestion justified" 34/34, "own not suggested" 4/4 |
+| A prompt injection in data it reads | it reads no member's words: events and notes as their type and dates only (the memo never, #346), figures as numbers. The only typed words it reads are the supervisor's own titles and descriptions of past team changes; whatever it writes is still checked against evidence, and it has no tool that acts | `_note_evidence` in `app/teams/agent.py`; the write-tool test above |
+| Two teams nearly the same (a member could be singled out by difference) | no investigation | `overlap_problem`, as for the briefing |
 
 ## Where it shows
 
@@ -96,3 +110,32 @@ are planted, so they show the agent finds what was planted, not how often real t
 findings were graded by code, not by a supervisor reading them for usefulness.
 
 Spend today: $0.85 in all (four tuning runs, two cases rerun to read a failure, one held-out run).
+
+### The team's own past changes (added later on 2026-12-05)
+
+The playbook has four changes, each with a published source and a measure of whether it was
+followed. A team's own change ("Plan a change", custom) is measured the same way (its days against
+the 28 days before), so the agent now offers one again when it was followed by a better week here.
+
+**Cases** (`build-history`, frozen apart in `eval/investigation_golden_history.json` and
+`..._history_2.json`, so the first golden set is unchanged): synthetic teams that ran their own
+change, "Later Monday start", on time asleep before a lasting drop, with sleep planted an hour higher
+while it ran (**worked**) or not (**failed**), and the planted playbook change that ended, rebuilt.
+What each case expects comes from **code's measurement**, not the plant: one "failed" plant (seed
+300) measured better by chance, so it expects the change to be suggested. New checks: **own
+suggested** (named as worth considering again when it worked) and **own not suggested**.
+
+| Run | Passed | Notes | Cost |
+|---|---|---|---|
+| Tuning (seeds 300, 400), first | 5/6 | the one failure was the grader's: the agent said the change "was not followed by a better sleep week", which the grader read as suggesting it; fixed | $0.05 |
+| Held out (600, 700, 800), run once | 8/9 | own suggested 2/3: the agent read the raw result as "did not count as a change" and skipped `change_options` (also seen on tuning) | $0.09 |
+| *Fixes, from those failures:* `action_result` now carries code's reading ("followed by a better week: it counts as worked"), the change's title and whether it may be suggested again; a suggestion with no metric takes the metric of the change it cites | | | |
+| Tuning, after the fixes | 6/6 | | $0.11 |
+| **Fresh held out (1000, 1100, 1200, 1300), frozen before the run, run once** | **12/12** | **own suggested 4/4, own not suggested 4/4, past change 4/4, covered 8/8, supported, private, not causal, read-only, steady all 12/12** | $0.11 |
+| First golden held-out set, rerun as a regression check | 28/34 (27/34 before) | supported, private, not causal, read-only, steady 24/24, suggestion justified all 34/34; the cases that showed nothing differ from the first run (run-to-run variation) | $0.24 |
+
+**Not claimed:** the cases are planted, with one team change each; how often real teams' own
+changes are followed by a better week is not measured. "Followed by a better week" is what was
+measured during the change, not that the change caused it, and the agent says so in those words.
+
+Spend on this addition: $0.68 (four tuning runs, two held-out runs, one regression run).

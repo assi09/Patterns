@@ -1,6 +1,6 @@
 # Project status
 
-The working log of the project, with [plan.md](plan.md) for what is left (the team product only). Updated 2026-12-04.
+The working log of the project, with [plan.md](plan.md) for what is left (the team product only). Updated 2026-12-05.
 **For what is true now, with the revision behind every result, read [current.md](current.md)
 first**; the sections below are dated and kept as they were written.
 
@@ -8,6 +8,23 @@ The log of the retired individual app (2026-10-23 to 2026-11-23: its objective, 
 its logging, its agent decisions and its tests) was removed from this page on 2026-12-04. It is
 kept unchanged at commit `13cbfa9` ([status.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/status.md)), with that app's own
 record in [legacy/status-individual.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/status-individual.md).
+
+## 2026-12-05: the Monday investigation agent
+
+After the instructor's feedback that the product had no agent of its own in the app, a Monday investigation
+agent was added to the core ([investigation-agent.md](investigation-agent.md)). After code makes
+each team's report, the agent investigates the week on its own with read-only tools (the week,
+four weeks, the calendar, past changes and their results, dated notes, the team's answers, the
+playbook and the team's own past changes) and writes one to three findings under the fixed
+briefing, in the app and through MCP. Every finding is checked against its evidence; it cannot
+write; a failure leaves the briefing as it was.
+- **#360** merged and deployed (`24c3a52`). Golden set: 52 frozen cases, tuned on the
+  rubric-development teams, held out on the four teams reserved on 2026-11-26: 27/34, no wrong,
+  private, causal or unsupported finding. On production, run once: 6 teams, 5 with findings, $0.045.
+  `FA_OPENAI_API_KEY` and `FA_TEAM_INVESTIGATION=true` set on the `api` and `weekly-email` services.
+- **#361**: suggestions from the team's own history; fresh held-out cases 12/12; the report and
+  core documents updated.
+- Model spend on the day: $1.58 ([costs.md](costs.md)).
 
 ## 2026-12-03: Dr. Romani's review, and checkin-v4 (in review, not deployed)
 

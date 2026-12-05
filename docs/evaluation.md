@@ -33,6 +33,15 @@ where stated), is in these places; headline numbers with their revisions are in
 
 The individual chat's evaluation (retired on 2026-11-25), as reported at the time, is in [legacy/evaluation-individual.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/evaluation-individual.md).
 
+## The Monday investigation agent (2026-12-05)
+
+A golden set of 52 frozen cases (real LifeSnaps and PMData team-weeks, split by team as frozen on
+2026-11-26, and labelled synthetic teams), with what each case must contain computed by code
+before any run. Held out, run once after tuning: 27/34; supported, private, not causal and
+read-only 34/34; the 7 failures showed nothing. The team's-own-change cases, frozen apart: held
+out 8/9, then 12/12 on fresh seeds after the fixes. Method, tuning history and limits:
+[investigation-agent.md](investigation-agent.md#evaluation).
+
 ## The check-in rule on real people (2026-11-26)
 
 The test defined in [the plan of 2026-11-25](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/plan-individual-history.md) ("What the real-data run can and cannot measure"), on

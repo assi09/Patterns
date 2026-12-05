@@ -5,8 +5,9 @@
 > and [escalation.md](escalation.md). Results for the individual side stand for the code they were
 > measured on and are kept, as of `13cbfa9`, in [legacy/current-individual.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/current-individual.md).
 
-**The one page for what is true now.** Production runs `main` at `eefbd64`, deployed
-2026-12-04 at 20:13 (Beirut), database at migration 0055: everything merged through #355, including
+**The one page for what is true now.** Production runs `main` as merged through #361 on
+2026-12-05 (the Monday investigation agent, [investigation-agent.md](investigation-agent.md);
+before it `eefbd64`, deployed 2026-12-04 at 20:13 Beirut), database at migration 0055, including
 `checkin-v4` with the two-night alert, HR only, live since 2026-12-03 ([below](#production-on-2026-12-04)). Every result below names the revision it was measured on and whether it still describes
 today's code. The history (audits, plans, negative results, superseded numbers) is kept as it was
 written, in the documents listed at the end; where one of them contradicts this page, this page is
@@ -22,6 +23,11 @@ playbook change for a change that held. **Golden set, held out, run once: 27/34 
 supported 34/34, private 34/34, steady weeks 24/24, lasting changes covered 6/6, calendar 2/2,
 past change 2/2; the 7 failures showed nothing, so the fixed briefing stood alone.** Tuning
 16/18. $0.007 per team-week; $0.85 spent on the evaluation.
+**It also learns from the team's own history:** a change the team ran itself that was followed
+by a better week is suggested again, labelled as the team's, and one that was not is never
+suggested (code drops it). Fresh held-out cases, frozen before the run: **12/12** (suggested when it
+worked 4/4, never when it did not 4/4); the first 34 held-out cases rerun: 28/34, safety checks all
+34/34. Live on production since 2026-12-05.
 
 **Weekly report update, 2026-12-01:** new reports include breathing rate as their tenth metric,
 and the fixed five-slot brief uses breathing rate instead of Recovery. Stored reports and

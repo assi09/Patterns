@@ -44,6 +44,7 @@ not rules: [below](#where-the-agent-decides-and-why-not-rules).
 | API data → daily table | `backend/app/sync/daily.py` | done, verified against Takeout ([metrics.md](metrics.md#from-the-google-health-api)) |
 | Database | `backend/app/db/`, `backend/migrations/` | users and roles, Google Health and Calendar connections, daily metrics, sync runs, teams and memberships, team reports and stored team figures, notes, team changes and decisions, check-in alerts and their log, the one-night message setting, weekly WHO-5 answers, action observation dates and helpfulness ratings, event revisions, MCP tokens and held submissions; the individual side's chat, evidence, findings and memory tables stay |
 | Live data → database | `backend/app/sync/pull.py`, `connections.py` | `python -m app.sync pull`, and background syncs started from the app (whole history first, then the last 3 days) |
+| Investigation agent (Monday) | `backend/app/teams/investigation.py` | done 2026-12-05: runs in the Monday job with `FA_TEAM_INVESTIGATION=true`; read-only tools, findings checked against evidence, shown in the app and MCP; traces to AgentOps ([investigation-agent.md](investigation-agent.md)) |
 | Analysis tools and `Evidence` | `backend/app/analysis/` | describe, coverage, compare_windows, trend, correlate |
 | Screen and templated report (the no-LLM baseline) | `backend/app/analysis/screen.py`, `report.py` | done |
 | Synthetic data with planted effects | `backend/app/synthetic.py` | done |
@@ -110,11 +111,12 @@ the check-in rule) and acts (the Monday report and email, the alert to HR after 
 the 7-day follow-up). Those decisions are **fixed rules on purpose**: they are where an error costs
 most (a wrong team figure, an alert about one person), and a rule can be stated word for word in a
 consent, tested on real weeks and reproduced. A learned model decides only where rules struggle:
-**mostly through MCP**, and in a **small offline extension** that is not in the app.
+**in the Monday investigation agent** (since 2026-12-05, [investigation-agent.md](investigation-agent.md)),
+**through MCP**, and in a **small offline extension** that is not in the app.
 
 | Model decides | Deterministic code | Human authority |
 |---|---|---|
-| **The outside assistant through MCP:** which of the 18 tools to call, with which metric, week or day; when to ask for clarification; when to decline; how to word the answer. **Offline only:** the load label from ticket text (not in the app) | sync, team statistics and the k = 5 floor, change calls, the explorer's figures, the five fixed briefing slots, the calendar line, the coach's checks, the check-in rule, the wording of team events, authorization | a member's consents and sending or stopping a check-in; the supervisor starting a team change and confirming a recorded decision in the app; approving send-ins; HR checking in with the person |
+| **The investigation agent, every Monday:** where to look among its read-only tools and which one to three findings to hand in beside the fixed briefing, each checked against its evidence by code before it is shown; it may name a change, never start one. **The outside assistant through MCP:** which of the 18 tools to call, with which metric, week or day; when to ask for clarification; when to decline; how to word the answer. **Offline only:** the load label from ticket text (not in the app) | sync, team statistics and the k = 5 floor, change calls, the explorer's figures, the five fixed briefing slots, the calendar line, the coach's checks, the check-in rule, the wording of team events, authorization | a member's consents and sending or stopping a check-in; the supervisor starting a team change and confirming a recorded decision in the app; approving send-ins; HR checking in with the person |
 
 #### 1. MCP: most of the agentic part
 
