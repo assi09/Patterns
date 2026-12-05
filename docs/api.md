@@ -939,6 +939,16 @@ A team whose HR contact the user is: its name only.
 | `topic` | string | yes |  |
 | `label` | string | yes |  |
 
+### InvestigationFinding
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `text` | string | yes |  |
+| `kind` | string | yes |  |
+| `metric` | string or null |  |  |
+| `direction` | string or null |  |  |
+| `evidenceIds` | list[string] |  |  |
+
 ### JoinTeam
 
 | Field | Type | Required | Limits |
@@ -1602,6 +1612,18 @@ Did the team try it? None takes back an earlier answer: unknown again.
 |---|---|---|---|
 | `tried` | boolean or null | yes |  |
 
+### TeamInvestigation
+
+What the Monday investigation agent found, each finding checked against its evidence.
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `writtenBy` | string | yes |  |
+| `summary` | string | yes |  |
+| `findings` | list[[InvestigationFinding](#investigationfinding)] | yes |  |
+| `lookedAt` | list[string] |  |  |
+| `madeAt` | string (date-time) | yes |  |
+
 ### TeamMetricCategory
 
 | Field | Type | Required | Limits |
@@ -1788,6 +1810,7 @@ What joining means, shown before the person agrees.
 | `generatedBy` | `template` \| `model` | yes |  |
 | `levels` | list[[SharedLevels](#sharedlevels)] | yes |  |
 | `briefing` | [TeamBriefing](#teambriefing) or null |  |  |
+| `investigation` | [TeamInvestigation](#teaminvestigation) or null |  |  |
 | `findings` | list[[TeamFindingView](#teamfindingview)] |  |  |
 | `weekly` | [TeamWeeklyView](#teamweeklyview) or null |  |  |
 

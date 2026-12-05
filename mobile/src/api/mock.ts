@@ -1932,6 +1932,36 @@ function mockReport(team: SupervisedTeam, start: ISODate): TeamReport {
       proposals: 0,
       madeAt: new Date().toISOString(),
     },
+    investigation: {
+      writtenBy: 'the investigation agent; every finding checked against its evidence',
+      summary:
+        "The team's time asleep fell this week and has stayed lower for three weeks. In the same weeks the calendars carried more meetings after hours. One change in the playbook is aimed at that.",
+      findings: [
+        {
+          text: "The team's time asleep fell and stayed lower for weeks: median change -38 min against the previous four weeks.",
+          kind: 'change',
+          metric: 'sleep_minutes',
+          direction: 'down',
+          evidenceIds: ['e_sleep_minutes'],
+        },
+        {
+          text: "In the same week the team's calendars had more meetings after hours: up 1 h 15 min for the typical person.",
+          kind: 'pattern',
+          metric: null,
+          direction: 'up',
+          evidenceIds: [],
+        },
+        {
+          text: 'Worth considering: the Evening boundary change, which keeps meetings out of the evening.',
+          kind: 'action',
+          metric: null,
+          direction: null,
+          evidenceIds: [],
+        },
+      ],
+      lookedAt: ['team_calendar', 'team_overview', 'team_week', 'change_options'],
+      madeAt: new Date().toISOString(),
+    },
     narrative: [
       {
         text: 'Time asleep went down, with a median change of -38 min; most of the team was lower.',

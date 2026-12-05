@@ -28,7 +28,17 @@ from app.reminders import store
 from app.reminders.schedule import zone
 from app.teams import actions as team_actions
 from app.teams import agent as team_agent
-from app.teams import checkin, explorer, hr, playbook, pulse, reports, view, wellbeing
+from app.teams import (
+    checkin,
+    explorer,
+    hr,
+    investigation,
+    playbook,
+    pulse,
+    reports,
+    view,
+    wellbeing,
+)
 from app.teams import memberships as teams
 from app.teams import observed as observed_text
 from app.teams.briefing import displayed_briefing
@@ -183,6 +193,9 @@ def _report(db, team: Team, report: TeamReport, user: User, clock) -> schemas.Te
             made_at=told["made_at"],
         )
         if (told := displayed_briefing(report))
+        else None,
+        investigation=schemas.TeamInvestigation(**found)
+        if (found := investigation.shown(report))
         else None,
         levels=[
             schemas.SharedLevels(

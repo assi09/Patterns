@@ -728,8 +728,8 @@ def check_claim(claim: TeamClaim, evidence: dict[str, Evidence]) -> list[str]:
         reasons.append("a weekday pattern must cite a team_weekday evidence id from team_week")
     if claim.kind == "note" and not any(e.tool == "team_note" for e in cited):
         reasons.append("a note claim must cite the note")
-    if claim.kind == "action" and not any(e.tool == "team_action" for e in cited):
-        reasons.append("an action claim must cite the proposal")
+    if claim.kind == "action" and not any(e.tool in ("team_action", "team_play") for e in cited):
+        reasons.append("an action claim must cite the proposal or the playbook change")
     if problem := _unsafe(claim.text):
         reasons.append(problem)
     return reasons + text_problems(claim.text, cited, general=True)
@@ -925,6 +925,7 @@ def run_agent(
     rounds: int = MAX_CALLS,
     repairs: int = 1,
     leave_out: tuple[str, ...] = (),  # tools this run is not offered
+    extra_tools: tuple[dict, ...] = (),  # tools only this run offers; `box.run` answers them
 ) -> TeamReply:
     """The agent's loop over its tools until it hands in an answer whose claims check out."""
     messages: list[dict] = [
@@ -935,6 +936,7 @@ def run_agent(
     for _ in range(rounds):
         try:
             offered = [t for t in tools() if t["function"]["name"] not in leave_out]
+            offered = [*offered[:-1], *extra_tools, offered[-1]]  # the answer tool stays last
             done = llm.complete(messages, tools=offered, budget=budget)
         except (BudgetExceeded, LLMError) as error:
             reply.trace.append({"error": type(error).__name__})

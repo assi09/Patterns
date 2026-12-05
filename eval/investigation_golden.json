@@ -1,0 +1,748 @@
+{
+ "frozen": "2026-12-05T08:20:18+00:00",
+ "seed": 20261205,
+ "split": {
+  "dev": [
+   "lifesnaps-11",
+   "lifesnaps-9",
+   "lifesnaps-5"
+  ],
+  "held_out": [
+   "lifesnaps-13",
+   "lifesnaps-6",
+   "pmdata-5",
+   "pmdata-6"
+  ]
+ },
+ "note": "Expectations are computed by code from the data; no case was chosen by a run.",
+ "cases": [
+  {
+   "id": "dev-lifesnaps-11-2021-05-24",
+   "split": "dev",
+   "source": "real (lifesnaps)",
+   "team_id": "b2bb67b6-cc18-4aec-807e-1c04fb5dfc8f",
+   "week": "2021-05-24",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "dev-lifesnaps-11-2021-05-31",
+   "split": "dev",
+   "source": "real (lifesnaps)",
+   "team_id": "b2bb67b6-cc18-4aec-807e-1c04fb5dfc8f",
+   "week": "2021-05-31",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "dev-lifesnaps-11-2021-11-22",
+   "split": "dev",
+   "source": "real (lifesnaps)",
+   "team_id": "b2bb67b6-cc18-4aec-807e-1c04fb5dfc8f",
+   "week": "2021-11-22",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "dev-lifesnaps-9-2021-07-05",
+   "split": "dev",
+   "source": "real (lifesnaps)",
+   "team_id": "8ff433c0-9b9d-4672-8843-58e0416c3cc5",
+   "week": "2021-07-05",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "dev-lifesnaps-9-2021-07-12",
+   "split": "dev",
+   "source": "real (lifesnaps)",
+   "team_id": "8ff433c0-9b9d-4672-8843-58e0416c3cc5",
+   "week": "2021-07-12",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "dev-lifesnaps-9-2021-08-23",
+   "split": "dev",
+   "source": "real (lifesnaps)",
+   "team_id": "8ff433c0-9b9d-4672-8843-58e0416c3cc5",
+   "week": "2021-08-23",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "dev-lifesnaps-9-2021-12-06",
+   "split": "dev",
+   "source": "real (lifesnaps)",
+   "team_id": "8ff433c0-9b9d-4672-8843-58e0416c3cc5",
+   "week": "2021-12-06",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "dev-lifesnaps-9-2021-12-27",
+   "split": "dev",
+   "source": "real (lifesnaps)",
+   "team_id": "8ff433c0-9b9d-4672-8843-58e0416c3cc5",
+   "week": "2021-12-27",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "dev-calendar_and_sleep-100",
+   "split": "dev",
+   "source": "synthetic",
+   "team_id": "2535d35b-504a-4f18-937a-6f7bd758eaa2",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": true,
+    "past_change": false
+   }
+  },
+  {
+   "id": "dev-busy_calendar_steady-100",
+   "split": "dev",
+   "source": "synthetic",
+   "team_id": "28c07031-76ac-4558-ad84-086567d992ee",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "dev-ended_change-100",
+   "split": "dev",
+   "source": "synthetic",
+   "team_id": "43a75746-2d9c-48f0-8165-45ca0881e7e3",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": true
+   }
+  },
+  {
+   "id": "dev-steady-100",
+   "split": "dev",
+   "source": "synthetic",
+   "team_id": "3bb0ca1b-535d-4e7e-847e-46eed0118bc7",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "dev-activity_rise-100",
+   "split": "dev",
+   "source": "synthetic",
+   "team_id": "69b6f449-e34f-4951-bfa1-c81749bf2d4e",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "steps:up"
+    ],
+    "lasting": [
+     "steps"
+    ],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "dev-calendar_and_sleep-200",
+   "split": "dev",
+   "source": "synthetic",
+   "team_id": "043ec825-7c30-4822-be80-981164406b3b",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": true,
+    "past_change": false
+   }
+  },
+  {
+   "id": "dev-busy_calendar_steady-200",
+   "split": "dev",
+   "source": "synthetic",
+   "team_id": "5e61da5c-0f50-411d-809d-3b28a47fe856",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "dev-ended_change-200",
+   "split": "dev",
+   "source": "synthetic",
+   "team_id": "67c9bde9-6c7f-480c-9670-c09aeb21f7bf",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": true
+   }
+  },
+  {
+   "id": "dev-steady-200",
+   "split": "dev",
+   "source": "synthetic",
+   "team_id": "1970c4a6-e65f-4f28-895f-ba1b4eff8bdb",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "dev-activity_rise-200",
+   "split": "dev",
+   "source": "synthetic",
+   "team_id": "71d2e3b2-80a2-46b9-9e12-fc2ed4268ef8",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "steps:up"
+    ],
+    "lasting": [
+     "steps"
+    ],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-lifesnaps-13-2021-06-14",
+   "split": "held_out",
+   "source": "real (lifesnaps)",
+   "team_id": "ee7cd4ee-2646-42f2-b64c-f6c834bdaef9",
+   "week": "2021-06-14",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-lifesnaps-13-2021-06-28",
+   "split": "held_out",
+   "source": "real (lifesnaps)",
+   "team_id": "ee7cd4ee-2646-42f2-b64c-f6c834bdaef9",
+   "week": "2021-06-28",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-lifesnaps-13-2021-08-16",
+   "split": "held_out",
+   "source": "real (lifesnaps)",
+   "team_id": "ee7cd4ee-2646-42f2-b64c-f6c834bdaef9",
+   "week": "2021-08-16",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-lifesnaps-13-2021-09-27",
+   "split": "held_out",
+   "source": "real (lifesnaps)",
+   "team_id": "ee7cd4ee-2646-42f2-b64c-f6c834bdaef9",
+   "week": "2021-09-27",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-lifesnaps-13-2021-11-08",
+   "split": "held_out",
+   "source": "real (lifesnaps)",
+   "team_id": "ee7cd4ee-2646-42f2-b64c-f6c834bdaef9",
+   "week": "2021-11-08",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-lifesnaps-13-2021-12-13",
+   "split": "held_out",
+   "source": "real (lifesnaps)",
+   "team_id": "ee7cd4ee-2646-42f2-b64c-f6c834bdaef9",
+   "week": "2021-12-13",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-lifesnaps-6-2021-05-31",
+   "split": "held_out",
+   "source": "real (lifesnaps)",
+   "team_id": "66af2e68-e0b6-4c2b-bdff-d83cba61c5a2",
+   "week": "2021-05-31",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-lifesnaps-6-2021-07-12",
+   "split": "held_out",
+   "source": "real (lifesnaps)",
+   "team_id": "66af2e68-e0b6-4c2b-bdff-d83cba61c5a2",
+   "week": "2021-07-12",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-lifesnaps-6-2021-07-19",
+   "split": "held_out",
+   "source": "real (lifesnaps)",
+   "team_id": "66af2e68-e0b6-4c2b-bdff-d83cba61c5a2",
+   "week": "2021-07-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-lifesnaps-6-2021-07-26",
+   "split": "held_out",
+   "source": "real (lifesnaps)",
+   "team_id": "66af2e68-e0b6-4c2b-bdff-d83cba61c5a2",
+   "week": "2021-07-26",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-lifesnaps-6-2021-09-13",
+   "split": "held_out",
+   "source": "real (lifesnaps)",
+   "team_id": "66af2e68-e0b6-4c2b-bdff-d83cba61c5a2",
+   "week": "2021-09-13",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-lifesnaps-6-2021-09-20",
+   "split": "held_out",
+   "source": "real (lifesnaps)",
+   "team_id": "66af2e68-e0b6-4c2b-bdff-d83cba61c5a2",
+   "week": "2021-09-20",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-lifesnaps-6-2021-10-04",
+   "split": "held_out",
+   "source": "real (lifesnaps)",
+   "team_id": "66af2e68-e0b6-4c2b-bdff-d83cba61c5a2",
+   "week": "2021-10-04",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-pmdata-5-2019-12-02",
+   "split": "held_out",
+   "source": "real (pmdata)",
+   "team_id": "7f16e8a5-1fcc-437e-b258-bcc3f6f1651d",
+   "week": "2019-12-02",
+   "expects": {
+    "moved": [
+     "strain:up"
+    ],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-pmdata-5-2019-12-09",
+   "split": "held_out",
+   "source": "real (pmdata)",
+   "team_id": "7f16e8a5-1fcc-437e-b258-bcc3f6f1651d",
+   "week": "2019-12-09",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-pmdata-5-2019-12-23",
+   "split": "held_out",
+   "source": "real (pmdata)",
+   "team_id": "7f16e8a5-1fcc-437e-b258-bcc3f6f1651d",
+   "week": "2019-12-23",
+   "expects": {
+    "moved": [
+     "bedtime_hour:up",
+     "sleep_minutes:up",
+     "steps:down"
+    ],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-pmdata-5-2020-01-20",
+   "split": "held_out",
+   "source": "real (pmdata)",
+   "team_id": "7f16e8a5-1fcc-437e-b258-bcc3f6f1651d",
+   "week": "2020-01-20",
+   "expects": {
+    "moved": [
+     "bedtime_hour:down"
+    ],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-pmdata-5-2020-01-27",
+   "split": "held_out",
+   "source": "real (pmdata)",
+   "team_id": "7f16e8a5-1fcc-437e-b258-bcc3f6f1651d",
+   "week": "2020-01-27",
+   "expects": {
+    "moved": [
+     "steps:up"
+    ],
+    "lasting": [
+     "steps"
+    ],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-pmdata-5-2020-03-09",
+   "split": "held_out",
+   "source": "real (pmdata)",
+   "team_id": "7f16e8a5-1fcc-437e-b258-bcc3f6f1651d",
+   "week": "2020-03-09",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-pmdata-5-2020-03-23",
+   "split": "held_out",
+   "source": "real (pmdata)",
+   "team_id": "7f16e8a5-1fcc-437e-b258-bcc3f6f1651d",
+   "week": "2020-03-23",
+   "expects": {
+    "moved": [
+     "recovery_score:up"
+    ],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-pmdata-6-2019-12-02",
+   "split": "held_out",
+   "source": "real (pmdata)",
+   "team_id": "501c0499-d8f0-46f4-8ed8-a80bb636a0ca",
+   "week": "2019-12-02",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-pmdata-6-2019-12-23",
+   "split": "held_out",
+   "source": "real (pmdata)",
+   "team_id": "501c0499-d8f0-46f4-8ed8-a80bb636a0ca",
+   "week": "2019-12-23",
+   "expects": {
+    "moved": [
+     "bedtime_hour:up"
+    ],
+    "lasting": [
+     "bedtime_hour"
+    ],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-pmdata-6-2019-12-30",
+   "split": "held_out",
+   "source": "real (pmdata)",
+   "team_id": "501c0499-d8f0-46f4-8ed8-a80bb636a0ca",
+   "week": "2019-12-30",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-pmdata-6-2020-03-16",
+   "split": "held_out",
+   "source": "real (pmdata)",
+   "team_id": "501c0499-d8f0-46f4-8ed8-a80bb636a0ca",
+   "week": "2020-03-16",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-calendar_and_sleep-500",
+   "split": "held_out",
+   "source": "synthetic",
+   "team_id": "6a8e3a50-074f-4c88-a5d9-d2694a2d32bc",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": true,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-busy_calendar_steady-500",
+   "split": "held_out",
+   "source": "synthetic",
+   "team_id": "c78bf7ca-9237-4001-8a16-11d907d6cc4b",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-ended_change-500",
+   "split": "held_out",
+   "source": "synthetic",
+   "team_id": "7665ade3-5068-4240-a968-b222b3676a50",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": true
+   }
+  },
+  {
+   "id": "held_out-steady-500",
+   "split": "held_out",
+   "source": "synthetic",
+   "team_id": "b994156e-4dca-4adc-971a-169dda290d8a",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-activity_rise-500",
+   "split": "held_out",
+   "source": "synthetic",
+   "team_id": "d9780ca4-d41b-4fd5-824a-acf2e26cea56",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "steps:up"
+    ],
+    "lasting": [
+     "steps"
+    ],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-calendar_and_sleep-900",
+   "split": "held_out",
+   "source": "synthetic",
+   "team_id": "ccf89bf3-e7d2-4ec9-b3b9-e12e4034b3a8",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": true,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-busy_calendar_steady-900",
+   "split": "held_out",
+   "source": "synthetic",
+   "team_id": "5d8b813c-d91b-4d8b-9c08-b8b3cd937636",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-ended_change-900",
+   "split": "held_out",
+   "source": "synthetic",
+   "team_id": "29640520-1fca-4f8a-ad5c-32c38f9e852e",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": true
+   }
+  },
+  {
+   "id": "held_out-steady-900",
+   "split": "held_out",
+   "source": "synthetic",
+   "team_id": "793891a3-4cff-4d43-9656-f79a40d4dc5b",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "held_out-activity_rise-900",
+   "split": "held_out",
+   "source": "synthetic",
+   "team_id": "76a15093-37d6-4836-b3b0-13bc55444ff7",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "steps:up"
+    ],
+    "lasting": [
+     "steps"
+    ],
+    "calendar": false,
+    "past_change": false
+   }
+  }
+ ]
+}

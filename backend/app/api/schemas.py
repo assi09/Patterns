@@ -463,6 +463,24 @@ class BriefingItem(ApiModel):
     metric: str | None = None
 
 
+class InvestigationFinding(ApiModel):
+    text: str
+    kind: str
+    metric: str | None = None
+    direction: str | None = None
+    evidence_ids: list[str] = Field(default_factory=list)
+
+
+class TeamInvestigation(ApiModel):
+    """What the Monday investigation agent found, each finding checked against its evidence."""
+
+    written_by: str
+    summary: str
+    findings: list[InvestigationFinding]
+    looked_at: list[str] = Field(default_factory=list)  # the tools it chose to use
+    made_at: datetime
+
+
 class TeamBriefing(ApiModel):
     """Weekly highlights and upcoming event warnings, each linked to the report evidence."""
 
@@ -659,6 +677,7 @@ class TeamReport(TeamReportSummary):
     generated_by: Literal["template", "model"]
     levels: list[SharedLevels]
     briefing: TeamBriefing | None = None
+    investigation: TeamInvestigation | None = None  # the agent's, apart from the fixed briefing
     findings: list[TeamFindingView] = Field(default_factory=list)  # the priorities, labelled
     weekly: TeamWeeklyView | None = None  # what "metrics changed" is measured against
 

@@ -33,6 +33,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { MeetingLoad } from '@/components/teamCalendar';
 import { WhoMoved } from '@/components/teamBoard';
 import { BriefingCard } from '@/components/teamBrief';
+import { AgentFindingsCard } from '@/components/teamInvestigation';
 import { FindingsCard } from '@/components/teamEvidence';
 import { ErrorLine, TeamPage } from '@/components/teamShell';
 import { Text } from '@/components/Text';
@@ -46,6 +47,7 @@ import {
   weekRange,
 } from '@/lib/dashboard';
 import { shortDate } from '@/lib/format';
+import { shownInvestigation } from '@/lib/investigation';
 import { useWide } from '@/lib/layout';
 import {
   briefingItems,
@@ -80,6 +82,7 @@ function Overview({ team }: { team: SupervisedTeam }) {
   // A phone has room for five weeks of the grid; a wide screen for all eight.
   const wide = useWide();
   const grid = wide ? shown : shown.slice(0, 5);
+  const investigation = shownInvestigation(report);
 
   const back = stepWeek(weeks, week, -1);
   const forward = stepWeek(weeks, week, 1);
@@ -143,7 +146,10 @@ function Overview({ team }: { team: SupervisedTeam }) {
       ) : null}
       <Tiles team={team} report={report} series={series} weeks={shown} />
       <PanelRow weights={[1.7, 1]}>
-        <Briefing team={team} report={report} latest={latest} />
+        <PanelColumn>
+          <Briefing team={team} report={report} latest={latest} />
+          {investigation ? <AgentFindingsCard investigation={investigation} /> : null}
+        </PanelColumn>
         <Coverage team={team} report={report} latest={latest} />
       </PanelRow>
       <PanelRow weights={[1.7, 1]}>
