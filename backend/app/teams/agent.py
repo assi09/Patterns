@@ -951,8 +951,18 @@ def run_agent(
         finished = False
         for call in done.tool_calls:
             if call.name != ANSWER:
-                result = box.run(call.name, call.arguments or {})
-                reply.trace.append({"tool": call.name, "error": result.get("error")})
+                # The budget counts tool calls but checks only model calls and cost, so one turn
+                # asking for several tools at once could pass the limit (13 of 12, found
+                # 2026-12-05): a call past it is refused, and the model is told to answer.
+                if sum(1 for s in reply.trace if "tool" in s) >= budget.max_tool_calls:
+                    result = {
+                        "error": f"The run reached its limit of {budget.max_tool_calls} tool "
+                        f"calls; call {ANSWER} now."
+                    }
+                    reply.trace.append({"refused_tool": call.name})
+                else:
+                    result = box.run(call.name, call.arguments or {})
+                    reply.trace.append({"tool": call.name, "error": result.get("error")})
                 messages.append(
                     {"role": "tool", "tool_call_id": call.id, "content": json.dumps(result)}
                 )
