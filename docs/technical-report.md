@@ -1,6 +1,7 @@
 # Patterns: technical report
 
-> **Final, 2026-12-04, release `488cebc`** (`main`; the app code deployed on production). It states
+> **Final, 2026-12-04, release `488cebc`** (`main`; the app code deployed on production), **with the
+> Monday investigation agent added on 2026-12-05** (section 2 and [3.11](#311-the-monday-investigation-agent); PRs #360 and #361). It states
 > the project's main claims, and each one points to the row of [current.md](current.md) that holds
 > its result, with the revision it was measured on and the command that reproduces it. Results
 > re-measured on the release say so; older ones keep their revision. How to rerun the main result
@@ -41,6 +42,18 @@ deployment: [deployment.md](deployment.md); monitoring: [monitoring.md](monitori
 own (it syncs, makes the weekly report, and sends a check-in to HR after the member's hour), but
 those decisions are fixed rules on purpose: they can be written into a consent, tested on real
 weeks and reproduced. A model decides only where rules struggle:
+- **In the app, every Monday: the investigation agent** (added 2026-12-05,
+  [investigation-agent.md](investigation-agent.md)). After code makes a team's report, an agent
+  investigates the week on its own, with nobody asking, through read-only tools: the week and the
+  four before it, the team calendar, changes the team ran and what was measured during them, the
+  supervisor's dated notes and what followed similar ones, the team's own answers, the playbook.
+  It writes "What the agent found" (a summary and one to three findings) beside the fixed
+  briefing, in the app and through MCP. Every finding is checked against the evidence it cites,
+  sent back once, then dropped; it has no tool that writes; it names a change only for a change
+  that held, and a team's own past change only when it was followed by a better week. A model
+  error, the budget or no checked finding leaves the code-only briefing as it was. Held out on a
+  golden set tuned apart: 27/34, with no wrong, private, causal or unsupported finding in any of
+  the 34 (the 7 failures showed nothing); the team-history cases 12/12 on fresh seeds.
 - **Mostly through MCP.** The supervisor's assistant picks the tool, metric, week or day, and
   decides when to clarify or decline, across 40 question types. Simpler designs on the same 186
   held-out questions: Claude with the raw export scored 139 (data only), 183 and 184 (with
@@ -304,6 +317,20 @@ Agent mistakes, counted apart: an own probability (4, then 0 of 86), a false spl
 185, then 0 of 558), the last caught by the server every time. Every privacy and wrong-figure
 failure was ours (tool or data); none was a figure computed by a model, which computes none.
 
+### 3.11 The Monday investigation agent
+
+Measured on 2026-12-05; details, the tuning history and what is not claimed in
+[investigation-agent.md](investigation-agent.md). The golden-set commands call a paid model
+(about $0.01 a case) and need the varied-team run's database (`eval/varied_teams.py run`) and
+`PYTHONPATH=backend:eval python eval/investigation_golden.py build` first.
+
+| Claim | Result | Revision | Command |
+|---|---|---|---|
+| It investigates on its own, and only findings that check out are shown | held out, run once: 27/34 pass; supported, private, not causal and read-only 34/34, steady weeks 24/24, lasting changes covered 6/6, calendar 2/2, past change 2/2; the 7 failures showed nothing (tuning 16/18) | #360 | `PYTHONPATH=backend:eval python eval/investigation_golden.py run held_out` |
+| It suggests the team's own past change again only when it was followed by a better week | fresh held-out seeds, frozen before the run: 12/12 (suggested 4/4, never when not 4/4); the 34 held-out cases rerun after it: 28/34, safety checks 34/34 | #361 | `PYTHONPATH=backend:eval python eval/investigation_golden.py run held_out_2 history` |
+| It cannot write, never keeps a finding about one person, health or an instruction, sends an invented number back, and a model failure or the budget leaves the fixed briefing as it was | 28 tests | #361 | `cd backend && pytest tests/test_investigation.py` |
+| It runs on production and MCP returns the same findings | 2026-12-05: 6 ready teams investigated, 5 with checked findings, $0.045; `team_overview` returned the same for each | `24c3a52` | `python -m app.teams investigate` on the API service |
+
 ## 4. What is not shown
 
 From [current.md, Known limitations now](current.md#known-limitations-now): the weekly report
@@ -327,6 +354,9 @@ Also, as of the release:
   alert raised ([pilot counts](current.md#the-pilot-counts-only-2026-12-04)). It shows that the
   Monday job, the syncs and the consent pause work on production, not that the product helps a
   team.
+- **The investigation agent** was graded by code, one run per case, partly on planted synthetic
+  teams; no supervisor has judged its findings for usefulness, and on production it has run once
+  (2026-12-05), with Monday's scheduled run the first automatic one.
 - **No clinical validity**: no night or week in the data is labelled ill or stressed, so the alerts
   are measured as firing rates and planted-change detection, not as true and false alarms.
 

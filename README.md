@@ -37,6 +37,16 @@ only ([docs/escalation.md](docs/escalation.md#8-the-one-night-message-is-a-diffe
 The briefing uses five fixed metric slots without model selection. The old highlight/event
 selection path is retained for historical tests and a planned comparison, not production.
 
+**The Monday investigation agent** ([docs/investigation-agent.md](docs/investigation-agent.md)):
+after code makes each team's report, an agent investigates the week on its own with read-only
+tools (the weeks around it, the team calendar, changes the team ran and what followed them, dated
+notes, the team's own answers, the playbook) and writes "What the agent found" under the briefing,
+in the app and through MCP (`agent_investigation`). Every finding is checked against the evidence
+it cites before it is shown; the agent cannot write anything, suggests a team's own past change
+again only when it was followed by a better week, and leaves every decision to the supervisor.
+Evaluated on a golden set tuned apart from held-out cases: held out 27/34 with no wrong, private or
+unsupported finding in any case; team-history cases 12/12 on fresh seeds.
+
 **Demo video** (4 min 42 s, silent, captioned): [docs/demo/patterns-demo.mp4](docs/demo/patterns-demo.mp4).
 It shows the app, then Claude Code and Codex reading the same figures over MCP, then the monitoring
 and deployment, all on production on 2026-12-04. The teams are real people from two public research

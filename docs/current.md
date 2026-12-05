@@ -5,8 +5,9 @@
 > and [escalation.md](escalation.md). Results for the individual side stand for the code they were
 > measured on and are kept in [legacy/current-individual.md](legacy/current-individual.md).
 
-**The one page for what is true now.** Production runs `main` at `eefbd64`, deployed
-2026-12-04 at 20:13 (Beirut), database at migration 0055: everything merged through #355, including
+**The one page for what is true now.** Production runs `main` as merged through #361 on
+2026-12-05 (the Monday investigation agent, [investigation-agent.md](investigation-agent.md);
+before it `eefbd64`, deployed 2026-12-04 at 20:13 Beirut), database at migration 0055, including
 `checkin-v4` with the two-night alert, HR only, live since 2026-12-03 ([below](#production-on-2026-12-04)). Every result below names the revision it was measured on and whether it still describes
 today's code. The history (audits, plans, negative results, superseded numbers) is kept as it was
 written, in the documents listed at the end; where one of them contradicts this page, this page is
