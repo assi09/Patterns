@@ -1032,6 +1032,24 @@ export interface TeamBriefing {
   madeAt: ISODateTime;
 }
 
+/** What the investigation agent found looking into the team's week on its own, with read-only
+ * tools; every finding was checked by code against the report's evidence. Apart from the briefing,
+ * which code fills from the five fixed metrics. */
+export interface TeamInvestigation {
+  writtenBy: string;
+  summary: string; // two or three sentences
+  // One to three. kind: change, no_change, value, note, action or pattern.
+  findings: {
+    text: string;
+    kind: string;
+    metric?: string | null;
+    direction?: 'up' | 'down' | null;
+    evidenceIds: string[];
+  }[];
+  lookedAt: string[]; // the tools the agent chose, e.g. team_week, team_calendar
+  madeAt: ISODateTime;
+}
+
 export interface TeamReport extends TeamReportSummary {
   membersTotal: number;
   minimumMembers: number;
@@ -1044,6 +1062,7 @@ export interface TeamReport extends TeamReportSummary {
   evidence: Record<string, Evidence>;
   generatedBy: 'template' | 'model';
   briefing?: TeamBriefing | null; // the team agent's Monday run, when it checked out
+  investigation?: TeamInvestigation | null; // the investigation agent's Monday run, if any
   levels: SharedLevels[];
   findings?: TeamFindingView[]; // the priorities, labelled with their own baseline
   weekly?: TeamWeeklyView | null; // what the weekly lines are measured against; none if withheld

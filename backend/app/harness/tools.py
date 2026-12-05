@@ -30,7 +30,7 @@ from app.db.models import (
 from app.reminders import store
 from app.reminders.schedule import zone
 from app.sync import calendar
-from app.teams import explorer, playbook, pulse, reports, view, wellbeing
+from app.teams import explorer, investigation, playbook, pulse, reports, view, wellbeing
 from app.teams import memberships as teams
 from app.teams import observed as observed_text
 from app.teams.event_changes import EventChange
@@ -237,6 +237,8 @@ def team_overview(
             "week": out["report"].get("week"),
             "note": "Fixed five slots, reconstructed from saved evidence, never free-text notes.",
         }
+        # The investigation agent's checked findings, labelled as its own (app.teams.investigation).
+        out["agent_investigation"] = investigation.shown(selected, made_by=cutoff)
     if asked is not None:
         return out
     if cutoff is not None and cutoff < today:

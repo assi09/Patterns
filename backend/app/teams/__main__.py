@@ -9,6 +9,10 @@ finished or crashed, its counts and the teams it paused), so monitoring can tell
 never finished from one that withheld every report. It also reports to Sentry when
 `FA_SENTRY_DSN` is set, the same failures and any crash, scrubbed, so a failed Monday run is seen
 even while the API is healthy.
+`investigate` runs the Monday investigation agent (`investigation.py`) on each team's latest
+ready report that has none yet, for a report made before the agent was switched on; `weekly
+--agent` runs it on Mondays when `FA_TEAM_INVESTIGATION` is on. Paid; counts and cost only.
+
 `demo-members` fills a team with made-up members on a local database, to try reports before
 real people join (`demo.py`). `demo-team` makes a new, labelled team of made-up members for a
 presentation and records the ids it made; `--remove` deletes exactly those again, one named team
@@ -32,7 +36,7 @@ from app.config import settings
 from app.db.models import Team, WeeklyRun
 from app.db.session import session_scope
 from app.observability import init_sentry
-from app.teams import explorer, memberships, reports
+from app.teams import explorer, investigation, memberships, reports, view
 from app.teams.briefing import brief
 from app.teams.demo import (
     DemoTeamError,
@@ -70,6 +74,12 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="the cron's Monday run, which monitoring checks (not with --week or --team)",
     )
+    probe = commands.add_parser(
+        "investigate",
+        help="run the investigation agent on each team's latest ready report without one (paid)",
+    )
+    probe.add_argument("--team", type=uuid.UUID, help="only this team")
+    probe.add_argument("--week", type=date.fromisoformat, help="that week's report, not the latest")
     team_demo = commands.add_parser(
         "demo-team", help="a new, labelled team of made-up members for a presentation"
     )
@@ -108,6 +118,8 @@ def main(argv: list[str] | None = None) -> int:
         return _research_teams(args, now)
     if args.command == "demo-members":
         return _demo_members(args.code, args.count, args.sharing, now)
+    if args.command == "investigate":
+        return _investigate(args, now)
     if args.scheduled and (args.week or args.team):
         parser.error("--scheduled is the cron's run of every team for the last full week")
     init_sentry(settings)  # the cron job is its own process: the API's Sentry does not see it
@@ -137,6 +149,8 @@ def _weekly(args, week, now: datetime) -> tuple[int, dict]:
         print(error, file=sys.stderr)
         return 2, {"error_type": type(error).__name__}
     made = withheld = written = emailed = failed = briefed = 0
+    investigated = 0
+    investigator = _investigator() if args.agent else None
     paused: list[str] = []
     cost = 0.0
     with session_scope() as session:
@@ -179,6 +193,21 @@ def _weekly(args, week, now: datetime) -> tuple[int, dict]:
                     )
                 except Exception as error:  # noqa: BLE001 the report and its email still go out
                     _failed("briefing", error)
+                if investigator is not None:
+                    try:
+                        with session.begin_nested():
+                            found = investigation.investigate(
+                                investigator,
+                                session,
+                                team,
+                                report,
+                                week.end + timedelta(days=1),
+                                now,
+                                settings.team_briefing_cap_usd,
+                            )
+                        investigated += found is not None and found.stop in investigation.SHOWN
+                    except Exception as error:  # noqa: BLE001 the fixed briefing still stands
+                        _failed("investigation", error)
             cost += report.cost_usd
             if mailer is not None:
                 try:
@@ -194,6 +223,8 @@ def _weekly(args, week, now: datetime) -> tuple[int, dict]:
         print(f"{written} written by the model, the rest templated; ${cost:.4f}.")
     if args.agent:
         print(f"{briefed} briefed by the team agent; ${cost:.4f} in all.")
+    if investigator is not None:
+        print(f"{investigated} investigated by the agent, with checked findings.")
     if mailer is not None:
         where = "sent" if settings.email_backend == "resend" else "written to data/outbox/"
         print(f"{emailed} emails {where}" + (f", {failed} failed." if failed else "."))
@@ -305,6 +336,57 @@ def _research_teams(args, now: datetime) -> int:
             session.rollback()
             print(error, file=sys.stderr)
             return 1
+    return 0
+
+
+def _investigator():
+    """The investigation agent's model when `FA_TEAM_INVESTIGATION` is on, or None. A missing key
+    is said and the run goes on: the fixed briefing needs no model."""
+    if not settings.team_investigation:
+        return None
+    try:
+        return OpenAILLM.from_settings(settings)
+    except LLMError as error:
+        print(f"Investigation skipped: {error}", file=sys.stderr)
+        return None
+
+
+def _investigate(args, now: datetime) -> int:
+    """The investigation agent on reports made before it was switched on. Counts and cost only."""
+    try:
+        llm = OpenAILLM.from_settings(settings)
+    except LLMError as error:
+        print(error, file=sys.stderr)
+        return 2
+    ran = shown = 0
+    cost = 0.0
+    with session_scope() as session:
+        query = select(Team).order_by(Team.created_at)
+        if args.team:
+            query = query.where(Team.id == args.team)
+        for team in session.scalars(query):
+            report = view.week_report(session, team, args.week)
+            if report is None:
+                continue
+            try:
+                with session.begin_nested():
+                    found = investigation.investigate(
+                        llm,
+                        session,
+                        team,
+                        report,
+                        report.week_start + timedelta(days=7),  # the Monday after its week
+                        now,
+                        settings.team_briefing_cap_usd,
+                    )
+            except Exception as error:  # noqa: BLE001 one team's failure never stops the rest
+                _failed("investigation", error)
+                continue
+            if found is not None:
+                ran += 1
+                shown += found.stop in investigation.SHOWN and bool(found.claims)
+                cost += found.cost_usd
+    print(f"{ran} reports investigated, {shown} with checked findings; ${cost:.4f}.")
     return 0
 
 

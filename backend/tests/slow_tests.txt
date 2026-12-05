@@ -1,0 +1,38 @@
+# Team statistical tests that repeat a check over 20 to 600 random seeds or made-up teams, to show
+# a rate: false alarms stay rare when nothing changed, and planted changes are usually found
+# (AGENTS.md). pytest marks every case of each `slow`.
+# They still run in CI and must pass. `pytest -m "not slow"` skips them for a quick local check.
+#
+# Chosen on 2026-12-04 from CI run 47381041325 (main at 4d0d53a): team test functions (not in
+# legacy_tests.txt) that loop over at least 20 seeds and took at least 3 s, 866 s of the suite's
+# 3,862 s. No test about security, privacy, sign-in or isolation is listed.
+# Times and commands: docs/testing.md.
+tests/test_agent_habit_tools.py::test_habit_options_rarely_supports_anything_on_calm_people
+tests/test_analysis_tools.py::test_change_point_false_positive_rate_stays_near_alpha
+tests/test_analysis_tools.py::test_change_point_finds_the_day_of_a_planted_step
+tests/test_analysis_tools.py::test_compare_false_positive_rate_stays_near_alpha
+tests/test_analysis_tools.py::test_correlate_false_positive_rate_stays_near_alpha
+tests/test_analysis_tools.py::test_correlate_finds_planted_lag
+tests/test_analysis_tools.py::test_trend_false_positive_rate_stays_near_alpha
+tests/test_analysis_tools.py::test_trend_recovers_planted_drift
+tests/test_analysis_tools.py::test_weekday_split_false_positive_rate_stays_near_alpha
+tests/test_checkin.py::test_a_barely_worn_week_raises_nothing
+tests/test_checkin.py::test_a_sustained_extreme_change_is_found
+tests/test_checkin.py::test_calm_people_almost_never_raise_one
+tests/test_checkin.py::test_days_without_a_recorded_wear_time_do_not_count_as_worn
+tests/test_checkin.py::test_one_signal_or_one_bad_night_is_not_enough
+tests/test_checkin.py::test_the_stress_score_is_never_a_signal
+tests/test_checkin.py::test_three_bad_days_only_occasionally_raise_one
+tests/test_coach.py::test_over_many_made_up_teams_quiet_weeks_stay_quiet_and_busy_ones_are_said
+tests/test_run_adjustment.py::test_planted_changes_are_still_found
+tests/test_run_adjustment.py::test_runs_on_people_where_nothing_changed_rarely_report_anything
+tests/test_scores.py::test_a_heart_rate_raised_by_exercise_is_not_read_as_stress
+tests/test_screen.py::test_rarely_reports_anything_without_a_change
+tests/test_team_alerts.py::test_a_real_but_tiny_change_in_a_large_team_is_not_raised
+tests/test_team_scan.py::test_a_lasting_drop_in_sleep_is_found_and_said_to_be_lasting
+tests/test_team_scan.py::test_a_team_where_nothing_changed_rarely_shows_a_lasting_change
+tests/test_team_stats.py::test_a_team_wide_shift_is_found_even_in_a_small_team
+tests/test_team_stats.py::test_false_alarms_stay_near_alpha_when_nothing_changed
+tests/test_unusual_night.py::test_a_large_change_in_all_four_is_usually_found
+tests/test_unusual_night.py::test_one_or_two_signals_are_rarely_enough
+tests/test_unusual_night.py::test_ordinary_nights_almost_never_fire
