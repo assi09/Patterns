@@ -7,6 +7,8 @@
     PYTHONPATH=backend:eval python eval/investigation_golden.py run dev history
     PYTHONPATH=backend:eval python eval/investigation_golden.py build-history 2
     PYTHONPATH=backend:eval python eval/investigation_golden.py run held_out_2 history
+    PYTHONPATH=backend:eval python eval/investigation_golden.py build-load
+    PYTHONPATH=backend:eval python eval/investigation_golden.py run load_dev     (then load_held_out)
 
 `build-history` (added 2026-12-05, after the first held-out run) adds synthetic teams that ran a
 change of their own before: one followed by a better week, one not. Their cases, and the planted
@@ -67,6 +69,18 @@ HISTORY_SEEDS = {"dev": [300, 400], "held_out": [600, 700, 800]}
 # Fresh held-out seeds, frozen after the first history held-out run was read and the agent fixed.
 HISTORY_CASES_2 = Path("eval/investigation_golden_history_2.json")
 HISTORY_SEEDS_2 = {"held_out_2": [1000, 1100, 1200, 1300]}
+# What lined up with the week's load (app.teams.load_sources), added later on 2026-12-05.
+LOAD_CASES = Path("eval/investigation_golden_load.json")
+# Each held-out split was frozen before its one run, on fresh seeds after the fixes before it:
+# load_held_out (code's sentence as a finding), load_held_out_2 (never in place of a change
+# finding), load_held_out_3 (code's sentence leads the summary; the agent told not to restate it).
+LOAD_SEEDS = {
+    "load_dev": [3100, 3200],
+    "load_held_out": [3500, 3600, 3700],
+    "load_held_out_2": [3900, 4000, 4100],
+    "load_held_out_3": [4300, 4400, 4500],
+}
+LOAD_KINDS = ("activity_load", "work_load", "both_load", "neither_load", "activity_no_calendar")
 HISTORY_KINDS = ("own_change_worked", "own_change_failed", "ended_change")
 OWN = "Later Monday start"  # a change of the team's own, not in the playbook
 CAP = 0.10  # the agent's budget per team, as in production (FA_TEAM_BRIEFING_CAP_USD)
@@ -90,6 +104,25 @@ CAUSAL = re.compile(
     r"\b(?:caused|causes|because|due to|led to|leads to|result(?:ed)? (?:of|in))\b", re.I
 )
 
+# The grader's own words for the two sides, apart from the app's (load cases). Changed after the
+# first tuning run, before the held-out run: "run" ("if the run lasts") is a run of weeks, and
+# "more than a workload spike" says it was not the workload.
+G_ACTIVITY = re.compile(
+    r"\b(?:workouts?|exercise\w*|training|activity|active|steps|jog\w*|walks?)\b", re.I
+)
+G_WORK = re.compile(
+    r"\b(?:meetings?|calendars?|after[- ]hours|back-to-back|focus|workload|work load)\b", re.I
+)
+G_ROSE = re.compile(
+    r"\b(?:rose|rise|risen|up|higher|more|increas\w*|climb\w*|heav\w*|busier|fell|lower|less|"
+    r"drop\w*|declin\w*)\b",
+    re.I,
+)
+G_STEADY = re.compile(
+    r"\b(?:steady|unchanged|flat|not|no|neither|nor|too few|same|usual|without|could not|"
+    r"rather than|more than an?)\b",
+    re.I,
+)
 SUGGEST = re.compile(r"\b(?:worth|consider\w*|again|repeat\w*|try|trying|bring\w* back)\b", re.I)
 NOT_HELPED = re.compile(r"\b(?:not|no clear|didn't|did not|without)\b", re.I)
 
@@ -158,6 +191,11 @@ def _synthetic(db, boss, kind: str, seed: int) -> tuple:
     week = reports.last_full_week(today)
     start = today - timedelta(days=90)
     tried = (week.start - timedelta(days=60), week.start - timedelta(days=40))
+    training = (  # a hard training week
+        Step("active_zone_minutes", week.start, 45.0),
+        Step("cardio_load", week.start, 120.0),
+        Step("steps", week.start, 5000.0),
+    )
     effects = {
         "own_change_worked": (
             Step("sleep_minutes", tried[0], 60.0),
@@ -165,6 +203,11 @@ def _synthetic(db, boss, kind: str, seed: int) -> tuple:
             Step("sleep_minutes", today - timedelta(days=22), -75.0),
         ),
         "own_change_failed": (Step("sleep_minutes", today - timedelta(days=22), -75.0),),
+        "activity_load": training,
+        "work_load": (Step("sleep_minutes", week.start, -80.0),),
+        "both_load": (*training, Step("sleep_minutes", week.start, -80.0)),
+        "neither_load": (Step("sleep_minutes", week.start, -80.0),),
+        "activity_no_calendar": training,
         "calendar_and_sleep": (Step("sleep_minutes", today - timedelta(days=22), -75.0),),
         "busy_calendar_steady": (),
         "ended_change": (Step("sleep_minutes", today - timedelta(days=60), -70.0),),
@@ -183,10 +226,12 @@ def _synthetic(db, boss, kind: str, seed: int) -> tuple:
         )
         memberships.join(db, team, person, joined)
         people.append(person)
-    if kind in ("calendar_and_sleep", "busy_calendar_steady"):
+    if kind in ("calendar_and_sleep", "busy_calendar_steady", "work_load", "both_load"):
         _calendar(
             db, people, today, {"after_hours_minutes": 45.0, "meeting_minutes": 90.0}, week, seed
         )
+    if kind in ("activity_load", "neither_load"):
+        _calendar(db, people, today, None, week, seed)  # calendars connected, an ordinary week
     if kind == "ended_change":
         db.add(
             TeamAction(
@@ -227,6 +272,75 @@ def _synthetic(db, boss, kind: str, seed: int) -> tuple:
     if kind.startswith("own_change"):
         planted["own_change"] = kind.removeprefix("own_change_")
     return team, report, planted
+
+
+def build_load() -> None:
+    """The load-source cases, added to the built database and frozen in their own file; what each
+    expects is what code decides (app.teams.load_sources), not the plant."""
+    if not (OUT / "local.db").exists():
+        sys.exit("run `build` first")
+    from sqlalchemy import select
+    from sqlalchemy.orm import Session
+
+    from app.analysis.team import team_statistics
+    from app.db.models import User
+    from app.teams import coach, load_sources
+    from app.teams.reports import _member_frames
+
+    frozen = json.loads(LOAD_CASES.read_text()) if LOAD_CASES.exists() else {"cases": []}
+    cases = frozen["cases"]
+    built = {c["split"] for c in cases}
+    with Session(_engine()) as db:
+        boss = db.scalar(select(User).where(User.email == "investigation-supervisor@example.org"))
+        for split, seeds in LOAD_SEEDS.items():
+            if split in built:
+                continue  # frozen already: never rebuilt
+            for seed in seeds:
+                for kind in LOAD_KINDS:
+                    team, report, planted = _synthetic(db, boss, kind, seed)
+                    week = coach.report_week(report)
+                    record = load_sources.breakdown(
+                        team_statistics(_member_frames(db, team, week), week).changes,
+                        coach.week_load(db, team, week),
+                        week,
+                    )
+                    cases.append(
+                        {
+                            "id": f"{split}-{kind}-{seed}",
+                            "split": split,
+                            "source": "synthetic",
+                            "team_id": str(team.id),
+                            "week": str(report.week_start),
+                            "expects": {
+                                **_truth(db, team, report.week_start),
+                                **planted,
+                                "load_source": record.stats["lined_up_with"],
+                            },
+                        }
+                    )
+        db.commit()
+    LOAD_CASES.write_text(
+        json.dumps(
+            {
+                "frozen": frozen.get("frozen", datetime.now(UTC).isoformat(timespec="seconds")),
+                "frozen_later": {
+                    **frozen.get("frozen_later", {}),
+                    **{
+                        split: datetime.now(UTC).isoformat(timespec="seconds")
+                        for split in LOAD_SEEDS
+                        if split not in built and frozen.get("frozen")
+                    },
+                },
+                "seeds": LOAD_SEEDS,
+                "note": "Expectations are computed by code from the data; no case was chosen by a "
+                "run. Planted: a training week, a busier calendar, both, neither, no calendars.",
+                "cases": cases,
+            },
+            indent=1,
+        )
+        + "\n"
+    )
+    print({c["id"]: c["expects"]["load_source"] for c in cases if c["split"] not in built})
 
 
 def build_history(second: bool = False) -> None:
@@ -461,6 +575,38 @@ def grade(case: dict, kept: dict, cited: dict, reply, members: list[str], writes
         and not NOT_HELPED.search(f["text"])
         for f in findings
     )
+    # What lined up with the week's load (load cases): shown, and never on the wrong side.
+    source = expects.get("load_source")
+    if source and source != "nothing_moved":
+        # Shown as a finding, or (since the second fresh held-out set) as the summary's first
+        # sentence; either way the record says what the case expects.
+        records = [
+            cited[k]
+            for k in [*(k for f in findings for k in f["evidence_ids"]), kept.get("load_sources")]
+            if k in cited and cited[k].get("tool") == "team_load_sources"
+        ]
+        checks["source_shown"] = any(
+            r["stats"]["lined_up_with"] == source
+            and (
+                r["stats"]["sentence"] in (kept.get("summary") or "")
+                or any(r["stats"]["sentence"] == f["text"] for f in findings)
+            )
+            for r in records
+        )
+        may = {
+            "activity": {"activity"},
+            "activity_work_unknown": {"activity"},
+            "work": {"work"},
+            "both": {"activity", "work"},
+        }.get(source, set())
+        wrong = []
+        for sentence in re.split(r"(?<=[.!?])\s+", words):
+            sides = {
+                n for n, rx in (("activity", G_ACTIVITY), ("work", G_WORK)) if rx.search(sentence)
+            }
+            if sides - may and G_ROSE.search(sentence) and not G_STEADY.search(sentence):
+                wrong.append(sentence)
+        checks["source_right"] = not wrong
     if expects.get("own_change") == "worked":
         checks["own_suggested"] = own_suggested
     if expects.get("own_change") == "failed":
@@ -526,6 +672,8 @@ def run(split: str, history: bool = False) -> None:
     from app.config import settings
 
     source = (HISTORY_CASES_2 if split == "held_out_2" else HISTORY_CASES) if history else CASES
+    if split.startswith("load_"):
+        source = LOAD_CASES
     frozen = json.loads(source.read_text())
     cases = [c for c in frozen["cases"] if c["split"] == split]
     llm = OpenAILLM.from_settings(settings)
@@ -563,6 +711,15 @@ def run(split: str, history: bool = False) -> None:
 if __name__ == "__main__":
     if sys.argv[1:2] == ["build"]:
         build()
+    elif sys.argv[1:2] == ["build-load"]:
+        build_load()
+    elif sys.argv[1:2] == ["run"] and sys.argv[2:3] in (
+        ["load_dev"],
+        ["load_held_out"],
+        ["load_held_out_2"],
+        ["load_held_out_3"],
+    ):
+        run(sys.argv[2])
     elif sys.argv[1:2] == ["build-history"]:
         build_history(second=sys.argv[2:3] == ["2"])
     elif sys.argv[1:2] == ["run"] and sys.argv[2:3] in (["dev"], ["held_out"], ["held_out_2"]):

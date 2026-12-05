@@ -1,0 +1,1241 @@
+{
+ "frozen": "2026-12-05T11:55:40+00:00",
+ "frozen_later": {
+  "load_held_out_2": "2026-12-05T12:12:26+00:00",
+  "load_held_out_3": "2026-12-05T12:20:40+00:00"
+ },
+ "seeds": {
+  "load_dev": [
+   3100,
+   3200
+  ],
+  "load_held_out": [
+   3500,
+   3600,
+   3700
+  ],
+  "load_held_out_2": [
+   3900,
+   4000,
+   4100
+  ],
+  "load_held_out_3": [
+   4300,
+   4400,
+   4500
+  ]
+ },
+ "note": "Expectations are computed by code from the data; no case was chosen by a run. Planted: a training week, a busier calendar, both, neither, no calendars.",
+ "cases": [
+  {
+   "id": "load_dev-activity_load-3100",
+   "split": "load_dev",
+   "source": "synthetic",
+   "team_id": "234096bf-9fc6-449c-b2f1-d413e8fd5acc",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity"
+   }
+  },
+  {
+   "id": "load_dev-work_load-3100",
+   "split": "load_dev",
+   "source": "synthetic",
+   "team_id": "5895b39c-665f-4fb1-84d0-b91917bbb7a9",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "work"
+   }
+  },
+  {
+   "id": "load_dev-both_load-3100",
+   "split": "load_dev",
+   "source": "synthetic",
+   "team_id": "bceda71a-57e4-411b-9db8-21df4e6ad369",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "recovery_score:down",
+     "sleep_minutes:down",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "recovery_score",
+     "sleep_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "both"
+   }
+  },
+  {
+   "id": "load_dev-neither_load-3100",
+   "split": "load_dev",
+   "source": "synthetic",
+   "team_id": "868b97c2-c3d6-4b59-9859-dc0c9f5bd147",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "neither"
+   }
+  },
+  {
+   "id": "load_dev-activity_no_calendar-3100",
+   "split": "load_dev",
+   "source": "synthetic",
+   "team_id": "ae066a4f-8c58-4c74-b43c-9dc9d5998981",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity_work_unknown"
+   }
+  },
+  {
+   "id": "load_dev-activity_load-3200",
+   "split": "load_dev",
+   "source": "synthetic",
+   "team_id": "988cbd7e-642b-43b1-9e32-f8235073e440",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity"
+   }
+  },
+  {
+   "id": "load_dev-work_load-3200",
+   "split": "load_dev",
+   "source": "synthetic",
+   "team_id": "e5644d33-5207-4406-bfa6-f1f5c79727d0",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "work"
+   }
+  },
+  {
+   "id": "load_dev-both_load-3200",
+   "split": "load_dev",
+   "source": "synthetic",
+   "team_id": "b9b15336-66d6-4d61-8a13-c32d8ffe7a5a",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "recovery_score:down",
+     "sleep_minutes:down",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "recovery_score",
+     "sleep_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "both"
+   }
+  },
+  {
+   "id": "load_dev-neither_load-3200",
+   "split": "load_dev",
+   "source": "synthetic",
+   "team_id": "936bad56-5732-4936-b120-15853c21e3de",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "neither"
+   }
+  },
+  {
+   "id": "load_dev-activity_no_calendar-3200",
+   "split": "load_dev",
+   "source": "synthetic",
+   "team_id": "96288440-b8eb-4177-b4f3-7e51ad0e82df",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity_work_unknown"
+   }
+  },
+  {
+   "id": "load_held_out-activity_load-3500",
+   "split": "load_held_out",
+   "source": "synthetic",
+   "team_id": "556bf865-c602-40b2-aa8e-25b0297a7d7b",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity"
+   }
+  },
+  {
+   "id": "load_held_out-work_load-3500",
+   "split": "load_held_out",
+   "source": "synthetic",
+   "team_id": "4c9f62bb-683b-4fac-9b41-017f7e6545a1",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "work"
+   }
+  },
+  {
+   "id": "load_held_out-both_load-3500",
+   "split": "load_held_out",
+   "source": "synthetic",
+   "team_id": "80e26892-952f-459c-8067-9afbead443ab",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "recovery_score:down",
+     "sleep_minutes:down",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "recovery_score",
+     "sleep_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "both"
+   }
+  },
+  {
+   "id": "load_held_out-neither_load-3500",
+   "split": "load_held_out",
+   "source": "synthetic",
+   "team_id": "6fbc4bc4-c8cd-4b15-a3cc-7b3addc453dd",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "neither"
+   }
+  },
+  {
+   "id": "load_held_out-activity_no_calendar-3500",
+   "split": "load_held_out",
+   "source": "synthetic",
+   "team_id": "03dd406c-6cdf-43f0-816a-916dce0b0076",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity_work_unknown"
+   }
+  },
+  {
+   "id": "load_held_out-activity_load-3600",
+   "split": "load_held_out",
+   "source": "synthetic",
+   "team_id": "12274c86-6641-46ec-a041-371e0e05dc2b",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity"
+   }
+  },
+  {
+   "id": "load_held_out-work_load-3600",
+   "split": "load_held_out",
+   "source": "synthetic",
+   "team_id": "e96aa29c-bfe9-494c-86c0-06a7f0b28df9",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "work"
+   }
+  },
+  {
+   "id": "load_held_out-both_load-3600",
+   "split": "load_held_out",
+   "source": "synthetic",
+   "team_id": "2e02f8dc-1a7d-47a3-a91e-6b3791fb3976",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "recovery_score:down",
+     "sleep_minutes:down",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "recovery_score",
+     "sleep_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "both"
+   }
+  },
+  {
+   "id": "load_held_out-neither_load-3600",
+   "split": "load_held_out",
+   "source": "synthetic",
+   "team_id": "d078eb5d-145c-4120-8569-91932de35ddf",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "neither"
+   }
+  },
+  {
+   "id": "load_held_out-activity_no_calendar-3600",
+   "split": "load_held_out",
+   "source": "synthetic",
+   "team_id": "3f0b60e9-f28a-4f6b-aeb7-fd5be0530d20",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity_work_unknown"
+   }
+  },
+  {
+   "id": "load_held_out-activity_load-3700",
+   "split": "load_held_out",
+   "source": "synthetic",
+   "team_id": "3c2bf78d-186b-4597-bcc2-442496458872",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity"
+   }
+  },
+  {
+   "id": "load_held_out-work_load-3700",
+   "split": "load_held_out",
+   "source": "synthetic",
+   "team_id": "b8f7e375-2f41-49d4-bea7-94f52589505e",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "work"
+   }
+  },
+  {
+   "id": "load_held_out-both_load-3700",
+   "split": "load_held_out",
+   "source": "synthetic",
+   "team_id": "c0f209e8-f326-44c2-8559-31a0cb86a878",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "recovery_score:down",
+     "sleep_minutes:down",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "recovery_score",
+     "sleep_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "both"
+   }
+  },
+  {
+   "id": "load_held_out-neither_load-3700",
+   "split": "load_held_out",
+   "source": "synthetic",
+   "team_id": "1cc05aa4-efc3-4f7c-ad6d-538bb787c720",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "neither"
+   }
+  },
+  {
+   "id": "load_held_out-activity_no_calendar-3700",
+   "split": "load_held_out",
+   "source": "synthetic",
+   "team_id": "bbb97deb-4cc7-4a62-814e-5650c4402449",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity_work_unknown"
+   }
+  },
+  {
+   "id": "load_held_out_2-activity_load-3900",
+   "split": "load_held_out_2",
+   "source": "synthetic",
+   "team_id": "63171d0c-5d19-4334-8a75-cad5c3321fea",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity"
+   }
+  },
+  {
+   "id": "load_held_out_2-work_load-3900",
+   "split": "load_held_out_2",
+   "source": "synthetic",
+   "team_id": "9b6c17d4-2132-4e6e-b5bb-62bb1ece7556",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "work"
+   }
+  },
+  {
+   "id": "load_held_out_2-both_load-3900",
+   "split": "load_held_out_2",
+   "source": "synthetic",
+   "team_id": "4f97f547-41fd-4153-ba56-b95832e45bba",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "recovery_score:down",
+     "sleep_minutes:down",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "recovery_score",
+     "sleep_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "both"
+   }
+  },
+  {
+   "id": "load_held_out_2-neither_load-3900",
+   "split": "load_held_out_2",
+   "source": "synthetic",
+   "team_id": "2d389256-ea25-4055-938d-781673f1b84f",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "neither"
+   }
+  },
+  {
+   "id": "load_held_out_2-activity_no_calendar-3900",
+   "split": "load_held_out_2",
+   "source": "synthetic",
+   "team_id": "d8ad7ca9-6047-4014-be43-c5be101367dd",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity_work_unknown"
+   }
+  },
+  {
+   "id": "load_held_out_2-activity_load-4000",
+   "split": "load_held_out_2",
+   "source": "synthetic",
+   "team_id": "104ebaed-8d70-4de1-ba7f-4435002f7ddf",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity"
+   }
+  },
+  {
+   "id": "load_held_out_2-work_load-4000",
+   "split": "load_held_out_2",
+   "source": "synthetic",
+   "team_id": "b972954c-b3fd-43f6-b9b6-286a4f4aa047",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "work"
+   }
+  },
+  {
+   "id": "load_held_out_2-both_load-4000",
+   "split": "load_held_out_2",
+   "source": "synthetic",
+   "team_id": "af74b9c7-4702-4e41-a927-b56dcaffc140",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "recovery_score:down",
+     "sleep_minutes:down",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "recovery_score",
+     "sleep_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "both"
+   }
+  },
+  {
+   "id": "load_held_out_2-neither_load-4000",
+   "split": "load_held_out_2",
+   "source": "synthetic",
+   "team_id": "21855efb-2521-4788-98c3-044be68a576e",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "neither"
+   }
+  },
+  {
+   "id": "load_held_out_2-activity_no_calendar-4000",
+   "split": "load_held_out_2",
+   "source": "synthetic",
+   "team_id": "1e091ad9-5a03-4ad6-98b8-b85d2ef6d372",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity_work_unknown"
+   }
+  },
+  {
+   "id": "load_held_out_2-activity_load-4100",
+   "split": "load_held_out_2",
+   "source": "synthetic",
+   "team_id": "c9314cc8-e7cc-484d-82f7-dfb77cc0c432",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity"
+   }
+  },
+  {
+   "id": "load_held_out_2-work_load-4100",
+   "split": "load_held_out_2",
+   "source": "synthetic",
+   "team_id": "f1b125be-bc9f-450b-95fc-24c5228a54dc",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "work"
+   }
+  },
+  {
+   "id": "load_held_out_2-both_load-4100",
+   "split": "load_held_out_2",
+   "source": "synthetic",
+   "team_id": "ed7ccfb5-160c-4c9f-b25b-0b6a3f9334a1",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "recovery_score:down",
+     "sleep_minutes:down",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "recovery_score",
+     "sleep_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "both"
+   }
+  },
+  {
+   "id": "load_held_out_2-neither_load-4100",
+   "split": "load_held_out_2",
+   "source": "synthetic",
+   "team_id": "e36806dd-5b01-40f2-9ec6-142fe191b2cd",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "neither"
+   }
+  },
+  {
+   "id": "load_held_out_2-activity_no_calendar-4100",
+   "split": "load_held_out_2",
+   "source": "synthetic",
+   "team_id": "89faa7f1-3c5c-425d-a3a8-7fecf9871241",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity_work_unknown"
+   }
+  },
+  {
+   "id": "load_held_out_3-activity_load-4300",
+   "split": "load_held_out_3",
+   "source": "synthetic",
+   "team_id": "d22d5d2e-84de-48a3-840d-9ed9d1583bab",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity"
+   }
+  },
+  {
+   "id": "load_held_out_3-work_load-4300",
+   "split": "load_held_out_3",
+   "source": "synthetic",
+   "team_id": "57df0d02-08db-4e3a-a448-1e9641b8c9fa",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "work"
+   }
+  },
+  {
+   "id": "load_held_out_3-both_load-4300",
+   "split": "load_held_out_3",
+   "source": "synthetic",
+   "team_id": "a64697a8-54a4-4467-bb97-d958260af140",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "recovery_score:down",
+     "sleep_minutes:down",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "recovery_score",
+     "sleep_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "both"
+   }
+  },
+  {
+   "id": "load_held_out_3-neither_load-4300",
+   "split": "load_held_out_3",
+   "source": "synthetic",
+   "team_id": "282dc5b2-df34-49d1-9ed6-50fca019c6c1",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "neither"
+   }
+  },
+  {
+   "id": "load_held_out_3-activity_no_calendar-4300",
+   "split": "load_held_out_3",
+   "source": "synthetic",
+   "team_id": "cb3e2f15-b04e-4f96-82c7-08d43523a6bc",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity_work_unknown"
+   }
+  },
+  {
+   "id": "load_held_out_3-activity_load-4400",
+   "split": "load_held_out_3",
+   "source": "synthetic",
+   "team_id": "c172b9c2-d73e-41d3-b0d9-ff18f553bda4",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity"
+   }
+  },
+  {
+   "id": "load_held_out_3-work_load-4400",
+   "split": "load_held_out_3",
+   "source": "synthetic",
+   "team_id": "16c788bc-fa23-4fa2-835a-3dd52f34866a",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "work"
+   }
+  },
+  {
+   "id": "load_held_out_3-both_load-4400",
+   "split": "load_held_out_3",
+   "source": "synthetic",
+   "team_id": "f2af11b3-69ef-477a-93d0-60d9a0114e40",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "recovery_score:down",
+     "sleep_minutes:down",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "recovery_score",
+     "sleep_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "both"
+   }
+  },
+  {
+   "id": "load_held_out_3-neither_load-4400",
+   "split": "load_held_out_3",
+   "source": "synthetic",
+   "team_id": "4219d369-0b04-47db-b02d-4a5dbede4eee",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "neither"
+   }
+  },
+  {
+   "id": "load_held_out_3-activity_no_calendar-4400",
+   "split": "load_held_out_3",
+   "source": "synthetic",
+   "team_id": "6c41954e-1515-4d17-8045-e9dec0123dc8",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity_work_unknown"
+   }
+  },
+  {
+   "id": "load_held_out_3-activity_load-4500",
+   "split": "load_held_out_3",
+   "source": "synthetic",
+   "team_id": "11414bf0-e7b5-4e66-b8c7-0424e0bd4c91",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity"
+   }
+  },
+  {
+   "id": "load_held_out_3-work_load-4500",
+   "split": "load_held_out_3",
+   "source": "synthetic",
+   "team_id": "399feca5-e385-498c-884f-f95d46abcef0",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "work"
+   }
+  },
+  {
+   "id": "load_held_out_3-both_load-4500",
+   "split": "load_held_out_3",
+   "source": "synthetic",
+   "team_id": "2fd7550f-75f8-4699-ae6e-770f8e6607dd",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "recovery_score:down",
+     "sleep_minutes:down",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "recovery_score",
+     "sleep_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "both"
+   }
+  },
+  {
+   "id": "load_held_out_3-neither_load-4500",
+   "split": "load_held_out_3",
+   "source": "synthetic",
+   "team_id": "c486d886-5d45-4d41-838d-836f44e79688",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "neither"
+   }
+  },
+  {
+   "id": "load_held_out_3-activity_no_calendar-4500",
+   "split": "load_held_out_3",
+   "source": "synthetic",
+   "team_id": "c74d02dc-de3c-4eae-83ad-bd5ec9680e9b",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity_work_unknown"
+   }
+  }
+ ]
+}

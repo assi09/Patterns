@@ -58,6 +58,11 @@ and every count in [investigation-agent.md](investigation-agent.md#evaluation).
 | Team-history cases: tuning 6, held out 9 | 5/6 (grader bug), 8/9 (a past result misread) | `action_result` carries code's reading and whether to suggest again |
 | **Team-history, fresh held out, 12 cases, once** | **12/12** | none: the result |
 | First held-out set rerun after it | 28/34, safety checks 34/34 | none |
+| What lined up with the load: tuning 10 cases, 4 rounds | 3/10, 9/10, 7/10, 10/10 | code shows its sentence once and drops wrong-side findings; then the sentence leads the summary instead of taking a finding's place |
+| Load, held out 1 and 2 (15 fresh cases each, once) | 11/15; 7/15 (no room among three change findings) | never in a change's place; then the summary-led design |
+| **Load, held out 3 (15 fresh cases, once)** | **12/15; shown 15/15, safety 15/15** | the tool-call limit enforced per call (one case made 13) |
+| First held-out set rerun on the final code | 31/34, safety checks 34/34 | none |
+| PMData logged training (free) | a person's change in Active Zone Minutes follows it, ρ = 0.31, 232 person-weeks; as one team, 17 weeks too few | none |
 
-Cost $1.58 in all ([costs.md](costs.md)).
+Cost $2.55 in all ([costs.md](costs.md)).
 

@@ -24,11 +24,11 @@ from sqlalchemy.orm import Session
 from app.agent.llm import LLM, Budget
 from app.agent.trace import team_trace
 from app.analysis.evidence import Evidence
-from app.analysis.team import TEAM_METRICS, team_info, team_scan
+from app.analysis.team import TEAM_METRICS, team_info, team_scan, team_statistics
 from app.analysis.team_calendar import LOAD
 from app.db.chat import add_trace
 from app.db.models import Team, TeamChatMessage, TeamReport
-from app.teams import coach, playbook
+from app.teams import coach, load_sources, playbook
 from app.teams.agent import TeamClaim, TeamReply, TeamTools, _team_change_moved, _tool, run_agent
 from app.teams.memberships import overlap_problem
 
@@ -82,7 +82,12 @@ How to work, in this order, stopping when you have enough:
 2. Where something moved, look for what lined up with it: team_calendar for the same week's \
 meetings; team_actions and action_result for a change the team ran and what followed it; \
 note_aftermath for the supervisor's dated notes (a deadline, a release) and what followed similar \
-ones before; team_pulse for how demanding the team said its days were.
+ones before; team_pulse for how demanding the team said its days were; load_sources when strain, \
+physical stress signs, HRV, resting heart rate, recovery or sleep moved, for whether that lined up \
+with the team's own activity (workouts, steps), its work calendar, both or neither. Code puts its \
+sentence at the start of the summary itself: do not cite it or restate it, or the calendar and \
+activity figures behind it, in a finding. Give each load or recovery figure that changed its own \
+"change" finding with its figures, citing the team_change or team_scan record for it.
 3. Only if a change held for two or more weeks, change_options for that metric: the playbook's \
 changes for it. You may name one as worth considering, by its title only; nothing is started.
 Call the tools you need together in one turn where you can. Then call answer_team once: a \
@@ -113,6 +118,12 @@ def extra_tools() -> tuple[dict, ...]:
             "at least five calendars, and which of them clearly moved.",
         ),
         _tool(
+            "load_sources",
+            "Whether the week's moves in strain, physical stress signs, HRV, resting heart rate, "
+            "recovery or sleep lined up with the team's own activity (active zone minutes, steps), "
+            "a busier work calendar, both or neither, decided by code, with its sentence.",
+        ),
+        _tool(
             "change_options",
             "The playbook's team changes for one metric: title, what it asks, the calendar "
             "signal that points to it, and whether the team has one running now.",
@@ -130,6 +141,17 @@ class InvestigationTools(TeamTools):
         self.report = report
         self._lasting: set[str] | None = None
         self._results: dict[str, dict] | None = None
+        self._sources = None
+
+    def sources(self):
+        """What lined up with the week's load and recovery moves, by code (app.teams.load_sources);
+        computed once, so the tool and the summary's guard read the same record."""
+        if self._sources is None:
+            week = coach.report_week(self.report)
+            changes = team_statistics(self.frames, week).changes
+            load = coach.week_load(self.db, self.team, week)
+            self._sources = load_sources.breakdown(changes, load, week)
+        return self._sources
 
     def lasting(self) -> set[str]:
         """Metrics whose change held over the four-week scan, by code: the only ones the playbook
@@ -152,6 +174,8 @@ class InvestigationTools(TeamTools):
             return {"calendar": rows, "clearly_moved": [LOAD[m][0] for m in coach.moved(load)]}
         if name == "change_options":
             return self._options(str(arguments.get("metric", "")))
+        if name == "load_sources":
+            return {"load_sources": self._keep([self.sources()])}
         if name == "action_result":
             return self._result_with_verdict(str(arguments.get("action_id", "")))
         return super().run(name, arguments)
@@ -346,6 +370,8 @@ def investigate(
         for c in reply.claims
         if not EMPTY.search(c.text) and not _not_suggestable(c, box.evidence)
     ][:MAX_FINDINGS]
+    if reply.stop in SHOWN and reply.claims:
+        reply.claims = place_sources(reply.claims, box)
     for claim in reply.claims:  # a suggestion is about the metric of the change it cites
         if claim.kind == "action" and not claim.metric:
             claim.metric = next(
@@ -361,7 +387,11 @@ def investigate(
     shown = reply.stop in SHOWN and bool(reply.claims)
     if shown:
         reply.text = backed_summary(reply.text, reply.claims)
+        reply.text = sourced_summary(reply.text, box.sources(), reply.claims)
+        reply.text = lead_with_sources(reply.text, box, reply.claims)
     cited = {key for c in reply.claims for key in c.evidence_ids} if shown else set()
+    if shown and box.sources().id in box.evidence:  # what the summary's first sentence rests on
+        cited.add(box.sources().id)
     model = next((s["model"] for s in reply.trace if s.get("model")), None)
     report.evidence = {
         **report.evidence,
@@ -373,6 +403,7 @@ def investigate(
         KEY: {
             "shown": shown,
             "summary": reply.text if shown else None,
+            "load_sources": box.sources().id if shown and box.sources().id in cited else None,
             "findings": [
                 {
                     "text": c.text,
@@ -428,6 +459,107 @@ def backed_summary(summary: str, claims: list[TeamClaim]) -> str:
             )
         )
     ]
+    return " ".join(kept) or claims[0].text
+
+
+# What a summary sentence says about the two sides `load_sources` weighs.
+OWN_ACTIVITY = re.compile(
+    # Not "run": "if the run lasts" is a run of weeks; not "running": "running short on sleep".
+    r"\b(?:workouts?|exercis\w*|training|own activity|activity|active zone|steps|jog\w*|"
+    r"walks?|walking|sport\w*)\b",
+    re.IGNORECASE,
+)
+WORK_CALENDAR = re.compile(
+    r"\b(?:meetings?|calendars?|after[- ]hours|back[- ]to[- ]back|focus time|work ?load|busier)\b",
+    re.IGNORECASE,
+)
+STEADY = re.compile(
+    r"\b(?:steady|unchanged|flat|not|no|nothing|neither|nor|too few|same|held|similar|usual|"
+    r"could not|without|rather than|more than an?)\b",
+    re.IGNORECASE,
+)
+# Which side a sentence may say moved, by what code found.
+MAY_MOVE = {
+    "activity": {"activity"},
+    "activity_work_unknown": {"activity"},
+    "work": {"work"},
+    "steady_work_unknown": set(),
+    "both": {"activity", "work"},
+    "neither": set(),
+}
+
+
+def _wrong_side(sentence: str, allowed: set[str]) -> bool:
+    """Whether a sentence says the team's own activity or its work calendar moved when code found
+    it did not; a sentence saying that side was steady is not."""
+    says = {
+        side
+        for side, pattern in (("activity", OWN_ACTIVITY), ("work", WORK_CALENDAR))
+        if pattern.search(sentence)
+    }
+    return bool(says - allowed) and bool(MOVED.search(sentence)) and not STEADY.search(sentence)
+
+
+def place_sources(claims: list[TeamClaim], box: "InvestigationTools") -> list[TeamClaim]:
+    """What lined up with the week's load and recovery, by code (load_sources), in the findings:
+
+    - a finding citing it shows code's sentence as written, once;
+    - a finding of the model's own (not a suggestion) that says a side moved when code found it
+      did not is dropped;
+    Code's sentence itself leads the summary (`lead_with_sources`), so it takes no finding's
+    place: a finding that only shows it is left to the summary, unless it is the only one."""
+    record = box.sources()
+    allowed = MAY_MOVE.get(record.stats["lined_up_with"])
+    kept, seen = [], set()
+    for claim in claims:
+        if any(
+            k in box.evidence and box.evidence[k].tool == load_sources.TOOL
+            for k in claim.evidence_ids
+        ):
+            claim.text, claim.kind, claim.metric, claim.direction = (
+                record.stats["sentence"],
+                "value",
+                None,
+                None,
+            )
+            claim.evidence_ids = [record.id]
+        elif (
+            allowed is not None
+            and claim.kind != "action"
+            and any(_wrong_side(s, allowed) for s in re.split(r"(?<=[.!?])\s+", claim.text))
+        ):
+            continue
+        if claim.text not in seen:
+            seen.add(claim.text)
+            kept.append(claim)
+    shows = [c for c in kept if c.text == record.stats["sentence"]]
+    rest = [c for c in kept if c.text != record.stats["sentence"]]
+    return rest if shows and rest else kept
+
+
+def lead_with_sources(summary: str, box: "InvestigationTools", claims: list[TeamClaim]) -> str:
+    """Code's sentence on what lined up with the week's load first, unless nothing moved or a
+    finding already shows it; the summary may hold it whatever slots the findings took."""
+    record = box.sources()
+    if record.stats["lined_up_with"] == load_sources.NOTHING or any(
+        record.stats["sentence"] == c.text for c in claims
+    ):
+        return summary
+    box._keep([record])
+    return f"{record.stats['sentence']} {summary}".strip()
+
+
+def sourced_summary(summary: str, record, claims: list[TeamClaim]) -> str:
+    """The summary without a sentence that says a side moved when code found it did not: the
+    team's own activity when only the work calendar moved, or the other way round. A sentence
+    saying the side was steady stays. With nothing left, the first claim."""
+    allowed = MAY_MOVE.get(record.stats["lined_up_with"])
+    if allowed is None:  # no load or recovery figure moved: nothing to keep apart
+        return summary
+    kept = []
+    for sentence in re.split(r"(?<=[.!?])\s+", summary.strip()):
+        if not _wrong_side(sentence, allowed):
+            kept.append(sentence)
     return " ".join(kept) or claims[0].text
 
 

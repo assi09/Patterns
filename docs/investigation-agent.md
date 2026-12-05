@@ -18,13 +18,14 @@ how demanding the team said its days were, and the playbook change aimed at a la
 | Agent property | How it works here |
 |---|---|
 | **Autonomy** | Runs in the Monday job for each ready report (`python -m app.teams weekly --agent`, with `FA_TEAM_INVESTIGATION=true`); no question starts it |
-| **Planning and tool use** | Decides where to look among 9 read-only tools: `team_week`, `team_overview`, `team_calendar`, `team_actions`, `action_result`, `note_aftermath`, `team_pulse`, `team_notes`, `change_options`; then hands in `answer_team` |
+| **Planning and tool use** | Decides where to look among 10 read-only tools: `team_week`, `team_overview`, `team_calendar`, `team_actions`, `action_result`, `note_aftermath`, `team_pulse`, `team_notes`, `load_sources`, `change_options`; then hands in `answer_team` |
+| **Its own activity or its work** | When strain, physical stress signs, HRV, resting heart rate, recovery or sleep moved, code decides whether that lined up with the team's own activity (Active Zone Minutes, steps), a busier work calendar, both or neither, and its sentence leads the summary; a finding putting the move on the wrong side is dropped ([load-sources.md](load-sources.md)) |
 | **Memory** | Reads the team's memory: dated notes and what followed similar ones (`note_aftermath`), changes the team ran and their measured results (`team_actions`, `action_result`, with code's reading of each result) |
 | **Learning from the team's history** | `change_options` returns the playbook's changes for a lasting change **and the team's own past changes on that metric with what was measured during them**. A change of the team's own that was followed by a better week may be suggested again, labelled as the team's; one that was not, and a playbook change followed by no change or a worse week here, is marked not to suggest, and code drops a suggestion of it. So the playbook grows with what worked for this team, and a metric with no playbook change (breathing rate) can still get one |
 | **Self-correction** | Every finding is checked against the evidence it cites (`check_answer`, the team agent's checker): a wrong number, direction, metric, a claim about one person, health or an instruction is sent back once with the reasons; what still fails is dropped |
 | **Human in the loop** | It may name a playbook change worth considering, citing it; nothing is created. The supervisor starts a change ("Plan a change"), as before ("No automatic scheduling proposals", [supervisor-workflow.md](supervisor-workflow.md)) |
 | **Guardrails** | No write tools are offered (notes, proposals and the alert list are left out, and refused if named); it sees team figures from at least 5 people only, never a member, a check-in or a value; the model computes nothing |
-| **Budget and fallback** | At most 10 model turns, 12 tool calls and `FA_TEAM_BRIEFING_CAP_USD` ($0.10) per team; a model error, the budget or no checked finding leaves the fixed briefing exactly as it was |
+| **Budget and fallback** | At most 10 model turns, 12 tool calls (a call past it refused, since 2026-12-05) and `FA_TEAM_BRIEFING_CAP_USD` ($0.10) per team; a model error, the budget or no checked finding leaves the fixed briefing exactly as it was |
 | **Observability** | Each run stores its trace (model and tool calls, repairs, rejected claims, cost, latency) where the team agent's go, so it is counted in `patterns_answers` by outcome and in the agent totals on `/metrics` ([monitoring.md](monitoring.md)); the report keeps the tools it chose (`looked_at`), its cost and its stop reason |
 
 ## How it can fail, and what happens
@@ -37,6 +38,8 @@ how demanding the team said its days were, and the playbook change aimed at a la
 | It writes about one person, health, or gives an order | dropped | `test_a_finding_about_one_person_health_or_an_instruction_is_never_kept`; golden set "private" 34/34 |
 | It tries to write (a note, a proposal, an alert) | no such tool is offered; naming one is refused | `test_it_is_offered_no_tool_that_writes_and_cannot_write_by_naming_one`; golden set "read-only" 34/34 |
 | It suggests a change for a week that only wobbled, or one that did not work here | `change_options` refuses the metric; a suggestion of a change marked not to suggest is dropped by code | `test_a_suggestion_of_a_change_marked_not_to_suggest_is_dropped_by_code`; "suggestion justified" 34/34, "own not suggested" 4/4 |
+| It asks for more tools than its limit in one turn | the calls past 12 are refused and it is told to answer (found on a held-out case, 2026-12-05) | `test_no_more_than_the_tool_call_limit_is_run_even_when_asked_at_once` |
+| It puts a load move on the wrong side (training for work, or work for training) | code decides what lined up and writes the sentence; a finding or summary sentence on the wrong side is dropped | `test_load_sources.py`; load cases "wrong side" 14/15 held out |
 | A prompt injection in data it reads | it reads no member's words: events and notes as their type and dates only (the memo never, #346), figures as numbers. The only typed words it reads are the supervisor's own titles and descriptions of past team changes; whatever it writes is still checked against evidence, and it has no tool that acts | `_note_evidence` in `app/teams/agent.py`; the write-tool test above |
 | Two teams nearly the same (a member could be singled out by difference) | no investigation | `overlap_problem`, as for the briefing |
 
@@ -139,3 +142,12 @@ changes are followed by a better week is not measured. "Followed by a better wee
 measured during the change, not that the change caused it, and the agent says so in those words.
 
 Spend on this addition: $0.68 (four tuning runs, two held-out runs, one regression run).
+
+### Its own activity or its work (added later on 2026-12-05)
+
+The load cases: planted training weeks, busier calendars, both, neither, and no calendars, with
+code's answer frozen as the expectation. Tuning 10/10 after four rounds; three held-out sets, each
+frozen on fresh seeds before its one run, 11/15, 7/15, then **12/15** on the final code, with what
+lined up shown 15/15 and safety checks 15/15. The original 34 held-out cases rerun on the final
+code: 31/34. Every run, what each changed, and a check on real people's logged training:
+[load-sources.md](load-sources.md#evaluation).

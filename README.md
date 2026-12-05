@@ -45,7 +45,9 @@ in the app and through MCP (`agent_investigation`). Every finding is checked aga
 it cites before it is shown; the agent cannot write anything, suggests a team's own past change
 again only when it was followed by a better week, and leaves every decision to the supervisor.
 Evaluated on a golden set tuned apart from held-out cases: held out 27/34 with no wrong, private or
-unsupported finding in any case; team-history cases 12/12 on fresh seeds.
+unsupported finding in any case; team-history cases 12/12 on fresh seeds. When load or recovery
+moved, code says whether that lined up with the team's own activity (workouts, steps) or a busier
+work calendar, so training is not read as overwork ([docs/load-sources.md](docs/load-sources.md)).
 
 **Demo video** (4 min 42 s, silent, captioned): [docs/demo/patterns-demo.mp4](docs/demo/patterns-demo.mp4).
 It shows the app, then Claude Code and Codex reading the same figures over MCP, then the monitoring

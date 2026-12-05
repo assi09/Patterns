@@ -15,7 +15,7 @@ from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, func, select
 
-from app.agent.llm import ScriptedLLM
+from app.agent.llm import Completion, ScriptedLLM, ToolCall, Usage
 from app.analysis.team import team_info
 from app.api import auth
 from app.api.main import create_app
@@ -167,7 +167,10 @@ def test_it_looks_into_the_week_on_its_own_and_keeps_its_checked_finding(engine)
     assert reply.stop == "answered" and len(reply.claims) == 1
     found, evidence = kept(engine, team_id)
     assert found["shown"] is True
-    assert found["summary"] == "Time asleep is the thing to watch this week."
+    # Code's sentence first: what lined up with time asleep falling (no calendars).
+    lined = evidence[found["load_sources"]]["stats"]["sentence"]
+    assert lined.startswith("The team's own activity was steady")
+    assert found["summary"] == f"{lined} Time asleep is the thing to watch this week."
     assert found["findings"][0]["kind"] == "change"
     assert found["looked_at"] == ["team_calendar", "team_overview", "team_week"]
     assert found["tool_calls"] == 3
@@ -533,6 +536,41 @@ def test_a_metric_with_no_playbook_change_can_still_get_the_teams_own(engine, mo
     assert found["options"][0]["suggest_again"] is True
 
 
+def test_what_lined_up_with_the_load_is_shown_in_codes_words_only(engine):
+    team_id = make_team(engine)  # time asleep down; no calendars connected
+
+    def told(messages):
+        record = result(messages, "load_sources")["load_sources"][0]
+        assert record["lined_up_with"] == "steady_work_unknown"
+        claims = [
+            {
+                "text": "The team's time asleep fell and stayed lower for weeks.",
+                "kind": "change",
+                "metric": "sleep_minutes",
+                "direction": "down",
+                "evidence_ids": [sleep_id(messages)],
+            },
+            {
+                "text": "Sleep fell the same week as the team's heavy workouts.",
+                "kind": "value",
+                "evidence_ids": [record["evidence_id"]],
+            },
+        ]
+        summary = "Time asleep fell. Sleep fell as workouts rose."
+        return ScriptedLLM.call(ANSWER, summary=summary, claims=claims)
+
+    reply, _ = run(engine, team_id, [*LOOK, call("load_sources"), told])
+
+    assert reply.stop == "answered", reply.trace
+    found, evidence = kept(engine, team_id)
+    record = evidence[found["load_sources"]]
+    # The finding citing it is left to the summary, which code's sentence leads, in its words;
+    # the model's "workouts rose" is dropped as the wrong side.
+    assert [f["kind"] for f in found["findings"]] == ["change"]
+    assert found["summary"] == f"{record['stats']['sentence']} Time asleep fell."
+    assert "workouts" not in found["summary"]
+
+
 def test_the_summary_keeps_only_what_the_checked_claims_back():
     from app.teams.agent import TeamClaim
 
@@ -578,6 +616,24 @@ def test_a_model_failure_leaves_the_fixed_briefing_exactly_as_it_was(engine):
         # The briefing's own trace, then the investigation's, counted as a failure.
         outcomes = sorted(t.outcome for t in db.scalars(select(AnswerTrace)))
         assert outcomes == ["answered", "failed"]
+
+
+def test_no_more_than_the_tool_call_limit_is_run_even_when_asked_at_once(engine):
+    """One turn asking for 14 tools: 12 run, the rest are refused and the model is told to
+    answer (the budget counted tool calls but never stopped them; found 2026-12-05)."""
+    team_id = make_team(engine)
+    many = [ToolCall(f"call_{i}", "team_overview", {}) for i in range(14)]
+    burst = Completion(None, tuple(many), "scripted", Usage(), 0.0, 0.0)
+
+    reply, llm = run(engine, team_id, [burst, answer()])
+
+    ran = [s for s in reply.trace if "tool" in s]
+    assert len(ran) == investigation.MAX_TOOL_CALLS == 12
+    assert [s["refused_tool"] for s in reply.trace if "refused_tool" in s] == ["team_overview"] * 2
+    told = [m for m in llm.requests[1]["messages"] if m.get("role") == "tool"][-1]
+    assert "limit of 12 tool calls" in told["content"]
+    found, _ = kept(engine, team_id)
+    assert found["tool_calls"] == 12
 
 
 def test_the_budget_stops_it_and_nothing_is_shown(engine):
@@ -635,7 +691,7 @@ def test_the_supervisor_reads_it_labelled_in_the_app_and_through_mcp(engine):
     headers = signed_in(client, engine, "boss@example.com")
     body = client.get(f"/teams/{team_id}/reports/{WEEK.start}", headers=headers).json()
     shown = body["investigation"]
-    assert shown["summary"] == "Time asleep is the thing to watch this week."
+    assert shown["summary"].endswith("Time asleep is the thing to watch this week.")
     assert shown["findings"][0]["evidenceIds"]
     assert "investigation agent" in shown["writtenBy"]
     # The fixed briefing is still code's alone: no finding of the agent's is mixed into it.

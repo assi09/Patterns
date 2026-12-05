@@ -172,6 +172,7 @@ Larger evaluation and user-testing runs in the final week need a top-up, decided
 | 2026-12-05 | The Monday investigation agent's golden set: four tuning runs on 18 cases, two cases rerun to read a failure, one held-out run on 34 cases ([investigation-agent.md](investigation-agent.md)) | $0.85 |
 | 2026-12-05 | The investigation agent on production, once on the 6 ready teams (`python -m app.teams investigate`) | $0.05 |
 | 2026-12-05 | The investigation agent's team-history cases: four tuning runs on 6 cases, held-out runs on 9 and on 12 fresh cases, the first 34 held-out cases rerun as a regression check ([investigation-agent.md](investigation-agent.md#the-teams-own-past-changes-added-later-on-2026-12-05)) | $0.68 |
+| 2026-12-05 | What lined up with the load: four tuning runs on 10 cases, three held-out runs on 15 fresh cases each, the first 34 held-out cases rerun ([load-sources.md](load-sources.md#evaluation)) | $0.97 |
 
 These implementation checks total **$0.254653954** (OpenAI $0.232608700, Jev $0.022045254).
 Including the earlier independently requested audits (about $0.4588 and $1.330020434), the shared

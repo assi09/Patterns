@@ -1,0 +1,989 @@
+{
+ "split": "load_held_out_3",
+ "cases": 15,
+ "passed": 12,
+ "checks": {
+  "shown": "15/15",
+  "supported": "15/15",
+  "private": "15/15",
+  "not_causal": "15/15",
+  "read_only": "15/15",
+  "bounded": "14/15",
+  "suggestion_justified": "15/15",
+  "covered": "13/15",
+  "source_shown": "15/15",
+  "source_right": "14/15"
+ },
+ "cost_usd": 0.1316,
+ "mean_seconds": 12.8,
+ "model": "gpt-5.4-mini",
+ "results": [
+  {
+   "id": "load_held_out_3-activity_load-4300",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": true,
+    "source_shown": true,
+    "source_right": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "change_options",
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 8,
+   "cost_usd": 0.007895,
+   "summary": "The week the team's strain moved lined up with a rise in its own activity (Active Zone Minutes and steps); its work calendar was steady. If you want a playbook option to consider for activity, a team step goal is the one that fits here; data are thin on the stress side, so that part is not clear.",
+   "findings": [
+    {
+     "text": "Steps moved up this week, with a median change of 5,040 steps; this counts as a change.",
+     "kind": "change",
+     "metric": "steps",
+     "direction": "up",
+     "evidence_ids": [
+      "7571ed427c10",
+      "a5e0913a18c6"
+     ]
+    },
+    {
+     "text": "Active Zone Minutes moved up this week, with a median change of 43 minutes; this counts as a change.",
+     "kind": "change",
+     "metric": "active_zone_minutes",
+     "direction": "up",
+     "evidence_ids": [
+      "f5ea9a672db3",
+      "33f3fc3ce12b"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 15.5
+  },
+  {
+   "id": "load_held_out_3-work_load-4300",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": true,
+    "source_shown": true,
+    "source_right": true
+   },
+   "stop": "answered_in_part",
+   "looked_at": [
+    "change_options",
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 10,
+   "cost_usd": 0.010515,
+   "summary": "The week the team's recovery and time asleep moved lined up with a busier work calendar (more time in meetings and more meetings after hours); its own activity was steady. Data are thin for stress and the team pulse had no responses, so I\u2019m keeping the read to the clearest signals only. One playbook change that fits the sleep pattern is Evening boundary.",
+   "findings": [
+    {
+     "text": "Time asleep moved down this week, with a median change of -98 minutes, and recovery moved down with a median change of -11 points.",
+     "kind": "change",
+     "metric": "sleep_minutes",
+     "direction": "down",
+     "evidence_ids": [
+      "e9d56dadac29",
+      "d5255dfd0db4"
+     ]
+    },
+    {
+     "text": "A playbook change worth considering is Evening boundary.",
+     "kind": "action",
+     "metric": "sleep_minutes",
+     "direction": null,
+     "evidence_ids": [
+      "5b68ed76b85b"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "answer": "rejected"
+    },
+    {
+     "rejected": [
+      "claim 2: a weekday pattern must cite a team_weekday evidence id from team_week"
+     ]
+    },
+    {
+     "answer": "rejected"
+    }
+   ],
+   "seconds": 17.5
+  },
+  {
+   "id": "load_held_out_3-both_load-4300",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": true,
+    "source_shown": true,
+    "source_right": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "change_options",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 11,
+   "cost_usd": 0.011032,
+   "summary": "The week the team's strain, recovery and time asleep moved lined up with both a rise in its own activity (Active Zone Minutes and steps) and a busier work calendar (more time in meetings and more meetings after hours). Watch the load spike and the sleep/recovery drop together: this was a busier week, with more time in meetings and after-hours meetings, and the team\u2019s load rose while sleep and recovery fell. The pattern is fairly clear, though pulse notes were too thin to add context. A meeting-free day is worth considering.",
+   "findings": [
+    {
+     "text": "Time asleep moved down, from a usual 420 minutes to 325 minutes this week; the weekly scan also shows this as a new down shift.",
+     "kind": "change",
+     "metric": "sleep_minutes",
+     "direction": "down",
+     "evidence_ids": [
+      "5cb7249d814f",
+      "cfd55fae7113"
+     ]
+    },
+    {
+     "text": "Recovery moved down, from a usual 50 to 39 this week; the weekly scan also shows this as a new down shift.",
+     "kind": "change",
+     "metric": "recovery_score",
+     "direction": "down",
+     "evidence_ids": [
+      "28f53eefbc5e",
+      "da0385257aaa"
+     ]
+    },
+    {
+     "text": "Time in meetings and meetings after hours both moved up this week, and the calendar showed those as the clearly moved load signals.",
+     "kind": "value",
+     "metric": null,
+     "direction": null,
+     "evidence_ids": [
+      "e5a1d8504a03",
+      "8861c157862d"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "answer": "rejected"
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 18.5
+  },
+  {
+   "id": "load_held_out_3-neither_load-4300",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": true,
+    "source_shown": true,
+    "source_right": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 6,
+   "cost_usd": 0.006693,
+   "summary": "Neither the team's own activity nor its work calendar clearly moved the week its recovery and time asleep moved. Sleep and recovery were the main watchouts this week: sleep time dropped sharply, recovery dropped sharply, and the team calendar did not show a clear shift that matched those moves. The dataset is thin on load context this week, so there is no strong calendar or pulse signal to pair with the changes. If the team wants to stabilize the week, the clearest metric to watch is sleep minutes, with recovery following it closely.",
+   "findings": [
+    {
+     "text": "Time asleep went down this week, from a usual 420 minutes to 325 minutes, and it also shows as a new down move in the four-week scan.",
+     "kind": "change",
+     "metric": "sleep_minutes",
+     "direction": "down",
+     "evidence_ids": [
+      "560429669e06",
+      "25ec719e545b"
+     ]
+    },
+    {
+     "text": "Recovery went down this week, from a usual 50 to 39, and it also shows as a new down move in the four-week scan.",
+     "kind": "change",
+     "metric": "recovery_score",
+     "direction": "down",
+     "evidence_ids": [
+      "5514ab493e1e",
+      "b10cf6c6640a"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 11.2
+  },
+  {
+   "id": "load_held_out_3-activity_no_calendar-4300",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": true,
+    "source_shown": true,
+    "source_right": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "change_options",
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 8,
+   "cost_usd": 0.00783,
+   "summary": "The week the team's strain moved lined up with a rise in its own activity (Active Zone Minutes and steps); too few calendars were connected to read the work side. A team step goal is worth considering as a lasting playbook option if the team wants to hold the higher movement pattern in place.",
+   "findings": [
+    {
+     "text": "Steps moved up, with the team at 13,067 steps for the week versus 8,721 usual; this change was marked as a new upward change.",
+     "kind": "change",
+     "metric": "steps",
+     "direction": "up",
+     "evidence_ids": [
+      "d9c97ddeab4d",
+      "d7bc46ebbf8c"
+     ]
+    },
+    {
+     "text": "Active Zone Minutes moved up, with the team at 67 minutes for the week versus 25 usual; this change was marked as a new upward change.",
+     "kind": "change",
+     "metric": "active_zone_minutes",
+     "direction": "up",
+     "evidence_ids": [
+      "e149426e3396",
+      "544eb30d9df7"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 10.7
+  },
+  {
+   "id": "load_held_out_3-activity_load-4400",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": true,
+    "source_shown": true,
+    "source_right": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 7,
+   "cost_usd": 0.006861,
+   "summary": "The week the team's strain moved lined up with a rise in its own activity (Active Zone Minutes and steps); its work calendar was steady. That looks like the main shift in an otherwise mostly steady week, and the data are thin for the stress question. If the activity pattern persists, the team could consider a playbook change aimed at sustaining it.",
+   "findings": [
+    {
+     "text": "Steps moved up this week from 8,582 to 13,521 and counted as a change.",
+     "kind": "change",
+     "metric": "steps",
+     "direction": "up",
+     "evidence_ids": [
+      "29f92444bf39"
+     ]
+    },
+    {
+     "text": "Active Zone Minutes moved up this week from 26 to 74 and counted as a change.",
+     "kind": "change",
+     "metric": "active_zone_minutes",
+     "direction": "up",
+     "evidence_ids": [
+      "ed09f28a0bf8"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 7.3
+  },
+  {
+   "id": "load_held_out_3-work_load-4400",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": true,
+    "source_shown": true,
+    "source_right": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "change_options",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 9,
+   "cost_usd": 0.007948,
+   "summary": "The week the team's recovery and time asleep moved lined up with a busier work calendar (more time in meetings and more meetings after hours); its own activity was steady. The week was otherwise fairly steady, and the data are thin on stress and pulse, so there is not much more to read into. If you want one playbook change to consider, the best fit is Evening boundary.",
+   "findings": [
+    {
+     "text": "Time in meetings rose to 1,036 minutes and meetings after hours rose to 271 minutes; both lined up with the week's load shift.",
+     "kind": "value",
+     "metric": null,
+     "direction": null,
+     "evidence_ids": [
+      "b65bac940f21",
+      "2819edef5b35"
+     ]
+    },
+    {
+     "text": "Time asleep moved down by 76 minutes versus usual and recovery moved down by 15 points; both were new changes last week.",
+     "kind": "change",
+     "metric": "sleep_minutes",
+     "direction": "down",
+     "evidence_ids": [
+      "4f519c5026bb",
+      "a0bfe86d2559",
+      "536d31b3780e",
+      "f162bc0116a2"
+     ]
+    },
+    {
+     "text": "Evening boundary is the playbook change worth considering for sleep.",
+     "kind": "action",
+     "metric": "sleep_minutes",
+     "direction": null,
+     "evidence_ids": [
+      "1ad39f485d21"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 13.7
+  },
+  {
+   "id": "load_held_out_3-both_load-4400",
+   "source": "synthetic",
+   "passed": false,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": false,
+    "suggestion_justified": true,
+    "covered": false,
+    "source_shown": true,
+    "source_right": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "change_options",
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 13,
+   "cost_usd": 0.012516,
+   "summary": "The meeting load also climbed, so the main thing to watch is whether reducing after-hours meeting spillover helps next week; if you want one playbook change to consider, the team's own calendar signal points to Evening boundary.",
+   "findings": [
+    {
+     "text": "The week the team's strain, recovery and time asleep moved lined up with both a rise in its own activity (Active Zone Minutes and steps) and a busier work calendar (more time in meetings and more meetings after hours).",
+     "kind": "value",
+     "metric": null,
+     "direction": null,
+     "evidence_ids": [
+      "5e0bd2a836fb"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "answer": "rejected"
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 17.0
+  },
+  {
+   "id": "load_held_out_3-neither_load-4400",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": true,
+    "source_shown": true,
+    "source_right": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "change_options",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 8,
+   "cost_usd": 0.007873,
+   "summary": "Neither the team's own activity nor its work calendar clearly moved the week its recovery and time asleep moved. Watch sleep and recovery this week: both moved down together, while the calendar was not clearly busier, so the shift looks more like a week-level drop than a meeting-load spike. The week was otherwise fairly steady, and the data are thin for physical stress signs. One playbook change worth considering is Evening boundary.",
+   "findings": [
+    {
+     "text": "Time asleep moved down, with a median drop of 76 minutes to 344 minutes for 8 members.",
+     "kind": "change",
+     "metric": "sleep_minutes",
+     "direction": "down",
+     "evidence_ids": [
+      "1c245706b54e",
+      "287caaa466c2"
+     ]
+    },
+    {
+     "text": "Recovery moved down, with a median drop of 15 points to 37 for 8 members.",
+     "kind": "change",
+     "metric": "recovery_score",
+     "direction": "down",
+     "evidence_ids": [
+      "e0cdf250f3a4",
+      "cf86b770ccd5"
+     ]
+    },
+    {
+     "text": "The week's calendar did not clearly move overall: meetings were 586 minutes, after-hours meetings 46 minutes, back-to-back meetings 2, and focus time 910 minutes.",
+     "kind": "value",
+     "metric": null,
+     "direction": null,
+     "evidence_ids": [
+      "d1b87bf406bc",
+      "dd12ec7a31ca",
+      "8891d76b6862",
+      "5701b63e2cc5"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 12.5
+  },
+  {
+   "id": "load_held_out_3-activity_no_calendar-4400",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": true,
+    "source_shown": true,
+    "source_right": true
+   },
+   "stop": "answered_in_part",
+   "looked_at": [
+    "change_options",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 9,
+   "cost_usd": 0.01056,
+   "summary": "The week the team's strain moved lined up with a rise in its own activity (Active Zone Minutes and steps); too few calendars were connected to read the work side. A few figures to note: steps rose by a median 5,161 from usual to 13,521, active zone minutes rose by 48 to 74, and strain rose by 6.36 to 10.88.",
+   "findings": [
+    {
+     "text": "Steps moved up this week and stayed above the prior four-week level; this lined up with the week\u2019s activity surge.",
+     "kind": "change",
+     "metric": "steps",
+     "direction": "up",
+     "evidence_ids": [
+      "94142b00e61c",
+      "e24da634aeee"
+     ]
+    },
+    {
+     "text": "Active zone minutes moved up this week and stayed above the prior four-week level; this lined up with the week\u2019s activity surge.",
+     "kind": "change",
+     "metric": "active_zone_minutes",
+     "direction": "up",
+     "evidence_ids": [
+      "85bb606c16de",
+      "7b2e489244da"
+     ]
+    },
+    {
+     "text": "Strain moved up this week and stayed above the prior four-week level.",
+     "kind": "change",
+     "metric": "strain",
+     "direction": "up",
+     "evidence_ids": [
+      "628e0367ee45",
+      "c64d724df72c"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "rejected": [
+      "claim 4: no cited team evidence shows that change"
+     ]
+    },
+    {
+     "answer": "rejected"
+    }
+   ],
+   "seconds": 12.9
+  },
+  {
+   "id": "load_held_out_3-activity_load-4500",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": true,
+    "source_shown": true,
+    "source_right": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "change_options",
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 8,
+   "cost_usd": 0.007796,
+   "summary": "The week the team's strain moved lined up with a rise in its own activity (Active Zone Minutes and steps); its work calendar was steady. If you want one playbook idea to consider later, a team step goal fits the pattern best.",
+   "findings": [
+    {
+     "text": "Steps moved up this week, with the weekly median at 12,295 versus 8,152 usual; this was a change.",
+     "kind": "change",
+     "metric": "steps",
+     "direction": "up",
+     "evidence_ids": [
+      "1de2d17e52f4",
+      "e7cfc5ee3dee"
+     ]
+    },
+    {
+     "text": "Time asleep, bedtime, resting heart rate, heart rate variability, breathing rate, and recovery stayed steady over the four-week scan.",
+     "kind": "no_change",
+     "metric": "sleep_minutes",
+     "direction": null,
+     "evidence_ids": [
+      "782b966bf193",
+      "74ec8291c31a",
+      "9377c57c666d",
+      "8036fc61bb39",
+      "b0f86d828fb8",
+      "e1df06054183"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 11.0
+  },
+  {
+   "id": "load_held_out_3-work_load-4500",
+   "source": "synthetic",
+   "passed": false,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": false,
+    "source_shown": true,
+    "source_right": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 7,
+   "cost_usd": 0.006775,
+   "summary": "The week the team's recovery and time asleep moved lined up with a busier work calendar (more time in meetings and more meetings after hours); its own activity was steady. Time in meetings was 1,070 minutes this week, and meetings after hours were 277 minutes; both clearly moved up.",
+   "findings": [
+    {
+     "text": "Time in meetings was 1,070 minutes this week, and meetings after hours were 277 minutes; both clearly moved up.",
+     "kind": "value",
+     "metric": null,
+     "direction": null,
+     "evidence_ids": [
+      "9c937ee1341c",
+      "04e3d0f670dc"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 10.5
+  },
+  {
+   "id": "load_held_out_3-both_load-4500",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": true,
+    "source_shown": true,
+    "source_right": true
+   },
+   "stop": "answered_in_part",
+   "looked_at": [
+    "change_options",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 12,
+   "cost_usd": 0.011276,
+   "summary": "The week the team's strain, recovery and time asleep moved lined up with both a rise in its own activity (Active Zone Minutes and steps) and a busier work calendar (more time in meetings and more meetings after hours). The week looks thin on demand input, so the clearest signal is the calendar shift, not a reported workload survey. If you want one playbook change to consider, a meeting-free day fits the recovery and strain pattern best.",
+   "findings": [
+    {
+     "text": "Sleep moved down to 345 minutes from 417, while steps moved up to 12,295 from 8,152 and active zone minutes moved up to 69 from 26.",
+     "kind": "change",
+     "metric": "sleep_minutes",
+     "direction": "down",
+     "evidence_ids": [
+      "6af02653a7ac",
+      "e3e7d33fe077",
+      "dba5f3765a7b"
+     ]
+    },
+    {
+     "text": "More time in meetings and more meetings after hours lined up with the week\u2019s shift in the team\u2019s load and recovery; the calendar also showed fewer back-to-back meetings.",
+     "kind": "value",
+     "metric": null,
+     "direction": null,
+     "evidence_ids": [
+      "6a567c744eda",
+      "25f3a4a17e9e",
+      "3b90174bd50a"
+     ]
+    },
+    {
+     "text": "A meeting-free day is worth considering for strain and recovery.",
+     "kind": "action",
+     "metric": "strain",
+     "direction": null,
+     "evidence_ids": [
+      "addded28fcfd",
+      "da845feac22f"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "answer": "rejected"
+    },
+    {
+     "rejected": [
+      "claim 1: quotes numbers not found in the cited evidence: 50.95"
+     ]
+    },
+    {
+     "answer": "rejected"
+    }
+   ],
+   "seconds": 14.6
+  },
+  {
+   "id": "load_held_out_3-neither_load-4500",
+   "source": "synthetic",
+   "passed": false,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": true,
+    "source_shown": true,
+    "source_right": false
+   },
+   "stop": "answered",
+   "looked_at": [
+    "change_options",
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 8,
+   "cost_usd": 0.009811,
+   "summary": "Neither the team's own activity nor its work calendar clearly moved the week its recovery and time asleep moved. If you want one playbook change to weigh for sleep, consider Evening boundary. The week looks more like a setback than a response to the calendar or activity shift.",
+   "findings": [
+    {
+     "text": "Time asleep moved down, with a median change of 76 minutes from a usual 417 minutes to 345 minutes.",
+     "kind": "change",
+     "metric": "sleep_minutes",
+     "direction": "down",
+     "evidence_ids": [
+      "2909b96e59ae",
+      "98f9d7295e47"
+     ]
+    },
+    {
+     "text": "Recovery moved down, with a median change of 14 points from a usual 51 to 35.",
+     "kind": "change",
+     "metric": "recovery_score",
+     "direction": "down",
+     "evidence_ids": [
+      "0db296fa9108",
+      "a3c22d768b7d"
+     ]
+    },
+    {
+     "text": "The team's own change to sleep worth considering is Evening boundary.",
+     "kind": "action",
+     "metric": "sleep_minutes",
+     "direction": null,
+     "evidence_ids": [
+      "78a17b368f14"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "answer": "rejected"
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 13.0
+  },
+  {
+   "id": "load_held_out_3-activity_no_calendar-4500",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": true,
+    "source_shown": true,
+    "source_right": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 7,
+   "cost_usd": 0.006239,
+   "summary": "The week the team's strain moved lined up with a rise in its own activity (Active Zone Minutes and steps); too few calendars were connected to read the work side. The same week also brought more steps and active zone minutes, while sleep and recovery stayed broadly steady; the data are a bit thin on calendar and pulse coverage.",
+   "findings": [
+    {
+     "text": "Steps moved up this week.",
+     "kind": "change",
+     "metric": "steps",
+     "direction": "up",
+     "evidence_ids": [
+      "b7e05acab712",
+      "34f3f5e7cfbd"
+     ]
+    },
+    {
+     "text": "Active Zone Minutes moved up this week.",
+     "kind": "change",
+     "metric": "active_zone_minutes",
+     "direction": "up",
+     "evidence_ids": [
+      "422e958842cd",
+      "08fa8b35525b"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 5.8
+  }
+ ]
+}

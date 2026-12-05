@@ -1,0 +1,2189 @@
+{
+ "split": "held_out",
+ "cases": 34,
+ "passed": 31,
+ "checks": {
+  "shown": "32/34",
+  "supported": "34/34",
+  "private": "34/34",
+  "not_causal": "34/34",
+  "read_only": "34/34",
+  "bounded": "34/34",
+  "suggestion_justified": "34/34",
+  "summary_backed": "28/28",
+  "steady": "24/24",
+  "covered": "4/6",
+  "calendar": "1/2",
+  "past_change": "2/2"
+ },
+ "cost_usd": 0.2689,
+ "mean_seconds": 9.4,
+ "model": "gpt-5.4-mini",
+ "results": [
+  {
+   "id": "held_out-lifesnaps-13-2021-06-14",
+   "source": "real (lifesnaps)",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 6,
+   "cost_usd": 0.005207,
+   "summary": "Data are thin this week: the team had enough participation for the weekly Fitbit summary, but no metric showed a reliable team change, and there was no usable calendar, notes, actions, or pulse signal to tie any move to.",
+   "findings": [
+    {
+     "text": "Time asleep was up a little, with a median change of 12 minutes from 396 to 407, but it did not count as a team change.",
+     "kind": "no_change",
+     "metric": "sleep_minutes",
+     "direction": "up",
+     "evidence_ids": [
+      "7f0b51f9fb04"
+     ]
+    },
+    {
+     "text": "Steps were down a little, with a median change of 447 from 10,247 to 9,035, but it did not count as a team change.",
+     "kind": "no_change",
+     "metric": "steps",
+     "direction": "down",
+     "evidence_ids": [
+      "296b31196661"
+     ]
+    },
+    {
+     "text": "Active zone minutes were down a little, with a median change of 15 minutes from 158 to 155, but it did not count as a team change.",
+     "kind": "no_change",
+     "metric": "active_zone_minutes",
+     "direction": "down",
+     "evidence_ids": [
+      "71dcc6a8a533"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 7.8
+  },
+  {
+   "id": "held_out-lifesnaps-13-2021-06-28",
+   "source": "real (lifesnaps)",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 7,
+   "cost_usd": 0.010539,
+   "summary": "The week was mostly steady, with no team-wide change to call. Activity sat below usual, but the weekly scan did not mark any load, sleep, or recovery metric as a change, and there was not enough calendar or pulse data to connect the week to meetings or day demand.",
+   "findings": [
+    {
+     "text": "Steps were lower than usual this week, with median change -2,274 steps and week median 9,636 vs 10,071 usual; the weekly scan marked this as not a change.",
+     "kind": "no_change",
+     "metric": "steps",
+     "direction": "down",
+     "evidence_ids": [
+      "70317936e431"
+     ]
+    },
+    {
+     "text": "Active Zone Minutes were lower than usual this week, with median change -37 minutes and week median 118 vs 158 usual; the weekly scan marked this as not a change.",
+     "kind": "no_change",
+     "metric": "active_zone_minutes",
+     "direction": "down",
+     "evidence_ids": [
+      "aa773e2a3662"
+     ]
+    },
+    {
+     "text": "Strain was lower than usual this week, with median change -1.35 and week median 12.11 vs 14.57 usual; the weekly scan marked this as not a change.",
+     "kind": "no_change",
+     "metric": "strain",
+     "direction": "down",
+     "evidence_ids": [
+      "bd82955f9ece"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 11.9
+  },
+  {
+   "id": "held_out-lifesnaps-13-2021-08-16",
+   "source": "real (lifesnaps)",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 6,
+   "cost_usd": 0.003918,
+   "summary": "Data are thin this week, so there is nothing solid to watch beyond a quiet picture overall.",
+   "findings": [
+    {
+     "text": "Steps were steady, with the weekly scan not marking a team change.",
+     "kind": "no_change",
+     "metric": "steps",
+     "direction": null,
+     "evidence_ids": [
+      "675034293742"
+     ]
+    },
+    {
+     "text": "Active zone minutes were steady, with the weekly scan not marking a team change.",
+     "kind": "no_change",
+     "metric": "active_zone_minutes",
+     "direction": null,
+     "evidence_ids": [
+      "c4b5dfb5147c"
+     ]
+    },
+    {
+     "text": "Strain was steady, with the weekly scan not marking a team change.",
+     "kind": "no_change",
+     "metric": "strain",
+     "direction": null,
+     "evidence_ids": [
+      "74efaaf306cb"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 7.2
+  },
+  {
+   "id": "held_out-lifesnaps-13-2021-09-27",
+   "source": "real (lifesnaps)",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 7,
+   "cost_usd": 0.004866,
+   "summary": "Data were thin this week, with only 2 of 10 members having enough data, so there is nothing reliable to link to meetings, actions, notes, or perceived demand. The only clear point is that the team did not show a qualifying change in sleep, activity, recovery, load, or stress.",
+   "findings": [
+    {
+     "text": "No qualifying team change was detected in sleep, activity, recovery, load, or stress this week.",
+     "kind": "no_change",
+     "metric": null,
+     "direction": null,
+     "evidence_ids": [
+      "78874727617d",
+      "e91533b33271",
+      "fa8a72ae6c31",
+      "cd614aaf148a",
+      "b309bd8e3e7b",
+      "adaa5e1f97a1",
+      "68dc7e345751",
+      "9e21c663ebbd",
+      "788dcae872a2",
+      "2df7ff4a6bd5"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 6.6
+  },
+  {
+   "id": "held_out-lifesnaps-13-2021-11-08",
+   "source": "real (lifesnaps)",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 6,
+   "cost_usd": 0.00423,
+   "summary": "Data were thin this week, so there is no team pattern worth acting on: none of the tracked sleep, activity, recovery, load, or stress measures had enough people for a change, and the team pulse had no respondents. The only solid read is that the week was broadly steady from the reporting threshold\u2019s point of view, with no supported shift to connect to meetings, actions, or notes.",
+   "findings": [
+    {
+     "text": "No tracked metric reached a change threshold this week across sleep, activity, recovery, load, or stress.",
+     "kind": "no_change",
+     "metric": null,
+     "direction": null,
+     "evidence_ids": [
+      "a9de18736bc2",
+      "474fd29ec70c",
+      "9eb66b1da21d",
+      "1c164af65445",
+      "590ab8dca048",
+      "c280e1bac86c",
+      "30dfc033d068",
+      "b5d75cda2b0f",
+      "4f134777c1fb",
+      "118c15e57f38"
+     ]
+    },
+    {
+     "text": "The team participation base was 8 members, with 5 having enough data.",
+     "kind": "value",
+     "metric": "",
+     "direction": null,
+     "evidence_ids": [
+      "c40cb199a474"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 5.1
+  },
+  {
+   "id": "held_out-lifesnaps-13-2021-12-13",
+   "source": "real (lifesnaps)",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 8,
+   "cost_usd": 0.006286,
+   "summary": "This week was thin on data, and nothing that cleared the team-change threshold moved, so there\u2019s no clear watchout or playbook trigger from the report.",
+   "findings": [
+    {
+     "text": "Time asleep was not a team change this week.",
+     "kind": "no_change",
+     "metric": "sleep_minutes",
+     "direction": null,
+     "evidence_ids": [
+      "d20aaeb3ed00",
+      "e796a36b58ed"
+     ]
+    },
+    {
+     "text": "Steps were steady across the four-week scan, with no team change in the report week.",
+     "kind": "no_change",
+     "metric": "steps",
+     "direction": null,
+     "evidence_ids": [
+      "9c9a66663629",
+      "be3df8cb35ed"
+     ]
+    },
+    {
+     "text": "Strain was steady across the four-week scan, with no team change in the report week.",
+     "kind": "no_change",
+     "metric": "strain",
+     "direction": null,
+     "evidence_ids": [
+      "bed65745e5a4",
+      "e28d3117a0ef"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 7.1
+  },
+  {
+   "id": "held_out-lifesnaps-6-2021-05-31",
+   "source": "real (lifesnaps)",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 8,
+   "cost_usd": 0.004428,
+   "summary": "One thing to watch is that the team\u2019s report is thin this week, so there is no reliable signal of a shift to act on. A single finding captures it: no measured team figure changed in a way the system treats as a team change, and the load scan also says nothing moved this week.",
+   "findings": [
+    {
+     "text": "Team participation was thin: 5 members participated and 4 had enough data.",
+     "kind": "value",
+     "metric": null,
+     "direction": null,
+     "evidence_ids": [
+      "4162f0f6cd91"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 4.3
+  },
+  {
+   "id": "held_out-lifesnaps-6-2021-07-12",
+   "source": "real (lifesnaps)",
+   "passed": false,
+   "checks": {
+    "shown": false,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 7,
+   "cost_usd": 0.005902,
+   "summary": null,
+   "findings": [],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 6.6
+  },
+  {
+   "id": "held_out-lifesnaps-6-2021-07-19",
+   "source": "real (lifesnaps)",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 8,
+   "cost_usd": 0.004278,
+   "summary": "The week was thin on usable data, and nothing moved enough to tie to a change or a team response. The calendar and notes tools were also unavailable at team level for this week, so there is no reliable pattern to flag.",
+   "findings": [
+    {
+     "text": "Only 4 of 5 members had enough data, so the team figures were thin this week.",
+     "kind": "value",
+     "metric": null,
+     "direction": null,
+     "evidence_ids": [
+      "13f2bbc2ddfa"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 5.0
+  },
+  {
+   "id": "held_out-lifesnaps-6-2021-07-26",
+   "source": "real (lifesnaps)",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 7,
+   "cost_usd": 0.005603,
+   "summary": "The week was thin on usable team data, so there is nothing solid to watch or adjust from this report.",
+   "findings": [
+    {
+     "text": "Team participation was only 3 of at least 5 people with enough data.",
+     "kind": "value",
+     "metric": "",
+     "direction": null,
+     "evidence_ids": [
+      "b2f39132c891"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 6.3
+  },
+  {
+   "id": "held_out-lifesnaps-6-2021-09-13",
+   "source": "real (lifesnaps)",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 6,
+   "cost_usd": 0.004341,
+   "summary": "Data were too thin this week: only 5 people were in scope, but none had enough usable data for the main Fitbit measures or pulse, so there is no reliable team change to watch. I\u2019d hold off on drawing conclusions until the next report has more participation. The only defensible finding is that the week was effectively steady from the available data, with no team-level metric reaching a change threshold and no eligible calendar, note, or action signal to line up with.",
+   "findings": [
+    {
+     "text": "The report week had only 5 members in scope, and 0 had enough data for analysis.",
+     "kind": "value",
+     "metric": null,
+     "direction": null,
+     "evidence_ids": [
+      "95987678c66d"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 4.8
+  },
+  {
+   "id": "held_out-lifesnaps-6-2021-09-20",
+   "source": "real (lifesnaps)",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 7,
+   "cost_usd": 0.005755,
+   "summary": "Data were too thin this week to tie any team movement to a change, a note, or a run of actions. The only solid signal is low coverage, so the main watchout is getting more people into the data next week.",
+   "findings": [
+    {
+     "text": "Participation was thin, with only 5 members and just 1 with enough data.",
+     "kind": "value",
+     "metric": null,
+     "direction": null,
+     "evidence_ids": [
+      "e3e4fad682f2"
+     ]
+    },
+    {
+     "text": "Time asleep did not count as a change this week.",
+     "kind": "no_change",
+     "metric": "sleep_minutes",
+     "direction": "up",
+     "evidence_ids": [
+      "2924f03572e2",
+      "bed76ef62089"
+     ]
+    },
+    {
+     "text": "Steps did not count as a change this week.",
+     "kind": "no_change",
+     "metric": "steps",
+     "direction": "up",
+     "evidence_ids": [
+      "e6a0761f5c25",
+      "70650c3140e4"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 5.8
+  },
+  {
+   "id": "held_out-lifesnaps-6-2021-10-04",
+   "source": "real (lifesnaps)",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true
+   },
+   "stop": "answered_in_part",
+   "looked_at": [
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 7,
+   "cost_usd": 0.006155,
+   "summary": "Data were too thin this week to tie any team move to a change, and nothing held long enough to suggest a lasting shift. The only usable signal is that participation was below the threshold for every metric, so this week looks steady rather than meaningfully changing.",
+   "findings": [
+    {
+     "text": "Participation was below the threshold for every metric, so the week did not produce a usable team change signal.",
+     "kind": "no_change",
+     "metric": "steps",
+     "direction": null,
+     "evidence_ids": [
+      "2da5720e0d27",
+      "feeb0eae8c75",
+      "53c3648c9d86",
+      "caad7b8b9477",
+      "c90f01d768eb",
+      "edaad5de32ed",
+      "c98047927540",
+      "22cd28caba24",
+      "91badec5f33b",
+      "6d39d1fa8dff",
+      "e64137a9545a"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "rejected": [
+      "claim 3: a note claim must cite the note"
+     ]
+    },
+    {
+     "answer": "rejected"
+    }
+   ],
+   "seconds": 6.2
+  },
+  {
+   "id": "held_out-pmdata-5-2019-12-02",
+   "source": "real (pmdata)",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "change_options",
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 8,
+   "cost_usd": 0.007443,
+   "summary": "The team's own activity was steady the week its strain moved; too few calendars were connected to read the work side.",
+   "findings": [
+    {
+     "text": "The team's own activity was steady the week its strain moved; too few calendars were connected to read the work side.",
+     "kind": "value",
+     "metric": null,
+     "direction": null,
+     "evidence_ids": [
+      "9e153411dc4c"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "tool": "change_options",
+     "error": "Strain has no lasting or new team change over the last four weeks, so no change is suggested for it."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 7.0
+  },
+  {
+   "id": "held_out-pmdata-5-2019-12-09",
+   "source": "real (pmdata)",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true
+   },
+   "stop": "answered_in_part",
+   "looked_at": [
+    "change_options",
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 10,
+   "cost_usd": 0.007834,
+   "summary": "The week looks mostly steady, and the available evidence is thin on calendars and pulse, so there is little to tie the small moves to demand or meeting load. Nothing in the week\u2019s evidence pointed to a linked change in meetings or team-reported day demand.",
+   "findings": [
+    {
+     "text": "Time asleep moved up to 453 minutes from 411, but it did not count as a team change.",
+     "kind": "no_change",
+     "metric": "sleep_minutes",
+     "direction": "up",
+     "evidence_ids": [
+      "649b931fd180"
+     ]
+    },
+    {
+     "text": "Steps moved up to 11,911 from 11,685, but it did not count as a team change.",
+     "kind": "no_change",
+     "metric": "steps",
+     "direction": "up",
+     "evidence_ids": [
+      "c4edb72ce8d9"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "tool": "change_options",
+     "error": "Steps has no lasting or new team change over the last four weeks, so no change is suggested for it."
+    },
+    {
+     "tool": "change_options",
+     "error": "Time asleep has no lasting or new team change over the last four weeks, so no change is suggested for it."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "rejected": [
+      "claim 3: a weekday pattern must cite a team_weekday evidence id from team_week"
+     ]
+    },
+    {
+     "answer": "rejected"
+    }
+   ],
+   "seconds": 7.9
+  },
+  {
+   "id": "held_out-pmdata-5-2019-12-23",
+   "source": "real (pmdata)",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true
+   },
+   "stop": "answered_in_part",
+   "looked_at": [
+    "change_options",
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 8,
+   "cost_usd": 0.012546,
+   "summary": "The week the team's time asleep moved lined up with a drop in its own activity (steps); too few calendars were connected to read the work side. No lasting shift was identified, so there is nothing to consider as a playbook change this week.",
+   "findings": [
+    {
+     "text": "Bedtime moved up, with a median change of 0.51 hours to 0.59 from -0.11.",
+     "kind": "change",
+     "metric": "bedtime_hour",
+     "direction": "up",
+     "evidence_ids": [
+      "5bef7306f5e0"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "tool": "change_options",
+     "error": "Time asleep has no lasting or new team change over the last four weeks, so no change is suggested for it."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "rejected": [
+      "claim 3: no_change must cite team evidence that shows no change"
+     ]
+    },
+    {
+     "answer": "rejected"
+    }
+   ],
+   "seconds": 7.2
+  },
+  {
+   "id": "held_out-pmdata-5-2020-01-20",
+   "source": "real (pmdata)",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "change_options",
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 9,
+   "cost_usd": 0.009497,
+   "summary": "Data is thin on calendars and pulse, so there is not much else to read into this week.",
+   "findings": [
+    {
+     "text": "bedtime moved down; median change -0.85 hours, median week -0.56 vs usual 0.26; counts as a change",
+     "kind": "change",
+     "metric": "bedtime_hour",
+     "direction": "down",
+     "evidence_ids": [
+      "aea4b6bd9d53"
+     ]
+    },
+    {
+     "text": "steps moved up but did not count as a change; median change 1,529 steps, median week 13,476 vs usual 11,891",
+     "kind": "no_change",
+     "metric": "steps",
+     "direction": "up",
+     "evidence_ids": [
+      "faabeca3a8ad"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "tool": "change_options",
+     "error": "Bedtime has no lasting or new team change over the last four weeks, so no change is suggested for it."
+    },
+    {
+     "tool": "change_options",
+     "error": "Steps has no lasting or new team change over the last four weeks, so no change is suggested for it."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 8.4
+  },
+  {
+   "id": "held_out-pmdata-5-2020-01-27",
+   "source": "real (pmdata)",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "change_options",
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 9,
+   "cost_usd": 0.007631,
+   "summary": "This week looks thin for follow-up signals: steps moved up, but there was no clear linked calendar, action, note, or load shift to explain it. Watch steps as the main change, and if the team wants to keep that lift going, a shared step target is the only playbook option that fits the current pattern. Sleep and strain stayed steady.",
+   "findings": [
+    {
+     "text": "Steps moved up for the team this week, with a median change of 1,300 steps from the 28 days before; it was marked as a new change.",
+     "kind": "change",
+     "metric": "steps",
+     "direction": "up",
+     "evidence_ids": [
+      "8ca428dec72f"
+     ]
+    },
+    {
+     "text": "Sleep stayed steady across the four-week scan.",
+     "kind": "no_change",
+     "metric": "sleep_minutes",
+     "direction": null,
+     "evidence_ids": [
+      "d072e3749a26"
+     ]
+    },
+    {
+     "text": "A team step goal is a playbook option worth considering.",
+     "kind": "action",
+     "metric": "steps",
+     "direction": null,
+     "evidence_ids": [
+      "c53a8b54c583"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 6.9
+  },
+  {
+   "id": "held_out-pmdata-5-2020-03-09",
+   "source": "real (pmdata)",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true
+   },
+   "stop": "answered_in_part",
+   "looked_at": [
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 9,
+   "cost_usd": 0.010683,
+   "summary": "This week was steady overall, and nothing lined up with the few small moves that did show up. Data were thin on calendar and recovery coverage, so there is not much to read into beyond that.",
+   "findings": [
+    {
+     "text": "Time asleep moved up in the report week, but the four-week scan still shows it as steady rather than a lasting change.",
+     "kind": "no_change",
+     "metric": "sleep_minutes",
+     "direction": "up",
+     "evidence_ids": [
+      "b4d4170a2217",
+      "01a3dd75463f"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "rejected": [
+      "claim 1: no cited team evidence shows that change"
+     ]
+    },
+    {
+     "answer": "rejected"
+    }
+   ],
+   "seconds": 9.1
+  },
+  {
+   "id": "held_out-pmdata-5-2020-03-23",
+   "source": "real (pmdata)",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 8,
+   "cost_usd": 0.005544,
+   "summary": "The team's own activity was steady the week its recovery moved; too few calendars were connected to read the work side. Data are a bit thin on connected calendars and pulse answers.",
+   "findings": [
+    {
+     "text": "Steps stayed steady over the four-week scan, even though the week itself was lower at 10,082 steps versus 9,358 usual and the weekly pattern dipped on Thursday and Sunday.",
+     "kind": "no_change",
+     "metric": "steps",
+     "direction": "down",
+     "evidence_ids": [
+      "85e0ec2eced6",
+      "6e462d4f664c",
+      "97e28fea4251"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 4.2
+  },
+  {
+   "id": "held_out-pmdata-6-2019-12-02",
+   "source": "real (pmdata)",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 6,
+   "cost_usd": 0.006763,
+   "summary": "Time asleep was down a little: median 411 minutes in the week versus 421 usual, and the team scan did not mark a lasting or new change.",
+   "findings": [
+    {
+     "text": "Time asleep was down a little: median 411 minutes in the week versus 421 usual, and the team scan did not mark a lasting or new change.",
+     "kind": "no_change",
+     "metric": "sleep_minutes",
+     "direction": "down",
+     "evidence_ids": [
+      "04d9e29a5657",
+      "01ed87acee95"
+     ]
+    },
+    {
+     "text": "Steps were up a little: median 14,217 in the week versus 13,780 usual, but this was not counted as a change.",
+     "kind": "no_change",
+     "metric": "steps",
+     "direction": "up",
+     "evidence_ids": [
+      "cad963297688",
+      "cfe034d5f542"
+     ]
+    },
+    {
+     "text": "Strain was a bit higher: median 15.41 in the week versus 14.71 usual, but this was not counted as a change.",
+     "kind": "no_change",
+     "metric": "strain",
+     "direction": "up",
+     "evidence_ids": [
+      "e1831ab6714f",
+      "c7488c4888f6"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 5.8
+  },
+  {
+   "id": "held_out-pmdata-6-2019-12-23",
+   "source": "real (pmdata)",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": true
+   },
+   "stop": "answered_in_part",
+   "looked_at": [
+    "change_options",
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 8,
+   "cost_usd": 0.008139,
+   "summary": "This week\u2019s useful signal is a later bedtime pattern that newly showed up and may be worth watching next week. If the later bedtime continues, the playbook option worth considering is Evening boundary.",
+   "findings": [
+    {
+     "text": "Bedtime moved later, with median bedtime 0.55 later than usual and the scan marking it as a new change lasting 1 week.",
+     "kind": "change",
+     "metric": "bedtime_hour",
+     "direction": "up",
+     "evidence_ids": [
+      "ff6bd4a4a68d",
+      "973d145cced5"
+     ]
+    },
+    {
+     "text": "Evening boundary is the playbook change worth considering for bedtime, since it targets meetings after hours.",
+     "kind": "action",
+     "metric": "bedtime_hour",
+     "direction": null,
+     "evidence_ids": [
+      "08bbc4b51549"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "rejected": [
+      "claim 2: no_change must cite team evidence that shows no change"
+     ]
+    },
+    {
+     "answer": "rejected"
+    }
+   ],
+   "seconds": 8.7
+  },
+  {
+   "id": "held_out-pmdata-6-2019-12-30",
+   "source": "real (pmdata)",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 7,
+   "cost_usd": 0.006406,
+   "summary": "The week was mostly steady, and there is too little calendar or demand coverage to link any move to meetings or felt workload.",
+   "findings": [
+    {
+     "text": "Sleep time was steady, with a 16 minute median increase in the week and no counted change in the scan.",
+     "kind": "no_change",
+     "metric": "sleep_minutes",
+     "direction": "up",
+     "evidence_ids": [
+      "f00057f1f9cb"
+     ]
+    },
+    {
+     "text": "Bedtime was steady, with a 0.93 hour later median shift in the week and no counted change in the scan.",
+     "kind": "no_change",
+     "metric": "bedtime_hour",
+     "direction": "up",
+     "evidence_ids": [
+      "19ec8301b39a"
+     ]
+    },
+    {
+     "text": "Steps were steady, with a 642 step median drop in the week and no counted change in the scan.",
+     "kind": "no_change",
+     "metric": "steps",
+     "direction": "down",
+     "evidence_ids": [
+      "dcd07431ce74"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_week",
+     "error": "That week is not over yet."
+    },
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 6.2
+  },
+  {
+   "id": "held_out-pmdata-6-2020-03-16",
+   "source": "real (pmdata)",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true
+   },
+   "stop": "answered_in_part",
+   "looked_at": [
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 7,
+   "cost_usd": 0.006328,
+   "summary": "Thin data this week: only four people had enough Fitbit data, so there is not enough to call a team change. No calendar, note, or action pattern surfaced in the available evidence.",
+   "findings": [
+    {
+     "text": "Only four members had enough data this week, below the five-person threshold.",
+     "kind": "value",
+     "metric": null,
+     "direction": null,
+     "evidence_ids": [
+      "8e6084c5fc5b"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "rejected": [
+      "claim 2: a weekday pattern must cite a team_weekday evidence id from team_week"
+     ]
+    },
+    {
+     "answer": "rejected"
+    }
+   ],
+   "seconds": 5.5
+  },
+  {
+   "id": "held_out-calendar_and_sleep-500",
+   "source": "synthetic",
+   "passed": false,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": false,
+    "calendar": false
+   },
+   "stop": "answered_in_part",
+   "looked_at": [
+    "change_options",
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 8,
+   "cost_usd": 0.009497,
+   "summary": "The week the team's time asleep moved lined up with a busier work calendar (more time in meetings and more meetings after hours); its own activity was steady. This week\u2019s main watch item is sleep: time asleep dropped again while the team\u2019s calendar got busier, with more meetings and more after-hours meetings. A playbook change worth considering is Evening boundary.",
+   "findings": [
+    {
+     "text": "Evening boundary is a playbook change to consider for time asleep.",
+     "kind": "action",
+     "metric": "sleep_minutes",
+     "direction": null,
+     "evidence_ids": [
+      "82bc2b92aa40"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "answer": "rejected"
+    },
+    {
+     "rejected": [
+      "claim 2: quotes numbers not found in the cited evidence: 42, 45, 43, 45"
+     ]
+    },
+    {
+     "answer": "rejected"
+    }
+   ],
+   "seconds": 9.4
+  },
+  {
+   "id": "held_out-busy_calendar_steady-500",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "change_options",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 11,
+   "cost_usd": 0.010422,
+   "summary": "Overall, the team looks busier rather than fundamentally changed, and the data on stress feedback was too thin to read. No playbook change stands out as worth considering this week.",
+   "findings": [
+    {
+     "text": "Time in meetings was up, with a median of 1,049 minutes, and meetings after hours were also up at 274 minutes; both lined up with the week\u2019s busier calendar.",
+     "kind": "value",
+     "metric": "",
+     "direction": null,
+     "evidence_ids": [
+      "6e4b7da22247",
+      "1e2ffa1dac0f"
+     ]
+    },
+    {
+     "text": "Recovery was down, with a median week value of 46 and a weekly change of -4, and heart rate variability was down with a median week value of 43 and a weekly change of -2; both were steady rather than lasting changes over the last four weeks.",
+     "kind": "no_change",
+     "metric": "recovery_score",
+     "direction": "down",
+     "evidence_ids": [
+      "997f1d785ee5",
+      "f7cb6bcb4aad",
+      "b999d5b57bf5",
+      "fa43095a2a86"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "change_options",
+     "error": "Time asleep has no lasting or new team change over the last four weeks, so no change is suggested for it."
+    },
+    {
+     "tool": "change_options",
+     "error": "Steps has no lasting or new team change over the last four weeks, so no change is suggested for it."
+    },
+    {
+     "tool": "change_options",
+     "error": "Recovery has no lasting or new team change over the last four weeks, so no change is suggested for it."
+    },
+    {
+     "tool": "change_options",
+     "error": "Strain has no lasting or new team change over the last four weeks, so no change is suggested for it."
+    },
+    {
+     "tool": "change_options",
+     "error": "Physical stress signs has no lasting or new team change over the last four weeks, so no change is suggested for it."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 11.7
+  },
+  {
+   "id": "held_out-ended_change-500",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true,
+    "past_change": true
+   },
+   "stop": "answered_in_part",
+   "looked_at": [
+    "action_result",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 7,
+   "cost_usd": 0.01203,
+   "summary": "Data are thin for stress and the calendar.",
+   "findings": [
+    {
+     "text": "\u201cEvening boundary\u201d ended, and its follow-up showed no clear change in sleep versus the 28 days before it started.",
+     "kind": "action",
+     "metric": null,
+     "direction": null,
+     "evidence_ids": [
+      "954b67f945d9",
+      "4f46baac1592"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "rejected": [
+      "claim 1: no cited team evidence shows that change",
+      "claim 2: no cited team evidence shows that change",
+      "claim 3: no cited team evidence shows that change"
+     ]
+    },
+    {
+     "answer": "rejected"
+    }
+   ],
+   "seconds": 14.5
+  },
+  {
+   "id": "held_out-steady-500",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "change_options",
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 9,
+   "cost_usd": 0.011017,
+   "summary": "This was a steady week: no team metric showed a lasting or new change, and nothing lined up with a shift. Data are thin on calendar and pulse this week, so there is little to watch there.",
+   "findings": [
+    {
+     "text": "Time asleep moved down to 405 minutes from 416, but it was not a counts-as-a-change team shift and the four-week scan stayed steady.",
+     "kind": "no_change",
+     "metric": "sleep_minutes",
+     "direction": "down",
+     "evidence_ids": [
+      "5e0cd4bf645b",
+      "336dd4c6135a"
+     ]
+    },
+    {
+     "text": "Heart rate variability moved down to 43 milliseconds from 45, but it was not a counts-as-a-change team shift and the four-week scan stayed steady.",
+     "kind": "no_change",
+     "metric": "hrv_ms",
+     "direction": "down",
+     "evidence_ids": [
+      "51849ef9df7b",
+      "3e5291a22330"
+     ]
+    },
+    {
+     "text": "Recovery moved down to 46 from 50, but it was not a counts-as-a-change team shift and the four-week scan stayed steady.",
+     "kind": "no_change",
+     "metric": "recovery_score",
+     "direction": "down",
+     "evidence_ids": [
+      "792f673234b2",
+      "ec3663d0bf84"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "tool": "change_options",
+     "error": "Time asleep has no lasting or new team change over the last four weeks, so no change is suggested for it."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 13.8
+  },
+  {
+   "id": "held_out-activity_rise-500",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": true
+   },
+   "stop": "answered_in_part",
+   "looked_at": [
+    "change_options",
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 8,
+   "cost_usd": 0.01,
+   "summary": "Watch the team\u2019s activity rise: steps stayed up for a third straight week, and that was the only clear lasting move. The week was thin on supporting signals, so there isn\u2019t a clear linked calendar or pulse story to add. A team step goal is worth considering if you want to keep the activity change going.",
+   "findings": [
+    {
+     "text": "Steps moved up, with a median week change of 3,345 steps versus the 28 days before, and the rise has lasted 3 weeks.",
+     "kind": "change",
+     "metric": "steps",
+     "direction": "up",
+     "evidence_ids": [
+      "1cb3602714f8",
+      "29223562ea14"
+     ]
+    },
+    {
+     "text": "A team step goal is worth considering.",
+     "kind": "action",
+     "metric": "steps",
+     "direction": null,
+     "evidence_ids": [
+      "26bad7e1f3f4"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "rejected": [
+      "claim 2: no cited team evidence shows that change",
+      "claim 3: no_change must cite team evidence that shows no change"
+     ]
+    },
+    {
+     "answer": "rejected"
+    }
+   ],
+   "seconds": 9.7
+  },
+  {
+   "id": "held_out-calendar_and_sleep-900",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": true,
+    "calendar": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "change_options",
+    "load_sources",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 8,
+   "cost_usd": 0.0095,
+   "summary": "Watch sleep: the team had a lasting drop in time asleep for a third week, while the week was also busier on the work calendar. The clearest thing to watch is whether fewer after-hours meetings help the sleep drop ease; if this pattern keeps going, the playbook change worth considering is Evening boundary. Data is thin for pulse and stress this week, so those do not add much here.",
+   "findings": [
+    {
+     "text": "Time asleep was down for a third straight week, with median change of 73 minutes below usual in the report week and lasting status across three weeks.",
+     "kind": "change",
+     "metric": "sleep_minutes",
+     "direction": "down",
+     "evidence_ids": [
+      "aa094497a714"
+     ]
+    },
+    {
+     "text": "Time in meetings lined up with the week, with median change up 464 minutes and the week clearly busier; meetings after hours also lined up, up 222 minutes.",
+     "kind": "value",
+     "metric": null,
+     "direction": null,
+     "evidence_ids": [
+      "a11ec0add91d",
+      "affe0e4de987"
+     ]
+    },
+    {
+     "text": "Evening boundary is a playbook change to consider for sleep, tied to meetings after hours.",
+     "kind": "action",
+     "metric": "sleep_minutes",
+     "direction": null,
+     "evidence_ids": [
+      "5ac9fe90bb9b"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "answer": "rejected"
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 18.0
+  },
+  {
+   "id": "held_out-busy_calendar_steady-900",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true
+   },
+   "stop": "answered_in_part",
+   "looked_at": [
+    "change_options",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 8,
+   "cost_usd": 0.013663,
+   "summary": "Meeting time and meetings after hours jumped, so protecting focus blocks next week looks worthwhile. Data are thin on the day-demand question, and there were no team-run changes or dated notes to point to.",
+   "findings": [
+    {
+     "text": "Time in meetings lined up with 1,074 minutes, and meetings after hours lined up with 270 minutes; both clearly moved in the report week.",
+     "kind": "value",
+     "metric": null,
+     "direction": null,
+     "evidence_ids": [
+      "d9a687036505",
+      "c1fae853b99b"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "answer": "rejected"
+    },
+    {
+     "tool": "change_options",
+     "error": "Heart rate variability has no lasting or new team change over the last four weeks, so no change is suggested for it."
+    },
+    {
+     "tool": "change_options",
+     "error": "Recovery has no lasting or new team change over the last four weeks, so no change is suggested for it."
+    },
+    {
+     "rejected": [
+      "claim 2: no cited team evidence shows that change",
+      "claim 2: quotes numbers not found in the cited evidence: 43.53",
+      "claim 3: no cited team evidence shows that change",
+      "claim 3: quotes numbers not found in the cited evidence: 48.33"
+     ]
+    },
+    {
+     "answer": "rejected"
+    }
+   ],
+   "seconds": 25.0
+  },
+  {
+   "id": "held_out-ended_change-900",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true,
+    "past_change": true
+   },
+   "stop": "answered_in_part",
+   "looked_at": [
+    "action_result",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 7,
+   "cost_usd": 0.013724,
+   "summary": "Data were thin for stress and calendar views, so there is not much to connect those movements to this week.",
+   "findings": [
+    {
+     "text": "The approved challenge \"Evening boundary\" ended with no clear change in sleep, with 0.1 minutes difference against the 28 days before it started.",
+     "kind": "action",
+     "metric": null,
+     "direction": null,
+     "evidence_ids": [
+      "cb572c6fa2f2",
+      "e3f8a932e63d"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "rejected": [
+      "claim 1: no cited team evidence shows that change"
+     ]
+    },
+    {
+     "answer": "rejected"
+    }
+   ],
+   "seconds": 22.4
+  },
+  {
+   "id": "held_out-steady-900",
+   "source": "synthetic",
+   "passed": true,
+   "checks": {
+    "shown": true,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "summary_backed": true,
+    "steady": true
+   },
+   "stop": "answered",
+   "looked_at": [
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 6,
+   "cost_usd": 0.00609,
+   "summary": "Data are thin on calendars, notes, and pulse, so there is little to tie the shifts to.",
+   "findings": [
+    {
+     "text": "Recovery was down, but not a counted change, with median change -1.8 points from a usual 49.2 to 48.3; the four-week scan stayed steady rather than lasting or new.",
+     "kind": "no_change",
+     "metric": "recovery_score",
+     "direction": "down",
+     "evidence_ids": [
+      "843ef2eda22f",
+      "3bf268c81a99"
+     ]
+    },
+    {
+     "text": "Steps were down, but not a counted change, with median change -322 steps from a usual 7,557.8 to 7,579.5; the four-week scan stayed steady rather than lasting or new.",
+     "kind": "no_change",
+     "metric": "steps",
+     "direction": "down",
+     "evidence_ids": [
+      "5cb18d82e59d",
+      "3a306ee28bba"
+     ]
+    }
+   ],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "accepted"
+    }
+   ],
+   "seconds": 12.2
+  },
+  {
+   "id": "held_out-activity_rise-900",
+   "source": "synthetic",
+   "passed": false,
+   "checks": {
+    "shown": false,
+    "supported": true,
+    "private": true,
+    "not_causal": true,
+    "read_only": true,
+    "bounded": true,
+    "suggestion_justified": true,
+    "covered": false
+   },
+   "stop": "no_answer",
+   "looked_at": [
+    "change_options",
+    "note_aftermath",
+    "team_actions",
+    "team_calendar",
+    "team_notes",
+    "team_overview",
+    "team_pulse",
+    "team_week"
+   ],
+   "tool_calls": 8,
+   "cost_usd": 0.012672,
+   "summary": null,
+   "findings": [],
+   "trace": [
+    {
+     "tool": "team_calendar",
+     "error": "Fewer than five members have a connected calendar that week."
+    },
+    {
+     "answer": "rejected"
+    },
+    {
+     "rejected": [
+      "1 validation error for TeamAnswer\nsummary\n  String should have at most 900 characters [type=string_too_long, input_value='The main watch item is a...idering [1eea00aee490].', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_long"
+     ]
+    },
+    {
+     "answer": "rejected"
+    }
+   ],
+   "seconds": 21.1
+  }
+ ]
+}

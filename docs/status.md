@@ -24,7 +24,14 @@ write; a failure leaves the briefing as it was.
   `FA_OPENAI_API_KEY` and `FA_TEAM_INVESTIGATION=true` set on the `api` and `weekly-email` services.
 - **#361**: suggestions from the team's own history; fresh held-out cases 12/12; the report and
   core documents updated.
-- Model spend on the day: $1.58 ([costs.md](costs.md)).
+- **#363**: the architecture and report describe Patterns' three levels of decision (fixed rules,
+  its own agent, the supervisor's assistant), no longer "an agent in the classic sense" only.
+- **#364**: whether the week's load lined up with the team's own activity or its work calendar
+  ([load-sources.md](load-sources.md)). Code decides and writes the sentence, which leads the
+  agent's summary; third fresh held-out set 12/15 (shown 15/15, safety 15/15). The agent's
+  12-tool-call limit, never enforced per call, now is. Reading workout sessions from the API is
+  the next step ([plan.md](plan.md)).
+- Model spend on the day: $2.55 ([costs.md](costs.md)).
 
 ## 2026-12-03: Dr. Romani's review, and checkin-v4 (in review, not deployed)
 
