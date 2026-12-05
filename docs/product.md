@@ -37,7 +37,7 @@ connects one metric to another, or the present to the user's own past.
 The app answers those questions from the user's own data, and every number it shows can be traced
 to a computed statistic.
 
-The individual app's design (its screens, logging, personal experiments, the morning check-in, which data is trusted, experts, routing, asking, what the agent may do, and its open and never-built parts) is in [legacy/product-individual.md](legacy/product-individual.md).
+The individual app's design (its screens, logging, personal experiments, the morning check-in, which data is trusted, experts, routing, asking, what the agent may do, and its open and never-built parts) is in [legacy/product-individual.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/product-individual.md).
 
 ## Recovery score
 

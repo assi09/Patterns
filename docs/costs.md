@@ -71,7 +71,7 @@ Larger evaluation and user-testing runs in the final week need a top-up, decided
 | 2026-10-23 | Routed answer end to end, quick, synthetic person: Jev led with recovery and consulted sleep; all claims rejected (display names in the claims' metric field) | $0.0204 |
 | 2026-10-23 | Same after the name fix: routing right again, 0 claims (null result written as an association; the consult's tool calls all refused by a budget bug) | $0.0207 |
 | 2026-10-23 | Same after both fixes: 4 verified claims, consult used | $0.0188 |
-| 2026-10-23 | Consult policy A vs B: 4 questions × 2 variants × 2 runs ([experiments.md](experiments.md#consult-policy-a-vs-b-2026-10-23)) | $0.2435 |
+| 2026-10-23 | Consult policy A vs B: 4 questions × 2 variants × 2 runs ([experiments.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/experiments.md#consult-policy-a-vs-b-2026-10-23)) | $0.2435 |
 | 2026-10-23 | Verifier metric check: sleep expert asked about HRV, no consult (4 verified claims) | $0.0081 |
 | 2026-10-23 | Follow-up routing, 8 conversations × 2 settings, Jev | $0.0005 |
 | 2026-10-23 | Two-turn conversation end to end (sleep, then "What about on weekends?") | $0.0156 |
@@ -173,14 +173,14 @@ Larger evaluation and user-testing runs in the final week need a top-up, decided
 
 These implementation checks total **$0.254653954** (OpenAI $0.232608700, Jev $0.022045254).
 Including the earlier independently requested audits (about $0.4588 and $1.330020434), the shared
-$3 request is at about $2.04. See [methods, failures and limits](legacy/typed-requests.md). All new data
+$3 request is at about $2.04. See [methods, failures and limits](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/typed-requests.md). All new data
 is made up; provider-reported usage is logged and raw runs remain under ignored `data/eval/`.
 
 
 ## The individual app's audits and reader checks (2026-11-19 to 23)
 
 The spend of the retired chat app's audits and reader checks, section by section, moved word for
-word to [legacy/costs-individual.md](legacy/costs-individual.md) on 2026-12-03. Their totals stay in
+word to [legacy/costs-individual.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/costs-individual.md) on 2026-12-03. Their totals stay in
 the spend log above.
 
 ### December 3, 2026 — supervisor acceptance and tool-clarity retest

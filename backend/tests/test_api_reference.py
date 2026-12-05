@@ -1,5 +1,6 @@
 """docs/api.md is generated from the API itself; these keep it from drifting from the code."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -84,3 +85,27 @@ def test_types_are_short_and_linked():
     listed = {"type": "array", "items": {"$ref": "#/components/schemas/Point"}}
     assert reference.type_of(listed) == "list[[Point](#point)]"
     assert reference.type_of({"enum": ["quick", "deep"]}) == "`quick` | `deep`"
+
+
+def test_only_the_individual_side_is_left_out():
+    shown = reference.documented(app)
+    left_out = [route for route in reference._routes(app.routes) if route not in shown]
+    assert left_out, "the individual side's routes are still in the code"
+    assert all(reference.personal(route) for route in left_out)
+    assert not any(reference.personal(route) for route in reference.documented(app))
+    page = reference.generated(app)
+    assert "`/chat`" not in page and "`/teams`" in page
+
+
+def test_every_schema_link_on_the_page_has_its_section():
+    page = reference.generated(app)
+    sections = {line[4:].lower() for line in page.splitlines() if line.startswith("### ")}
+    links = set(re.findall(r"\]\(#([a-z0-9]+)\)", page))
+    assert links and links <= sections
+
+
+def test_error_codes_skip_the_individual_side_modules(tmp_path: Path):
+    for name in ("api/chat.py", "agent/router.py", "api/teams.py"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(f"raise ApiError(409, '{Path(name).stem}', 'x')\n")
+    assert reference.error_codes(tmp_path) == [(409, "teams")]

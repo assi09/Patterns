@@ -3,7 +3,7 @@
 > **Scope change, 2026-11-25:** the app is built around the team feature (two gateways, the
 > calendar, an MCP server); the individual side is kept behind a flag, off. See [pivot.md](pivot.md)
 > and [escalation.md](escalation.md). Results for the individual side stand for the code they were
-> measured on and are kept in [legacy/current-individual.md](legacy/current-individual.md).
+> measured on and are kept, as of `13cbfa9`, in [legacy/current-individual.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/current-individual.md).
 
 **The one page for what is true now.** Production runs `main` at `eefbd64`, deployed
 2026-12-04 at 20:13 (Beirut), database at migration 0055: everything merged through #355, including
@@ -210,7 +210,7 @@ drift, mostly resting heart rate).
 | **Demo teams** | `python -m app.teams demo-team` makes a labelled team of made-up members (name must say "synthetic") and records the ids it made; `--remove` deletes exactly those. **On production since 2026-11-26**: an 8-person team and a 3-person one (report withheld), both synthetic | #252 |
 | **Daily team alerts and the nightly pulse** | A supervisor alert when a team aggregate changes; an optional nightly "how demanding was the day" question, reported only as a team aggregate | #146, #175 |
 
-The individual side (off since 2026-11-25): what it was, its results and its limitations as last measured are in [legacy/current-individual.md](legacy/current-individual.md).
+The individual side (off since 2026-11-25): what it was, its results and its limitations as last measured are in [legacy/current-individual.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/current-individual.md).
 
 ## Results, with the revision each was measured on
 
@@ -273,7 +273,7 @@ the result. "Changed since" means it has, and the result has not been re-measure
 | The demo-team command on a throwaway PostgreSQL database | two teams made (8 and 3 people), a reused prefix refused; `weekly --no-email`: 1 ready, 1 withheld; each removed in its own run, nothing left but the presenter. Removal refuses a look-alike account (`demo-user@myexample.com`) and keeps it | `e7dce15` (#252), 2026-11-26 | Valid |
 | Full backend suite | **3,086 passed**, 5 skipped, 6 xfailed (#246) | `6622e94`, 2026-11-26 | Superseded: CI runs the full suite on every PR; it passed on `667536d` (#269) and `6a9d41b` (#268) |
 
-The individual side's results, as measured: [legacy/current-individual.md](legacy/current-individual.md).
+The individual side's results, as measured: [legacy/current-individual.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/current-individual.md).
 
 ### Known limitations now
 
@@ -304,7 +304,7 @@ The individual side's results, as measured: [legacy/current-individual.md](legac
   reaches the 10-hour "worn" bar, and the check-in rule cannot fire for them.
 - **Check-in emails are a generic notice** ("you have a check-in request"), never an identity; the member's email address is shown only in the app, to whoever holds the role (#240).
 
-The individual side's results, as measured: [legacy/current-individual.md](legacy/current-individual.md).
+The individual side's results, as measured: [legacy/current-individual.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/current-individual.md).
 
 ## Where the history is
 
@@ -319,8 +319,9 @@ records ([decisions-2026-12-01.md](decisions-2026-12-01.md), [fixed-five-brief.m
 [metrics.md](metrics.md), [deployment.md](deployment.md), [monitoring.md](monitoring.md),
 [api.md](api.md)).
 
-**The individual app (retired on 2026-11-25)** has its own folder, [legacy/](legacy/README.md),
-moved there on 2026-12-03 word for word: its feature pages, plans and test plans, the audits
+**The individual app (retired on 2026-11-25)** had its own folder, [legacy/](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/README.md),
+moved there on 2026-12-03 word for word and removed from the tree on 2026-12-04; it is kept
+unchanged at commit `13cbfa9`, which every link to it names: its feature pages, plans and test plans, the audits
 and reviews of PR #195, the reader and Fitbit replay runs, the dated plans, and the individual
 sections of this page, evaluation.md, architecture.md, product.md and test-results.md. The
 dated team-era records are marked at their top, and the raw counts are in `eval/results/`.

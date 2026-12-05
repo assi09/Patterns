@@ -130,7 +130,7 @@ as a change in the person's sleep.
 Workouts are not daily metrics, and the analysis does not read them yet. When the agent logs one,
 the server reads minute-level steps, distance, calories, heart rate and zones over the workout's
 interval with range roll-ups; which of those a workout gets, and how they were checked against
-Fitbit's own summaries, is in [workouts.md](legacy/workouts.md).
+Fitbit's own summaries, is in [workouts.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/workouts.md).
 
 ## Derived
 
