@@ -49,7 +49,7 @@ labelled.
 | Leak test (2026-12-03) | plans before and after the fix (`eval/plan_mcp_leak_*`) | the raw export | 3/42 against 4/42, reported as **not shown better**; after the fix 0/18 |
 | Supervisor tasks (2026-12-03, 04) | the first 11 tasks labelled development | fresh tasks on held-out teams, against the baseline | 20/22 against 4/22 |
 | Load-label extension (2026-12-02) | plan committed first (`eval/load_label_plan_2026-12-02.md`); split by person | 152 people in a golden set frozen by hash before any model call (80 for tuning) | [load-label.md](extensions/load-label.md) |
-| Investigation (2026-12-05) | golden cases frozen by code before each run; a fresh seed set for each held-out round; the rule template committed before its run (`c69e4ee`) | held-out teams and seeds; the fixed briefing and the rule template | 27/34, 12/12, 12/15; rule template 46/46 against the agent's 39/46. Not held out: the later rule adjustments (load cases, size ranking), labelled as such |
+| Investigation (2026-12-05) | golden cases frozen by code before each run; a fresh seed set for each held-out round; the rule template committed before its run (`c69e4ee`) | held-out teams and seeds; the fixed briefing and the rule template | 27/34, 12/12, 12/15; rule template 46/46 against the agent's 39/46. The later rule adjustments were not held out, so an untouched set of 42 was committed before one run of the design in production: 42/42 |
 
 The individual chat's evaluation (retired on 2026-11-25), as reported at the time, is in [legacy/evaluation-individual.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/evaluation-individual.md).
 

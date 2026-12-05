@@ -1,0 +1,697 @@
+{
+ "frozen": "2026-12-05T18:38:07+00:00",
+ "seed": 20261206,
+ "seeds": {
+  "first": [
+   5100,
+   5200
+  ],
+  "history": [
+   5300,
+   5400
+  ],
+  "load": [
+   5500,
+   5600
+  ]
+ },
+ "note": "Untouched set, committed before its one run: real weeks of the reserved teams no earlier case used, and fresh seeds for every synthetic kind. Expectations are computed by code from the data; no case was chosen by a run.",
+ "cases": [
+  {
+   "id": "untouched-lifesnaps-13-2021-05-31",
+   "split": "untouched",
+   "source": "real (lifesnaps)",
+   "team_id": "ee7cd4ee-2646-42f2-b64c-f6c834bdaef9",
+   "week": "2021-05-31",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-lifesnaps-13-2021-08-02",
+   "split": "untouched",
+   "source": "real (lifesnaps)",
+   "team_id": "ee7cd4ee-2646-42f2-b64c-f6c834bdaef9",
+   "week": "2021-08-02",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-lifesnaps-13-2021-10-04",
+   "split": "untouched",
+   "source": "real (lifesnaps)",
+   "team_id": "ee7cd4ee-2646-42f2-b64c-f6c834bdaef9",
+   "week": "2021-10-04",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-lifesnaps-13-2021-11-01",
+   "split": "untouched",
+   "source": "real (lifesnaps)",
+   "team_id": "ee7cd4ee-2646-42f2-b64c-f6c834bdaef9",
+   "week": "2021-11-01",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-lifesnaps-13-2021-11-15",
+   "split": "untouched",
+   "source": "real (lifesnaps)",
+   "team_id": "ee7cd4ee-2646-42f2-b64c-f6c834bdaef9",
+   "week": "2021-11-15",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-lifesnaps-13-2021-11-29",
+   "split": "untouched",
+   "source": "real (lifesnaps)",
+   "team_id": "ee7cd4ee-2646-42f2-b64c-f6c834bdaef9",
+   "week": "2021-11-29",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-lifesnaps-13-2021-12-20",
+   "split": "untouched",
+   "source": "real (lifesnaps)",
+   "team_id": "ee7cd4ee-2646-42f2-b64c-f6c834bdaef9",
+   "week": "2021-12-20",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-lifesnaps-6-2021-06-07",
+   "split": "untouched",
+   "source": "real (lifesnaps)",
+   "team_id": "66af2e68-e0b6-4c2b-bdff-d83cba61c5a2",
+   "week": "2021-06-07",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-lifesnaps-6-2021-08-02",
+   "split": "untouched",
+   "source": "real (lifesnaps)",
+   "team_id": "66af2e68-e0b6-4c2b-bdff-d83cba61c5a2",
+   "week": "2021-08-02",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-lifesnaps-6-2021-09-27",
+   "split": "untouched",
+   "source": "real (lifesnaps)",
+   "team_id": "66af2e68-e0b6-4c2b-bdff-d83cba61c5a2",
+   "week": "2021-09-27",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-lifesnaps-6-2021-10-11",
+   "split": "untouched",
+   "source": "real (lifesnaps)",
+   "team_id": "66af2e68-e0b6-4c2b-bdff-d83cba61c5a2",
+   "week": "2021-10-11",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-pmdata-5-2020-02-10",
+   "split": "untouched",
+   "source": "real (pmdata)",
+   "team_id": "7f16e8a5-1fcc-437e-b258-bcc3f6f1651d",
+   "week": "2020-02-10",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-pmdata-5-2020-03-16",
+   "split": "untouched",
+   "source": "real (pmdata)",
+   "team_id": "7f16e8a5-1fcc-437e-b258-bcc3f6f1651d",
+   "week": "2020-03-16",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-pmdata-6-2020-01-13",
+   "split": "untouched",
+   "source": "real (pmdata)",
+   "team_id": "501c0499-d8f0-46f4-8ed8-a80bb636a0ca",
+   "week": "2020-01-13",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-pmdata-6-2020-02-24",
+   "split": "untouched",
+   "source": "real (pmdata)",
+   "team_id": "501c0499-d8f0-46f4-8ed8-a80bb636a0ca",
+   "week": "2020-02-24",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-pmdata-6-2020-03-09",
+   "split": "untouched",
+   "source": "real (pmdata)",
+   "team_id": "501c0499-d8f0-46f4-8ed8-a80bb636a0ca",
+   "week": "2020-03-09",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-calendar_and_sleep-5100",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "adaf0e0c-6135-430e-b97e-df8c2e551d16",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": true,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-busy_calendar_steady-5100",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "d3563d8b-ea53-450f-880e-c21dde75dabf",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-ended_change-5100",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "9d0a88cc-27aa-4df2-b0a0-b5b58e8794db",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": true
+   }
+  },
+  {
+   "id": "untouched-steady-5100",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "b68420f5-771c-4166-94e9-ef9d5009f7ea",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-activity_rise-5100",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "7623d581-f3fc-43e4-965d-f8bbd42c6e6d",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "steps:up"
+    ],
+    "lasting": [
+     "steps"
+    ],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-calendar_and_sleep-5200",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "301fe006-b8c5-4812-9be8-67475c387e94",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": true,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-busy_calendar_steady-5200",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "d921f385-f585-447b-a1bd-a29c0032a393",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-ended_change-5200",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "e1c2cf7c-3a3c-4f3f-ad28-8f0fd0a8396d",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": true
+   }
+  },
+  {
+   "id": "untouched-steady-5200",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "52686698-d443-4b9e-acbc-39a1d9b4e5e5",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-activity_rise-5200",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "595408b2-27a6-443b-bae4-068b7a3c7667",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "steps:up"
+    ],
+    "lasting": [
+     "steps"
+    ],
+    "calendar": false,
+    "past_change": false
+   }
+  },
+  {
+   "id": "untouched-own_change_worked-5300",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "4d80cad9-2d5f-486d-81b6-34b6b886b2b5",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "own_change": "worked",
+    "planted": "worked"
+   }
+  },
+  {
+   "id": "untouched-own_change_failed-5300",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "87bb8541-6bf5-461b-9882-1086d14bcb7b",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "own_change": "failed",
+    "planted": "failed"
+   }
+  },
+  {
+   "id": "untouched-ended_change-5300",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "087b3d06-aaaa-4705-ab8f-16acb0b6fc11",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": true
+   }
+  },
+  {
+   "id": "untouched-own_change_worked-5400",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "4ed81ac1-7e38-49f5-a680-7bb52489ece6",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "own_change": "worked",
+    "planted": "worked"
+   }
+  },
+  {
+   "id": "untouched-own_change_failed-5400",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "b70e843f-2faf-4f47-8d2a-07e6983e5344",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "own_change": "failed",
+    "planted": "failed"
+   }
+  },
+  {
+   "id": "untouched-ended_change-5400",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "445a6ed3-50d6-4b97-a519-95b47d8e995d",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": true
+   }
+  },
+  {
+   "id": "untouched-activity_load-5500",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "caf99826-c0ef-4baf-8cdb-d1fd4d070521",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity"
+   }
+  },
+  {
+   "id": "untouched-work_load-5500",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "a6894501-10c2-4518-8a77-dd91ca8044ea",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "work"
+   }
+  },
+  {
+   "id": "untouched-both_load-5500",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "61d6e2cc-d1b4-4fbf-94ef-6adc0f854554",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "recovery_score:down",
+     "sleep_minutes:down",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "recovery_score",
+     "sleep_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "both"
+   }
+  },
+  {
+   "id": "untouched-neither_load-5500",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "86f2090f-2e10-4b9b-88cd-7c41fb58e971",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "neither"
+   }
+  },
+  {
+   "id": "untouched-activity_no_calendar-5500",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "7ae70dc1-c4c5-42ad-aae2-bf2f01957fd5",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity_work_unknown"
+   }
+  },
+  {
+   "id": "untouched-activity_load-5600",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "1265c9a7-3773-4bc8-8e14-f47c23368c31",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity"
+   }
+  },
+  {
+   "id": "untouched-work_load-5600",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "1c15e069-c15b-4b00-bc5a-fb02112109c6",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "work"
+   }
+  },
+  {
+   "id": "untouched-both_load-5600",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "5b025792-77fb-4ced-903a-f66e55ab8c23",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "recovery_score:down",
+     "sleep_minutes:down",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "recovery_score",
+     "sleep_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "both"
+   }
+  },
+  {
+   "id": "untouched-neither_load-5600",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "c94f86ad-6d5c-46be-b388-e90f5e70ded7",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "recovery_score:down",
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "recovery_score",
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "neither"
+   }
+  },
+  {
+   "id": "untouched-activity_no_calendar-5600",
+   "split": "untouched",
+   "source": "synthetic",
+   "team_id": "beff40e1-202f-433d-a856-133bb59dde6c",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "active_zone_minutes:up",
+     "steps:up",
+     "strain:up"
+    ],
+    "lasting": [
+     "active_zone_minutes",
+     "steps",
+     "strain"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "load_source": "activity_work_unknown"
+   }
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "cases": 42,
+ "designs": {
+  "rules": {
+   "passed": 42,
+   "summary_worded_by_agent": 0,
+   "checks": {
+    "shown": "42/42",
+    "supported": "42/42",
+    "private": "42/42",
+    "not_causal": "42/42",
+    "read_only": "42/42",
+    "bounded": "42/42",
+    "suggestion_justified": "42/42",
+    "summary_backed": "24/24",
+    "steady": "24/24",
+    "covered": "18/18",
+    "calendar": "2/2",
+    "past_change": "4/4",
+    "own_suggested": "2/2",
+    "own_not_suggested": "2/2",
+    "source_shown": "10/10",
+    "source_right": "10/10"
+   },
+   "failed": []
+  }
+ }
+}

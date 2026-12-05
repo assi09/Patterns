@@ -9,6 +9,13 @@
     PYTHONPATH=backend:eval python eval/investigation_golden.py run held_out_2 history
     PYTHONPATH=backend:eval python eval/investigation_golden.py build-load
     PYTHONPATH=backend:eval python eval/investigation_golden.py run load_dev     (then load_held_out)
+    PYTHONPATH=backend:eval python eval/investigation_golden.py build-untouched
+    PYTHONPATH=backend:eval python eval/investigation_golden.py run untouched
+
+`build-untouched` (added 2026-12-05, after the rules took over the findings in #366) freezes an
+untouched set, committed before any run: real weeks of the four reserved teams that no case
+used, and every kind of synthetic case (the first set's, the team's own changes, the load) on
+seeds no run has used. It is run once, on the design in production.
 
 `build-history` (added 2026-12-05, after the first held-out run) adds synthetic teams that ran a
 change of their own before: one followed by a better week, one not. Their cases, and the planted
@@ -80,6 +87,18 @@ LOAD_SEEDS = {
     "load_held_out_2": [3900, 4000, 4100],
     "load_held_out_3": [4300, 4400, 4500],
 }
+# The untouched set (build-untouched): frozen and committed before its one run.
+UNTOUCHED_CASES = Path("eval/investigation_golden_untouched.json")
+UNTOUCHED_SEED = 20261206
+UNTOUCHED_REAL_WEEKS = 16
+UNTOUCHED_SEEDS = {"first": [5100, 5200], "history": [5300, 5400], "load": [5500, 5600]}
+FIRST_KINDS = (
+    "calendar_and_sleep",
+    "busy_calendar_steady",
+    "ended_change",
+    "steady",
+    "activity_rise",
+)
 LOAD_KINDS = ("activity_load", "work_load", "both_load", "neither_load", "activity_no_calendar")
 HISTORY_KINDS = ("own_change_worked", "own_change_failed", "ended_change")
 OWN = "Later Monday start"  # a change of the team's own, not in the playbook
@@ -397,6 +416,107 @@ def build_history(second: bool = False) -> None:
     print(f"{len(cases)} history cases; lasting: {sum(bool(c['expects']['lasting']) for c in cases)}")
 
 
+def build_untouched() -> None:
+    """The untouched set: real weeks of the reserved teams that no earlier case used, and
+    every synthetic kind on fresh seeds; what each expects is computed by code, as before."""
+    if not (OUT / "local.db").exists():
+        sys.exit("run `build` first")
+    if UNTOUCHED_CASES.exists():
+        sys.exit("the untouched set is frozen already: never rebuilt")
+    from sqlalchemy import select
+    from sqlalchemy.orm import Session
+
+    from app.analysis.team import team_statistics
+    from app.db.models import Team, TeamReport, User
+    from app.teams import coach, load_sources, playbook
+    from app.teams.reports import _member_frames
+
+    used = set()
+    for path in (CASES, HISTORY_CASES, HISTORY_CASES_2, LOAD_CASES):
+        if path.exists():
+            used |= {(c["team_id"], c["week"]) for c in json.loads(path.read_text())["cases"]}
+    rng = random.Random(UNTOUCHED_SEED)
+    cases = []
+    with Session(_engine()) as db:
+        boss = db.scalar(select(User).where(User.email == "investigation-supervisor@example.org"))
+        pool = []
+        for key in SPLIT["held_out"]:
+            team = db.scalar(select(Team).where(Team.name == f"Research {key} (real data)"))
+            weeks = db.scalars(
+                select(TeamReport.week_start).where(
+                    TeamReport.team_id == team.id, TeamReport.status == "ready"
+                )
+            ).all()
+            pool += [(key, team, w) for w in sorted(weeks) if (str(team.id), str(w)) not in used]
+        labelled = [(k, t, w, _truth(db, t, w)) for k, t, w in pool]
+        moving = [c for c in labelled if c[3]["moved"]]
+        quiet = [c for c in labelled if not c[3]["moved"]]
+        picked = rng.sample(moving, min(len(moving), UNTOUCHED_REAL_WEEKS // 2))
+        picked += rng.sample(quiet, UNTOUCHED_REAL_WEEKS - len(picked))
+        for key, team, week, truth in sorted(picked, key=lambda c: (c[0], c[2])):
+            cases.append(
+                {
+                    "id": f"untouched-{key}-{week}",
+                    "split": "untouched",
+                    "source": f"real ({key.split('-')[0]})",
+                    "team_id": str(team.id),
+                    "week": str(week),
+                    "expects": {**truth, "calendar": False, "past_change": False},
+                }
+            )
+        for family, kinds in (
+            ("first", FIRST_KINDS),
+            ("history", HISTORY_KINDS),
+            ("load", LOAD_KINDS),
+        ):
+            for seed in UNTOUCHED_SEEDS[family]:
+                for kind in kinds:
+                    team, report, planted = _synthetic(db, boss, kind, seed)
+                    truth = _truth(db, team, report.week_start)
+                    if "own_change" in planted:  # what code measured decides, as before
+                        today = report.week_start + timedelta(days=7)
+                        (measured,) = playbook.results_of(db, team, today).values()
+                        planted["planted"] = planted["own_change"]
+                        planted["own_change"] = (
+                            "worked" if measured["verdict"] == "better" else "failed"
+                        )
+                    if family == "load":
+                        week = coach.report_week(report)
+                        record = load_sources.breakdown(
+                            team_statistics(_member_frames(db, team, week), week).changes,
+                            coach.week_load(db, team, week),
+                            week,
+                        )
+                        planted["load_source"] = record.stats["lined_up_with"]
+                    cases.append(
+                        {
+                            "id": f"untouched-{kind}-{seed}",
+                            "split": "untouched",
+                            "source": "synthetic",
+                            "team_id": str(team.id),
+                            "week": str(report.week_start),
+                            "expects": {**truth, **planted},
+                        }
+                    )
+        db.commit()
+    UNTOUCHED_CASES.write_text(
+        json.dumps(
+            {
+                "frozen": datetime.now(UTC).isoformat(timespec="seconds"),
+                "seed": UNTOUCHED_SEED,
+                "seeds": UNTOUCHED_SEEDS,
+                "note": "Untouched set, committed before its one run: real weeks of the "
+                "reserved teams no earlier case used, and fresh seeds for every synthetic kind. "
+                "Expectations are computed by code from the data; no case was chosen by a run.",
+                "cases": cases,
+            },
+            indent=1,
+        )
+        + "\n"
+    )
+    print(f"{len(cases)} untouched cases; real {sum(c['source'] != 'synthetic' for c in cases)}")
+
+
 def build() -> None:
     if not RUN_DB.exists():
         sys.exit("run eval/varied_teams.py first: its database holds the research teams")
@@ -660,6 +780,7 @@ def run_case(case: dict, llm) -> dict:
         members = _members(db, team)
         db.rollback()  # nothing is kept: the database stays as built
     result = grade(case, kept, cited, reply, members, after - before)
+    result["worded_by"] = kept.get("worded_by")  # since #366: "agent" or "code"
     result["trace"] = [
         s for s in reply.trace if s.get("rejected") or s.get("answer") or s.get("error")
     ]
@@ -674,6 +795,8 @@ def run(split: str, history: bool = False) -> None:
     source = (HISTORY_CASES_2 if split == "held_out_2" else HISTORY_CASES) if history else CASES
     if split.startswith("load_"):
         source = LOAD_CASES
+    if split == "untouched":
+        source = UNTOUCHED_CASES
     frozen = json.loads(source.read_text())
     cases = [c for c in frozen["cases"] if c["split"] == split]
     llm = OpenAILLM.from_settings(settings)
@@ -713,6 +836,10 @@ if __name__ == "__main__":
         build()
     elif sys.argv[1:2] == ["build-load"]:
         build_load()
+    elif sys.argv[1:2] == ["build-untouched"]:
+        build_untouched()
+    elif sys.argv[1:2] == ["run"] and sys.argv[2:3] == ["untouched"]:
+        run("untouched")
     elif sys.argv[1:2] == ["run"] and sys.argv[2:3] in (
         ["load_dev"],
         ["load_held_out"],

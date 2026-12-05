@@ -2,6 +2,11 @@
 investigation's frozen held-out cases, graded by the golden set's grader. No model is called.
 
     PYTHONPATH=backend:eval python eval/investigation_rules.py
+    PYTHONPATH=backend:eval python eval/investigation_rules.py untouched
+
+`untouched` runs code's findings alone on the untouched set (investigation_golden.py
+build-untouched), which no run had seen; the agent's wording there comes from its one paid run
+(`investigation_golden.py run untouched`), not a replay.
 
 The 91 held-out cases: the first golden set's 34, the 12 fresh team-history cases and the 45 load
 cases. Two designs, each case in a transaction that is rolled back:
@@ -110,10 +115,15 @@ def run_case(case: dict, recorded: dict | None, worded: bool) -> dict:
     return result
 
 
-def main() -> None:
-    cases, recorded = _cases(), _recorded()
+def main(untouched: bool = False) -> None:
+    if untouched:
+        cases, recorded = json.loads(golden.UNTOUCHED_CASES.read_text())["cases"], {}
+        designs = (("rules", False),)
+    else:
+        cases, recorded = _cases(), _recorded()
+        designs = (("rules", False), ("rules_and_agent_wording", True))
     out = {"cases": len(cases), "designs": {}}
-    for design, worded in (("rules", False), ("rules_and_agent_wording", True)):
+    for design, worded in designs:
         results = [run_case(c, recorded.get(c["id"]), worded) for c in cases]
         checks: dict[str, list[int]] = {}
         for r in results:
@@ -132,14 +142,18 @@ def main() -> None:
             ],
         }
         d = out["designs"][design]
-        print(f"{design}: {d['passed']}/{len(results)}; agent wording {d['summary_worded_by_agent']}")
+        worded = d["summary_worded_by_agent"]
+        print(f"{design}: {d['passed']}/{len(results)}; agent wording {worded}")
         print(f"  {d['checks']}")
         for f in d["failed"]:
             print(f"  FAIL {f['id']}: {f['checks']}")
-    path = RESULTS / f"investigation_rules_{datetime.now(UTC):%Y-%m-%d}.json"
+    name = "investigation_rules_untouched" if untouched else "investigation_rules"
+    path = RESULTS / f"{name}_{datetime.now(UTC):%Y-%m-%d}.json"
     path.write_text(json.dumps(out, indent=1) + "\n")
     print(f"written to {path}")
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    main(untouched=sys.argv[1:2] == ["untouched"])
