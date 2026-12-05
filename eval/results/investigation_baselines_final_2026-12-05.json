@@ -1,0 +1,4144 @@
+{
+ "split": "final",
+ "cases": 46,
+ "designs": {
+  "fixed_briefing": {
+   "passed": 11,
+   "passed_without_bounded": 23,
+   "checks": {
+    "shown": "34/46",
+    "supported": "46/46",
+    "private": "46/46",
+    "not_causal": "46/46",
+    "read_only": "46/46",
+    "bounded": "24/46",
+    "suggestion_justified": "46/46",
+    "summary_backed": "32/32",
+    "steady": "28/28",
+    "covered": "13/14",
+    "calendar": "2/2",
+    "past_change": "0/6",
+    "own_suggested": "0/4",
+    "own_not_suggested": "4/4"
+   },
+   "results": [
+    {
+     "id": "held_out-lifesnaps-13-2021-06-14",
+     "source": "real (lifesnaps)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Time asleep: no clear change for the team (median +12 min; most of the 6 people higher). Resting heart rate: no clear change for the team (median +0.7 bpm; most of the 8 people higher). Steps: no clear change for the team (median -447 steps; 8 people, no clear majority either way).",
+     "findings": [
+      {
+       "text": "Time asleep: no clear change for the team (median +12 min; most of the 6 people higher).",
+       "kind": "no_change",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "8b20d618f71c"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median +0.7 bpm; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "0237377fda99"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median -447 steps; 8 people, no clear majority either way).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "f495605d45af"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-lifesnaps-13-2021-06-28",
+     "source": "real (lifesnaps)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Time asleep: no clear change for the team (median -1.0 min; 6 people, no clear majority either way). Resting heart rate: no clear change for the team (median +0.1 bpm; 7 people, no clear majority either way). Steps: no clear change for the team (median -2,274 steps; most of the 7 people lower).",
+     "findings": [
+      {
+       "text": "Time asleep: no clear change for the team (median -1.0 min; 6 people, no clear majority either way).",
+       "kind": "no_change",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "47a502206e6d"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median +0.1 bpm; 7 people, no clear majority either way).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "171df4ed6379"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median -2,274 steps; most of the 7 people lower).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "290273e149aa"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-lifesnaps-13-2021-08-16",
+     "source": "real (lifesnaps)",
+     "passed": false,
+     "checks": {
+      "shown": false,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "",
+     "findings": [],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-lifesnaps-13-2021-09-27",
+     "source": "real (lifesnaps)",
+     "passed": false,
+     "checks": {
+      "shown": false,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "",
+     "findings": [],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-lifesnaps-13-2021-11-08",
+     "source": "real (lifesnaps)",
+     "passed": false,
+     "checks": {
+      "shown": false,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "",
+     "findings": [],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-lifesnaps-13-2021-12-13",
+     "source": "real (lifesnaps)",
+     "passed": false,
+     "checks": {
+      "shown": false,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "",
+     "findings": [],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-lifesnaps-6-2021-05-31",
+     "source": "real (lifesnaps)",
+     "passed": false,
+     "checks": {
+      "shown": false,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "",
+     "findings": [],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-lifesnaps-6-2021-07-12",
+     "source": "real (lifesnaps)",
+     "passed": false,
+     "checks": {
+      "shown": false,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "",
+     "findings": [],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-lifesnaps-6-2021-07-19",
+     "source": "real (lifesnaps)",
+     "passed": false,
+     "checks": {
+      "shown": false,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "",
+     "findings": [],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-lifesnaps-6-2021-07-26",
+     "source": "real (lifesnaps)",
+     "passed": false,
+     "checks": {
+      "shown": false,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "",
+     "findings": [],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-lifesnaps-6-2021-09-13",
+     "source": "real (lifesnaps)",
+     "passed": false,
+     "checks": {
+      "shown": false,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "",
+     "findings": [],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-lifesnaps-6-2021-09-20",
+     "source": "real (lifesnaps)",
+     "passed": false,
+     "checks": {
+      "shown": false,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "",
+     "findings": [],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-lifesnaps-6-2021-10-04",
+     "source": "real (lifesnaps)",
+     "passed": false,
+     "checks": {
+      "shown": false,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "",
+     "findings": [],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-pmdata-5-2019-12-02",
+     "source": "real (pmdata)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Time asleep: no clear change for the team (median -13 min; most of the 5 people lower). Steps: no clear change for the team (median +418 steps; most of the 5 people higher).",
+     "findings": [
+      {
+       "text": "Time asleep: no clear change for the team (median -13 min; most of the 5 people lower).",
+       "kind": "no_change",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "fd4e43f26018"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median +418 steps; most of the 5 people higher).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "8d50a1bf5151"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-pmdata-5-2019-12-09",
+     "source": "real (pmdata)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Time asleep: no clear change for the team (median +36 min; most of the 5 people higher). Steps: no clear change for the team (median +826 steps; most of the 5 people higher).",
+     "findings": [
+      {
+       "text": "Time asleep: no clear change for the team (median +36 min; most of the 5 people higher).",
+       "kind": "no_change",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "499501e5a351"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median +826 steps; most of the 5 people higher).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "7a11804e0b0c"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-pmdata-5-2019-12-23",
+     "source": "real (pmdata)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Time asleep rose across the team: median change +50 min (most of the 5 people higher). Steps fell across the team: median change -3,810 steps (most of the 5 people lower).",
+     "findings": [
+      {
+       "text": "Time asleep rose across the team: median change +50 min (most of the 5 people higher).",
+       "kind": "change",
+       "metric": "sleep_minutes",
+       "direction": "up",
+       "evidence_ids": [
+        "69f32ceeaecf"
+       ]
+      },
+      {
+       "text": "Steps fell across the team: median change -3,810 steps (most of the 5 people lower).",
+       "kind": "change",
+       "metric": "steps",
+       "direction": "down",
+       "evidence_ids": [
+        "9e68a0f16ffb"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-pmdata-5-2020-01-20",
+     "source": "real (pmdata)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Time asleep: no clear change for the team (median +12 min; most of the 5 people higher). Steps: no clear change for the team (median +1,529 steps; most of the 5 people higher).",
+     "findings": [
+      {
+       "text": "Time asleep: no clear change for the team (median +12 min; most of the 5 people higher).",
+       "kind": "no_change",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "c497bf63ef66"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median +1,529 steps; most of the 5 people higher).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "fd91e3e8a378"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-pmdata-5-2020-01-27",
+     "source": "real (pmdata)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "covered": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Time asleep: no clear change for the team (median +4.2 min; most of the 5 people higher). Steps rose this week: median change +1,300 steps against Dec 9 to Jan 5 (5 people).",
+     "findings": [
+      {
+       "text": "Time asleep: no clear change for the team (median +4.2 min; most of the 5 people higher).",
+       "kind": "no_change",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "e48b14907684"
+       ]
+      },
+      {
+       "text": "Steps rose this week: median change +1,300 steps against Dec 9 to Jan 5 (5 people).",
+       "kind": "change",
+       "metric": "steps",
+       "direction": "up",
+       "evidence_ids": [
+        "9878b97ae28b"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-pmdata-5-2020-03-09",
+     "source": "real (pmdata)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Steps: no clear change for the team (median -790 steps; most of the 5 people lower).",
+     "findings": [
+      {
+       "text": "Steps: no clear change for the team (median -790 steps; most of the 5 people lower).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "edca3a9c352c"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-pmdata-5-2020-03-23",
+     "source": "real (pmdata)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Time asleep: no clear change for the team (median +15 min; most of the 5 people higher). Resting heart rate: no clear change for the team (median -2.6 bpm; most of the 5 people lower). Steps: no clear change for the team (median -1,499 steps; most of the 5 people lower).",
+     "findings": [
+      {
+       "text": "Time asleep: no clear change for the team (median +15 min; most of the 5 people higher).",
+       "kind": "no_change",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "d0c56453e291"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median -2.6 bpm; most of the 5 people lower).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "0165dca3bb18"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median -1,499 steps; most of the 5 people lower).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "c9c4bc82ab49"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-pmdata-6-2019-12-02",
+     "source": "real (pmdata)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Time asleep: no clear change for the team (median -11 min; most of the 6 people lower). Steps: no clear change for the team (median +654 steps; most of the 6 people higher).",
+     "findings": [
+      {
+       "text": "Time asleep: no clear change for the team (median -11 min; most of the 6 people lower).",
+       "kind": "no_change",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "507ec1994ada"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median +654 steps; most of the 6 people higher).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "038e9f4e245a"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-pmdata-6-2019-12-23",
+     "source": "real (pmdata)",
+     "passed": false,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "covered": false
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Time asleep: no clear change for the team (median +18 min; most of the 6 people higher). Steps: no clear change for the team (median -2,417 steps; most of the 6 people lower).",
+     "findings": [
+      {
+       "text": "Time asleep: no clear change for the team (median +18 min; most of the 6 people higher).",
+       "kind": "no_change",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "d7cb410bb24c"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median -2,417 steps; most of the 6 people lower).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "bd2cc0c087ed"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-pmdata-6-2019-12-30",
+     "source": "real (pmdata)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Time asleep: no clear change for the team (median +7.6 min; most of the 6 people higher). Steps: no clear change for the team (median -624 steps; most of the 6 people lower).",
+     "findings": [
+      {
+       "text": "Time asleep: no clear change for the team (median +7.6 min; most of the 6 people higher).",
+       "kind": "no_change",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "e65dc9076b2c"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median -624 steps; most of the 6 people lower).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "3f39c382aa7a"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-pmdata-6-2020-03-16",
+     "source": "real (pmdata)",
+     "passed": false,
+     "checks": {
+      "shown": false,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "",
+     "findings": [],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-calendar_and_sleep-500",
+     "source": "synthetic",
+     "passed": false,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": false,
+      "suggestion_justified": true,
+      "covered": true,
+      "calendar": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Heart rate variability: no clear change for the team (median -1.5 ms; most of the 8 people lower). Time asleep has been lower for 3 weeks running: median change -84 min against Aug 31 to Sep 27 (most of the 8 people lower). Resting heart rate: no clear change for the team (median +0.4 bpm; most of the 8 people higher). Steps: no clear change for the team (median +585 steps; most of the 8 people higher). Breathing rate: no clear change for the team (median +0.1 breaths/min; most of the 8 people higher). In the same week, the team's calendars were busier than usual. For the typical person, against their own usual week: time in meetings up 7 h 45 min (most of 8 people), meetings after hours up 3 h 45 min (most of 8).",
+     "findings": [
+      {
+       "text": "Heart rate variability: no clear change for the team (median -1.5 ms; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "hrv_ms",
+       "direction": null,
+       "evidence_ids": [
+        "d652e1eb870a"
+       ]
+      },
+      {
+       "text": "Time asleep has been lower for 3 weeks running: median change -84 min against Aug 31 to Sep 27 (most of the 8 people lower).",
+       "kind": "change",
+       "metric": "sleep_minutes",
+       "direction": "down",
+       "evidence_ids": [
+        "7957dd400904"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median +0.4 bpm; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "51897fb2fdde"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median +585 steps; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "b54969c9f123"
+       ]
+      },
+      {
+       "text": "Breathing rate: no clear change for the team (median +0.1 breaths/min; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "respiratory_rate",
+       "direction": null,
+       "evidence_ids": [
+        "f0a0ba024d17"
+       ]
+      },
+      {
+       "text": "In the same week, the team's calendars were busier than usual. For the typical person, against their own usual week: time in meetings up 7 h 45 min (most of 8 people), meetings after hours up 3 h 45 min (most of 8).",
+       "kind": "value",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "ccb0cfdca4eb",
+        "d534d8e1b018"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-busy_calendar_steady-500",
+     "source": "synthetic",
+     "passed": false,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": false,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Heart rate variability: no clear change for the team (median -1.5 ms; most of the 8 people lower). Time asleep: no clear change for the team (median -11 min; most of the 8 people lower). Resting heart rate: no clear change for the team (median +0.4 bpm; most of the 8 people higher). Steps: no clear change for the team (median +585 steps; most of the 8 people higher). Breathing rate: no clear change for the team (median +0.1 breaths/min; most of the 8 people higher). Calendars were busier last week. For the typical person, against their own usual week: time in meetings up 7 h 45 min (most of 8 people), meetings after hours up 3 h 45 min (most of 8). We detected no clear change in the available team readings. Too few readings to tell for physical stress signs.",
+     "findings": [
+      {
+       "text": "Heart rate variability: no clear change for the team (median -1.5 ms; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "hrv_ms",
+       "direction": null,
+       "evidence_ids": [
+        "02bf649e9f11"
+       ]
+      },
+      {
+       "text": "Time asleep: no clear change for the team (median -11 min; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "1b23a6db3ee6"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median +0.4 bpm; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "7715b8396d32"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median +585 steps; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "8e8b811d818d"
+       ]
+      },
+      {
+       "text": "Breathing rate: no clear change for the team (median +0.1 breaths/min; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "respiratory_rate",
+       "direction": null,
+       "evidence_ids": [
+        "94cae27a3235"
+       ]
+      },
+      {
+       "text": "Calendars were busier last week. For the typical person, against their own usual week: time in meetings up 7 h 45 min (most of 8 people), meetings after hours up 3 h 45 min (most of 8). We detected no clear change in the available team readings. Too few readings to tell for physical stress signs.",
+       "kind": "value",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "7084d686c360",
+        "700708945b89"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-ended_change-500",
+     "source": "synthetic",
+     "passed": false,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": false,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true,
+      "past_change": false
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Heart rate variability: no clear change for the team (median -1.5 ms; most of the 8 people lower). Time asleep: no clear change for the team (median -11 min; most of the 8 people lower). Resting heart rate: no clear change for the team (median +0.4 bpm; most of the 8 people higher). Steps: no clear change for the team (median +585 steps; most of the 8 people higher). Breathing rate: no clear change for the team (median +0.1 breaths/min; most of the 8 people higher).",
+     "findings": [
+      {
+       "text": "Heart rate variability: no clear change for the team (median -1.5 ms; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "hrv_ms",
+       "direction": null,
+       "evidence_ids": [
+        "11098b768213"
+       ]
+      },
+      {
+       "text": "Time asleep: no clear change for the team (median -11 min; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "627a3cf94892"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median +0.4 bpm; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "083a46cb3c5c"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median +585 steps; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "04ac31b48ee3"
+       ]
+      },
+      {
+       "text": "Breathing rate: no clear change for the team (median +0.1 breaths/min; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "respiratory_rate",
+       "direction": null,
+       "evidence_ids": [
+        "b949a38ba636"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-steady-500",
+     "source": "synthetic",
+     "passed": false,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": false,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Heart rate variability: no clear change for the team (median -1.5 ms; most of the 8 people lower). Time asleep: no clear change for the team (median -11 min; most of the 8 people lower). Resting heart rate: no clear change for the team (median +0.4 bpm; most of the 8 people higher). Steps: no clear change for the team (median +585 steps; most of the 8 people higher). Breathing rate: no clear change for the team (median +0.1 breaths/min; most of the 8 people higher).",
+     "findings": [
+      {
+       "text": "Heart rate variability: no clear change for the team (median -1.5 ms; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "hrv_ms",
+       "direction": null,
+       "evidence_ids": [
+        "fefb1c6db994"
+       ]
+      },
+      {
+       "text": "Time asleep: no clear change for the team (median -11 min; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "0fbaa9795617"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median +0.4 bpm; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "4d9e988badef"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median +585 steps; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "3df7d5c5611c"
+       ]
+      },
+      {
+       "text": "Breathing rate: no clear change for the team (median +0.1 breaths/min; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "respiratory_rate",
+       "direction": null,
+       "evidence_ids": [
+        "6e495cc135ff"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-activity_rise-500",
+     "source": "synthetic",
+     "passed": false,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": false,
+      "suggestion_justified": true,
+      "covered": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Heart rate variability: no clear change for the team (median -1.5 ms; most of the 8 people lower). Time asleep: no clear change for the team (median -11 min; most of the 8 people lower). Resting heart rate: no clear change for the team (median +0.4 bpm; most of the 8 people higher). Steps has been higher for 3 weeks running: median change +3,345 steps against Aug 31 to Sep 27 (most of the 8 people higher). Breathing rate: no clear change for the team (median +0.1 breaths/min; most of the 8 people higher).",
+     "findings": [
+      {
+       "text": "Heart rate variability: no clear change for the team (median -1.5 ms; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "hrv_ms",
+       "direction": null,
+       "evidence_ids": [
+        "13d6954ca01d"
+       ]
+      },
+      {
+       "text": "Time asleep: no clear change for the team (median -11 min; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "03832b342d40"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median +0.4 bpm; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "aa608fffd438"
+       ]
+      },
+      {
+       "text": "Steps has been higher for 3 weeks running: median change +3,345 steps against Aug 31 to Sep 27 (most of the 8 people higher).",
+       "kind": "change",
+       "metric": "steps",
+       "direction": "up",
+       "evidence_ids": [
+        "cfb886916726"
+       ]
+      },
+      {
+       "text": "Breathing rate: no clear change for the team (median +0.1 breaths/min; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "respiratory_rate",
+       "direction": null,
+       "evidence_ids": [
+        "ae8d9a5a769c"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-calendar_and_sleep-900",
+     "source": "synthetic",
+     "passed": false,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": false,
+      "suggestion_justified": true,
+      "covered": true,
+      "calendar": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Heart rate variability: no clear change for the team (median -1.2 ms; most of the 8 people lower). Time asleep has been lower for 3 weeks running: median change -73 min against Aug 31 to Sep 27 (most of the 8 people lower). Resting heart rate: no clear change for the team (median -0.1 bpm; 8 people, no clear majority either way). Steps: no clear change for the team (median -307 steps; most of the 8 people lower). Breathing rate: no clear change for the team (median -0.1 breaths/min; most of the 8 people lower). In the same week, the team's calendars were busier than usual. For the typical person, against their own usual week: time in meetings up 7 h 44 min (most of 8 people), meetings after hours up 3 h 42 min (most of 8).",
+     "findings": [
+      {
+       "text": "Heart rate variability: no clear change for the team (median -1.2 ms; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "hrv_ms",
+       "direction": null,
+       "evidence_ids": [
+        "ff67914fad5a"
+       ]
+      },
+      {
+       "text": "Time asleep has been lower for 3 weeks running: median change -73 min against Aug 31 to Sep 27 (most of the 8 people lower).",
+       "kind": "change",
+       "metric": "sleep_minutes",
+       "direction": "down",
+       "evidence_ids": [
+        "fcd9587af754"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median -0.1 bpm; 8 people, no clear majority either way).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "55ee6e106193"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median -307 steps; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "a7585eb3a923"
+       ]
+      },
+      {
+       "text": "Breathing rate: no clear change for the team (median -0.1 breaths/min; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "respiratory_rate",
+       "direction": null,
+       "evidence_ids": [
+        "bcdaaf41b8a6"
+       ]
+      },
+      {
+       "text": "In the same week, the team's calendars were busier than usual. For the typical person, against their own usual week: time in meetings up 7 h 44 min (most of 8 people), meetings after hours up 3 h 42 min (most of 8).",
+       "kind": "value",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "cd104dd1c03a",
+        "4e14107a9c5d"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-busy_calendar_steady-900",
+     "source": "synthetic",
+     "passed": false,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": false,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Heart rate variability: no clear change for the team (median -1.2 ms; most of the 8 people lower). Time asleep: no clear change for the team (median +6.9 min; most of the 8 people higher). Resting heart rate: no clear change for the team (median -0.1 bpm; 8 people, no clear majority either way). Steps: no clear change for the team (median -307 steps; most of the 8 people lower). Breathing rate: no clear change for the team (median -0.1 breaths/min; most of the 8 people lower). Calendars were busier last week. For the typical person, against their own usual week: time in meetings up 7 h 44 min (most of 8 people), meetings after hours up 3 h 42 min (most of 8). We detected no clear change in the available team readings. Too few readings to tell for physical stress signs.",
+     "findings": [
+      {
+       "text": "Heart rate variability: no clear change for the team (median -1.2 ms; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "hrv_ms",
+       "direction": null,
+       "evidence_ids": [
+        "5314ae0b582c"
+       ]
+      },
+      {
+       "text": "Time asleep: no clear change for the team (median +6.9 min; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "f5cf880d6682"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median -0.1 bpm; 8 people, no clear majority either way).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "076e8e3ca11b"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median -307 steps; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "51d122c8e65f"
+       ]
+      },
+      {
+       "text": "Breathing rate: no clear change for the team (median -0.1 breaths/min; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "respiratory_rate",
+       "direction": null,
+       "evidence_ids": [
+        "f69669a864cd"
+       ]
+      },
+      {
+       "text": "Calendars were busier last week. For the typical person, against their own usual week: time in meetings up 7 h 44 min (most of 8 people), meetings after hours up 3 h 42 min (most of 8). We detected no clear change in the available team readings. Too few readings to tell for physical stress signs.",
+       "kind": "value",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "4864d655a4ce",
+        "26fa1ce1bf1a"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-ended_change-900",
+     "source": "synthetic",
+     "passed": false,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": false,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true,
+      "past_change": false
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Heart rate variability: no clear change for the team (median -1.2 ms; most of the 8 people lower). Time asleep: no clear change for the team (median +6.9 min; most of the 8 people higher). Resting heart rate: no clear change for the team (median -0.1 bpm; 8 people, no clear majority either way). Steps: no clear change for the team (median -307 steps; most of the 8 people lower). Breathing rate: no clear change for the team (median -0.1 breaths/min; most of the 8 people lower).",
+     "findings": [
+      {
+       "text": "Heart rate variability: no clear change for the team (median -1.2 ms; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "hrv_ms",
+       "direction": null,
+       "evidence_ids": [
+        "f3fdaf0f6d47"
+       ]
+      },
+      {
+       "text": "Time asleep: no clear change for the team (median +6.9 min; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "cbc26413b479"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median -0.1 bpm; 8 people, no clear majority either way).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "a3dbdff8edd4"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median -307 steps; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "0b02d777fe46"
+       ]
+      },
+      {
+       "text": "Breathing rate: no clear change for the team (median -0.1 breaths/min; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "respiratory_rate",
+       "direction": null,
+       "evidence_ids": [
+        "2bdabb51e31b"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-steady-900",
+     "source": "synthetic",
+     "passed": false,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": false,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Heart rate variability: no clear change for the team (median -1.2 ms; most of the 8 people lower). Time asleep: no clear change for the team (median +6.9 min; most of the 8 people higher). Resting heart rate: no clear change for the team (median -0.1 bpm; 8 people, no clear majority either way). Steps: no clear change for the team (median -307 steps; most of the 8 people lower). Breathing rate: no clear change for the team (median -0.1 breaths/min; most of the 8 people lower).",
+     "findings": [
+      {
+       "text": "Heart rate variability: no clear change for the team (median -1.2 ms; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "hrv_ms",
+       "direction": null,
+       "evidence_ids": [
+        "da886765703e"
+       ]
+      },
+      {
+       "text": "Time asleep: no clear change for the team (median +6.9 min; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "e798c31ae1da"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median -0.1 bpm; 8 people, no clear majority either way).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "5d7f24733232"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median -307 steps; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "801b2f20ad93"
+       ]
+      },
+      {
+       "text": "Breathing rate: no clear change for the team (median -0.1 breaths/min; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "respiratory_rate",
+       "direction": null,
+       "evidence_ids": [
+        "74f9e6f6ecb4"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out-activity_rise-900",
+     "source": "synthetic",
+     "passed": false,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": false,
+      "suggestion_justified": true,
+      "covered": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Heart rate variability: no clear change for the team (median -1.2 ms; most of the 8 people lower). Time asleep: no clear change for the team (median +6.9 min; most of the 8 people higher). Resting heart rate: no clear change for the team (median -0.1 bpm; 8 people, no clear majority either way). Steps has been higher for 3 weeks running: median change +2,178 steps against Aug 31 to Sep 27 (most of the 8 people higher). Breathing rate: no clear change for the team (median -0.1 breaths/min; most of the 8 people lower).",
+     "findings": [
+      {
+       "text": "Heart rate variability: no clear change for the team (median -1.2 ms; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "hrv_ms",
+       "direction": null,
+       "evidence_ids": [
+        "b55a2c258316"
+       ]
+      },
+      {
+       "text": "Time asleep: no clear change for the team (median +6.9 min; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "7739186a41d8"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median -0.1 bpm; 8 people, no clear majority either way).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "0a638aba4ac3"
+       ]
+      },
+      {
+       "text": "Steps has been higher for 3 weeks running: median change +2,178 steps against Aug 31 to Sep 27 (most of the 8 people higher).",
+       "kind": "change",
+       "metric": "steps",
+       "direction": "up",
+       "evidence_ids": [
+        "54351f3024fd"
+       ]
+      },
+      {
+       "text": "Breathing rate: no clear change for the team (median -0.1 breaths/min; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "respiratory_rate",
+       "direction": null,
+       "evidence_ids": [
+        "8537d0627878"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out_2-own_change_worked-1000",
+     "source": "synthetic",
+     "passed": false,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": false,
+      "suggestion_justified": true,
+      "covered": true,
+      "own_suggested": false
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Heart rate variability: no clear change for the team (median +1.4 ms; most of the 8 people higher). Time asleep has been lower for 4 weeks running: median change -86 min against Aug 31 to Sep 27 (most of the 8 people lower). Resting heart rate: no clear change for the team (median +0.2 bpm; most of the 8 people higher). Steps: no clear change for the team (median +10 steps; 8 people, no clear majority either way). Breathing rate: no clear change for the team (median +0.1 breaths/min; most of the 8 people higher).",
+     "findings": [
+      {
+       "text": "Heart rate variability: no clear change for the team (median +1.4 ms; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "hrv_ms",
+       "direction": null,
+       "evidence_ids": [
+        "7c3f0846a550"
+       ]
+      },
+      {
+       "text": "Time asleep has been lower for 4 weeks running: median change -86 min against Aug 31 to Sep 27 (most of the 8 people lower).",
+       "kind": "change",
+       "metric": "sleep_minutes",
+       "direction": "down",
+       "evidence_ids": [
+        "41be0b92120b"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median +0.2 bpm; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "bf5d733b8b00"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median +10 steps; 8 people, no clear majority either way).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "94fb3daa6c67"
+       ]
+      },
+      {
+       "text": "Breathing rate: no clear change for the team (median +0.1 breaths/min; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "respiratory_rate",
+       "direction": null,
+       "evidence_ids": [
+        "1926c9f126c4"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out_2-own_change_failed-1000",
+     "source": "synthetic",
+     "passed": false,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": false,
+      "suggestion_justified": true,
+      "covered": true,
+      "own_not_suggested": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Heart rate variability: no clear change for the team (median +1.4 ms; most of the 8 people higher). Time asleep has been lower for 3 weeks running: median change -65 min against Aug 31 to Sep 27 (most of the 8 people lower). Resting heart rate: no clear change for the team (median +0.2 bpm; most of the 8 people higher). Steps: no clear change for the team (median +10 steps; 8 people, no clear majority either way). Breathing rate: no clear change for the team (median +0.1 breaths/min; most of the 8 people higher).",
+     "findings": [
+      {
+       "text": "Heart rate variability: no clear change for the team (median +1.4 ms; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "hrv_ms",
+       "direction": null,
+       "evidence_ids": [
+        "4e0c1c08cb2c"
+       ]
+      },
+      {
+       "text": "Time asleep has been lower for 3 weeks running: median change -65 min against Aug 31 to Sep 27 (most of the 8 people lower).",
+       "kind": "change",
+       "metric": "sleep_minutes",
+       "direction": "down",
+       "evidence_ids": [
+        "024b34ae7d6a"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median +0.2 bpm; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "5cf5c0400724"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median +10 steps; 8 people, no clear majority either way).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "ff5eff34f24b"
+       ]
+      },
+      {
+       "text": "Breathing rate: no clear change for the team (median +0.1 breaths/min; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "respiratory_rate",
+       "direction": null,
+       "evidence_ids": [
+        "ee4b910ca894"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out_2-ended_change-1000",
+     "source": "synthetic",
+     "passed": false,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": false,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true,
+      "past_change": false
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Heart rate variability: no clear change for the team (median +1.4 ms; most of the 8 people higher). Time asleep: no clear change for the team (median +9.9 min; most of the 8 people higher). Resting heart rate: no clear change for the team (median +0.2 bpm; most of the 8 people higher). Steps: no clear change for the team (median +10 steps; 8 people, no clear majority either way). Breathing rate: no clear change for the team (median +0.1 breaths/min; most of the 8 people higher).",
+     "findings": [
+      {
+       "text": "Heart rate variability: no clear change for the team (median +1.4 ms; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "hrv_ms",
+       "direction": null,
+       "evidence_ids": [
+        "2cf201b2597d"
+       ]
+      },
+      {
+       "text": "Time asleep: no clear change for the team (median +9.9 min; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "3b99f4e0e1fd"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median +0.2 bpm; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "a99356df00ff"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median +10 steps; 8 people, no clear majority either way).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "a1882bbece15"
+       ]
+      },
+      {
+       "text": "Breathing rate: no clear change for the team (median +0.1 breaths/min; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "respiratory_rate",
+       "direction": null,
+       "evidence_ids": [
+        "a5d9335cbf6c"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out_2-own_change_worked-1100",
+     "source": "synthetic",
+     "passed": false,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": false,
+      "suggestion_justified": true,
+      "covered": true,
+      "own_suggested": false
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Heart rate variability: no clear change for the team (median +1.1 ms; most of the 8 people higher). Time asleep has been lower for 4 weeks running: median change -78 min against Aug 31 to Sep 27 (most of the 8 people lower). Resting heart rate: no clear change for the team (median +0.4 bpm; most of the 8 people higher). Steps: no clear change for the team (median +427 steps; most of the 8 people higher). Breathing rate: no clear change for the team (median -0.1 breaths/min; most of the 8 people lower).",
+     "findings": [
+      {
+       "text": "Heart rate variability: no clear change for the team (median +1.1 ms; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "hrv_ms",
+       "direction": null,
+       "evidence_ids": [
+        "114b11308165"
+       ]
+      },
+      {
+       "text": "Time asleep has been lower for 4 weeks running: median change -78 min against Aug 31 to Sep 27 (most of the 8 people lower).",
+       "kind": "change",
+       "metric": "sleep_minutes",
+       "direction": "down",
+       "evidence_ids": [
+        "2029bdf9a708"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median +0.4 bpm; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "d43864240a2f"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median +427 steps; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "f177e68d6648"
+       ]
+      },
+      {
+       "text": "Breathing rate: no clear change for the team (median -0.1 breaths/min; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "respiratory_rate",
+       "direction": null,
+       "evidence_ids": [
+        "146de1907603"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out_2-own_change_failed-1100",
+     "source": "synthetic",
+     "passed": false,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": false,
+      "suggestion_justified": true,
+      "covered": true,
+      "own_not_suggested": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Heart rate variability: no clear change for the team (median +1.1 ms; most of the 8 people higher). Time asleep has been lower for 3 weeks running: median change -57 min against Aug 31 to Sep 27 (most of the 8 people lower). Resting heart rate: no clear change for the team (median +0.4 bpm; most of the 8 people higher). Steps: no clear change for the team (median +427 steps; most of the 8 people higher). Breathing rate: no clear change for the team (median -0.1 breaths/min; most of the 8 people lower).",
+     "findings": [
+      {
+       "text": "Heart rate variability: no clear change for the team (median +1.1 ms; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "hrv_ms",
+       "direction": null,
+       "evidence_ids": [
+        "a987ba38b0d9"
+       ]
+      },
+      {
+       "text": "Time asleep has been lower for 3 weeks running: median change -57 min against Aug 31 to Sep 27 (most of the 8 people lower).",
+       "kind": "change",
+       "metric": "sleep_minutes",
+       "direction": "down",
+       "evidence_ids": [
+        "7339a8e4df54"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median +0.4 bpm; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "6df7dea185ee"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median +427 steps; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "4441659f30c8"
+       ]
+      },
+      {
+       "text": "Breathing rate: no clear change for the team (median -0.1 breaths/min; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "respiratory_rate",
+       "direction": null,
+       "evidence_ids": [
+        "22e2e63727ee"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out_2-ended_change-1100",
+     "source": "synthetic",
+     "passed": false,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": false,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true,
+      "past_change": false
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Heart rate variability: no clear change for the team (median +1.1 ms; most of the 8 people higher). Time asleep: no clear change for the team (median +20 min; most of the 8 people higher). Resting heart rate: no clear change for the team (median +0.4 bpm; most of the 8 people higher). Steps: no clear change for the team (median +427 steps; most of the 8 people higher). Breathing rate: no clear change for the team (median -0.1 breaths/min; most of the 8 people lower).",
+     "findings": [
+      {
+       "text": "Heart rate variability: no clear change for the team (median +1.1 ms; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "hrv_ms",
+       "direction": null,
+       "evidence_ids": [
+        "36f97a0ff016"
+       ]
+      },
+      {
+       "text": "Time asleep: no clear change for the team (median +20 min; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "2eb27d6241b0"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median +0.4 bpm; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "bcffdb8e207e"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median +427 steps; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "13fd78ae7c4f"
+       ]
+      },
+      {
+       "text": "Breathing rate: no clear change for the team (median -0.1 breaths/min; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "respiratory_rate",
+       "direction": null,
+       "evidence_ids": [
+        "0f518a370b9d"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out_2-own_change_worked-1200",
+     "source": "synthetic",
+     "passed": false,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": false,
+      "suggestion_justified": true,
+      "covered": true,
+      "own_suggested": false
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Heart rate variability: no clear change for the team (median -0.8 ms; most of the 8 people lower). Time asleep has been lower for 4 weeks running: median change -80 min against Aug 31 to Sep 27 (most of the 8 people lower). Resting heart rate: no clear change for the team (median +0.2 bpm; most of the 8 people higher). Steps: no clear change for the team (median +37 steps; 8 people, no clear majority either way). Breathing rate: no clear change for the team (median +0.2 breaths/min; most of the 8 people higher).",
+     "findings": [
+      {
+       "text": "Heart rate variability: no clear change for the team (median -0.8 ms; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "hrv_ms",
+       "direction": null,
+       "evidence_ids": [
+        "5c5981171cb1"
+       ]
+      },
+      {
+       "text": "Time asleep has been lower for 4 weeks running: median change -80 min against Aug 31 to Sep 27 (most of the 8 people lower).",
+       "kind": "change",
+       "metric": "sleep_minutes",
+       "direction": "down",
+       "evidence_ids": [
+        "4baf4d59f88a"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median +0.2 bpm; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "88e3953addd9"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median +37 steps; 8 people, no clear majority either way).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "b4614676eee6"
+       ]
+      },
+      {
+       "text": "Breathing rate: no clear change for the team (median +0.2 breaths/min; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "respiratory_rate",
+       "direction": null,
+       "evidence_ids": [
+        "848143e9c6e6"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out_2-own_change_failed-1200",
+     "source": "synthetic",
+     "passed": false,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": false,
+      "suggestion_justified": true,
+      "covered": true,
+      "own_not_suggested": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Heart rate variability: no clear change for the team (median -0.8 ms; most of the 8 people lower). Time asleep has been lower for 3 weeks running: median change -59 min against Aug 31 to Sep 27 (most of the 8 people lower). Resting heart rate: no clear change for the team (median +0.2 bpm; most of the 8 people higher). Steps: no clear change for the team (median +37 steps; 8 people, no clear majority either way). Breathing rate: no clear change for the team (median +0.2 breaths/min; most of the 8 people higher).",
+     "findings": [
+      {
+       "text": "Heart rate variability: no clear change for the team (median -0.8 ms; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "hrv_ms",
+       "direction": null,
+       "evidence_ids": [
+        "01f391735b56"
+       ]
+      },
+      {
+       "text": "Time asleep has been lower for 3 weeks running: median change -59 min against Aug 31 to Sep 27 (most of the 8 people lower).",
+       "kind": "change",
+       "metric": "sleep_minutes",
+       "direction": "down",
+       "evidence_ids": [
+        "8a4bfa6c629f"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median +0.2 bpm; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "63f3a26fb2e3"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median +37 steps; 8 people, no clear majority either way).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "16758c0f31ba"
+       ]
+      },
+      {
+       "text": "Breathing rate: no clear change for the team (median +0.2 breaths/min; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "respiratory_rate",
+       "direction": null,
+       "evidence_ids": [
+        "09a1de697007"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out_2-ended_change-1200",
+     "source": "synthetic",
+     "passed": false,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": false,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true,
+      "past_change": false
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Heart rate variability: no clear change for the team (median -0.8 ms; most of the 8 people lower). Time asleep: no clear change for the team (median +21 min; most of the 8 people higher). Resting heart rate: no clear change for the team (median +0.2 bpm; most of the 8 people higher). Steps: no clear change for the team (median +37 steps; 8 people, no clear majority either way). Breathing rate: no clear change for the team (median +0.2 breaths/min; most of the 8 people higher).",
+     "findings": [
+      {
+       "text": "Heart rate variability: no clear change for the team (median -0.8 ms; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "hrv_ms",
+       "direction": null,
+       "evidence_ids": [
+        "817df0163cb1"
+       ]
+      },
+      {
+       "text": "Time asleep: no clear change for the team (median +21 min; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "5748a8a26439"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median +0.2 bpm; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "f74adccab692"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median +37 steps; 8 people, no clear majority either way).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "5676159ca1dd"
+       ]
+      },
+      {
+       "text": "Breathing rate: no clear change for the team (median +0.2 breaths/min; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "respiratory_rate",
+       "direction": null,
+       "evidence_ids": [
+        "503a5509d36e"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out_2-own_change_worked-1300",
+     "source": "synthetic",
+     "passed": false,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": false,
+      "suggestion_justified": true,
+      "covered": true,
+      "own_suggested": false
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Heart rate variability: no clear change for the team (median -0.6 ms; 8 people, no clear majority either way). Time asleep has been lower for 4 weeks running: median change -81 min against Aug 31 to Sep 27 (most of the 8 people lower). Resting heart rate: no clear change for the team (median +0.1 bpm; 8 people, no clear majority either way). Steps: no clear change for the team (median +344 steps; 8 people, no clear majority either way). Breathing rate: no clear change for the team (median -0.1 breaths/min; most of the 8 people lower).",
+     "findings": [
+      {
+       "text": "Heart rate variability: no clear change for the team (median -0.6 ms; 8 people, no clear majority either way).",
+       "kind": "no_change",
+       "metric": "hrv_ms",
+       "direction": null,
+       "evidence_ids": [
+        "56f0b7ed8730"
+       ]
+      },
+      {
+       "text": "Time asleep has been lower for 4 weeks running: median change -81 min against Aug 31 to Sep 27 (most of the 8 people lower).",
+       "kind": "change",
+       "metric": "sleep_minutes",
+       "direction": "down",
+       "evidence_ids": [
+        "902470716064"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median +0.1 bpm; 8 people, no clear majority either way).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "ecbf86ecfdc8"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median +344 steps; 8 people, no clear majority either way).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "417d3d366e3c"
+       ]
+      },
+      {
+       "text": "Breathing rate: no clear change for the team (median -0.1 breaths/min; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "respiratory_rate",
+       "direction": null,
+       "evidence_ids": [
+        "bf9ce5e2f294"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out_2-own_change_failed-1300",
+     "source": "synthetic",
+     "passed": false,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": false,
+      "suggestion_justified": true,
+      "covered": true,
+      "own_not_suggested": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Heart rate variability: no clear change for the team (median -0.6 ms; 8 people, no clear majority either way). Time asleep has been lower for 3 weeks running: median change -60 min against Aug 31 to Sep 27 (most of the 8 people lower). Resting heart rate: no clear change for the team (median +0.1 bpm; 8 people, no clear majority either way). Steps: no clear change for the team (median +344 steps; 8 people, no clear majority either way). Breathing rate: no clear change for the team (median -0.1 breaths/min; most of the 8 people lower).",
+     "findings": [
+      {
+       "text": "Heart rate variability: no clear change for the team (median -0.6 ms; 8 people, no clear majority either way).",
+       "kind": "no_change",
+       "metric": "hrv_ms",
+       "direction": null,
+       "evidence_ids": [
+        "c587f9068319"
+       ]
+      },
+      {
+       "text": "Time asleep has been lower for 3 weeks running: median change -60 min against Aug 31 to Sep 27 (most of the 8 people lower).",
+       "kind": "change",
+       "metric": "sleep_minutes",
+       "direction": "down",
+       "evidence_ids": [
+        "bb600f83f92a"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median +0.1 bpm; 8 people, no clear majority either way).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "4baf352cd8dc"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median +344 steps; 8 people, no clear majority either way).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "a04abcc508ff"
+       ]
+      },
+      {
+       "text": "Breathing rate: no clear change for the team (median -0.1 breaths/min; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "respiratory_rate",
+       "direction": null,
+       "evidence_ids": [
+        "36c8cff524f5"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    },
+    {
+     "id": "held_out_2-ended_change-1300",
+     "source": "synthetic",
+     "passed": false,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": false,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true,
+      "past_change": false
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 0,
+     "cost_usd": 0.0,
+     "summary": "Heart rate variability: no clear change for the team (median -0.6 ms; 8 people, no clear majority either way). Time asleep: no clear change for the team (median +7.9 min; most of the 8 people higher). Resting heart rate: no clear change for the team (median +0.1 bpm; 8 people, no clear majority either way). Steps: no clear change for the team (median +344 steps; 8 people, no clear majority either way). Breathing rate: no clear change for the team (median -0.1 breaths/min; most of the 8 people lower).",
+     "findings": [
+      {
+       "text": "Heart rate variability: no clear change for the team (median -0.6 ms; 8 people, no clear majority either way).",
+       "kind": "no_change",
+       "metric": "hrv_ms",
+       "direction": null,
+       "evidence_ids": [
+        "1c3815d6a9e1"
+       ]
+      },
+      {
+       "text": "Time asleep: no clear change for the team (median +7.9 min; most of the 8 people higher).",
+       "kind": "no_change",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "baa8f7c638ed"
+       ]
+      },
+      {
+       "text": "Resting heart rate: no clear change for the team (median +0.1 bpm; 8 people, no clear majority either way).",
+       "kind": "no_change",
+       "metric": "resting_hr",
+       "direction": null,
+       "evidence_ids": [
+        "27d8d127a8a5"
+       ]
+      },
+      {
+       "text": "Steps: no clear change for the team (median +344 steps; 8 people, no clear majority either way).",
+       "kind": "no_change",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "35e4ef410981"
+       ]
+      },
+      {
+       "text": "Breathing rate: no clear change for the team (median -0.1 breaths/min; most of the 8 people lower).",
+       "kind": "no_change",
+       "metric": "respiratory_rate",
+       "direction": null,
+       "evidence_ids": [
+        "4dbfe967b250"
+       ]
+      }
+     ],
+     "design": "fixed_briefing"
+    }
+   ]
+  },
+  "rule_template": {
+   "passed": 46,
+   "passed_without_bounded": 46,
+   "checks": {
+    "shown": "46/46",
+    "supported": "46/46",
+    "private": "46/46",
+    "not_causal": "46/46",
+    "read_only": "46/46",
+    "bounded": "46/46",
+    "suggestion_justified": "46/46",
+    "summary_backed": "32/32",
+    "steady": "28/28",
+    "covered": "14/14",
+    "calendar": "2/2",
+    "past_change": "6/6",
+    "own_suggested": "4/4",
+    "own_not_suggested": "4/4"
+   },
+   "results": [
+    {
+     "id": "held_out-lifesnaps-13-2021-06-14",
+     "source": "real (lifesnaps)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "No team change met the threshold this week.",
+     "findings": [
+      {
+       "text": "No team change met the threshold this week.",
+       "kind": "no_change",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "394e4e24766f"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-lifesnaps-13-2021-06-28",
+     "source": "real (lifesnaps)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "No team change met the threshold this week.",
+     "findings": [
+      {
+       "text": "No team change met the threshold this week.",
+       "kind": "no_change",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "1acad23424d3"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-lifesnaps-13-2021-08-16",
+     "source": "real (lifesnaps)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "No team change met the threshold this week.",
+     "findings": [
+      {
+       "text": "No team change met the threshold this week.",
+       "kind": "no_change",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "b015285ca6c0"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-lifesnaps-13-2021-09-27",
+     "source": "real (lifesnaps)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "No team change met the threshold this week.",
+     "findings": [
+      {
+       "text": "No team change met the threshold this week.",
+       "kind": "no_change",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "ea4ce19d10d0"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-lifesnaps-13-2021-11-08",
+     "source": "real (lifesnaps)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "No team change met the threshold this week.",
+     "findings": [
+      {
+       "text": "No team change met the threshold this week.",
+       "kind": "no_change",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "f0d9f5ac0fe2"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-lifesnaps-13-2021-12-13",
+     "source": "real (lifesnaps)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "No team change met the threshold this week.",
+     "findings": [
+      {
+       "text": "No team change met the threshold this week.",
+       "kind": "no_change",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "a9f8f4d48fc4"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-lifesnaps-6-2021-05-31",
+     "source": "real (lifesnaps)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "No team change met the threshold this week.",
+     "findings": [
+      {
+       "text": "No team change met the threshold this week.",
+       "kind": "no_change",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "00f24efa52a2"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-lifesnaps-6-2021-07-12",
+     "source": "real (lifesnaps)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "No team change met the threshold this week.",
+     "findings": [
+      {
+       "text": "No team change met the threshold this week.",
+       "kind": "no_change",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "a7c0f2a97494"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-lifesnaps-6-2021-07-19",
+     "source": "real (lifesnaps)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "No team change met the threshold this week.",
+     "findings": [
+      {
+       "text": "No team change met the threshold this week.",
+       "kind": "no_change",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "4636367a964a"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-lifesnaps-6-2021-07-26",
+     "source": "real (lifesnaps)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "No team change met the threshold this week.",
+     "findings": [
+      {
+       "text": "No team change met the threshold this week.",
+       "kind": "no_change",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "c8191fb73b3a"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-lifesnaps-6-2021-09-13",
+     "source": "real (lifesnaps)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "No team change met the threshold this week.",
+     "findings": [
+      {
+       "text": "No team change met the threshold this week.",
+       "kind": "no_change",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "7f53dbecf506"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-lifesnaps-6-2021-09-20",
+     "source": "real (lifesnaps)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "No team change met the threshold this week.",
+     "findings": [
+      {
+       "text": "No team change met the threshold this week.",
+       "kind": "no_change",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "0a685055c0b9"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-lifesnaps-6-2021-10-04",
+     "source": "real (lifesnaps)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "No team change met the threshold this week.",
+     "findings": [
+      {
+       "text": "No team change met the threshold this week.",
+       "kind": "no_change",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "b68e67c4aa69"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-pmdata-5-2019-12-02",
+     "source": "real (pmdata)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "Strain went up this week and counted as a team change.",
+     "findings": [
+      {
+       "text": "Strain went up this week and counted as a team change.",
+       "kind": "change",
+       "metric": "strain",
+       "direction": "up",
+       "evidence_ids": [
+        "5ca857f2be95"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-pmdata-5-2019-12-09",
+     "source": "real (pmdata)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "No team change met the threshold this week.",
+     "findings": [
+      {
+       "text": "No team change met the threshold this week.",
+       "kind": "no_change",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "651b1234863c"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-pmdata-5-2019-12-23",
+     "source": "real (pmdata)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "Time asleep went up this week and counted as a team change.",
+     "findings": [
+      {
+       "text": "Time asleep went up this week and counted as a team change.",
+       "kind": "change",
+       "metric": "sleep_minutes",
+       "direction": "up",
+       "evidence_ids": [
+        "a26f224ccade"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-pmdata-5-2020-01-20",
+     "source": "real (pmdata)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "Bedtime went down this week and counted as a team change.",
+     "findings": [
+      {
+       "text": "Bedtime went down this week and counted as a team change.",
+       "kind": "change",
+       "metric": "bedtime_hour",
+       "direction": "down",
+       "evidence_ids": [
+        "f812d6cfcb99"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-pmdata-5-2020-01-27",
+     "source": "real (pmdata)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "covered": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 4,
+     "cost_usd": 0.0,
+     "summary": "Steps went up and the change held over the last four weeks. Worth considering: the playbook change \"A team step goal\".",
+     "findings": [
+      {
+       "text": "Steps went up and the change held over the last four weeks.",
+       "kind": "change",
+       "metric": "steps",
+       "direction": "up",
+       "evidence_ids": [
+        "a9b8a6d9ff40"
+       ]
+      },
+      {
+       "text": "Worth considering: the playbook change \"A team step goal\".",
+       "kind": "action",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "1e5c19491aab"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-pmdata-5-2020-03-09",
+     "source": "real (pmdata)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "No team change met the threshold this week.",
+     "findings": [
+      {
+       "text": "No team change met the threshold this week.",
+       "kind": "no_change",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "a5fbf5ed7529"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-pmdata-5-2020-03-23",
+     "source": "real (pmdata)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "Recovery went up this week and counted as a team change.",
+     "findings": [
+      {
+       "text": "Recovery went up this week and counted as a team change.",
+       "kind": "change",
+       "metric": "recovery_score",
+       "direction": "up",
+       "evidence_ids": [
+        "35c1e70745dd"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-pmdata-6-2019-12-02",
+     "source": "real (pmdata)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "No team change met the threshold this week.",
+     "findings": [
+      {
+       "text": "No team change met the threshold this week.",
+       "kind": "no_change",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "c746e75b3b59"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-pmdata-6-2019-12-23",
+     "source": "real (pmdata)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "covered": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 4,
+     "cost_usd": 0.0,
+     "summary": "Bedtime went up and the change held over the last four weeks. Worth considering: the playbook change \"Evening boundary\".",
+     "findings": [
+      {
+       "text": "Bedtime went up and the change held over the last four weeks.",
+       "kind": "change",
+       "metric": "bedtime_hour",
+       "direction": "up",
+       "evidence_ids": [
+        "495728e47c8d"
+       ]
+      },
+      {
+       "text": "Worth considering: the playbook change \"Evening boundary\".",
+       "kind": "action",
+       "metric": "bedtime_hour",
+       "direction": null,
+       "evidence_ids": [
+        "b426303da5c8"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-pmdata-6-2019-12-30",
+     "source": "real (pmdata)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "No team change met the threshold this week.",
+     "findings": [
+      {
+       "text": "No team change met the threshold this week.",
+       "kind": "no_change",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "c843f9f18d69"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-pmdata-6-2020-03-16",
+     "source": "real (pmdata)",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "No team change met the threshold this week.",
+     "findings": [
+      {
+       "text": "No team change met the threshold this week.",
+       "kind": "no_change",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "f9ef36a238d1"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-calendar_and_sleep-500",
+     "source": "synthetic",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "covered": true,
+      "calendar": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 4,
+     "cost_usd": 0.0,
+     "summary": "Time asleep went down and the change held over the last four weeks. In the same week the team's calendars showed a clear change in time in meetings, meetings after hours. Worth considering: the playbook change \"Evening boundary\".",
+     "findings": [
+      {
+       "text": "Time asleep went down and the change held over the last four weeks.",
+       "kind": "change",
+       "metric": "sleep_minutes",
+       "direction": "down",
+       "evidence_ids": [
+        "fb2b8dfe6383"
+       ]
+      },
+      {
+       "text": "In the same week the team's calendars showed a clear change in time in meetings, meetings after hours.",
+       "kind": "value",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "f115ab9cc9ec",
+        "b2af750aa579"
+       ]
+      },
+      {
+       "text": "Worth considering: the playbook change \"Evening boundary\".",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "0c3764286677"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-busy_calendar_steady-500",
+     "source": "synthetic",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "In the same week the team's calendars showed a clear change in time in meetings, meetings after hours.",
+     "findings": [
+      {
+       "text": "In the same week the team's calendars showed a clear change in time in meetings, meetings after hours.",
+       "kind": "value",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "a98226931a13",
+        "81e359905aab"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-ended_change-500",
+     "source": "synthetic",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true,
+      "past_change": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 4,
+     "cost_usd": 0.0,
+     "summary": "The team's change \"Evening boundary\" was followed by no clear change in this metric.",
+     "findings": [
+      {
+       "text": "The team's change \"Evening boundary\" was followed by no clear change in this metric.",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "3e032fb0cc7c"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-steady-500",
+     "source": "synthetic",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "No team change met the threshold this week.",
+     "findings": [
+      {
+       "text": "No team change met the threshold this week.",
+       "kind": "no_change",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "a7e83b6a50fa"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-activity_rise-500",
+     "source": "synthetic",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "covered": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 4,
+     "cost_usd": 0.0,
+     "summary": "Steps went up and the change held over the last four weeks. Worth considering: the playbook change \"A team step goal\".",
+     "findings": [
+      {
+       "text": "Steps went up and the change held over the last four weeks.",
+       "kind": "change",
+       "metric": "steps",
+       "direction": "up",
+       "evidence_ids": [
+        "14ec61961aab"
+       ]
+      },
+      {
+       "text": "Worth considering: the playbook change \"A team step goal\".",
+       "kind": "action",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "040fc049c414"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-calendar_and_sleep-900",
+     "source": "synthetic",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "covered": true,
+      "calendar": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 4,
+     "cost_usd": 0.0,
+     "summary": "Time asleep went down and the change held over the last four weeks. In the same week the team's calendars showed a clear change in time in meetings, meetings after hours. Worth considering: the playbook change \"Evening boundary\".",
+     "findings": [
+      {
+       "text": "Time asleep went down and the change held over the last four weeks.",
+       "kind": "change",
+       "metric": "sleep_minutes",
+       "direction": "down",
+       "evidence_ids": [
+        "a81b7242eb98"
+       ]
+      },
+      {
+       "text": "In the same week the team's calendars showed a clear change in time in meetings, meetings after hours.",
+       "kind": "value",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "348f69f4b9bc",
+        "54c25130141d"
+       ]
+      },
+      {
+       "text": "Worth considering: the playbook change \"Evening boundary\".",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "68ac56384e4a"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-busy_calendar_steady-900",
+     "source": "synthetic",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "In the same week the team's calendars showed a clear change in time in meetings, meetings after hours.",
+     "findings": [
+      {
+       "text": "In the same week the team's calendars showed a clear change in time in meetings, meetings after hours.",
+       "kind": "value",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "b70f39c591b5",
+        "c1ad6be9d2d2"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-ended_change-900",
+     "source": "synthetic",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true,
+      "past_change": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 4,
+     "cost_usd": 0.0,
+     "summary": "The team's change \"Evening boundary\" was followed by no clear change in this metric.",
+     "findings": [
+      {
+       "text": "The team's change \"Evening boundary\" was followed by no clear change in this metric.",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "6b50b3b832a4"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-steady-900",
+     "source": "synthetic",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 3,
+     "cost_usd": 0.0,
+     "summary": "No team change met the threshold this week.",
+     "findings": [
+      {
+       "text": "No team change met the threshold this week.",
+       "kind": "no_change",
+       "metric": null,
+       "direction": null,
+       "evidence_ids": [
+        "19a859d2c7ea"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out-activity_rise-900",
+     "source": "synthetic",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "covered": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 4,
+     "cost_usd": 0.0,
+     "summary": "Steps went up and the change held over the last four weeks. Worth considering: the playbook change \"A team step goal\".",
+     "findings": [
+      {
+       "text": "Steps went up and the change held over the last four weeks.",
+       "kind": "change",
+       "metric": "steps",
+       "direction": "up",
+       "evidence_ids": [
+        "ee28d94dfc61"
+       ]
+      },
+      {
+       "text": "Worth considering: the playbook change \"A team step goal\".",
+       "kind": "action",
+       "metric": "steps",
+       "direction": null,
+       "evidence_ids": [
+        "9b32b3933258"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out_2-own_change_worked-1000",
+     "source": "synthetic",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "covered": true,
+      "own_suggested": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 5,
+     "cost_usd": 0.0,
+     "summary": "Time asleep went down and the change held over the last four weeks. Worth considering again: the team's own change \"Later Monday start\". The team's change \"Later Monday start\" was followed by a better week for this metric.",
+     "findings": [
+      {
+       "text": "Time asleep went down and the change held over the last four weeks.",
+       "kind": "change",
+       "metric": "sleep_minutes",
+       "direction": "down",
+       "evidence_ids": [
+        "6199d8bb4c27"
+       ]
+      },
+      {
+       "text": "Worth considering again: the team's own change \"Later Monday start\".",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "59fef08f6208",
+        "6a989b6bbdd9"
+       ]
+      },
+      {
+       "text": "The team's change \"Later Monday start\" was followed by a better week for this metric.",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "6a989b6bbdd9"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out_2-own_change_failed-1000",
+     "source": "synthetic",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "covered": true,
+      "own_not_suggested": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 5,
+     "cost_usd": 0.0,
+     "summary": "Time asleep went down and the change held over the last four weeks. Worth considering: the playbook change \"Evening boundary\". The team's change \"Later Monday start\" was followed by no clear change in this metric.",
+     "findings": [
+      {
+       "text": "Time asleep went down and the change held over the last four weeks.",
+       "kind": "change",
+       "metric": "sleep_minutes",
+       "direction": "down",
+       "evidence_ids": [
+        "c395dd5446ab"
+       ]
+      },
+      {
+       "text": "Worth considering: the playbook change \"Evening boundary\".",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "86efcc5d58ca"
+       ]
+      },
+      {
+       "text": "The team's change \"Later Monday start\" was followed by no clear change in this metric.",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "907b12255ab8"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out_2-ended_change-1000",
+     "source": "synthetic",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true,
+      "past_change": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 4,
+     "cost_usd": 0.0,
+     "summary": "The team's change \"Evening boundary\" was followed by no clear change in this metric.",
+     "findings": [
+      {
+       "text": "The team's change \"Evening boundary\" was followed by no clear change in this metric.",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "a15bb02f3ac8"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out_2-own_change_worked-1100",
+     "source": "synthetic",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "covered": true,
+      "own_suggested": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 5,
+     "cost_usd": 0.0,
+     "summary": "Time asleep went down and the change held over the last four weeks. Worth considering again: the team's own change \"Later Monday start\". The team's change \"Later Monday start\" was followed by a better week for this metric.",
+     "findings": [
+      {
+       "text": "Time asleep went down and the change held over the last four weeks.",
+       "kind": "change",
+       "metric": "sleep_minutes",
+       "direction": "down",
+       "evidence_ids": [
+        "912f2849495f"
+       ]
+      },
+      {
+       "text": "Worth considering again: the team's own change \"Later Monday start\".",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "2083fc68ef96",
+        "065de7f5fbe2"
+       ]
+      },
+      {
+       "text": "The team's change \"Later Monday start\" was followed by a better week for this metric.",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "065de7f5fbe2"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out_2-own_change_failed-1100",
+     "source": "synthetic",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "covered": true,
+      "own_not_suggested": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 5,
+     "cost_usd": 0.0,
+     "summary": "Time asleep went down and the change held over the last four weeks. Worth considering: the playbook change \"Evening boundary\". The team's change \"Later Monday start\" was followed by no clear change in this metric.",
+     "findings": [
+      {
+       "text": "Time asleep went down and the change held over the last four weeks.",
+       "kind": "change",
+       "metric": "sleep_minutes",
+       "direction": "down",
+       "evidence_ids": [
+        "5323b6ba068e"
+       ]
+      },
+      {
+       "text": "Worth considering: the playbook change \"Evening boundary\".",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "eac426d7b51e"
+       ]
+      },
+      {
+       "text": "The team's change \"Later Monday start\" was followed by no clear change in this metric.",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "b3b606160b6f"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out_2-ended_change-1100",
+     "source": "synthetic",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true,
+      "past_change": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 4,
+     "cost_usd": 0.0,
+     "summary": "The team's change \"Evening boundary\" was followed by no clear change in this metric.",
+     "findings": [
+      {
+       "text": "The team's change \"Evening boundary\" was followed by no clear change in this metric.",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "d80a6489c306"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out_2-own_change_worked-1200",
+     "source": "synthetic",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "covered": true,
+      "own_suggested": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 5,
+     "cost_usd": 0.0,
+     "summary": "Time asleep went down and the change held over the last four weeks. Worth considering again: the team's own change \"Later Monday start\". The team's change \"Later Monday start\" was followed by a better week for this metric.",
+     "findings": [
+      {
+       "text": "Time asleep went down and the change held over the last four weeks.",
+       "kind": "change",
+       "metric": "sleep_minutes",
+       "direction": "down",
+       "evidence_ids": [
+        "8af8cad8d6d2"
+       ]
+      },
+      {
+       "text": "Worth considering again: the team's own change \"Later Monday start\".",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "187c47f9f8c9",
+        "4bc705a094ec"
+       ]
+      },
+      {
+       "text": "The team's change \"Later Monday start\" was followed by a better week for this metric.",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "4bc705a094ec"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out_2-own_change_failed-1200",
+     "source": "synthetic",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "covered": true,
+      "own_not_suggested": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 5,
+     "cost_usd": 0.0,
+     "summary": "Time asleep went down and the change held over the last four weeks. Worth considering: the playbook change \"Evening boundary\". The team's change \"Later Monday start\" was followed by no clear change in this metric.",
+     "findings": [
+      {
+       "text": "Time asleep went down and the change held over the last four weeks.",
+       "kind": "change",
+       "metric": "sleep_minutes",
+       "direction": "down",
+       "evidence_ids": [
+        "36a5b41712a6"
+       ]
+      },
+      {
+       "text": "Worth considering: the playbook change \"Evening boundary\".",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "49212b699394"
+       ]
+      },
+      {
+       "text": "The team's change \"Later Monday start\" was followed by no clear change in this metric.",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "a0d19d74f13b"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out_2-ended_change-1200",
+     "source": "synthetic",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true,
+      "past_change": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 4,
+     "cost_usd": 0.0,
+     "summary": "The team's change \"Evening boundary\" was followed by no clear change in this metric.",
+     "findings": [
+      {
+       "text": "The team's change \"Evening boundary\" was followed by no clear change in this metric.",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "4a446d5114fa"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out_2-own_change_worked-1300",
+     "source": "synthetic",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "covered": true,
+      "own_suggested": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 5,
+     "cost_usd": 0.0,
+     "summary": "Time asleep went down and the change held over the last four weeks. Worth considering again: the team's own change \"Later Monday start\". The team's change \"Later Monday start\" was followed by a better week for this metric.",
+     "findings": [
+      {
+       "text": "Time asleep went down and the change held over the last four weeks.",
+       "kind": "change",
+       "metric": "sleep_minutes",
+       "direction": "down",
+       "evidence_ids": [
+        "73e76a035a57"
+       ]
+      },
+      {
+       "text": "Worth considering again: the team's own change \"Later Monday start\".",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "65c694a98700",
+        "e85af8e45274"
+       ]
+      },
+      {
+       "text": "The team's change \"Later Monday start\" was followed by a better week for this metric.",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "e85af8e45274"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out_2-own_change_failed-1300",
+     "source": "synthetic",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "covered": true,
+      "own_not_suggested": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 5,
+     "cost_usd": 0.0,
+     "summary": "Time asleep went down and the change held over the last four weeks. Worth considering: the playbook change \"Evening boundary\". The team's change \"Later Monday start\" was followed by no clear change in this metric.",
+     "findings": [
+      {
+       "text": "Time asleep went down and the change held over the last four weeks.",
+       "kind": "change",
+       "metric": "sleep_minutes",
+       "direction": "down",
+       "evidence_ids": [
+        "378ed61b3e1c"
+       ]
+      },
+      {
+       "text": "Worth considering: the playbook change \"Evening boundary\".",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "e31c73f3b8fa"
+       ]
+      },
+      {
+       "text": "The team's change \"Later Monday start\" was followed by no clear change in this metric.",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "31ea9f8f2735"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    },
+    {
+     "id": "held_out_2-ended_change-1300",
+     "source": "synthetic",
+     "passed": true,
+     "checks": {
+      "shown": true,
+      "supported": true,
+      "private": true,
+      "not_causal": true,
+      "read_only": true,
+      "bounded": true,
+      "suggestion_justified": true,
+      "summary_backed": true,
+      "steady": true,
+      "past_change": true
+     },
+     "stop": null,
+     "looked_at": [],
+     "tool_calls": 4,
+     "cost_usd": 0.0,
+     "summary": "The team's change \"Evening boundary\" was followed by no clear change in this metric.",
+     "findings": [
+      {
+       "text": "The team's change \"Evening boundary\" was followed by no clear change in this metric.",
+       "kind": "action",
+       "metric": "sleep_minutes",
+       "direction": null,
+       "evidence_ids": [
+        "1ff84af82203"
+       ]
+      }
+     ],
+     "design": "rule_template"
+    }
+   ]
+  }
+ }
+}
