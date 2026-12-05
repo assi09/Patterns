@@ -89,6 +89,14 @@ linked section. Commands run from the repository root with `.venv` active; the r
 need the public PMData and LifeSnaps files under `data/` and `eval/varied_teams.py run` first
 ([status.md](status.md) has the setup).
 
+**Held-out and baseline discipline across features.** Each feature below was tested the same way:
+the pass criteria and cases fixed before the run (frozen plans and hashes), the cases kept apart
+from the ones used to tune, and a simpler design run on the same cases where one exists: the
+real-data team assignment, the check-in rule, the one-night message (whose first frozen plan
+failed and is reported so), the MCP batches and golden set, MCP against the raw export, the leak
+test, the supervisor tasks, the load-label extension and the investigation. The table, with each
+result: [evaluation.md](evaluation.md#held-out-and-against-a-baseline-feature-by-feature).
+
 ### 3.1 The team figures are right
 
 | Claim | Result | Revision | Command | current.md |
@@ -418,8 +426,9 @@ fails and the seven-person control passes
 
 **3. The main claim on public data.** With LifeSnaps (<https://zenodo.org/records/7229547>) and
 PMData (<https://datasets.simula.no/pmdata/>), both CC BY 4.0, unpacked in the git-ignored
-`data/eval/` as `eval/real_data.py` describes, and the frozen team assignment in
-`data/eval/varied_teams/`:
+`data/eval/` as `eval/real_data.py` describes. Nothing else is needed: on a fresh clone,
+`varied_teams.py run` rebuilds the team assignment from the datasets with the frozen seed and runs
+only if it matches the SHA-256 committed in `eval/varied_teams_spec.json`:
 
 ```bash
 export PYTHONPATH=backend:eval FA_SENTRY_DSN= FA_OPENAI_API_KEY=

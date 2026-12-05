@@ -7,7 +7,8 @@ Run from the repository root:
 `freeze` writes `eval/varied_teams_spec.json` (committed before the first run: the rules below, the
 dataset versions, the windows and a SHA-256 of the assignment) and the assignment itself to the
 git-ignored `data/eval/varied_teams/`. `run` refuses unless the data and the assignment still hash
-to the frozen values. It writes aggregate results to `eval/results/varied_teams_<date>.json` and the
+to the frozen values; on a fresh clone, with only the public datasets, it rebuilds the assignment
+from them with the frozen seed and runs only if it hashes to the committed value. It writes aggregate results to `eval/results/varied_teams_<date>.json` and the
 per-case outputs (team figures from at least 5 people, never a person's values) to
 `data/eval/varied_teams/`.
 
@@ -183,7 +184,17 @@ def freeze() -> None:
 
 def _check_frozen(data) -> tuple[dict, dict]:
     spec = json.loads(SPEC.read_text())
-    teams = json.loads((PRIVATE / "assignment.json").read_text())
+    stored = PRIVATE / "assignment.json"
+    if not stored.exists():
+        # A fresh clone has only the public datasets: the assignment is rebuilt from them with the
+        # frozen seed, and used only if it hashes to the committed spec's value.
+        rebuilt = assign({k: list(v) for k, v in data.items()})
+        if _hash(rebuilt) != spec["assignment_sha256"]:
+            sys.exit("Not run: the datasets do not give the frozen assignment")
+        PRIVATE.mkdir(parents=True, exist_ok=True)
+        stored.write_text(json.dumps(rebuilt, indent=1))
+        print("Rebuilt the team assignment from the datasets; it matches the frozen hash.")
+    teams = json.loads(stored.read_text())
     problems = []
     if _hash(teams) != spec["assignment_sha256"]:
         problems.append("the assignment changed")
