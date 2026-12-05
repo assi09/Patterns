@@ -38,10 +38,12 @@ design: [architecture.md](architecture.md); the MCP server, its roles and tools:
 deployment: [deployment.md](deployment.md); monitoring: [monitoring.md](monitoring.md).
 
 **Where the agent decides, and why not rules** (full section, with every count and link:
-[architecture.md](architecture.md#where-the-agent-decides-and-why-not-rules)). Patterns acts on its
-own (it syncs, makes the weekly report, and sends a check-in to HR after the member's hour), but
-those decisions are fixed rules on purpose: they can be written into a consent, tested on real
-weeks and reproduced. A model decides only where rules struggle:
+[architecture.md](architecture.md#where-the-agent-decides-and-why-not-rules)). Patterns decides at
+three levels. **Fixed rules act on their own** where an error costs most (it syncs, makes the
+weekly report, and sends a check-in to HR after the member's hour): they can be written into a
+consent, tested on real weeks and reproduced. **Models decide in two places, each bounded by
+checks in code**, Patterns' own investigation agent in the app and the supervisor's assistant
+through MCP, and people keep every action:
 - **In the app, every Monday: the investigation agent** (added 2026-12-05,
   [investigation-agent.md](investigation-agent.md)). After code makes a team's report, an agent
   investigates the week on its own, with nobody asking, through read-only tools: the week and the
@@ -54,7 +56,7 @@ weeks and reproduced. A model decides only where rules struggle:
   error, the budget or no checked finding leaves the code-only briefing as it was. Held out on a
   golden set tuned apart: 27/34, with no wrong, private, causal or unsupported finding in any of
   the 34 (the 7 failures showed nothing); the team-history cases 12/12 on fresh seeds.
-- **Mostly through MCP.** The supervisor's assistant picks the tool, metric, week or day, and
+- **Through MCP, the supervisor's own assistant.** It picks the tool, metric, week or day, and
   decides when to clarify or decline, across 40 question types. Simpler designs on the same 186
   held-out questions: Claude with the raw export scored 139 (data only), 183 and 184 (with
   Patterns' method), against 186 through Patterns. So the server's case is enforcement and

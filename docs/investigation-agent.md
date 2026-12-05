@@ -24,7 +24,7 @@ how demanding the team said its days were, and the playbook change aimed at a la
 | **Self-correction** | Every finding is checked against the evidence it cites (`check_answer`, the team agent's checker): a wrong number, direction, metric, a claim about one person, health or an instruction is sent back once with the reasons; what still fails is dropped |
 | **Human in the loop** | It may name a playbook change worth considering, citing it; nothing is created. The supervisor starts a change ("Plan a change"), as before ("No automatic scheduling proposals", [supervisor-workflow.md](supervisor-workflow.md)) |
 | **Guardrails** | No write tools are offered (notes, proposals and the alert list are left out, and refused if named); it sees team figures from at least 5 people only, never a member, a check-in or a value; the model computes nothing |
-| **Budget and fallback** | At most 8 model turns, 12 tool calls and `FA_TEAM_BRIEFING_CAP_USD` ($0.10) per team; a model error, the budget or no checked finding leaves the fixed briefing exactly as it was |
+| **Budget and fallback** | At most 10 model turns, 12 tool calls and `FA_TEAM_BRIEFING_CAP_USD` ($0.10) per team; a model error, the budget or no checked finding leaves the fixed briefing exactly as it was |
 | **Observability** | Each run stores its trace (model and tool calls, repairs, rejected claims, cost, latency) where the team agent's go, so it is counted in `patterns_answers` by outcome and in the agent totals on `/metrics` ([monitoring.md](monitoring.md)); the report keeps the tools it chose (`looked_at`), its cost and its stop reason |
 
 ## How it can fail, and what happens
