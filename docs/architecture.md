@@ -13,9 +13,12 @@ Every statement in a report or chat answer must cite an `Evidence` record produc
 verifier rejects statements it cannot match to one. In the team product the rule is stricter:
 every team figure, change call, check-in alert and coach check is computed by code. Code computes
 the figures and writes the briefing. Since 2026-12-01 no model chooses the briefing's highlights
-or matches team events ([fixed-five-brief.md](fixed-five-brief.md)). The model-driven decisions
-are made by an outside assistant (through MCP), which reads computed results and can only propose
-records a person then confirms in the app. Where the agent decides and why those decisions are
+or matches team events ([fixed-five-brief.md](fixed-five-brief.md)). Models decide in two
+places: **Patterns' own investigation agent**, which looks into each team's week every Monday with
+read-only tools and adds checked findings beside the briefing
+([investigation-agent.md](investigation-agent.md)), and **the supervisor's own assistant through
+MCP**, which reads computed results and can only propose records a person then confirms in the
+app. Where the agent decides and why those decisions are
 not rules: [below](#where-the-agent-decides-and-why-not-rules).
 
 ## Components
@@ -105,20 +108,48 @@ What is deployed, and since when: [current.md](current.md#what-runs-now).
 
 ### Where the agent decides, and why not rules
 
-**Patterns is an agent in the classic sense, but not every decision is a model's.** Without a
-person in the loop it watches its environment (each member's sync), decides (the weekly report,
-the check-in rule) and acts (the Monday report and email, the alert to HR after the member's hour,
-the 7-day follow-up). Those decisions are **fixed rules on purpose**: they are where an error costs
-most (a wrong team figure, an alert about one person), and a rule can be stated word for word in a
-consent, tested on real weeks and reproduced. A learned model decides only where rules struggle:
-**in the Monday investigation agent** (since 2026-12-05, [investigation-agent.md](investigation-agent.md)),
-**through MCP**, and in a **small offline extension** that is not in the app.
+**Patterns decides at three levels, and each kind of decision sits where it fits.**
+- **Fixed rules that act on their own**, where an error costs most (a wrong team figure, an alert
+  about one person). Without a person in the loop Patterns watches each member's sync, decides
+  (the weekly report, the check-in rule) and acts (the Monday report and email, the alert to HR
+  after the member's hour, the 7-day follow-up). A rule can be stated word for word in a consent,
+  tested on real weeks and reproduced.
+- **Its own agent in the app: the Monday investigation agent** (since 2026-12-05,
+  [investigation-agent.md](investigation-agent.md)). With nobody asking, it plans where to look
+  among its read-only tools, reads the team's memory (dated notes and what followed similar ones,
+  changes the team ran and what was measured during them), corrects a finding its checker sends
+  back, and hands the supervisor one to three checked findings, naming a change worth considering
+  when a change held, including the team's own past change that was followed by a better week.
+- **The supervisor's own assistant through MCP**, which chooses among the server's tools, asks for
+  clarification or declines, and words the answer.
+
+A **small offline extension**, not in the app, adds a learned load label. People keep authority
+over every action: the agents read and suggest, code checks, and a person decides.
 
 | Model decides | Deterministic code | Human authority |
 |---|---|---|
 | **The investigation agent, every Monday:** where to look among its read-only tools and which one to three findings to hand in beside the fixed briefing, each checked against its evidence by code before it is shown; it may name a change, never start one. **The outside assistant through MCP:** which of the 18 tools to call, with which metric, week or day; when to ask for clarification; when to decline; how to word the answer. **Offline only:** the load label from ticket text (not in the app) | sync, team statistics and the k = 5 floor, change calls, the explorer's figures, the five fixed briefing slots, the calendar line, the coach's checks, the check-in rule, the wording of team events, authorization | a member's consents and sending or stopping a check-in; the supervisor starting a team change and confirming a recorded decision in the app; approving send-ins; HR checking in with the person |
 
-#### 1. MCP: most of the agentic part
+#### 1. The investigation agent: Patterns' own agent
+
+**What it decides.** Which of its 9 read-only tools to call and in what order (6.4 calls a case on
+average), what lined up with a change (the calendar, a past change, a dated note, the team's
+answers), whether a change held long enough to name a change worth considering, and which one,
+preferring what worked for this team before. **What code keeps:** every figure, whether a change
+counts, which changes may be suggested again, and the check of each finding against its evidence;
+a finding that fails is sent back once, then dropped. **What a person keeps:** starting any
+change; the agent creates nothing.
+
+**Measured** ([investigation-agent.md](investigation-agent.md#evaluation)): held out, run once,
+27/34 cases pass, with no wrong, private, causal or unsupported finding in any of the 34 (the 7
+misses showed nothing, so the fixed briefing stood alone); the team-history cases 12/12 on fresh
+seeds. **Traced decisions that changed an outcome:** on the tuning cases the agent read a past
+change's raw result as "did not count as a change" when code had measured a better week, and did
+not suggest it; `action_result` now carries code's reading, and on fresh held-out cases it
+suggested the change that worked 4/4 and never the one that did not (4/4). A summary that called a
+quiet week's sleep "lasting" led to `backed_summary`, which drops a sentence no checked claim backs.
+
+#### 2. MCP: the supervisor's own assistant
 
 **Why rules alone struggle.** A supervisor asks in their own words, in their own assistant. The
 golden set alone has 40 question types across the seven kinds of case (normal, edge, adversarial,
@@ -170,7 +201,7 @@ decision, change a calendar, or see an individual check-in alert: the MCP alert 
 with `checkin-v4`, on Dr. Romani's recommendation that biometric alerts go "exclusively to the
 employee and HR" ([expert-feedback.md](expert-feedback.md)).
 
-#### 2. The offline load label: a small, clean comparison
+#### 3. The offline load label: a small, clean comparison
 
 A weekly load label (minimal, normal or heavy) from a person's software-project tickets (TAWOS),
 tested offline and **not built into the app** ([extensions/load-label.md](extensions/load-label.md)).
@@ -188,7 +219,7 @@ read. A model was used only where it beat the rules, and the zero-shot one did n
 learned part is a classifier, not an agent; it is offline only; the pass is narrow (0.624 against
 0.60, kappa 0.31).
 
-#### 3. Where the model was taken out: the boundary tested, not only declared
+#### 4. Where the model was taken out: the boundary tested, not only declared
 
 The briefing used to let a model pick up to three highlights and match team events. On 320 real
 team-weeks (11 teams, 67 people from LifeSnaps and PMData), 149 reports were ready, 2 had a
