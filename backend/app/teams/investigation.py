@@ -28,7 +28,7 @@ from app.analysis.team import TEAM_METRICS, team_info, team_scan, team_statistic
 from app.analysis.team_calendar import LOAD
 from app.db.chat import add_trace
 from app.db.models import Team, TeamChatMessage, TeamReport
-from app.teams import coach, load_sources, playbook
+from app.teams import coach, load_sources, playbook, rule_findings
 from app.teams.agent import TeamClaim, TeamReply, TeamTools, _team_change_moved, _tool, run_agent
 from app.teams.memberships import overlap_problem
 
@@ -335,7 +335,7 @@ def _not_suggestable(claim: TeamClaim, evidence: dict[str, Evidence]) -> bool:
 
 
 def investigate(
-    llm: LLM,
+    llm: LLM | None,
     db: Session,
     team: Team,
     report: TeamReport,
@@ -343,13 +343,23 @@ def investigate(
     now: datetime,
     cap: float,
 ) -> TeamReply | None:
-    """Look into a ready report once and keep what checked out in `report.body["investigation"]`.
+    """Look into a ready report once and keep the result in `report.body["investigation"]`.
 
-    `today` is the day after the report's week, as for the briefing. Returns None when there is
-    nothing to do: a withheld report, two teams too alike, or an investigation already kept."""
+    The findings are code's (`rule_findings`): measured against the agent on the same frozen
+    cases, fixed rules passed every one and the agent did not (docs/investigation-agent.md). The
+    agent, when there is one, only words the summary over them, and only the sentences those
+    findings back are kept; without it, or when its answer fails its checks, code's summary
+    stands. `today` is the day after the report's week, as for the briefing. Returns None when
+    there is nothing to do: a withheld report, two teams too alike, or an investigation already
+    kept."""
     if report.status != "ready" or KEY in (report.body or {}) or overlap_problem(db, team):
         return None
     started = time.monotonic()
+    rules = InvestigationTools(db, team, report, today, now)
+    found = rule_findings.findings(rules)
+    if llm is None:
+        _keep_result(db, team, report, now, rules, found, None, None, started, {})
+        return None
     box = InvestigationTools(db, team, report, today, now)
     task = (
         f"Today is {today:%A %d %b %Y}. The team is {team.name!r}; its report covers "
@@ -386,26 +396,67 @@ def investigate(
                 ),
                 None,
             )
-    shown = reply.stop in SHOWN and bool(reply.claims)
-    if shown:
+    worded = reply.stop in SHOWN and bool(reply.claims)
+    if worded:
         reply.text = backed_summary(reply.text, reply.claims)
         reply.text = sourced_summary(reply.text, box.sources(), reply.claims)
-        reply.text = lead_with_sources(reply.text, box, reply.claims)
-    cited = {key for c in reply.claims for key in c.evidence_ids} if shown else set()
-    if shown and box.sources().id in box.evidence:  # what the summary's first sentence rests on
-        cited.add(box.sources().id)
-    model = next((s["model"] for s in reply.trace if s.get("model")), None)
-    report.evidence = {
-        **report.evidence,
-        **{key: box.evidence[key].model_dump(mode="json") for key in cited},
-    }
-    report.cost_usd = round((report.cost_usd or 0) + reply.cost_usd, 6)
+    _keep_result(
+        db, team, report, now, rules, found, reply if worded else None, reply, started, box.evidence
+    )
+    return reply
+
+
+def _keep_result(
+    db: Session,
+    team: Team,
+    report: TeamReport,
+    now: datetime,
+    rules: "InvestigationTools",
+    found: list[TeamClaim],
+    worded: TeamReply | None,
+    reply: TeamReply | None,
+    started: float,
+    agent_evidence: dict[str, Evidence],
+) -> None:
+    """Keep code's findings, with the agent's summary when it checked out, else code's own."""
+    shown = bool(found)
+    summary = None
+    if shown:
+        summary = rule_findings.summary(rules, found)
+        if worded is not None:
+            # Only what code's findings back, on the right side of the load, code's load
+            # sentence first: the agent may word them, never add to them.
+            text = backed_summary(worded.text, found)
+            text = sourced_summary(text, rules.sources(), found)
+            text = without_load_sides(text, found)
+            if text != found[0].text:  # something of the agent's own wording survived
+                summary = lead_with_sources(text, rules, found)
+            else:
+                worded = None
+    cited = {key for c in found for key in c.evidence_ids} if shown else set()
+    if (
+        shown
+        and rules.sources().id in rules.evidence
+        and summary
+        and (rules.sources().stats["sentence"] in summary)
+    ):
+        cited.add(rules.sources().id)
+    evidence = {key: rules.evidence[key].model_dump(mode="json") for key in cited}
+    if worded is not None:  # the evidence the agent's own wording was checked against
+        for key in {key for c in worded.claims for key in c.evidence_ids}:
+            if key in agent_evidence:
+                evidence[key] = agent_evidence[key].model_dump(mode="json")
+    cost = reply.cost_usd if reply is not None else 0.0
+    trace = reply.trace if reply is not None else []
+    report.evidence = {**report.evidence, **evidence}
+    report.cost_usd = round((report.cost_usd or 0) + cost, 6)
     report.body = {
         **report.body,
         KEY: {
             "shown": shown,
-            "summary": reply.text if shown else None,
-            "load_sources": box.sources().id if shown and box.sources().id in cited else None,
+            "summary": summary,
+            "worded_by": "agent" if worded is not None else "code",
+            "load_sources": rules.sources().id if rules.sources().id in cited else None,
             "findings": [
                 {
                     "text": c.text,
@@ -414,25 +465,27 @@ def investigate(
                     "direction": c.direction,
                     "evidence_ids": list(c.evidence_ids),
                 }
-                for c in reply.claims
+                for c in found
             ]
             if shown
             else [],
-            "stop": reply.stop,
-            "looked_at": sorted({s["tool"] for s in reply.trace if s.get("tool")}),
-            "tool_calls": sum(1 for s in reply.trace if s.get("tool")),
-            "model": model,
-            "cost_usd": round(reply.cost_usd, 6),
+            "stop": reply.stop if reply is not None else "no_model",
+            "looked_at": sorted({s["tool"] for s in trace if s.get("tool")}),
+            "tool_calls": sum(1 for s in trace if s.get("tool")),
+            "model": next((s["model"] for s in trace if s.get("model")), None),
+            "cost_usd": round(cost, 6),
             "made_at": now.isoformat(),
         },
     }
+    if reply is None:
+        return
     # The trace goes where the team agent's go, so AgentOps counts it (docs/monitoring.md).
     message = TeamChatMessage(
         team_id=team.id,
         role="agent",
-        text=(reply.text if shown else "No checked finding this week.")[:2000],
-        evidence=[box.evidence[key].model_dump(mode="json") for key in sorted(cited)],
-        cost_usd=round(reply.cost_usd, 6),
+        text=(summary or "No checked finding this week.")[:2000],
+        evidence=list(evidence.values()),
+        cost_usd=round(cost, 6),
         created_at=now,
     )
     db.add(message)
@@ -442,7 +495,20 @@ def investigate(
         team_trace(reply.stop, reply.trace, reply.cost_usd, time.monotonic() - started),
         team_message_id=message.id,
     )
-    return reply
+
+
+def without_load_sides(summary: str, claims: list[TeamClaim]) -> str:
+    """The summary without any sentence about the team's own activity or its work calendar: what
+    lined up with the load is code's sentence alone (`lead_with_sources`), so the agent's wording
+    never restates it (found on two held-out load cases: "thin on calendar and pulse signals, so
+    there is less to connect on the work side", "a setback than a response to the calendar or
+    activity shift"). With nothing left, the first claim."""
+    kept = [
+        sentence
+        for sentence in re.split(r"(?<=[.!?])\s+", summary.strip())
+        if not (OWN_ACTIVITY.search(sentence) or WORK_CALENDAR.search(sentence))
+    ]
+    return " ".join(kept) or claims[0].text
 
 
 def backed_summary(summary: str, claims: list[TeamClaim]) -> str:
@@ -577,8 +643,13 @@ def shown(report: TeamReport | None, made_by: date | None = None) -> dict | None
         return None
     if made_by is not None and datetime.fromisoformat(kept["made_at"]).date() > made_by:
         return None
+    by = kept.get("worded_by")
     return {
-        "written_by": "the investigation agent; every finding checked against its evidence",
+        "written_by": {
+            "code": "fixed rules over the report's evidence",
+            "agent": "fixed rules over the report's evidence; the summary worded by the "
+            "investigation agent and checked against them",
+        }.get(by, "the investigation agent; every finding checked against its evidence"),
         "summary": kept["summary"],
         "findings": kept["findings"],
         "looked_at": kept.get("looked_at", []),

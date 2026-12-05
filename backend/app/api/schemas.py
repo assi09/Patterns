@@ -472,7 +472,8 @@ class InvestigationFinding(ApiModel):
 
 
 class TeamInvestigation(ApiModel):
-    """What the Monday investigation agent found, each finding checked against its evidence."""
+    """What stood out in the week: findings picked by fixed rules from the report's evidence, with a
+    summary the investigation agent may have worded (`written_by` says which)."""
 
     written_by: str
     summary: str
