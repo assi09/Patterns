@@ -1,0 +1,44 @@
+{
+ "run": "2026-12-05T12:03:08+00:00",
+ "people": 16,
+ "weeks": 17,
+ "weeks_with_logs": 17,
+ "activity_rose_weeks": 0,
+ "other_weeks": 17,
+ "logged_change_median_when_rose": null,
+ "logged_change_median_otherwise": -40.0,
+ "mann_whitney_greater_p": null,
+ "labels": {
+  "nothing_moved": 16,
+  "activity_work_unknown": 1
+ },
+ "activity_when_a_source_was_named": [
+  {
+   "Active Zone Minutes": "down",
+   "Steps": "down"
+  }
+ ],
+ "team_activity_change_follows_logged_training": {
+  "active_zone_minutes": {
+   "weeks": 17,
+   "spearman_rho": 0.268,
+   "p": 0.299
+  },
+  "steps": {
+   "weeks": 17,
+   "spearman_rho": -0.02,
+   "p": 0.9403
+  },
+  "active_zone_minutes_per_person_week": {
+   "pairs": 232,
+   "spearman_rho": 0.309,
+   "p": 1.6e-06
+  },
+  "steps_per_person_week": {
+   "pairs": 230,
+   "spearman_rho": 0.251,
+   "p": 0.00012
+  }
+ },
+ "note": "Logged training: effort x minutes (session RPE), team median of each person's week minus their weekly average of the four weeks before. One team, every PMData person with 28+ days of steps; no calendars, so the work side is never read."
+}
