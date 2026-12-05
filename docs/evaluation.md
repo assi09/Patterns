@@ -50,7 +50,8 @@ change in Active Zone Minutes follows PMData's logged training, ρ = 0.31
 same way, a rule template over the agent's tools passed 46/46 (the agent 39/46, the fixed
 briefing 11/46), and the 45 load cases once one rule was added (the agent 30/45). So fixed rules
 now pick the findings and the agent only words the summary; that design passes all 91 with the
-agent's recorded wording. The template was written knowing the grader, so this is a best case for
+agent's recorded wording, but the 45 load cases and the size ranking were used or added after
+seeing results, so only the 46/46 against 39/46 is a held-out comparison. The template was written knowing the grader, so this is a best case for
 rules ([investigation-agent.md](investigation-agent.md#rules-against-the-agent)).
 
 ## The check-in rule on real people (2026-11-26)

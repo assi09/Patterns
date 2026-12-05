@@ -145,9 +145,10 @@ server on which the fixture can create a database.
 - `tests/test_team_metric_explorer.py`
 - `tests/test_team_metrics_postgres.py`
 
-**Regression control.** Before invoking the Calendar test, setting
-`app.analysis.team_calendar.MIN_MEMBERS = 6` in the test process made the five-person
-case fail and the seven-person case pass. In a fresh process with the application
+**Regression control.** Before invoking the Calendar test,
+`tests/test_supervisor_view.py::test_an_observed_zero_is_reported_as_zero` (`-k calendar` does
+not select it), setting `app.analysis.team_calendar.MIN_MEMBERS = 6` in the test process made
+the five-person case fail and the seven-person case pass. In a fresh process with the application
 default, both passed (3.12 s). The result covers the supervisor view, app API,
 MCP and database paths above. The live demo rehearsal is tracked separately.
 

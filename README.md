@@ -43,8 +43,9 @@ held, the calendar when it moved, a playbook change or the team's own past chang
 followed by a better week, and what lined up with the load (the team's workouts and activity or
 its work calendar, [docs/load-sources.md](docs/load-sources.md)). Fixed rules pick them; an agent
 that investigates the week with read-only tools words the summary, kept only where the findings
-back it. Rules were chosen by measurement: on the same 91 held-out cases they passed every case,
-the agent 69 (never a wrong finding shown).
+back it. Rules were chosen by measurement: on 46 held-out cases, a rule template committed before
+its run passed 46 and the agent 39, never showing a wrong finding (the other figures, on cases
+used to adjust the rules, are labelled as such in the linked document).
 
 **Demo video** (4 min 42 s, silent, captioned): [docs/demo/patterns-demo.mp4](docs/demo/patterns-demo.mp4).
 It shows the app, then Claude Code and Codex reading the same figures over MCP, then the monitoring

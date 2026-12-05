@@ -5,9 +5,10 @@ tests: `backend/tests/test_investigation.py`; golden set: `eval/investigation_go
 `eval/investigation_golden.json`.
 
 > **Since the evening of 2026-12-05, fixed rules pick the findings and the agent only words the
-> summary** ([Rules against the agent](#rules-against-the-agent)). Measured on the same 91
-> frozen held-out cases with the same grader, a rule template over the agent's own tools passed
-> every check the agent passed, and passed the cases the agent did not. So code now picks up to
+> summary** ([Rules against the agent](#rules-against-the-agent)). On 46 frozen held-out cases
+> with the same grader, a rule template over the agent's own tools, committed before its run,
+> passed 46 against the agent's 39. The load-case and 91-case figures below were measured after
+> the rules were adjusted on those cases, and are labelled so. So code now picks up to
 > three findings every Monday (`rule_findings.py`); the agent still investigates the week on its
 > own, and its summary is shown only where those findings back it, otherwise code's summary
 > stands. Below, "What it is" and the first evaluations describe the agent as it was measured.
@@ -26,9 +27,9 @@ as `c69e4ee`):
 
 | Held-out cases | Fixed briefing | Rule template | Agent |
 |---|---|---|---|
-| First set and fresh team-history set (46) | 11 | **46** | 39 |
+| First set and fresh team-history set (46): the clean comparison | 11 | **46** | 39 (27/34 and 12/12, from the agent's own result files) |
 | Load cases (45), template as committed | 0 | 0 | 30 |
-| Load cases (45), template with one rule added: code's load sentence first | 0 | **45** | 30 |
+| Load cases (45), template with one rule added after seeing them: code's load sentence first | 0 | 45 | 30 |
 
 - **Where rules did better:** only on **shown**. The agent never put a wrong, private or causal
   finding on screen; in 7 of the 46 its own checker refused its answer or it ended with nothing
@@ -57,7 +58,7 @@ as `c69e4ee`):
 `eval/investigation_rules.py` replays the agent's recorded held-out answers through this design,
 so no model is called:
 
-| Design, 91 held-out cases | Passed | Summary worded by the agent |
+| Design, 91 cases (45 of them used to adjust the rules) | Passed | Summary worded by the agent |
 |---|---|---|
 | Code's findings and summary | **91/91** | 0 |
 | Code's findings, the agent's recorded wording | **91/91** | 52 |
