@@ -1252,7 +1252,7 @@ Did the team try it? None takes back an earlier answer: unknown again.
 
 ### TeamInvestigation
 
-What the Monday investigation agent found, each finding checked against its evidence.
+What stood out in the week: findings picked by fixed rules from the report's evidence, with a summary the investigation agent may have worded (`written_by` says which).
 
 | Field | Type | Required | Limits |
 |---|---|---|---|

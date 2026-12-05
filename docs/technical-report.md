@@ -1,7 +1,7 @@
 # Patterns: technical report
 
 > **Final, 2026-12-04, release `488cebc`** (`main`; the app code deployed on production), **with the
-> Monday investigation agent added on 2026-12-05** (section 2 and [3.11](#311-the-monday-investigation-agent); PRs #360, #361 and #364). It states
+> Monday investigation added on 2026-12-05** (section 2 and [3.11](#311-the-monday-investigation-agent); PRs #360, #361, #364 and #366: since #366 fixed rules pick its findings and the agent only words the summary). It states
 > the project's main claims, and each one points to the row of [current.md](current.md) that holds
 > its result, with the revision it was measured on and the command that reproduces it. Results
 > re-measured on the release say so; older ones keep their revision. How to rerun the main result
@@ -49,7 +49,8 @@ through MCP, and people keep every action:
   investigates the week on its own, with nobody asking, through read-only tools: the week and the
   four before it, the team calendar, changes the team ran and what was measured during them, the
   supervisor's dated notes and what followed similar ones, the team's own answers, the playbook.
-  It writes "What the agent found" (a summary and one to three findings) beside the fixed
+  It writes "What the agent found" (since #366 "What stood out", its findings picked by fixed
+  rules and its summary kept only where they back it; [3.11](#311-the-monday-investigation-agent)) (a summary and one to three findings) beside the fixed
   briefing, in the app and through MCP. Every finding is checked against the evidence it cites,
   sent back once, then dropped; it has no tool that writes; it names a change only for a change
   that held, and a team's own past change only when it was followed by a better week. A model
@@ -337,6 +338,7 @@ Measured on 2026-12-05; details, the tuning history and what is not claimed in
 | It suggests the team's own past change again only when it was followed by a better week | fresh held-out seeds, frozen before the run: 12/12 (suggested 4/4, never when not 4/4); the 34 held-out cases rerun after it: 28/34, safety checks 34/34 | #361 | `PYTHONPATH=backend:eval python eval/investigation_golden.py run held_out_2 history` |
 | It cannot write, never keeps a finding about one person, health or an instruction, sends an invented number back, and a model failure or the budget leaves the fixed briefing as it was | 28 tests | #361 | `cd backend && pytest tests/test_investigation.py` |
 | It tells the team's own activity from its work calendar when load or recovery moved, and never puts the move on the wrong side | code's answer: planted training and busy weeks found in at least 18 of 20 each, never on the wrong side; 40/40 golden-set cases. Agent, third fresh held-out set, run once: 12/15; shown 15/15, safety 15/15, wrong side 14/15; the original 34 rerun: 31/34. Real people (PMData, logged training): a person's change in Active Zone Minutes follows it, ρ = 0.31 (232 person-weeks) | #364 | `PYTHONPATH=backend:eval python eval/investigation_golden.py run load_held_out_3`; `PYTHONPATH=backend:eval python eval/load_sources_real.py` |
+| Fixed rules match or beat the agent on the same cases, so they pick the findings (#366) | no model, same grader: rule template 46/46 against the agent's 39/46 (fixed briefing 11/46); load cases 0/45 as committed, 45/45 with one rule added, agent 30/45. Code's findings with the agent's recorded wording: 91/91. The agent's misses were answers its checker refused or a planted change left out, never a wrong finding shown | #366 | `PYTHONPATH=backend:eval python eval/investigation_baselines.py final`; `... investigation_rules.py` |
 | It runs on production and MCP returns the same findings | 2026-12-05: 6 ready teams investigated, 5 with checked findings, $0.045; `team_overview` returned the same for each | `24c3a52` | `python -m app.teams investigate` on the API service |
 
 ## 4. What is not shown
@@ -362,8 +364,9 @@ Also, as of the release:
   alert raised ([pilot counts](current.md#the-pilot-counts-only-2026-12-04)). It shows that the
   Monday job, the syncs and the consent pause work on production, not that the product helps a
   team.
-- **The investigation agent** was graded by code, one run per case, partly on planted synthetic
-  teams; no supervisor has judged its findings for usefulness, and on production it has run once
+- **The investigation** was graded by code, one run per case, partly on planted synthetic
+  teams; the rule template that now picks its findings was written knowing what the grader
+  checks, so its scores are a best case for rules; no supervisor has judged its findings for usefulness, and on production it has run once
   (2026-12-05), with Monday's scheduled run the first automatic one. Whether load lined up with
   the team's own activity or its work was tested on the work side only with planted calendars (no
   public dataset has wearables, logged training and work calendars for the same people), and

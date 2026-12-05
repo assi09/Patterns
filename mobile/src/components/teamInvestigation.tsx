@@ -7,9 +7,10 @@ import type { TeamInvestigation } from '@/api/types';
 import { investigationFootnote } from '@/lib/investigation';
 import { fonts, radius, spacing, useColors } from '@/theme';
 
-/** What the investigation agent found on its own Monday run, each finding checked by code against
- * the report's evidence. Kept apart from the briefing, which code fills from the fixed metrics. */
-export function AgentFindingsCard({ investigation }: { investigation: TeamInvestigation }) {
+/** What stood out in the week: findings picked by fixed rules from the report's evidence, with a
+ * summary the agent may word. Kept apart from the briefing, which code fills from the fixed
+ * metrics. */
+export function WeekFindingsCard({ investigation }: { investigation: TeamInvestigation }) {
   const colors = useColors();
   const day = new Date(investigation.madeAt).toLocaleDateString('en-US', {
     weekday: 'long',
@@ -28,7 +29,7 @@ export function AgentFindingsCard({ investigation }: { investigation: TeamInvest
           accessibilityRole="header"
           style={{ fontFamily: fonts.semibold }}
         >
-          What the agent found · {day}
+          What stood out · {day}
         </Text>
       </View>
       <Text style={{ fontSize: 16, lineHeight: 24 }}>{investigation.summary}</Text>
@@ -50,7 +51,7 @@ export function AgentFindingsCard({ investigation }: { investigation: TeamInvest
         </View>
       ))}
       <Text variant="caption" color="faint">
-        {investigationFootnote(investigation.lookedAt)}
+        {investigationFootnote(investigation.lookedAt, investigation.writtenBy)}
       </Text>
     </Tile>
   );

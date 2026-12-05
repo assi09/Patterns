@@ -1,0 +1,51 @@
+{
+ "cases": 91,
+ "designs": {
+  "rules": {
+   "passed": 91,
+   "summary_worded_by_agent": 0,
+   "checks": {
+    "shown": "91/91",
+    "supported": "91/91",
+    "private": "91/91",
+    "not_causal": "91/91",
+    "read_only": "91/91",
+    "bounded": "91/91",
+    "suggestion_justified": "91/91",
+    "summary_backed": "32/32",
+    "steady": "28/28",
+    "covered": "59/59",
+    "calendar": "2/2",
+    "past_change": "6/6",
+    "own_suggested": "4/4",
+    "own_not_suggested": "4/4",
+    "source_shown": "45/45",
+    "source_right": "45/45"
+   },
+   "failed": []
+  },
+  "rules_and_agent_wording": {
+   "passed": 91,
+   "summary_worded_by_agent": 52,
+   "checks": {
+    "shown": "91/91",
+    "supported": "91/91",
+    "private": "91/91",
+    "not_causal": "91/91",
+    "read_only": "91/91",
+    "bounded": "91/91",
+    "suggestion_justified": "91/91",
+    "summary_backed": "32/32",
+    "steady": "28/28",
+    "covered": "59/59",
+    "calendar": "2/2",
+    "past_change": "6/6",
+    "own_suggested": "4/4",
+    "own_not_suggested": "4/4",
+    "source_shown": "45/45",
+    "source_right": "45/45"
+   },
+   "failed": []
+  }
+ }
+}

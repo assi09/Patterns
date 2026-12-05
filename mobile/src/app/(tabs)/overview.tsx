@@ -33,7 +33,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { MeetingLoad } from '@/components/teamCalendar';
 import { WhoMoved } from '@/components/teamBoard';
 import { BriefingCard } from '@/components/teamBrief';
-import { AgentFindingsCard } from '@/components/teamInvestigation';
+import { WeekFindingsCard } from '@/components/teamInvestigation';
 import { FindingsCard } from '@/components/teamEvidence';
 import { ErrorLine, TeamPage } from '@/components/teamShell';
 import { Text } from '@/components/Text';
@@ -148,7 +148,7 @@ function Overview({ team }: { team: SupervisedTeam }) {
       <PanelRow weights={[1.7, 1]}>
         <PanelColumn>
           <Briefing team={team} report={report} latest={latest} />
-          {investigation ? <AgentFindingsCard investigation={investigation} /> : null}
+          {investigation ? <WeekFindingsCard investigation={investigation} /> : null}
         </PanelColumn>
         <Coverage team={team} report={report} latest={latest} />
       </PanelRow>

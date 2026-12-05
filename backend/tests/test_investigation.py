@@ -1,7 +1,8 @@
-"""The Monday investigation agent (app/teams/investigation.py): it looks into a ready report on its
-own with read-only tools, keeps only findings that check out against their evidence, never says
-anything about one person or anyone's health, and leaves the fixed briefing alone when anything
-fails. Shown labelled as the agent's in the app and through MCP."""
+"""The Monday investigation (app/teams/investigation.py): code's findings over the report's
+read-only tools (app/teams/rule_findings.py), and the agent, which looks into the week on its own,
+only wording their summary. Its wording is kept only where code's findings back it, never says
+anything about one person or anyone's health, and when anything fails code's findings stand on
+their own and the fixed briefing is left alone. Shown labelled in the app and through MCP."""
 
 import json
 import uuid
@@ -33,8 +34,8 @@ from app.db.session import session_scope
 from app.harness import tools as mcp_tools
 from app.sync import calendar
 from app.synthetic import Step, generate
-from app.teams import investigation, memberships, reports
-from app.teams.agent import ANSWER
+from app.teams import investigation, memberships, reports, rule_findings
+from app.teams.agent import ANSWER, TeamClaim
 from app.teams.briefing import brief
 
 NOW = datetime(2026, 10, 26, 9, tzinfo=UTC)  # a Monday
@@ -220,7 +221,9 @@ def test_a_finding_with_an_invented_number_is_sent_back_and_its_fix_kept(engine)
     rejected = result(llm.requests[-1]["messages"], "rejected")["rejected"]
     assert any("999" in r for r in rejected)
     assert reply.stop == "answered"
-    assert kept(engine, team_id)[0]["findings"][0]["text"].startswith("The team's time asleep")
+    found, _ = kept(engine, team_id)
+    assert found["worded_by"] == "agent" and "999" not in json.dumps(found)
+    assert found["findings"][0]["text"].startswith(f"{SLEEP} went down")  # code's, as ever
 
 
 @pytest.mark.parametrize(
@@ -238,8 +241,13 @@ def test_a_finding_about_one_person_health_or_an_instruction_is_never_kept(engin
     reply, _ = run(engine, team_id, [*LOOK, answer(text), answer(text)])
 
     found, _ = kept(engine, team_id)
-    assert found["shown"] is False and found["findings"] == []
     assert reply.claims == []
+    # Code's findings still stand, in code's words; nothing of the model's is shown.
+    assert found["shown"] is True and found["worded_by"] == "code"
+    assert text not in json.dumps(found)
+    assert found["summary"].endswith(
+        found["findings"][0]["text"] + " " + found["findings"][1]["text"]
+    )
 
 
 def test_a_change_the_statistics_did_not_find_is_not_kept(engine):
@@ -247,8 +255,10 @@ def test_a_change_the_statistics_did_not_find_is_not_kept(engine):
     wrong = answer("The team's time asleep fell sharply.")
     reply, _ = run(engine, team_id, [*LOOK, wrong, wrong])
 
-    assert kept(engine, team_id)[0]["shown"] is False
+    found, _ = kept(engine, team_id)
     assert reply.claims == []
+    assert "sharply" not in json.dumps(found)
+    assert [f["kind"] for f in found["findings"]] == ["no_change"]
 
 
 def test_a_steady_week_can_be_said_to_be_steady(engine):
@@ -441,7 +451,10 @@ def test_a_suggestion_of_a_change_marked_not_to_suggest_is_dropped_by_code(engin
 
     found, _ = kept(engine, team_id)
     assert found["shown"], reply.trace
-    assert [f["kind"] for f in found["findings"]] == ["change"]
+    # Code suggests only what may be suggested again: the playbook's change, not the team's.
+    suggested = [f["text"] for f in found["findings"] if "Worth considering" in f["text"]]
+    assert suggested == ['Worth considering: the playbook change "Evening boundary".']
+    assert "Worth considering again" not in found["summary"]
 
 
 def test_the_teams_own_change_that_worked_can_back_a_finding(engine):
@@ -473,7 +486,8 @@ def test_the_teams_own_change_that_worked_can_back_a_finding(engine):
 
     assert reply.stop == "answered", reply.trace
     found, evidence = kept(engine, team_id)
-    assert [f["kind"] for f in found["findings"]] == ["change", "action"]
+    assert [f["kind"] for f in found["findings"]] == ["change", "action", "action"]
+    assert "Worth considering again" in found["findings"][1]["text"]
     cited = [evidence[k] for k in found["findings"][1]["evidence_ids"]]
     assert cited[0]["tool"] == "team_play" and cited[0]["stats"]["play_id"] == "custom"
     assert cited[1]["id"] == found_result_id(cited[0])
@@ -564,9 +578,9 @@ def test_what_lined_up_with_the_load_is_shown_in_codes_words_only(engine):
     assert reply.stop == "answered", reply.trace
     found, evidence = kept(engine, team_id)
     record = evidence[found["load_sources"]]
-    # The finding citing it is left to the summary, which code's sentence leads, in its words;
-    # the model's "workouts rose" is dropped as the wrong side.
-    assert [f["kind"] for f in found["findings"]] == ["change"]
+    # Code's sentence leads the summary, in its words; the model's "workouts rose" is dropped,
+    # and the findings are code's.
+    assert [f["kind"] for f in found["findings"]] == ["change", "action"]
     assert found["summary"] == f"{record['stats']['sentence']} Time asleep fell."
     assert "workouts" not in found["summary"]
 
@@ -609,8 +623,14 @@ def test_a_model_failure_leaves_the_fixed_briefing_exactly_as_it_was(engine):
 
     assert reply.stop == "no_answer"
     found, evidence = kept(engine, team_id)
-    assert found["shown"] is False and found["stop"] == "no_answer"
-    assert evidence == before[1]
+    assert found["stop"] == "no_answer"
+    # Code's findings stand on their own, and only their evidence is added to the report's.
+    assert found["shown"] is True and found["worded_by"] == "code"
+    assert {k: v for k, v in evidence.items() if k in before[1]} == before[1]
+    added = set(evidence) - set(before[1])
+    assert added == {k for f in found["findings"] for k in f["evidence_ids"]} | (
+        {found["load_sources"]} if found["load_sources"] else set()
+    )
     with session_scope(engine) as db:
         assert report_of(db, team_id).body["briefing"] == briefing
         # The briefing's own trace, then the investigation's, counted as a failure.
@@ -643,7 +663,7 @@ def test_the_budget_stops_it_and_nothing_is_shown(engine):
 
     assert any(s.get("error") == "BudgetExceeded" for s in reply.trace)
     found, _ = kept(engine, team_id)
-    assert found["shown"] is False and found["cost_usd"] == pytest.approx(0.08)
+    assert found["worded_by"] == "code" and found["cost_usd"] == pytest.approx(0.08)
 
 
 def test_a_withheld_report_or_a_second_run_makes_no_model_call(engine):
@@ -710,9 +730,17 @@ def test_the_supervisor_reads_it_labelled_in_the_app_and_through_mcp(engine):
         assert investigation.shown(report_of(session, team_id), made_by=before) is None
 
 
-def test_a_report_without_a_checked_finding_shows_nothing(engine):
+def test_when_the_agent_fails_code_findings_are_shown_labelled_as_codes(engine):
     team_id = make_team(engine)
     run(engine, team_id, [])
+    with session_scope(engine) as db:
+        shown = investigation.shown(report_of(db, team_id))
+    assert shown["written_by"] == "fixed rules over the report's evidence"
+    assert shown["findings"][0]["text"].startswith(f"{SLEEP} went down")
+
+
+def test_a_report_too_small_to_show_has_no_investigation(engine):
+    team_id = make_team(engine, size=4)
     with session_scope(engine) as db:
         assert investigation.shown(report_of(db, team_id)) is None
 
@@ -741,7 +769,7 @@ def test_the_monday_job_runs_it_only_when_switched_on(engine, monkeypatch, capsy
         db.execute(TeamReport.__table__.delete())
     monkeypatch.setattr(cli.settings, "team_investigation", True)
     assert cli.main(["weekly", "--week", WEEK.start.isoformat(), "--agent", "--no-email"]) == 0
-    assert "1 investigated by the agent" in capsys.readouterr().out
+    assert "1 investigated, 1 worded by the agent" in capsys.readouterr().out
     assert kept(engine, team_id)[0]["shown"] is True
 
 
@@ -749,7 +777,7 @@ def test_the_monday_job_goes_on_without_a_model_key(engine, monkeypatch, capsys,
     import app.teams.__main__ as cli
     from app.agent.llm import LLMError
 
-    make_team(engine)
+    team_id = make_team(engine)
     with session_scope(engine) as db:
         db.execute(TeamReport.__table__.delete())
     monkeypatch.setattr(cli, "session_scope", lambda: session_scope(engine))
@@ -761,7 +789,10 @@ def test_the_monday_job_goes_on_without_a_model_key(engine, monkeypatch, capsys,
     monkeypatch.setattr(cli.OpenAILLM, "from_settings", no_key)
     assert cli.main(["weekly", "--week", WEEK.start.isoformat(), "--agent", "--no-email"]) == 0
     out = capsys.readouterr()
-    assert "Investigation skipped" in out.err and "1 briefed" in out.out
+    assert "code's findings only" in out.err and "1 briefed" in out.out
+    assert "1 investigated, 0 worded by the agent" in out.out
+    found = kept(engine, team_id)[0]
+    assert found["shown"] is True and found["worded_by"] == "code" and found["cost_usd"] == 0
 
 
 def test_the_investigate_command_runs_on_reports_made_before_it(engine, monkeypatch, capsys):
@@ -772,5 +803,74 @@ def test_the_investigate_command_runs_on_reports_made_before_it(engine, monkeypa
     scripted = ScriptedLLM([*LOOK, answer()])
     monkeypatch.setattr(cli.OpenAILLM, "from_settings", lambda *a, **k: scripted)
     assert cli.main(["investigate"]) == 0
-    assert "1 reports investigated, 1 with checked findings" in capsys.readouterr().out
+    assert "1 reports investigated, 1 with findings, 1 worded by the agent" in (
+        capsys.readouterr().out
+    )
     assert kept(engine, team_id)[0]["shown"] is True
+
+
+# Code's findings
+
+
+def test_with_no_model_code_findings_are_kept_and_nothing_is_traced(engine):
+    team_id = make_team(engine)
+    with session_scope(engine) as db:
+        team = db.get(Team, uuid.UUID(team_id))
+        assert (
+            investigation.investigate(None, db, team, report_of(db, team_id), TODAY, NOW, 0.1)
+            is None
+        )
+    found, evidence = kept(engine, team_id)
+    assert found["shown"] is True and found["worded_by"] == "code" and found["stop"] == "no_model"
+    assert found["tool_calls"] == 0 and found["cost_usd"] == 0 and found["model"] is None
+    assert found["findings"][0]["metric"] == "sleep_minutes"
+    assert all(k in evidence for f in found["findings"] for k in f["evidence_ids"])
+    with session_scope(engine) as db:
+        assert db.scalar(select(func.count()).select_from(AnswerTrace)) == 0
+
+
+def evidence_of(metric: str, size: float):
+    from app.analysis.evidence import Evidence
+
+    return Evidence(
+        tool="team_change",
+        metrics=(metric,),
+        windows=(WEEK,),
+        n=8,
+        sufficient=True,
+        stats={"median_standardized_change": size},
+    )
+
+
+def test_the_largest_change_comes_first_whatever_its_unit():
+    """Minutes, steps and beats per minute are not compared: each change is sized in members' own
+    usual spread, so a large resting heart rate change goes before a small sleep change, though
+    sleep comes first in the metric list; equal sizes keep the list's order."""
+    small_sleep = evidence_of("sleep_minutes", -0.4)
+    large_heart = evidence_of("resting_hr", 1.3)
+    equal_steps = evidence_of("steps", 0.4)
+    ranked = sorted([small_sleep, large_heart, equal_steps], key=rule_findings._size)
+    assert [e.metrics[0] for e in ranked] == ["resting_hr", "sleep_minutes", "steps"]
+
+
+def test_the_agents_wording_never_restates_what_lined_up_with_the_load():
+    claims = [TeamClaim(text="Time asleep fell.", kind="change", evidence_ids=["a"])]
+    said = (
+        "Watch sleep this week. Data is thin on calendar signals. "
+        "It looks more like a setback than a response to the calendar or activity shift."
+    )
+    assert investigation.without_load_sides(said, claims) == "Watch sleep this week."
+    assert investigation.without_load_sides("Meetings rose.", claims) == "Time asleep fell."
+
+
+def test_who_wrote_it_is_said_for_each_kind_of_result():
+    def report(by):
+        body = {"shown": True, "summary": "s", "findings": [], "made_at": NOW.isoformat()}
+        if by:
+            body["worded_by"] = by
+        return TeamReport(status="ready", body={investigation.KEY: body})
+
+    assert investigation.shown(report("code"))["written_by"].startswith("fixed rules")
+    assert "worded by the investigation agent" in investigation.shown(report("agent"))["written_by"]
+    # Kept before code's findings (2026-12-05): the agent's own, labelled as before.
+    assert investigation.shown(report(None))["written_by"].startswith("the investigation agent")

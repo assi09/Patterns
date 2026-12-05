@@ -37,19 +37,14 @@ only ([docs/escalation.md](docs/escalation.md#8-the-one-night-message-is-a-diffe
 The briefing uses five fixed metric slots without model selection. The old highlight/event
 selection path is retained for historical tests and a planned comparison, not production.
 
-**The Monday investigation agent** ([docs/investigation-agent.md](docs/investigation-agent.md)):
-after code makes each team's report, an agent investigates the week on its own with read-only
-tools (the weeks around it, the team calendar, changes the team ran and what followed them, dated
-notes, the team's own answers, the playbook) and writes "What the agent found" under the briefing,
-in the app and through MCP (`agent_investigation`). Every finding is checked against the evidence
-it cites before it is shown; the agent cannot write anything, suggests a team's own past change
-again only when it was followed by a better week, and leaves every decision to the supervisor.
-Evaluated on a golden set tuned apart from held-out cases: held out 27/34 with no wrong, private or
-unsupported finding in any case; team-history cases 12/12 on fresh seeds. When load or recovery
-moved, code says whether that lined up with the team's own activity (workouts, steps) or a busier
-work calendar, so training is not read as overwork ([docs/load-sources.md](docs/load-sources.md)).
-The sync reads each member's workouts from Fitbit's exercise log, so the team's own workouts are
-named when they moved.
+**What stood out, every Monday** ([docs/investigation-agent.md](docs/investigation-agent.md)):
+up to three findings beside the briefing, in the app and through MCP: the largest change that
+held, the calendar when it moved, a playbook change or the team's own past change that was
+followed by a better week, and what lined up with the load (the team's workouts and activity or
+its work calendar, [docs/load-sources.md](docs/load-sources.md)). Fixed rules pick them; an agent
+that investigates the week with read-only tools words the summary, kept only where the findings
+back it. Rules were chosen by measurement: on the same 91 held-out cases they passed every case,
+the agent 69 (never a wrong finding shown).
 
 **Demo video** (4 min 42 s, silent, captioned): [docs/demo/patterns-demo.mp4](docs/demo/patterns-demo.mp4).
 It shows the app, then Claude Code and Codex reading the same figures over MCP, then the monitoring
@@ -105,13 +100,13 @@ after the [Google sign-in setup](#google-health-sign-in-live-data)) or a Takeout
 python -m app.auth set-role you@example.com supervisor
 python -m app.teams demo-team --supervisor you@example.com --name "Demo team (synthetic data)" --lasting
 python -m app.teams weekly --agent --no-email  # last full week's report, metric figures and briefing
-python -m app.teams investigate                 # the investigation agent on each latest report (needs the model key)
+python -m app.teams investigate                 # what stood out, on each latest report (the agent words it with a model key)
 ```
 
 Sign in again and open the Team tab to see the weekly report, briefing and metric explorer.
-The fixed weekly briefing runs without an OpenAI key; the investigation agent ("What the agent
-found") needs `FA_OPENAI_API_KEY` and `FA_TEAM_INVESTIGATION=true`, and without them the briefing
-stands alone. The separate `--narrate` option requests
+The fixed weekly briefing runs without an OpenAI key. "What stood out" needs
+`FA_TEAM_INVESTIGATION=true`; with `FA_OPENAI_API_KEY` as well, the agent words its summary, and
+without it code's findings and summary stand alone. The separate `--narrate` option requests
 paid model-written report prose. To verify the same week through MCP, run the
 [local synthetic team check](docs/mcp.md#try-a-local-read-with-the-synthetic-team).
 

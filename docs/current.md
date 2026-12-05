@@ -5,13 +5,21 @@
 > and [escalation.md](escalation.md). Results for the individual side stand for the code they were
 > measured on and are kept, as of `13cbfa9`, in [legacy/current-individual.md](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/current-individual.md).
 
-**The one page for what is true now.** Production runs `main` as merged through #361 on
-2026-12-05 (the Monday investigation agent, [investigation-agent.md](investigation-agent.md);
+**The one page for what is true now.** Production runs `main` as merged through #366 on
+2026-12-05 (the Monday investigation, its findings picked by fixed rules since #366, [investigation-agent.md](investigation-agent.md);
 before it `eefbd64`, deployed 2026-12-04 at 20:13 Beirut), database at migration 0055, including
 `checkin-v4` with the two-night alert, HR only, live since 2026-12-03 ([below](#production-on-2026-12-04)). Every result below names the revision it was measured on and whether it still describes
 today's code. The history (audits, plans, negative results, superseded numbers) is kept as it was
 written, in the documents listed at the end; where one of them contradicts this page, this page is
 current. What is left is in [plan.md](plan.md).
+
+**Since #366 (evening of 2026-12-05), fixed rules pick these findings and the agent only words
+the summary:** on the same 91 held-out cases and grader, a rule template over the agent's tools
+passed every case (46/46 and, with one rule added, 45/45), against the agent's 39/46 and 30/45;
+the agent never showed a wrong finding, its misses being answers its checker refused or a planted
+change left out. Code's findings with the agent's recorded wording: 91/91, no model called
+([investigation-agent.md](investigation-agent.md#rules-against-the-agent)). The figures below
+describe the agent as first measured.
 
 **The Monday investigation agent, 2026-12-05** ([investigation-agent.md](investigation-agent.md)):
 after code makes a team's weekly report, an agent investigates the week on its own with 10

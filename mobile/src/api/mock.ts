@@ -1933,7 +1933,8 @@ function mockReport(team: SupervisedTeam, start: ISODate): TeamReport {
       madeAt: new Date().toISOString(),
     },
     investigation: {
-      writtenBy: 'the investigation agent; every finding checked against its evidence',
+      writtenBy:
+        "fixed rules over the report's evidence; the summary worded by the investigation agent and checked against them",
       summary:
         "The team's time asleep fell this week and has stayed lower for three weeks. In the same weeks the calendars carried more meetings after hours. One change in the playbook is aimed at that.",
       findings: [

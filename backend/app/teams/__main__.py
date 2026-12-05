@@ -149,7 +149,7 @@ def _weekly(args, week, now: datetime) -> tuple[int, dict]:
         print(error, file=sys.stderr)
         return 2, {"error_type": type(error).__name__}
     made = withheld = written = emailed = failed = briefed = 0
-    investigated = 0
+    investigated = worded = 0
     investigator = _investigator() if args.agent else None
     paused: list[str] = []
     cost = 0.0
@@ -193,11 +193,14 @@ def _weekly(args, week, now: datetime) -> tuple[int, dict]:
                     )
                 except Exception as error:  # noqa: BLE001 the report and its email still go out
                     _failed("briefing", error)
-                if investigator is not None:
+                # Code's findings every week; the agent, when configured, only words their
+                # summary. If it fails, code's findings are kept on their own.
+                tries = (investigator, None) if investigator is not None else (None,)
+                for model in tries if settings.team_investigation else ():
                     try:
                         with session.begin_nested():
-                            found = investigation.investigate(
-                                investigator,
+                            investigation.investigate(
+                                model,
                                 session,
                                 team,
                                 report,
@@ -205,9 +208,12 @@ def _weekly(args, week, now: datetime) -> tuple[int, dict]:
                                 now,
                                 settings.team_briefing_cap_usd,
                             )
-                        investigated += found is not None and found.stop in investigation.SHOWN
+                        break
                     except Exception as error:  # noqa: BLE001 the fixed briefing still stands
                         _failed("investigation", error)
+                kept = (report.body or {}).get(investigation.KEY) or {}
+                investigated += bool(kept.get("shown"))
+                worded += kept.get("worded_by") == "agent"
             cost += report.cost_usd
             if mailer is not None:
                 try:
@@ -223,8 +229,8 @@ def _weekly(args, week, now: datetime) -> tuple[int, dict]:
         print(f"{written} written by the model, the rest templated; ${cost:.4f}.")
     if args.agent:
         print(f"{briefed} briefed by the team agent; ${cost:.4f} in all.")
-    if investigator is not None:
-        print(f"{investigated} investigated by the agent, with checked findings.")
+    if args.agent and settings.team_investigation:
+        print(f"{investigated} investigated, {worded} worded by the agent.")
     if mailer is not None:
         where = "sent" if settings.email_backend == "resend" else "written to data/outbox/"
         print(f"{emailed} emails {where}" + (f", {failed} failed." if failed else "."))
@@ -341,24 +347,25 @@ def _research_teams(args, now: datetime) -> int:
 
 def _investigator():
     """The investigation agent's model when `FA_TEAM_INVESTIGATION` is on, or None. A missing key
-    is said and the run goes on: the fixed briefing needs no model."""
+    is said and the run goes on: code's findings and the fixed briefing need no model."""
     if not settings.team_investigation:
         return None
     try:
         return OpenAILLM.from_settings(settings)
     except LLMError as error:
-        print(f"Investigation skipped: {error}", file=sys.stderr)
+        print(f"Agent wording skipped, code's findings only: {error}", file=sys.stderr)
         return None
 
 
 def _investigate(args, now: datetime) -> int:
-    """The investigation agent on reports made before it was switched on. Counts and cost only."""
+    """The investigation on reports made before it was switched on: code's findings, worded by the
+    agent when a model key is set. Counts and cost only."""
     try:
         llm = OpenAILLM.from_settings(settings)
     except LLMError as error:
-        print(error, file=sys.stderr)
-        return 2
-    ran = shown = 0
+        print(f"Agent wording skipped, code's findings only: {error}", file=sys.stderr)
+        llm = None
+    ran = shown = worded = 0
     cost = 0.0
     with session_scope() as session:
         query = select(Team).order_by(Team.created_at)
@@ -368,25 +375,31 @@ def _investigate(args, now: datetime) -> int:
             report = view.week_report(session, team, args.week)
             if report is None:
                 continue
-            try:
-                with session.begin_nested():
-                    found = investigation.investigate(
-                        llm,
-                        session,
-                        team,
-                        report,
-                        report.week_start + timedelta(days=7),  # the Monday after its week
-                        now,
-                        settings.team_briefing_cap_usd,
-                    )
-            except Exception as error:  # noqa: BLE001 one team's failure never stops the rest
-                _failed("investigation", error)
-                continue
-            if found is not None:
+            for model in (llm, None) if llm is not None else (None,):
+                try:
+                    with session.begin_nested():
+                        investigation.investigate(
+                            model,
+                            session,
+                            team,
+                            report,
+                            report.week_start + timedelta(days=7),  # the Monday after its week
+                            now,
+                            settings.team_briefing_cap_usd,
+                        )
+                    break
+                except Exception as error:  # noqa: BLE001 one team's failure never stops the rest
+                    _failed("investigation", error)
+            kept = (report.body or {}).get(investigation.KEY) or {}
+            if kept.get("made_at") == now.isoformat():  # made on this run
                 ran += 1
-                shown += found.stop in investigation.SHOWN and bool(found.claims)
-                cost += found.cost_usd
-    print(f"{ran} reports investigated, {shown} with checked findings; ${cost:.4f}.")
+                shown += bool(kept.get("shown"))
+                worded += kept.get("worded_by") == "agent"
+                cost += kept.get("cost_usd") or 0.0
+    print(
+        f"{ran} reports investigated, {shown} with findings, {worded} worded by the agent; "
+        f"${cost:.4f}."
+    )
     return 0
 
 

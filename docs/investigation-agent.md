@@ -1,7 +1,69 @@
-# The Monday investigation agent
+# The Monday investigation: what stood out
 
-Added 2026-12-05. Code: `backend/app/teams/investigation.py`; tests: `backend/tests/test_investigation.py`;
-golden set: `eval/investigation_golden.py` and `eval/investigation_golden.json`.
+Added 2026-12-05. Code: `backend/app/teams/investigation.py` and `backend/app/teams/rule_findings.py`;
+tests: `backend/tests/test_investigation.py`; golden set: `eval/investigation_golden.py` and
+`eval/investigation_golden.json`.
+
+> **Since the evening of 2026-12-05, fixed rules pick the findings and the agent only words the
+> summary** ([Rules against the agent](#rules-against-the-agent)). Measured on the same 91
+> frozen held-out cases with the same grader, a rule template over the agent's own tools passed
+> every check the agent passed, and passed the cases the agent did not. So code now picks up to
+> three findings every Monday (`rule_findings.py`); the agent still investigates the week on its
+> own, and its summary is shown only where those findings back it, otherwise code's summary
+> stands. Below, "What it is" and the first evaluations describe the agent as it was measured.
+
+## Rules against the agent
+
+Two simpler designs than the agent, run with **no model** on the agent's own frozen cases and
+graded by the **same code** (`eval/investigation_baselines.py`, committed before its held-out run
+as `c69e4ee`):
+
+- **Fixed briefing:** the five fixed slots supervisors saw before the agent.
+- **Rule template:** fixed rules over the agent's read-only tools, in an order fixed before the
+  run: the change that held over four weeks (else the week's change), the calendar when it
+  clearly moved, a playbook change for the lasting change (the team's own past change first),
+  what followed the team's latest ended change; at most three.
+
+| Held-out cases | Fixed briefing | Rule template | Agent |
+|---|---|---|---|
+| First set and fresh team-history set (46) | 11 | **46** | 39 |
+| Load cases (45), template as committed | 0 | 0 | 30 |
+| Load cases (45), template with one rule added: code's load sentence first | 0 | **45** | 30 |
+
+- **Where rules did better:** only on **shown**. The agent never put a wrong, private or causal
+  finding on screen; in 7 of the 46 its own checker refused its answer or it ended with nothing
+  to show, and on the load cases it left a planted lasting change out 8 times.
+- **Where rules did worse:** a kind of case they were not written for. The committed template
+  scored 0/45 on the load cases until one rule was added. The agent passed those cases only
+  because code wrote the load sentence for it.
+- **Not claimed:** the template was written knowing what the grader checks, so its scores are
+  a best case for rules. The grader checks correctness and safety, not how useful a supervisor
+  finds the wording.
+
+**What changed (#366):**
+
+- **Code picks the findings** (`rule_findings.py`), every Monday, with or without a model key.
+- **The largest change comes first.** The template took the first change in the metric list
+  (sleep before steps), whatever its size. Each change is now sized in members' own usual
+  spread over the 28 days before (the median standardized change), so minutes, steps and beats
+  per minute are compared in one unit. This was found reading the template after its run, and
+  rechecked on the same cases.
+- **The agent only words the summary.** Its sentences are kept only where code's findings back
+  them (`backed_summary`); none may restate what lined up with the load, which is code's sentence
+  alone (`without_load_sides`, added after two held-out load cases put it on the wrong side).
+- **If the agent fails** (an error, the budget, or an answer its checker refuses), code's
+  findings and summary are shown alone.
+
+`eval/investigation_rules.py` replays the agent's recorded held-out answers through this design,
+so no model is called:
+
+| Design, 91 held-out cases | Passed | Summary worded by the agent |
+|---|---|---|
+| Code's findings and summary | **91/91** | 0 |
+| Code's findings, the agent's recorded wording | **91/91** | 52 |
+
+The two load cases the wording guard was written for are no longer unseen, and a new agent run
+would word things differently from the recorded answers. No model was called for any of this.
 
 ## What it is
 
@@ -45,10 +107,12 @@ how demanding the team said its days were, and the playbook change aimed at a la
 
 ## Where it shows
 
-- **App:** Overview, under the Monday briefing: "What the agent found · <day>", the findings, a
-  "Suggestion" label on a playbook change, and a footnote naming what it looked at.
-- **MCP:** `team_overview` returns `agent_investigation` (null when nothing checked out), labelled
-  as the agent's; with `as_of`, an investigation made after that day is left out.
+- **App:** Overview, under the Monday briefing: "What stood out · <day>", the findings, a
+  "Suggestion" label on a playbook change, and a footnote saying fixed rules picked the findings
+  and, when it ran, that the agent worded the summary and what it looked at.
+- **MCP:** `team_overview` returns `agent_investigation` (its name kept for clients), with
+  `written_by` saying whether the agent worded the summary; with `as_of`, one made after that
+  day is left out.
 - **API:** `GET /teams/{id}/reports/{week}` returns `investigation`.
 
 ## Commands
@@ -56,6 +120,9 @@ how demanding the team said its days were, and the playbook change aimed at a la
 ```bash
 python -m app.teams weekly --agent            # Mondays; investigates when FA_TEAM_INVESTIGATION=true
 python -m app.teams investigate [--team ID]   # once, on each team's latest ready report without one
+# With no model key, code's findings and summary are kept alone.
+PYTHONPATH=backend:eval python eval/investigation_baselines.py final   # rules against the agent
+PYTHONPATH=backend:eval python eval/investigation_rules.py             # the design now in use
 ```
 
 ## Evaluation

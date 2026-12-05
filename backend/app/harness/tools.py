@@ -237,7 +237,7 @@ def team_overview(
             "week": out["report"].get("week"),
             "note": "Fixed five slots, reconstructed from saved evidence, never free-text notes.",
         }
-        # The investigation agent's checked findings, labelled as its own (app.teams.investigation).
+        # What stood out: code's findings, labelled by who worded them (app.teams.investigation).
         out["agent_investigation"] = investigation.shown(selected, made_by=cutoff)
     if asked is not None:
         return out
