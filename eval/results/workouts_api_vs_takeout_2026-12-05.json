@@ -1,0 +1,19 @@
+{
+ "run": "2026-12-05T12:34:46+00:00",
+ "days": 107,
+ "fitbit_records": 61,
+ "api_sessions": 96,
+ "fitbit_records_matched": "51/61",
+ "matched_active_minutes_within_1": "43/51",
+ "api_only_sessions": 45,
+ "api_only_by_recording": {
+  "PASSIVELY_MEASURED": 43,
+  "ACTIVELY_MEASURED": 2
+ },
+ "api_only_share_of_api_minutes": 0.207,
+ "fitbit_only_records": 10,
+ "fitbit_only_by_log_type": {
+  "auto_detected": 10
+ },
+ "note": "Fitbit's own log (legacy Takeout export) against the API's exercise sessions, matched one to one by UTC start within 10 minutes. Counts and rates only."
+}
