@@ -1,6 +1,6 @@
 # Running the backend tests
 
-The backend has 3,499 tests (2026-12-04). One at a time they take about 33 minutes, mostly in
+The backend has 3,527 tests (2026-12-05, with the investigation agent's 28). One at a time they take about 33 minutes, mostly in
 the team product's statistical tests, which repeat over many random seeds on purpose (AGENTS.md).
 So the tests run in parallel, and CI also splits them across four runners.
 
@@ -10,8 +10,8 @@ From `backend/`, with the virtual environment active:
 
 | What | Command | Tests |
 |---|---|---|
-| Everything, as CI runs it | `pytest -q -n auto` | 3,499 |
-| The team product only | `pytest -q -n auto -m "not personal"` | 1,837 |
+| Everything, as CI runs it | `pytest -q -n auto` | 3,527 |
+| The team product only | `pytest -q -n auto -m "not personal"` | 1,865 |
 | The retired individual app only | `pytest -q -n auto -m personal` | 1,662 |
 | One CI shard (1 to 4) | `FA_TEST_SHARD=1/4 pytest -q -n auto` | about a quarter of the time |
 

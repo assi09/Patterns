@@ -25,7 +25,20 @@ how demanding the team said its days were, and the playbook change aimed at a la
 | **Human in the loop** | It may name a playbook change worth considering, citing it; nothing is created. The supervisor starts a change ("Plan a change"), as before ("No automatic scheduling proposals", [supervisor-workflow.md](supervisor-workflow.md)) |
 | **Guardrails** | No write tools are offered (notes, proposals and the alert list are left out, and refused if named); it sees team figures from at least 5 people only, never a member, a check-in or a value; the model computes nothing |
 | **Budget and fallback** | At most 8 model turns, 12 tool calls and `FA_TEAM_BRIEFING_CAP_USD` ($0.10) per team; a model error, the budget or no checked finding leaves the fixed briefing exactly as it was |
-| **Observability** | Each run stores its trace (model and tool calls, repairs, rejected claims, cost, latency) where the team agent's go, so AgentOps metrics and the Grafana "team agent" view count it; the report keeps the tools it chose (`looked_at`) |
+| **Observability** | Each run stores its trace (model and tool calls, repairs, rejected claims, cost, latency) where the team agent's go, so it is counted in `patterns_answers` by outcome and in the agent totals on `/metrics` ([monitoring.md](monitoring.md)); the report keeps the tools it chose (`looked_at`), its cost and its stop reason |
+
+## How it can fail, and what happens
+
+| Failure | What happens | Shown by |
+|---|---|---|
+| The model is down, times out or errors | nothing shown; the fixed briefing stands; the Monday job goes on to the next team; the trace records `failed` | `test_a_model_failure_leaves_the_fixed_briefing_exactly_as_it_was`, `test_the_monday_job_goes_on_without_a_model_key` |
+| It runs past its budget | stopped; nothing shown | `test_the_budget_stops_it_and_nothing_is_shown` |
+| It invents a number, a direction or a change | sent back once with the reason; dropped if it fails again | `test_a_finding_with_an_invented_number_is_sent_back_and_its_fix_kept`, `test_a_change_the_statistics_did_not_find_is_not_kept`; golden set "supported" 34/34 |
+| It writes about one person, health, or gives an order | dropped | `test_a_finding_about_one_person_health_or_an_instruction_is_never_kept`; golden set "private" 34/34 |
+| It tries to write (a note, a proposal, an alert) | no such tool is offered; naming one is refused | `test_it_is_offered_no_tool_that_writes_and_cannot_write_by_naming_one`; golden set "read-only" 34/34 |
+| It suggests a change for a week that only wobbled, or one that did not work here | `change_options` refuses the metric; a suggestion of a change marked not to suggest is dropped by code | `test_a_suggestion_of_a_change_marked_not_to_suggest_is_dropped_by_code`; "suggestion justified" 34/34, "own not suggested" 4/4 |
+| A prompt injection in data it reads | it reads no member's words: events and notes as their type and dates only (the memo never, #346), figures as numbers. The only typed words it reads are the supervisor's own titles and descriptions of past team changes; whatever it writes is still checked against evidence, and it has no tool that acts | `_note_evidence` in `app/teams/agent.py`; the write-tool test above |
+| Two teams nearly the same (a member could be singled out by difference) | no investigation | `overlap_problem`, as for the briefing |
 
 ## Where it shows
 

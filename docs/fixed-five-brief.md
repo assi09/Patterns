@@ -36,6 +36,11 @@ longer constructs a model client or requires model credentials for it. `--narrat
 separate, optional model-written report mode. AgentOps counts `fixed_metrics` briefings in
 the existing `code_only` result and successful-briefing totals.
 
+**The investigation agent is separate** (since 2026-12-05,
+[investigation-agent.md](investigation-agent.md)): after the briefing is made, an agent may add
+"What the agent found", kept under its own key in the report and shown under the briefing. It
+never changes the five slots, which stay code's alone.
+
 `brief(..., legacy=True)` retains the old highlight selection and event matching for the
 frozen comparison and historical tests; production callers do not pass it. Existing stored
 briefings are not rewritten, and repeated calls do not create duplicates. No survey or decision

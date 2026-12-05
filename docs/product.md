@@ -14,7 +14,7 @@ covers how it is built. Sections marked *open* are not decided yet.
 | Who | Screens |
 |---|---|
 | **Member** | Today (their own data and the nightly pulse), Inbox, Settings: Google Health, Google Calendar, assistants (MCP), Your teams (join with a code, the three consents: team figures, named weekly levels, check-in alerts; a consent to an earlier check-in rule shows as paused until agreed again), and their own check-in alert page with Send it now and Stop this alert |
-| **Supervisor** | Today, **Team** (the Monday briefing, team board, weekly report, meeting load, alerts, decisions and team changes with "Plan a change", **View all team metrics** for any finished week with each metric's evidence, notes, invite, the HR contact), **Check-ins**, Inbox, Settings (including assistants through MCP) |
+| **Supervisor** | Today, **Team** (the Monday briefing with **What the agent found** under it, the investigation agent's checked findings since 2026-12-05 ([investigation-agent.md](investigation-agent.md)), team board, weekly report, meeting load, alerts, decisions and team changes with "Plan a change", **View all team metrics** for any finished week with each metric's evidence, notes, invite, the HR contact), **Check-ins**, Inbox, Settings (including assistants through MCP) |
 | **HR contact** | **Check-ins**, Inbox, Settings. Signs up through the supervisor's emailed invitation ([escalation.md](escalation.md)); cannot connect an assistant |
 
 ## User and problem

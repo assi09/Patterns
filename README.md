@@ -101,10 +101,13 @@ after the [Google sign-in setup](#google-health-sign-in-live-data)) or a Takeout
 python -m app.auth set-role you@example.com supervisor
 python -m app.teams demo-team --supervisor you@example.com --name "Demo team (synthetic data)" --lasting
 python -m app.teams weekly --agent --no-email  # last full week's report, metric figures and briefing
+python -m app.teams investigate                 # the investigation agent on each latest report (needs the model key)
 ```
 
 Sign in again and open the Team tab to see the weekly report, briefing and metric explorer.
-The fixed weekly briefing runs without an OpenAI key. The separate `--narrate` option requests
+The fixed weekly briefing runs without an OpenAI key; the investigation agent ("What the agent
+found") needs `FA_OPENAI_API_KEY` and `FA_TEAM_INVESTIGATION=true`, and without them the briefing
+stands alone. The separate `--narrate` option requests
 paid model-written report prose. To verify the same week through MCP, run the
 [local synthetic team check](docs/mcp.md#try-a-local-read-with-the-synthetic-team).
 
@@ -152,7 +155,7 @@ current checkout. Each case gets a temporary SQLite database and a separate resu
 (cd mobile && npm run lint && npm run typecheck && npm test && npx expo export --platform web)
 ```
 
-`-n auto` runs the backend tests in parallel on every core. The 3,499 tests take about 33 minutes
+`-n auto` runs the backend tests in parallel on every core. The 3,527 tests take about 33 minutes
 one at a time. To test only the team product, leave out the 1,662 tests of the retired individual
 app: `pytest -q -n auto -m "not personal"`. CI still runs every test. How the two sets were chosen
 and how long each takes are in [docs/testing.md](docs/testing.md).

@@ -57,6 +57,17 @@ product and the agreed AUBMC review belong to current preparation.
 | His sections of the report, and the demo's failure cases | |
 
 
+## Done on 2026-12-05
+
+- **The Monday investigation agent** (#360, deployed `24c3a52`): after the report, an agent
+  investigates each team's week with read-only tools and writes "What the agent found" under the
+  briefing, in the app and MCP; golden set held out 27/34 with no wrong or private finding. Run
+  once on production (6 teams, 5 with checked findings, $0.045); the Monday job runs it from now
+  on ([investigation-agent.md](investigation-agent.md)).
+- **Suggestions from the team's own history** (#361): a team's own past change followed by a
+  better week is suggested again, one that was not never is; fresh held-out cases 12/12.
+- The final technical report and the core documents updated for both.
+
 ## Done since 2026-12-03
 
 - Deployed with `main` `275f3e2` (2026-12-04): `checkin-v4` and the two-night alert, HR only
