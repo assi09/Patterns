@@ -46,6 +46,13 @@ fresh held-out cases (shown 15/15, safety 15/15), and the original 34 rerun 31/3
 change in Active Zone Minutes follows PMData's logged training, ρ = 0.31
 ([load-sources.md](load-sources.md#evaluation)).
 
+**Rules against the agent (#366):** run with no model on the same held-out cases and graded the
+same way, a rule template over the agent's tools passed 46/46 (the agent 39/46, the fixed
+briefing 11/46), and the 45 load cases once one rule was added (the agent 30/45). So fixed rules
+now pick the findings and the agent only words the summary; that design passes all 91 with the
+agent's recorded wording. The template was written knowing the grader, so this is a best case for
+rules ([investigation-agent.md](investigation-agent.md#rules-against-the-agent)).
+
 ## The check-in rule on real people (2026-11-26)
 
 The test defined in [the plan of 2026-11-25](https://github.com/assi09/Patterns/blob/13cbfa9c6c676052a37fd521d43313114d1a13a1/docs/legacy/plan-individual-history.md) ("What the real-data run can and cannot measure"), on

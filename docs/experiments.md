@@ -65,6 +65,8 @@ and every count in [investigation-agent.md](investigation-agent.md#evaluation).
 | PMData logged training (free) | a person's change in Active Zone Minutes follows it, ρ = 0.31, 232 person-weeks; as one team, 17 weeks too few | none |
 | Workouts: the API against Fitbit's own export (owner's account, free) | export times are UTC; 51/61 matched, 43 within a minute; API's extra sessions nearly all detected on their own; 2 overlapping pairs in 241 sessions | time shared by two sessions counted once |
 | Workouts on PMData (free) | workout minutes follow logged training, ρ = 0.34, 230 person-weeks; walks and runs alone ρ = 0.16 | none |
+| **Rules against the agent** (no model, same grader, same held-out cases) | rule template 46/46, agent 39/46, fixed briefing 11/46; load cases: template as committed 0/45, with code's load sentence 45/45, agent 30/45 | fixed rules pick the findings, largest change first in members' own spread; the agent only words the summary (#366) |
+| The design now in use, replaying the agent's recorded answers (91 cases) | 89/91, two load-side sentences in the wording; after the guard 91/91, the agent's wording kept in 52 | the agent's wording may not restate what lined up with the load |
 
 Cost $2.55 in all ([costs.md](costs.md)).
 

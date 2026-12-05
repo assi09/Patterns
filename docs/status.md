@@ -35,6 +35,12 @@ write; a failure leaves the briefing as it was.
   ([metrics.md](metrics.md#workouts)); the load breakdown names the team's workouts when they moved.
   On PMData, workout minutes follow logged training best (ρ = 0.34). The consent already covers
   team activity figures from at least five people.
+- **#366**: rules against the agent. With no model and the same grader, a rule template over the
+  agent's tools passed 46/46 held-out cases (the agent 39/46, the fixed briefing 11/46) and the 45
+  load cases once one rule was added (the agent 30/45). Fixed rules now pick the findings (largest
+  change first, in members' own usual spread) every Monday, with or without a model key; the
+  agent words the summary, kept only where they back it. The card reads "What stood out"
+  ([investigation-agent.md](investigation-agent.md#rules-against-the-agent)). No model spend.
 - Model spend on the day: $2.55 ([costs.md](costs.md)).
 
 ## 2026-12-03: Dr. Romani's review, and checkin-v4 (in review, not deployed)

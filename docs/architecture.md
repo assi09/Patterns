@@ -15,8 +15,8 @@ every team figure, change call, check-in alert and coach check is computed by co
 the figures and writes the briefing. Since 2026-12-01 no model chooses the briefing's highlights
 or matches team events ([fixed-five-brief.md](fixed-five-brief.md)). Models decide in two
 places: **Patterns' own investigation agent**, which looks into each team's week every Monday with
-read-only tools and adds checked findings beside the briefing
-([investigation-agent.md](investigation-agent.md)), and **the supervisor's own assistant through
+read-only tools and words the summary of what stood out, whose findings fixed rules pick since
+they matched or beat it on the same cases ([investigation-agent.md](investigation-agent.md)), and **the supervisor's own assistant through
 MCP**, which reads computed results and can only propose records a person then confirms in the
 app. Where the agent decides and why those decisions are
 not rules: [below](#where-the-agent-decides-and-why-not-rules).
@@ -47,7 +47,7 @@ not rules: [below](#where-the-agent-decides-and-why-not-rules).
 | API data → daily table | `backend/app/sync/daily.py` | done, verified against Takeout ([metrics.md](metrics.md#from-the-google-health-api)) |
 | Database | `backend/app/db/`, `backend/migrations/` | users and roles, Google Health and Calendar connections, daily metrics, sync runs, teams and memberships, team reports and stored team figures, notes, team changes and decisions, check-in alerts and their log, the one-night message setting, weekly WHO-5 answers, action observation dates and helpfulness ratings, event revisions, MCP tokens and held submissions; the individual side's chat, evidence, findings and memory tables stay |
 | Live data → database | `backend/app/sync/pull.py`, `connections.py` | `python -m app.sync pull`, and background syncs started from the app (whole history first, then the last 3 days) |
-| Investigation agent (Monday) | `backend/app/teams/investigation.py` | done 2026-12-05: runs in the Monday job with `FA_TEAM_INVESTIGATION=true`; read-only tools, findings checked against evidence, shown in the app and MCP; traces to AgentOps ([investigation-agent.md](investigation-agent.md)) |
+| Investigation agent (Monday) | `backend/app/teams/investigation.py`, `rule_findings.py` | done 2026-12-05: runs in the Monday job with `FA_TEAM_INVESTIGATION=true`; since #366 fixed rules pick the findings and the agent words the summary, checked against them; read-only tools, shown in the app and MCP; traces to AgentOps ([investigation-agent.md](investigation-agent.md)) |
 | Analysis tools and `Evidence` | `backend/app/analysis/` | describe, coverage, compare_windows, trend, correlate |
 | Screen and templated report (the no-LLM baseline) | `backend/app/analysis/screen.py`, `report.py` | done |
 | Synthetic data with planted effects | `backend/app/synthetic.py` | done |
@@ -128,7 +128,7 @@ over every action: the agents read and suggest, code checks, and a person decide
 
 | Model decides | Deterministic code | Human authority |
 |---|---|---|
-| **The investigation agent, every Monday:** where to look among its read-only tools and which one to three findings to hand in beside the fixed briefing, each checked against its evidence by code before it is shown; it may name a change, never start one. **The outside assistant through MCP:** which of the 18 tools to call, with which metric, week or day; when to ask for clarification; when to decline; how to word the answer. **Offline only:** the load label from ticket text (not in the app) | sync, team statistics and the k = 5 floor, change calls, the explorer's figures, the five fixed briefing slots, the calendar line, the coach's checks, the check-in rule, the wording of team events, authorization | a member's consents and sending or stopping a check-in; the supervisor starting a team change and confirming a recorded decision in the app; approving send-ins; HR checking in with the person |
+| **The investigation agent, every Monday:** where to look among its read-only tools and how to word the summary of what stood out; since #366 fixed rules pick the one to three findings (they matched or beat the agent on the same held-out cases), and only summary sentences those findings back are shown. **The outside assistant through MCP:** which of the 18 tools to call, with which metric, week or day; when to ask for clarification; when to decline; how to word the answer. **Offline only:** the load label from ticket text (not in the app) | sync, team statistics and the k = 5 floor, change calls, the explorer's figures, the five fixed briefing slots, the calendar line, the coach's checks, the check-in rule, the wording of team events, authorization | a member's consents and sending or stopping a check-in; the supervisor starting a team change and confirming a recorded decision in the app; approving send-ins; HR checking in with the person |
 
 #### 1. The investigation agent: Patterns' own agent
 
@@ -148,6 +148,14 @@ change's raw result as "did not count as a change" when code had measured a bett
 not suggest it; `action_result` now carries code's reading, and on fresh held-out cases it
 suggested the change that worked 4/4 and never the one that did not (4/4). A summary that called a
 quiet week's sleep "lasting" led to `backed_summary`, which drops a sentence no checked claim backs.
+
+**Then measured against rules (#366).** The principle above is to let a model decide only where
+rules do worse. A rule template over the same tools, run with no model on the same held-out cases
+and graded the same way, passed 46/46 against the agent's 39/46, and 45/45 load cases once one
+rule was added, against 30/45 (the template was written knowing the grader, so this is a best case
+for rules). So the decision moved to code: fixed rules pick the findings, the largest change first
+in members' own usual spread, and the agent keeps where to look and the summary's wording, shown
+only where code's findings back it ([investigation-agent.md](investigation-agent.md#rules-against-the-agent)).
 
 #### 2. MCP: the supervisor's own assistant
 

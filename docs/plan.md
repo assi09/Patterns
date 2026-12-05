@@ -64,6 +64,11 @@ product and the agreed AUBMC review belong to current preparation.
   briefing, in the app and MCP; golden set held out 27/34 with no wrong or private finding. Run
   once on production (6 teams, 5 with checked findings, $0.045); the Monday job runs it from now
   on ([investigation-agent.md](investigation-agent.md)).
+- **Rules pick the findings, the agent words the summary** (#366): a rule template over the
+  agent's tools passed all 91 held-out cases the agent was graded on (the agent 69/91, never a
+  wrong finding shown), so code now picks the findings every Monday, largest change first in
+  members' own usual spread, and the agent's summary is kept only where they back it
+  ([investigation-agent.md](investigation-agent.md#rules-against-the-agent)).
 - **Suggestions from the team's own history** (#361): a team's own past change followed by a
   better week is suggested again, one that was not never is; fresh held-out cases 12/12.
 - **Its own activity or its work** (#364): when load or recovery moved, code says whether that
