@@ -120,7 +120,8 @@ def extra_tools() -> tuple[dict, ...]:
         _tool(
             "load_sources",
             "Whether the week's moves in strain, physical stress signs, HRV, resting heart rate, "
-            "recovery or sleep lined up with the team's own activity (active zone minutes, steps), "
+            "recovery or sleep lined up with the team's own activity (its workouts, active zone "
+            "minutes, steps), "
             "a busier work calendar, both or neither, decided by code, with its sentence.",
         ),
         _tool(
@@ -150,7 +151,8 @@ class InvestigationTools(TeamTools):
             week = coach.report_week(self.report)
             changes = team_statistics(self.frames, week).changes
             load = coach.week_load(self.db, self.team, week)
-            self._sources = load_sources.breakdown(changes, load, week)
+            workouts = load_sources.workout_changes(self.frames, week)
+            self._sources = load_sources.breakdown(changes, load, week, workouts)
         return self._sources
 
     def lasting(self) -> set[str]:

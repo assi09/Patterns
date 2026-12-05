@@ -263,14 +263,112 @@ def test_the_longest_sentence_fits_in_a_finding():
         )
         for metric in (*load_sources.WELLBEING, *load_sources.ACTIVITY)
     ]
+    workouts = [
+        Evidence(
+            tool="team_change",
+            metrics=(metric,),
+            windows=(WEEK,),
+            n=8,
+            sufficient=True,
+            stats={"median_change": 30.0, "median_standardized_change": 1.0},
+        )
+        for metric in load_sources.WORKOUTS
+    ]
     with (
         patch.object(load_sources, "_team_change_moved", return_value=True),
         patch.object(load_sources, "_direction", return_value="up"),
         patch.object(load_sources.coach, "moved", return_value=dict.fromkeys(load_sources.BUSIER)),
     ):
         record = load_sources.breakdown(changes, [changes[0]], WEEK)
+        with patch.object(load_sources, "_workout_moved", return_value="up"):
+            sessions = load_sources.breakdown(changes, [changes[0]], WEEK, workouts)
 
+    assert len(sessions.stats["sentence"]) <= 300 and "own workouts" in sessions.stats["sentence"]
     assert record.stats["lined_up_with"] == "both"
     assert len(record.stats["sentence"]) <= 300
     assert labels[0].lower() in record.stats["sentence"]
     TeamClaim(text=record.stats["sentence"], kind="value", evidence_ids=[record.id])
+
+
+# Workout sessions (app.sync.daily._workouts): Fitbit's exercise log, when synced
+
+
+def with_workouts(frames, seed: int = 0, trained: int = 0, start: date | None = None):
+    """Made-up workout minutes a day: a session on about a third of days (40 min, half of them
+    walks and runs); from `start`, `trained` more members out of each frame's own on most days."""
+    out = []
+    for i, frame in enumerate(frames):
+        rng = np.random.default_rng(10_000 + seed * 100 + i)
+        days = len(frame)
+        session = rng.random(days) < 0.33
+        minutes = np.where(session, np.clip(rng.normal(40, 10, days), 10, None), 0.0)
+        on_foot = np.where(rng.random(days) < 0.5, minutes, 0.0)
+        frame = frame.copy()
+        frame["workout_minutes"], frame["on_foot_minutes"] = minutes, on_foot
+        if start is not None and i < trained:
+            later = frame.index >= pd.Timestamp(start)
+            extra = np.where(
+                rng.random(days) < 0.85, np.clip(rng.normal(50, 10, days), 20, None), 0
+            )
+            frame.loc[later, "workout_minutes"] += extra[later]
+            frame.loc[later, "on_foot_minutes"] += extra[later]
+        out.append(frame)
+    return out
+
+
+def lined_with_workouts(effects, calendar, seed=0, trained=0, size=8):
+    frames = with_workouts(wellbeing(effects, seed, size), seed, trained, WEEK.start)
+    changes = team_statistics(frames, WEEK).changes
+    load = team_load(calendar, WEEK) if calendar is not None else []
+    workouts = load_sources.workout_changes(frames, WEEK)
+    return load_sources.breakdown(changes, load, WEEK, workouts)
+
+
+STRAIN_UP = TRAINING  # workouts raise heart-rate zones, so strain and AZM rise with them
+
+
+def test_a_week_of_more_workouts_is_named_as_the_teams_own_workouts():
+    record = lined_with_workouts(STRAIN_UP, calendars(), trained=8)
+
+    assert record.stats["lined_up_with"] == "activity", record.stats
+    assert "a rise in its own workouts, including walks and runs" in record.stats["sentence"]
+    assert record.stats["own_activity"]["Workout time"] == "up"
+    assert record.stats["workouts_read"] is True
+
+
+def test_more_workouts_are_found_over_many_seeds_and_never_put_down_to_work():
+    found = [
+        lined_with_workouts(STRAIN_UP, calendars(seed=seed), seed=seed, trained=8)
+        for seed in range(20)
+    ]
+    named = [r for r in found if "own workouts" in r.stats["sentence"]]
+    assert len(named) >= 18, [r.stats["sentence"] for r in found]
+    assert not any(r.stats["lined_up_with"] in ("work", "both") for r in found)
+
+
+def test_ordinary_workout_weeks_are_rarely_named_over_many_seeds():
+    """Workouts as usual and a busier calendar with shorter nights: workouts named in at most 2
+    of 30 teams, and the week still put down to the calendar."""
+    found = [
+        lined_with_workouts(SHORT_NIGHTS, calendars(BUSY, seed=seed), seed=seed)
+        for seed in range(30)
+    ]
+    assert sum("own workouts" in r.stats["sentence"] for r in found) <= 2
+    assert sum(r.stats["lined_up_with"] == "work" for r in found) >= 27
+
+
+def test_with_too_few_members_syncing_workouts_it_reads_azm_and_steps_as_before():
+    frames = wellbeing(TRAINING, size=8)
+    frames = [*with_workouts(frames[:4], trained=4, start=WEEK.start), *frames[4:]]
+    workouts = load_sources.workout_changes(frames, WEEK)
+    record = load_sources.breakdown(
+        team_statistics(frames, WEEK).changes, team_load(calendars(), WEEK), WEEK, workouts
+    )
+
+    assert record.stats["workouts_read"] is False  # four members with workouts: no team figure
+    assert "Active Zone Minutes and steps" in record.stats["sentence"]
+    assert "workouts" not in record.stats["sentence"]
+
+
+def test_fewer_than_five_members_give_no_workout_figure_at_all():
+    assert load_sources.workout_changes(with_workouts(wellbeing((), size=4)), WEEK) == []
