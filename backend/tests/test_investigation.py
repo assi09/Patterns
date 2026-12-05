@@ -853,6 +853,29 @@ def test_the_largest_change_comes_first_whatever_its_unit():
     assert [e.metrics[0] for e in ranked] == ["resting_hr", "sleep_minutes", "steps"]
 
 
+@pytest.mark.parametrize(
+    ("status", "running", "expected"),
+    [
+        ("lasting", 3, "Time asleep went down and has stayed down 3 weeks in a row."),
+        ("new", 1, "Time asleep went down this week, a new change: the week before had none."),
+    ],
+)
+def test_a_change_is_called_lasting_only_when_its_evidence_says_so(status, running, expected):
+    """Found on a one-week drop: it was worded "held over the last four weeks", though the scan's
+    evidence said new, one week running."""
+    from app.analysis.evidence import Evidence
+
+    record = Evidence(
+        tool="team_scan",
+        metrics=("sleep_minutes",),
+        windows=(WEEK,),
+        n=8,
+        sufficient=True,
+        stats={"status": status, "weeks_running": running, "direction": "down"},
+    )
+    assert rule_findings._change_text(record, "Time asleep", "down") == expected
+
+
 def test_the_agents_wording_never_restates_what_lined_up_with_the_load():
     claims = [TeamClaim(text="Time asleep fell.", kind="change", evidence_ids=["a"])]
     said = (

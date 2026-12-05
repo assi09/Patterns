@@ -45,7 +45,14 @@ write; a failure leaves the briefing as it was.
   design in production: 42/42, the agent's wording kept in 24 summaries ($0.40). Code alone 42/42,
   the committed rule template 32/42, the fixed briefing 6/42. The team assignment for the
   real-data runs is rebuilt from the public datasets on a fresh clone (#368).
-- Model spend on the day: $2.95 ([costs.md](costs.md)).
+- **A reviewer login on production** ([try-it.md](try-it.md)): `patterns-reviewer@example.com`
+  (password given privately, never in the repository) supervises "Reviewer team (synthetic
+  data)", 8 made-up members, eight weekly reports, its email off. Reading it back found two
+  wording faults, fixed (#370): a change new this week was called one that "held over the last
+  four weeks", and the calendar line said "most of 8 people" when its bar is half. The team was
+  then rebuilt on the fix. The offline extension has its own steps
+  ([load-label.md](extensions/load-label.md#run-it-yourself)).
+- Model spend on the day: $3.09 ([costs.md](costs.md)).
 
 ## 2026-12-03: Dr. Romani's review, and checkin-v4 (in review, not deployed)
 
