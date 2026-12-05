@@ -3,6 +3,7 @@
     PYTHONPATH=backend:eval python eval/investigation_baselines.py dev
     PYTHONPATH=backend:eval python eval/investigation_baselines.py final
     PYTHONPATH=backend:eval python eval/investigation_baselines.py load
+    PYTHONPATH=backend:eval python eval/investigation_baselines.py untouched
 
 No model is called: both cost nothing. They run on the database `investigation_golden.py build`
 made (and `build-history` added to), each case in a transaction that is rolled back.
@@ -47,6 +48,8 @@ class Spent:
 
 def _cases(split: str) -> list[dict]:
     first = json.loads(golden.CASES.read_text())["cases"]
+    if split == "untouched":  # the untouched set (investigation_golden.py build-untouched)
+        return json.loads(golden.UNTOUCHED_CASES.read_text())["cases"]
     if split == "load":
         load = json.loads(golden.LOAD_CASES.read_text())["cases"]
         return [c for c in load if c["split"] != "load_dev"]
@@ -288,7 +291,7 @@ def main(split: str) -> None:
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] in (["dev"], ["final"], ["load"]):
+    if sys.argv[1:2] in (["dev"], ["final"], ["load"], ["untouched"]):
         main(sys.argv[1])
     else:
         sys.exit(__doc__)
