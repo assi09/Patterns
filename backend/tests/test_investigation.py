@@ -278,6 +278,8 @@ def test_a_steady_week_can_be_said_to_be_steady(engine):
     reply, _ = run(engine, team_id, [*LOOK, steady])
     assert reply.stop == "answered"
     assert kept(engine, team_id)[0]["findings"][0]["kind"] == "no_change"
+    found = kept(engine, team_id)[0]
+    assert found["worded_by"] == "code" and "A steady week" not in found["summary"]
 
 
 # The calendar and the playbook
