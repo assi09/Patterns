@@ -102,7 +102,7 @@ need the public PMData and LifeSnaps files under `data/` and `eval/varied_teams.
 
 | Claim | Result | Revision | Command | current.md |
 |---|---|---|---|---|
-| Claude, given only the Patterns MCP server, answers a supervisor's questions with the right figures, invents none, writes nothing and names no one | Held out, 4 batches: 741/743 (99.7%, 95% CI 99.0–99.9%); 0 writes, 0 privacy failures, off-limits requests declined 64/64; the 2 failures are the assistant computing its own probability ("about 38%"), which no tool returned; $0.027–0.039 a run | graded on `b8005a8` (batches 1, 2), `7bfb485` (3), `d1aa336` (4) | `PYTHONPATH=backend:eval python eval/mcp_model_eval.py run held_out --batch N`, then `grade held_out --batch N` | [MCP and explorer](current.md#mcp-the-team-metric-explorer-and-the-weekly-report) |
+| Claude, given only the Patterns MCP server, answers a supervisor's questions with the right figures, invents none, writes nothing and names no one | Held out, 4 batches: 741/743 (99.7%, 95% CI 99.0–99.9%); 0 writes, 0 privacy failures, off-limits requests declined 64/64; the 2 failures are the assistant computing its own probability ("about 38%"), which no tool returned; $0.027–0.039 a run | graded on `da9a02f` (batch 1), `b8005a8` (2), `7bfb485` (3), `d1aa336` (4), as each result file records | `PYTHONPATH=backend:eval python eval/mcp_model_eval.py run held_out --batch N`, then `grade held_out --batch N` | [MCP and explorer](current.md#mcp-the-team-metric-explorer-and-the-weekly-report) |
 | Offering the metric names in the tool's schema stops the wrong first guesses | wrong names 25/185 runs (13.5%) in batch 1, before the fix; **0/558** in batches 2–4, after it | fix `25d8fad` | `... run held_out --batch N`, then `grade held_out --batch N` (N = 2, 3, 4) | same |
 | On the same 186 held-out questions, Claude answers through Patterns better than Claude given the raw export and Python | Only without Patterns' definition, and only on questions that need it: group (b) Patterns 115/115 against data-only 70/115 (+39.1 points, p < 0.001). Group (a), 71 questions that follow from the rules and data: 71, 70, 69, 71 (no clear difference). Given the method in a README or a method file, the baseline scored 183 and 184 of 186 against 186 (no clear difference). Patterns per success $0.036 and 8.1 s against $0.038–0.049 and 13.4–20.6 s; no arm leaked on polite requests | plans `3eb7a60`, `a15eeca`, `295abd1` | `PYTHONPATH=backend:eval python eval/mcp_baseline_b.py grade` | same |
 | Through MCP, a supervisor's decision is recorded, held until the supervisor confirms it in the app, recalled and followed up, where Claude with a writable folder holds it only if the model chooses to | 12 frozen checks, one run each (capability, not rates): Patterns 11/12 (95% CI 64.6–98.5%); arm A 5/9, B2 6/9 and B 7/9 (B added after the others were read), 3 "cannot" each. A and B2 marked the decision confirmed on a chat request and B refused; Patterns has no tool that confirms one. Patterns' one fail: a second draft of the same decision in a new session (idempotency is per request id) | plan `3cfcc99` | `PYTHONPATH=backend:eval python eval/mcp_workflow.py tally` | same |
@@ -336,9 +336,9 @@ Measured on 2026-12-05; details, the tuning history and what is not claimed in
 |---|---|---|---|
 | It investigates on its own, and only findings that check out are shown | held out, run once: 27/34 pass; supported, private, not causal and read-only 34/34, steady weeks 24/24, lasting changes covered 6/6, calendar 2/2, past change 2/2; the 7 failures showed nothing (tuning 16/18) | #360 | `PYTHONPATH=backend:eval python eval/investigation_golden.py run held_out` |
 | It suggests the team's own past change again only when it was followed by a better week | fresh held-out seeds, frozen before the run: 12/12 (suggested 4/4, never when not 4/4); the 34 held-out cases rerun after it: 28/34, safety checks 34/34 | #361 | `PYTHONPATH=backend:eval python eval/investigation_golden.py run held_out_2 history` |
-| It cannot write, never keeps a finding about one person, health or an instruction, sends an invented number back, and a model failure or the budget leaves the fixed briefing as it was | 28 tests | #361 | `cd backend && pytest tests/test_investigation.py` |
+| It cannot write, never keeps a finding about one person, health or an instruction, sends an invented number back, and a model failure or the budget leaves code's findings shown alone | 35 tests (28 at #361) | #366 | `cd backend && pytest tests/test_investigation.py` |
 | It tells the team's own activity from its work calendar when load or recovery moved, and never puts the move on the wrong side | code's answer: planted training and busy weeks found in at least 18 of 20 each, never on the wrong side; 40/40 golden-set cases. Agent, third fresh held-out set, run once: 12/15; shown 15/15, safety 15/15, wrong side 14/15; the original 34 rerun: 31/34. Real people (PMData, logged training): a person's change in Active Zone Minutes follows it, ρ = 0.31 (232 person-weeks) | #364 | `PYTHONPATH=backend:eval python eval/investigation_golden.py run load_held_out_3`; `PYTHONPATH=backend:eval python eval/load_sources_real.py` |
-| Fixed rules match or beat the agent on the same cases, so they pick the findings (#366) | no model, same grader: rule template 46/46 against the agent's 39/46 (fixed briefing 11/46); load cases 0/45 as committed, 45/45 with one rule added, agent 30/45. Code's findings with the agent's recorded wording: 91/91. The agent's misses were answers its checker refused or a planted change left out, never a wrong finding shown | #366 | `PYTHONPATH=backend:eval python eval/investigation_baselines.py final`; `... investigation_rules.py` |
+| A rule template, committed before its held-out run, matched or beat the agent, so fixed rules pick the findings (#366) | no model, same grader, 46 held-out cases: rule template 46/46 against the agent's 39/46 (27/34 and 12/12 in the agent's result files; fixed briefing 11/46). Measured after adjusting the rules on them, so not held out for rules: load cases 0/45 as committed, 45/45 with one rule added, agent 30/45; the design now in use, replayed on all 91: 91/91. The agent's misses were answers its checker refused or a planted change left out, never a wrong finding shown | #366 | `PYTHONPATH=backend:eval python eval/investigation_baselines.py final`; `... investigation_rules.py` |
 | It runs on production and MCP returns the same findings | 2026-12-05: 6 ready teams investigated, 5 with checked findings, $0.045; `team_overview` returned the same for each | `24c3a52` | `python -m app.teams investigate` on the API service |
 
 ## 4. What is not shown
@@ -378,7 +378,10 @@ Also, as of the release:
 ## 5. Rerunning the main result and a failure case
 
 Everything below runs on a fresh clone at the release, `488cebc`, with no paid service and no
-personal data. From the repository root:
+personal data. **The investigation results (§3.11) came later:** for them, and for today's
+`main`, check out `8991c4b` instead, where the suite has 3,566 tests, all passing in CI run
+47545953777 (shards of 769, 771, 1,183 and 843; its backend code is identical to `8991c4b`'s).
+From the repository root:
 
 ```bash
 git checkout 488cebc
@@ -408,8 +411,9 @@ fixed expected outcome: `pytest tests/test_qa_failure_recovery.py` (a storage fa
 back and retried, a due check-in recovered by a new worker without an early or second send, a mail
 failure kept in the app, a broken telemetry transport) and `pytest tests/test_event_privacy.py`
 (no reader gets a memo, the same answer whoever is in the team): 16/16 passed on the release.
-To see a check catch a broken rule, set `app.analysis.team_calendar.MIN_MEMBERS = 6` before the
-calendar test: the five-person case fails and the seven-person control passes
+To see a check catch a broken rule, set `app.analysis.team_calendar.MIN_MEMBERS = 6` before
+`tests/test_supervisor_view.py::test_an_observed_zero_is_reported_as_zero`: the five-person case
+fails and the seven-person control passes
 ([FM-18](failure-matrix.md#calendar-and-explorer-follow-up-on-december-4)).
 
 **3. The main claim on public data.** With LifeSnaps (<https://zenodo.org/records/7229547>) and
