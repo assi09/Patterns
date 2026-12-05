@@ -22,6 +22,11 @@ playbook change for a change that held. **Golden set, held out, run once: 27/34 
 supported 34/34, private 34/34, steady weeks 24/24, lasting changes covered 6/6, calendar 2/2,
 past change 2/2; the 7 failures showed nothing, so the fixed briefing stood alone.** Tuning
 16/18. $0.007 per team-week; $0.85 spent on the evaluation.
+**It also learns from the team's own history:** a change the team ran itself that was followed
+by a better week is suggested again, labelled as the team's, and one that was not is never
+suggested (code drops it). Fresh held-out cases, frozen before the run: **12/12** (suggested when it
+worked 4/4, never when it did not 4/4); the first 34 held-out cases rerun: 28/34, safety checks all
+34/34. Live on production since 2026-12-05.
 
 **Weekly report update, 2026-12-01:** new reports include breathing rate as their tenth metric,
 and the fixed five-slot brief uses breathing rate instead of Recovery. Stored reports and

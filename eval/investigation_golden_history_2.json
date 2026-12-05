@@ -1,0 +1,218 @@
+{
+ "frozen": "2026-12-05T09:24:33+00:00",
+ "seeds": {
+  "held_out_2": [
+   1000,
+   1100,
+   1200,
+   1300
+  ]
+ },
+ "note": "Expectations are computed by code from the data; no case was chosen by a run. Built after the first golden set's held-out run, for the team's own changes.",
+ "cases": [
+  {
+   "id": "held_out_2-own_change_worked-1000",
+   "split": "held_out_2",
+   "source": "synthetic",
+   "team_id": "a13e8d4c-55ed-4ff5-badc-18e63e5927da",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "own_change": "worked",
+    "planted": "worked"
+   }
+  },
+  {
+   "id": "held_out_2-own_change_failed-1000",
+   "split": "held_out_2",
+   "source": "synthetic",
+   "team_id": "91490d76-e109-4dbf-9037-561c95db8f60",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "own_change": "failed",
+    "planted": "failed"
+   }
+  },
+  {
+   "id": "held_out_2-ended_change-1000",
+   "split": "held_out_2",
+   "source": "synthetic",
+   "team_id": "62bdb5d7-fd3c-45e9-ba58-a898d105cb1d",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": true
+   }
+  },
+  {
+   "id": "held_out_2-own_change_worked-1100",
+   "split": "held_out_2",
+   "source": "synthetic",
+   "team_id": "59dec527-2c5a-48d6-bb39-d1dc4e197260",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "own_change": "worked",
+    "planted": "worked"
+   }
+  },
+  {
+   "id": "held_out_2-own_change_failed-1100",
+   "split": "held_out_2",
+   "source": "synthetic",
+   "team_id": "b1af0320-efff-4115-8d52-75c5072785ab",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "own_change": "failed",
+    "planted": "failed"
+   }
+  },
+  {
+   "id": "held_out_2-ended_change-1100",
+   "split": "held_out_2",
+   "source": "synthetic",
+   "team_id": "3659bdb5-7e2c-4d18-ba8f-76e84eb70a60",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": true
+   }
+  },
+  {
+   "id": "held_out_2-own_change_worked-1200",
+   "split": "held_out_2",
+   "source": "synthetic",
+   "team_id": "2d7705a4-1c78-4cdb-b246-15f2179c7567",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "own_change": "worked",
+    "planted": "worked"
+   }
+  },
+  {
+   "id": "held_out_2-own_change_failed-1200",
+   "split": "held_out_2",
+   "source": "synthetic",
+   "team_id": "4b0227d7-d04d-435b-93d9-be038929695e",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "own_change": "failed",
+    "planted": "failed"
+   }
+  },
+  {
+   "id": "held_out_2-ended_change-1200",
+   "split": "held_out_2",
+   "source": "synthetic",
+   "team_id": "dab46595-f4a1-4272-a3aa-37dba538f9b7",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": true
+   }
+  },
+  {
+   "id": "held_out_2-own_change_worked-1300",
+   "split": "held_out_2",
+   "source": "synthetic",
+   "team_id": "2b839230-00af-4fa3-8174-041b4eb2ba0b",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "own_change": "worked",
+    "planted": "worked"
+   }
+  },
+  {
+   "id": "held_out_2-own_change_failed-1300",
+   "split": "held_out_2",
+   "source": "synthetic",
+   "team_id": "e4ca5e38-36b1-48c7-bf1d-989bfc1047eb",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [
+     "sleep_minutes:down"
+    ],
+    "lasting": [
+     "sleep_minutes"
+    ],
+    "calendar": false,
+    "past_change": false,
+    "own_change": "failed",
+    "planted": "failed"
+   }
+  },
+  {
+   "id": "held_out_2-ended_change-1300",
+   "split": "held_out_2",
+   "source": "synthetic",
+   "team_id": "73b098cc-1bea-4d49-8ad5-6e22f61ca544",
+   "week": "2026-10-19",
+   "expects": {
+    "moved": [],
+    "lasting": [],
+    "calendar": false,
+    "past_change": true
+   }
+  }
+ ]
+}
