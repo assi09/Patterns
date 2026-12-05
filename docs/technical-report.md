@@ -370,8 +370,9 @@ git checkout 488cebc
 python3 -m venv .venv && source .venv/bin/activate && pip install -e "backend[dev]"
 ```
 
-**1. The test suite and every Failure Matrix row (no data needed).** Expect **3,530 tests, all
-passing** (3,499 on `488cebc`; 3,530 on 2026-12-05 with the investigation agent's tests), with `FA_TEST_POSTGRES_URL` pointing at a disposable PostgreSQL 16 (the race tests create
+**1. The test suite and every Failure Matrix row (no data needed).** Expect **3,499 tests, all
+passing** on `488cebc` (`main` at `0568776`, 2026-12-05, with the investigation agent, has 3,530:
+all passed in CI run 47506683836, shards of 958, 602, 955 and 1,015), with `FA_TEST_POSTGRES_URL` pointing at a disposable PostgreSQL 16 (the race tests create
 their own databases there) and `FA_SENTRY_DSN` unset; without the PostgreSQL address, its 16 tests
 are skipped instead of run. Then every row of `eval/release_rows.py` should show no failure.
 Measured on 2026-12-04 (Python 3.13.1, macOS arm64, 14 min): 3,498 passed and 1 failed,

@@ -1,6 +1,6 @@
 # Running the backend tests
 
-The backend has 3,530 tests (2026-12-05, with the investigation agent's 28). One at a time they take about 33 minutes, mostly in
+The backend has 3,530 tests (`main` at `0568776`, 2026-12-05: all passed in CI run 47506683836). One at a time they take about 33 minutes, mostly in
 the team product's statistical tests, which repeat over many random seeds on purpose (AGENTS.md).
 So the tests run in parallel, and CI also splits them across four runners.
 
