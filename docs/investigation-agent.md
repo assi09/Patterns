@@ -89,6 +89,12 @@ bounded, covered 18/18, past change 4/4, own change suggested 2/2 and not sugges
 up with the load shown 10/10 and on the right side 10/10. One run, so run-to-run variation in the
 agent's wording is not measured.
 
+**Since then (#371), a week with no team change keeps code's summary.** Read back on a made-up team
+on production, the agent's wording of quiet weeks was vague or hinted at a change that the
+findings did not show ("that shift", "a bit less sleep and a bit more load"). The grader had passed
+them, since every sentence was backed. With nothing to explain, code's plain sentence is shown;
+code alone passed the same 42 cases, so the result above does not depend on it.
+
 `PYTHONPATH=backend:eval python eval/investigation_golden.py run untouched` (paid);
 `... investigation_rules.py untouched` and `... investigation_baselines.py untouched` (free).
 

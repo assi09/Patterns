@@ -423,6 +423,11 @@ def _keep_result(
     summary = None
     if shown:
         summary = rule_findings.summary(rules, found)
+        if worded is not None and not any(c.kind == "change" for c in found):
+            # A week with no team change has nothing to explain: the agent's wording of one read
+            # vaguely or hinted at a change ("that shift", "a bit less sleep") on the reviewer
+            # team (2026-12-05), so code's plain summary stands.
+            worded = None
         if worded is not None:
             # Only what code's findings back, on the right side of the load, code's load
             # sentence first: the agent may word them, never add to them.

@@ -50,7 +50,8 @@ write; a failure leaves the briefing as it was.
   data)", 8 made-up members, eight weekly reports, its email off. Reading it back found two
   wording faults, fixed (#370): a change new this week was called one that "held over the last
   four weeks", and the calendar line said "most of 8 people" when its bar is half. The team was
-  then rebuilt on the fix. The offline extension has its own steps
+  then rebuilt on the fix. A third, in the agent's wording of quiet weeks (vague, or hinting at a
+  change no finding showed), was fixed by keeping code's summary when nothing changed (#371). The offline extension has its own steps
   ([load-label.md](extensions/load-label.md#run-it-yourself)).
 - Model spend on the day: $3.09 ([costs.md](costs.md)).
 
