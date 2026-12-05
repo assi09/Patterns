@@ -30,13 +30,23 @@ export function shownInvestigation(report?: TeamReport | null): TeamInvestigatio
   return investigation && investigation.findings.length ? investigation : null;
 }
 
-/** The card's footnote: what the agent looked at, that each finding was checked, and that it
- * starts nothing on its own. */
-export function investigationFootnote(lookedAt: readonly string[]): string {
+const UNCHANGED = 'Nothing changes unless you plan it.';
+
+/** The card's footnote: who picked the findings and worded the summary, what the agent looked at,
+ * and that nothing starts on its own. Since 2026-12-05 fixed rules pick the findings
+ * (`writtenBy` starts "fixed rules"); the agent, when it ran, only worded the summary. */
+export function investigationFootnote(lookedAt: readonly string[], writtenBy = ''): string {
   const labels = lookedAtLabels(lookedAt);
+  const looked = labels.length ? ` It looked at: ${labels.join(', ')}.` : '';
+  if (writtenBy.startsWith('fixed rules')) {
+    const picked = "Picked by fixed rules from the report's evidence.";
+    return writtenBy.includes('agent')
+      ? `${picked} Summary worded by Patterns' agent and checked against them.${looked} ${UNCHANGED}`
+      : `${picked} ${UNCHANGED}`;
+  }
   const checked = "every finding checked against the report's evidence.";
   const middle = labels.length
     ? `It looked at: ${labels.join(', ')} · ${checked}`
     : checked.charAt(0).toUpperCase() + checked.slice(1);
-  return `Written by Patterns' investigation agent. ${middle} Nothing changes unless you plan it.`;
+  return `Written by Patterns' investigation agent. ${middle} ${UNCHANGED}`;
 }

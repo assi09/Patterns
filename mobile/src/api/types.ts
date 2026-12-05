@@ -1032,9 +1032,10 @@ export interface TeamBriefing {
   madeAt: ISODateTime;
 }
 
-/** What the investigation agent found looking into the team's week on its own, with read-only
- * tools; every finding was checked by code against the report's evidence. Apart from the briefing,
- * which code fills from the five fixed metrics. */
+/** What stood out in the team's week: findings picked by fixed rules over the report's read-only
+ * tools, with a summary the investigation agent may word, checked against them (before
+ * 2026-12-05, the agent's own checked findings). Apart from the briefing, which code fills from
+ * the five fixed metrics. */
 export interface TeamInvestigation {
   writtenBy: string;
   summary: string; // two or three sentences

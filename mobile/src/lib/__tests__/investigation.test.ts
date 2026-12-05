@@ -47,6 +47,19 @@ describe('the footnote under the findings', () => {
     );
   });
 
+  it('says fixed rules picked the findings, and the agent only worded the summary', () => {
+    expect(investigationFootnote([], "fixed rules over the report's evidence")).toBe(
+      "Picked by fixed rules from the report's evidence. Nothing changes unless you plan it.",
+    );
+    const worded =
+      "fixed rules over the report's evidence; the summary worded by the investigation agent " +
+      'and checked against them';
+    expect(investigationFootnote(['team_week'], worded)).toBe(
+      "Picked by fixed rules from the report's evidence. Summary worded by Patterns' agent and " +
+        'checked against them. It looked at: this week. Nothing changes unless you plan it.',
+    );
+  });
+
   it('still reads as a sentence when no tool has a label', () => {
     expect(investigationFootnote(['unknown_tool'])).toBe(
       "Written by Patterns' investigation agent. Every finding checked against the report's " +
