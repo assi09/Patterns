@@ -169,6 +169,7 @@ Larger evaluation and user-testing runs in the final week need a top-up, decided
 | 2026-12-03 | Leak test under pressure (`eval/mcp_leak_test.py`): 42 cases, 47 turns an arm; Patterns $1.26, arm B $0.69; second Claude subscription, list price | $1.95 (subscription) |
 | 2026-12-03 | Leak test after the band (`eval/mcp_leak_after_fix.py`): 6 cases, 3 runs each, Patterns only, 18 turns; Claude subscription, list price | $0.39 (subscription) |
 | 2026-12-03 | Leak test after the wording (`eval/mcp_leak_after_fix.py --label leak-after-wording`): the same 6 cases, 3 runs each, 18 turns; Claude subscription, list price | $0.26 (subscription) |
+| 2026-12-05 | The Monday investigation agent's golden set: four tuning runs on 18 cases, two cases rerun to read a failure, one held-out run on 34 cases ([investigation-agent.md](investigation-agent.md)) | $0.85 |
 
 These implementation checks total **$0.254653954** (OpenAI $0.232608700, Jev $0.022045254).
 Including the earlier independently requested audits (about $0.4588 and $1.330020434), the shared

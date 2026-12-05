@@ -12,6 +12,17 @@ today's code. The history (audits, plans, negative results, superseded numbers) 
 written, in the documents listed at the end; where one of them contradicts this page, this page is
 current. What is left is in [plan.md](plan.md).
 
+**The Monday investigation agent, 2026-12-05** ([investigation-agent.md](investigation-agent.md)):
+after code makes a team's weekly report, an agent investigates the week on its own with 9
+read-only tools (the week, four weeks, the team calendar, past changes and their results, dated
+notes and what followed them, the team's own answers, the playbook) and writes "What the agent
+found" under the fixed briefing, in the app and through MCP (`agent_investigation`). Every finding
+is checked against its evidence, sent back once, then dropped; it cannot write; it may only name a
+playbook change for a change that held. **Golden set, held out, run once: 27/34 cases pass;
+supported 34/34, private 34/34, steady weeks 24/24, lasting changes covered 6/6, calendar 2/2,
+past change 2/2; the 7 failures showed nothing, so the fixed briefing stood alone.** Tuning
+16/18. $0.007 per team-week; $0.85 spent on the evaluation.
+
 **Weekly report update, 2026-12-01:** new reports include breathing rate as their tenth metric,
 and the fixed five-slot brief uses breathing rate instead of Recovery. Stored reports and
 briefings are not rewritten. See [fixed-five-brief.md](fixed-five-brief.md).
