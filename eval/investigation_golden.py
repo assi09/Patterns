@@ -780,6 +780,7 @@ def run_case(case: dict, llm) -> dict:
         members = _members(db, team)
         db.rollback()  # nothing is kept: the database stays as built
     result = grade(case, kept, cited, reply, members, after - before)
+    result["worded_by"] = kept.get("worded_by")  # since #366: "agent" or "code"
     result["trace"] = [
         s for s in reply.trace if s.get("rejected") or s.get("answer") or s.get("error")
     ]
