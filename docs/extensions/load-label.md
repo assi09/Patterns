@@ -115,6 +115,53 @@ This assumes the health and load errors are independent, from the main golden se
   real drops, and from the classifier reading some normal weeks as minimal.
 - **C withholds slightly more** (51.7%), for a smaller gain on wrong decreases (0.4%).
 
+## Run it yourself
+
+Everything runs offline on public data, with no model and no key. It needs Python 3.12+ and Docker,
+and about 10 GB free: the TAWOS dump unpacks to 4.3 GB. Run each block from the repository root.
+
+**1. The health trigger (A, B and C), on LifeSnaps.** Download LifeSnaps
+(<https://zenodo.org/records/7229547>, CC BY 4.0) and unpack it so that
+`data/eval/lifesnaps/x/rais_anonymized/csv_rais_anonymized/daily_fitbit_sema_df_unprocessed.csv`
+exists. Then:
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate && pip install -e "backend[dev]"
+PYTHONPATH=backend:eval python eval/health_rule_compare.py
+```
+
+It writes `eval/results/health_rule_compare_<date>.json`; compare it with the table above.
+Rerun on 2026-12-05: A is unchanged (19.9% and 94.7%); a few B and C counts move by one to three
+weeks of 151 or 291, since a breathing rate of zero has been read as missing (`ba95dac`,
+2026-12-04), which does not change the choice of A.
+
+**2. The load label, on TAWOS.** Download `TAWOS.sql.zip` (TAWOS v1.1,
+<https://doi.org/10.5522/04/21308124>) into `data/tawos/`, and load it into a throwaway MySQL
+(the load takes a while):
+
+```bash
+docker run -d --name tawos-audit-mysql -e MYSQL_ALLOW_EMPTY_PASSWORD=yes \
+  -e MYSQL_DATABASE=TAWOS_DB mysql:8.0
+# wait until `docker exec tawos-audit-mysql mysqladmin -uroot ping` says "mysqld is alive"
+unzip -p data/tawos/TAWOS.sql.zip | docker exec -i tawos-audit-mysql mysql -uroot TAWOS_DB
+```
+
+Then the counts, the rules-only baseline and the local classifier (a separate environment, for
+its larger packages; the encoder runs on your machine):
+
+```bash
+PYTHONPATH=backend:eval python eval/tawos_filter_steps.py      # 173 people, 5,553 person-weeks
+PYTHONPATH=backend:eval python eval/load_label_check.py        # how sound the truth labels are
+python3 -m venv data/evalenv
+data/evalenv/bin/pip install -e backend sentence-transformers scikit-learn
+PYTHONPATH=backend:eval data/evalenv/bin/python eval/load_label_classifier.py
+```
+
+The classifier rewrites `eval/results/load_label_decision_2026-12-02.json`, beside rules only;
+`git diff` on it shows any difference from the committed run. Jev's column stays empty: its answers came from a paid run (#312) whose raw answers are not
+in the repository, and its scores are in `eval/results/load_label_jev_2026-12-02.json`. Remove the
+container afterwards with `docker rm -f tawos-audit-mysql`.
+
 ## Where everything is
 
 | Step | PR | Results |

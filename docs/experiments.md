@@ -70,5 +70,5 @@ and every count in [investigation-agent.md](investigation-agent.md#evaluation).
 
 | **Untouched set, 42 cases committed before any run** (`e16ce76`) | design in production: **42/42** (the agent's wording kept in 24); code alone 42/42; committed rule template 32/42 (no rule for the 10 load cases); fixed briefing 6/42 | none: the result |
 
-Cost $2.95 in all ([costs.md](costs.md)).
+Cost $3.09 in all ([costs.md](costs.md)).
 

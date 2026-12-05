@@ -701,6 +701,9 @@ way.
   people), meetings after hours up 49 min (6 of 6), back-to-back meetings up 10 (6 of 6), focus
   time down 4 h 22 min (6 of 6)."* (the real Monday job on the made-up demo team, 2026-11-26).
   Always "in the same week", never "because": moving together is not proof of a cause.
+  Since 2026-12-05 each calendar figure says "(at least half of N people)": the calendar's bar is
+  half the members (`LOAD_BREADTH`), so "most of" was wrong when exactly half moved. The counts in
+  the example above predate the move from counts to "most" (2026-12-03).
 - A wellbeing finding the briefing shows counts as a change, including a concern lasting weeks
   that is steady against the week before (fixed 2026-11-26, after the production demo team showed
   "no clear change" under a three-week sleep drop).
