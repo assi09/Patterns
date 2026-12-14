@@ -13,7 +13,7 @@ dependencies = [
     "fastapi>=0.115",
     # 1.46.0 (2026-12-04) changed get_logger(); FastAPI 0.165's telemetry still calls the old form,
     # so every request fails. Lift once FastAPI follows.
-    "opentelemetry-api<1.46",
+    "opentelemetry-api<1.47",
     "google-auth-oauthlib>=1.5",
     "httpx2>=2.14",
     "mcp>=2.3,<3",  # the MCP server for harnesses (docs/mcp.md)
@@ -25,7 +25,7 @@ dependencies = [
     "pydantic>=2.7",
     "pydantic-settings>=2.3",
     "scipy>=1.13",
-    "sentry-sdk[fastapi]>=2.40,<3",  # 3.0 dropped include_local_variables, a privacy setting
+    "sentry-sdk[fastapi]>=2.40,<4",  # 3.0 dropped include_local_variables, a privacy setting
     "sqlalchemy>=2.1",
     "uvicorn[standard]>=0.30",
 ]
